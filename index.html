@@ -57,7 +57,7 @@
       .char-card{ text-align:left; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--panel);
         color:var(--ink); display:flex; flex-direction:column; gap:5px; align-items:flex-start; min-height:44px; }
       button.char-card{ cursor:pointer; }
-      .char-card canvas{ width:84px; height:84px; align-self:center; border-radius:10px; border:1px solid var(--line);
+      .char-card canvas{ width:84px; height:84px; align-self:center; border-radius:10px; border:1px solid var(--line); image-rendering:pixelated;
         background:radial-gradient(circle at 50% 32%, rgba(150,120,255,.16), rgba(10,12,28,.4) 72%); }
       .char-card .nm{ font-weight:800; font-size:16px; }
       .char-card .gr{ font-size:11px; color:var(--gold); letter-spacing:.04em; line-height:1.5; }
@@ -89,7 +89,7 @@
       .kit-banner{ margin-top:14px; border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.7; }
       .appr-portrait-row{ display:flex; gap:14px; align-items:stretch; margin-top:14px; }
       .appr-portrait-row .kit-banner{ margin-top:0; flex:1; }
-      #ap-portrait{ width:96px; height:96px; flex:0 0 96px; align-self:center; border-radius:12px; border:1px solid var(--line);
+      #ap-portrait{ width:96px; height:96px; flex:0 0 96px; align-self:center; border-radius:12px; border:1px solid var(--line); image-rendering:pixelated;
         background:radial-gradient(circle at 50% 32%, rgba(150,120,255,.16), rgba(10,12,28,.4) 72%); }
       @media (max-width:480px){ #ap-portrait{ width:80px; height:80px; flex-basis:80px; } }
       .kit-gojo{ background:rgba(77,178,255,.1); border:1px solid rgba(77,178,255,.45); }
@@ -602,6 +602,53 @@ function pixEnd(p){ // 低解像で描いた図形を、スムージングなし
   ctx=p.m;
   ctx.save(); ctx.imageSmoothingEnabled=false;
   ctx.drawImage(sprCv,0,0,p.low,p.low,p.cx-p.half,p.cy-p.half,p.half*2,p.half*2);
+  ctx.restore();
+}
+
+/* ---------- 技エフェクトのドット絵ヘルパー: 座標を EFFECT_PIXEL の格子に吸着させ、滑らかな線・円・グラデーションの代わりに塊で描く ---------- */
+const EFFECT_PIXEL=3.4;  // エフェクトのドット粒度（px）。解の歪み粒・ビーム・爆発・領域の縁まで全てこの格子に揃える
+function snapFx(v){ return Math.round(v/EFFECT_PIXEL)*EFFECT_PIXEL; }
+function pixSq(cx,cy,s){ ctx.fillRect(snapFx(cx)-s/2, snapFx(cy)-s/2, s, s); }
+function pixChain(x1,y1,x2,y2,w,color,alpha){ // 直線をドットの連なりで描く（ビーム・稲妻・血の線・亀裂用）
+  const dx=x2-x1, dy=y2-y1, len=Math.hypot(dx,dy); if(len<1||alpha<=0) return;
+  const step=Math.max(3,w*0.55), n=Math.max(1,Math.ceil(len/step));
+  ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.fillStyle=color;
+  for(let i=0;i<=n;i++){ const t=i/n; pixSq(x1+dx*t,y1+dy*t,w); }
+  ctx.restore();
+}
+function pixArc(cx,cy,r,a0,a1,w,color,alpha){ // 円弧をドットの連なりで描く
+  if(r<=0||alpha<=0) return; const sweep=a1-a0; if(sweep<=0) return;
+  const stepA=Math.max(0.008,(w*0.62)/r), n=Math.min(420,Math.max(1,Math.ceil(sweep/stepA)));
+  ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.fillStyle=color;
+  for(let i=0;i<=n;i++){ const a=a0+sweep*i/n; pixSq(cx+Math.cos(a)*r,cy+Math.sin(a)*r,w); }
+  ctx.restore();
+}
+function pixRing(cx,cy,r,w,color,alpha){ pixArc(cx,cy,r,0,TAU,w,color,alpha); }
+function pixRingDash(cx,cy,r,w,color,alpha,phase){ // 破線の輪もドットの塊で（回転はブロック単位で進む）
+  if(r<=0||alpha<=0) return;
+  const stepA=Math.max(0.008,(w*0.7)/r), n=Math.min(420,Math.max(8,Math.ceil(TAU/stepA))), off=Math.floor((phase||0)/Math.max(4,w*1.5));
+  ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.fillStyle=color;
+  for(let i=0;i<n;i++){ if(((i+off)%3+3)%3===2) continue; const a=i/n*TAU; pixSq(cx+Math.cos(a)*r,cy+Math.sin(a)*r,w); }
+  ctx.restore();
+}
+function pixDisc(cx,cy,r,color,alpha){ // 円盤: 横帯の積み重ねで描き、輪郭が階段状（ドット円）になる
+  if(r<=0||alpha<=0) return; const st=Math.max(3.4,EFFECT_PIXEL*1.35);
+  ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.fillStyle=color;
+  for(let yy=-r;yy<r;yy+=st){ const hw=Math.sqrt(Math.max(0,r*r-yy*yy));
+    ctx.fillRect(cx-hw,cy+yy,hw*2,st*0.94); }
+  ctx.restore();
+}
+function pixEllipse(cx,cy,rx,ry,color,alpha){ // 楕円盤も横帯の積み重ねで
+  if(rx<=0||ry<=0||alpha<=0) return; const st=Math.max(3.4,EFFECT_PIXEL*1.35);
+  ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.fillStyle=color;
+  for(let yy=-ry;yy<ry;yy+=st){ const f=1-(yy*yy)/(ry*ry); if(f<0) continue; const hw=rx*Math.sqrt(f);
+    ctx.fillRect(cx-hw,cy+yy,hw*2,st*0.94); }
+  ctx.restore();
+}
+function pixEllipseRing(cx,cy,rx,ry,w,color,alpha){ // 楕円の縁をドットで一周
+  if(rx<=0||ry<=0||alpha<=0) return; const n=Math.min(500,Math.max(10,Math.ceil((rx+ry)*0.55)));
+  ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.fillStyle=color;
+  for(let i=0;i<n;i++){ const a=i/n*TAU; pixSq(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,w); }
   ctx.restore();
 }
 
@@ -1140,9 +1187,11 @@ let selectedChar=null;
 function charByKit(kit){ for(let i=0;i<CHARACTERS.length;i++){ if(CHARACTERS[i].kit===kit) return CHARACTERS[i]; } return null; }
 
 /* character portrait — larger front bust drawn from the same reference features as the in-game figure */
+const _portraitTmp=document.createElement("canvas"); _portraitTmp.width=112; _portraitTmp.height=112;
+const _portraitLow=document.createElement("canvas"); _portraitLow.width=47; _portraitLow.height=47; // 112×PIXEL_SCALE(0.42) ― フィールドの図形と同じドットの粒
 function drawPortrait(kit,target){
   const cv=target||document.getElementById("ap-portrait"); if(!cv) return;
-  const c=cv.getContext("2d"); c.clearRect(0,0,112,112);
+  const c=_portraitTmp.getContext("2d"); c.clearRect(0,0,112,112); // まずオフスクリーンへ描き、最後に低解像へ落として最近傍で戻す（選択画面もドット絵）
   const X=56, HY=46, BY=88;
   function spikes(offs,hs,base,colBack,colFront,backSweep){
     c.fillStyle=colBack;
@@ -1499,6 +1548,9 @@ function drawPortrait(kit,target){
     c.strokeStyle="#5c1a12"; c.lineWidth=2.2;
     c.beginPath(); c.arc(X,HY+5.4,7,0.14*Math.PI,0.86*Math.PI); c.lineTo(X+9.2,HY+4.2); c.stroke();
   }
+  // ドット絵化: 低解像へ落として最近傍で拡大し直す。カードの文字・数値はHTML側なのでクッキリしたまま
+  const lc=_portraitLow.getContext("2d"); lc.clearRect(0,0,47,47); lc.drawImage(_portraitTmp,0,0,47,47);
+  const rc=cv.getContext("2d"); rc.clearRect(0,0,112,112); rc.imageSmoothingEnabled=false; rc.drawImage(_portraitLow,0,0,112,112);
 }
 
 /* character select: cards + detail panel (the old appraisal card, now pure flavor) */
@@ -6843,10 +6895,12 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     // shadow
     ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+16,13,4.5,0,0,TAU); ctx.fill();
   }
-  const by=y+3+bob, hy=y-19+bob; // 6〜7頭身: 頭の位置を上げ、首・胴・脚で背丈を作る
+  const by=y+3+bob, hy=y-17.6+bob; // 頭は1.4下げて肩へ座らせる（首を長く見せない）。背丈は首ではなく胴と脚で作る
+  // コントラポスト: 胴を腰を支点に僅かに傾け、片肩が1〜2px上がる非対称を作る（棒立ちの真っ直ぐさを崩す）。揺れは呼吸の分だけ
+  ctx.save(); ctx.translate(x,by+9); ctx.rotate(0.058+Math.sin(G.time*1.15)*0.007); ctx.translate(-x,-(by+9));
   if(!ghost && kit==="sukuna" && P && P.trueForm){
     // 本当の姿: 四本腕 ― 外側の一対が大きく、内側の一対は領域の印を結ぶ。裸腕に黒の帯（上腕・手首）
-    const sw1=Math.sin(G.time*3.6)*4.5, sw2=Math.cos(G.time*2.9)*4.5; // 余分な二腕も独立して薙ぐ
+    const sw1=3, sw2=-3; // 余分な二腕も固定の構えで静止させる（滑らかに伸縮・揺動させない ― ドット絵の作法）
     const inSeal= P.domainPoseT>0;
     const armPairs=[
       [{x:x-11,y:by-4},{x:x-27,y:by-14+sw1},7.2], // 外・左
@@ -6893,14 +6947,31 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   ctx.strokeStyle= ghost? "transparent" : (kit==="gojo"?"#4d5590":(hoodForm?"#39466a":(kit==="sukuna"?"#9a8d76":(kit==="yuta"?"#9a9ab0":(kit==="geto"?"#46538c":(kit==="megumi"?"#46538c":(kit==="todo"?"#4a5a75":(kit==="maki"?"#55606e":(kit==="nobara"?"#574e7a":(kit==="nanami"?"#6e6250":(kit==="choso"?"#9a8d76":(kit==="toji"?"#565d68":"#7a3030"))))))))))));
   ctx.lineWidth=1.6;
   const legCol= ghost? "rgba(120,120,160,.5)" : (kit==="nanami" ? "#8a7c62" : (kit==="choso" ? "#17171d" : ((kit==="sukuna" && P && P.trueForm) ? "#a9bccb" : ((kit==="sukuna" && !vesselSukuna) ? "#cfc4ae" : "#141a2c"))));
-  { // 脚: 細身の二脚＋靴。歩行で僅かに交互するだけで、基本は滑走（アニメはエフェクト側が担う）
+  { // 脚: コントラポスト ― 左脚に体重を預けて真っ直ぐ着地、右脚は膝で小さく折れて足が僅かに浮く。歩行時は従来の僅かな交互（基本は滑走）
     const stepA=(!ghost&&P&&spdA>30)? Math.sin(P.walkPhase)*2 : 0;
+    const walking=Math.abs(stepA)>0.15;
     ctx.strokeStyle= legCol; ctx.lineWidth=4.4; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(x-4.4,by+7); ctx.lineTo(x-4.8,by+22-Math.max(0,stepA)); ctx.moveTo(x+4.4,by+7); ctx.lineTo(x+4.8,by+22-Math.max(0,-stepA)); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x-4.2,by+7); ctx.lineTo(x-5,by+22-Math.max(0,stepA)); // 体重脚
+    if(walking){ ctx.moveTo(x+4.6,by+7); ctx.lineTo(x+4.8,by+22-Math.max(0,-stepA)); }
+    else { ctx.moveTo(x+4.6,by+7); ctx.lineTo(x+6.4,by+14); ctx.lineTo(x+5.2,by+20.6); } // 遊び脚: 膝で折れる
+    ctx.stroke();
     ctx.fillStyle= ghost? "rgba(90,90,130,.5)" : "#12121c";
-    ctx.beginPath(); ctx.ellipse(x-4.8,by+23-Math.max(0,stepA),3.4,1.9,0,0,TAU); ctx.ellipse(x+4.8,by+23-Math.max(0,-stepA),3.4,1.9,0,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x-5,by+23-Math.max(0,stepA),3.4,1.9,0,0,TAU); ctx.ellipse(walking?x+4.8:x+5.2, walking? by+23-Math.max(0,-stepA) : by+21.6,3.4,1.9,0,0,TAU); ctx.fill();
   }
-  ctx.beginPath(); ctx.ellipse(x,by+1,11,14.5,0,0,TAU); ctx.fill(); ctx.stroke(); // 細身の胴: 縦長の楕円
+  ctx.beginPath(); ctx.ellipse(x,by+0.1,12.3,14.9,0,0,TAU); ctx.fill(); ctx.stroke(); // 胴: 肩線を少し上げて幅を足し、頭が肩にめり込んで座る形に（細身の縦長は維持）
+  if(!ghost && P && !(P.poseT>0) && !(P.domainPoseT>0) && !(kit==="sukuna"&&P.trueForm) && kit!=="maki" && kit!=="toji" && kit!=="choso"){
+    // 待機の腕: 攻撃していない時は、肩から自然に垂らして肘で僅かに折り、手を体から離す固定ポーズ。左肩だけ1px高い非対称つき（武器持ちは構え側の絵が別にある）
+    const armCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? "#e9e2d4" : (kit==="yuta" ? "#e9e9f0" : (kit==="geto" ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : "#f0c8a0"))))))));
+    const shX= kit==="todo"? 13.4 : 10.6;
+    ctx.strokeStyle=armCol; ctx.lineWidth=4.6; ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(x-shX,by-5.6); ctx.quadraticCurveTo(x-shX-2.8,by+1.5,x-shX-1.8,by+8.6); // 左腕（肩が僅かに高い側）
+    ctx.moveTo(x+shX,by-4.6); ctx.quadraticCurveTo(x+shX+3,by+2.5,x+shX+2,by+9.4); // 右腕（僅かに低い側）
+    ctx.stroke();
+    ctx.fillStyle="#f0c8a0";
+    ctx.beginPath(); ctx.arc(x-shX-1.8,by+9.4,2.5,0,TAU); ctx.arc(x+shX+2,by+10.2,2.5,0,TAU); ctx.fill(); // 手
+  }
   if(!ghost && kit==="sukuna" && P && P.trueForm){
     // 本当の姿の胴: 筋骨隆々の裸の胸腹＋薄青灰の袴（着物ではない）。胸の黒帯と、腹の第二の口
     ctx.save();
@@ -6936,8 +7007,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     const swinging= P.poseT>0 && P.poseKind==="swipe";
     ctx.save(); ctx.translate(x,by);
     if(swinging){ const pr2=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
-      ctx.rotate(P.poseAng + (P.katanaAlt||1)*(1.5-pr2*2.6)); }
-    else ctx.rotate(0.65+Math.sin(G.time*2.2)*0.05);
+      ctx.rotate(P.poseAng + (P.katanaAlt||1)*(pr2<0.38?1.35:-1.05)); } // 2コマ作法: 構え→振り抜きへ一気に切り替える（滑らかな振り下ろしはしない）
+    else ctx.rotate(0.65); // 待機は固定の構え
     ctx.strokeStyle="#dfe6f2"; ctx.lineWidth=3.2; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(9,4); ctx.lineTo(30,-6); ctx.stroke(); // 刃
     ctx.strokeStyle="#f4f7ff"; ctx.lineWidth=1.3;
@@ -6962,8 +7033,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     const swingingG= P.poseT>0 && P.poseKind==="swipe";
     ctx.save(); ctx.translate(x,by);
     if(swingingG){ const pr2=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
-      ctx.rotate(P.poseAng + (P.yuunAlt||1)*(1.6-pr2*2.8)); }
-    else ctx.rotate(0.72+Math.sin(G.time*2.1)*0.05);
+      ctx.rotate(P.poseAng + (P.yuunAlt||1)*(pr2<0.38?1.45:-1.25)); } // 2コマ作法
+    else ctx.rotate(0.72); // 待機は固定の構え
     ctx.lineCap="round";
     const segCols=["#8a1f2d","#1c1a22","#8a1f2d"];
     for(let sg=0;sg<3;sg++){ ctx.strokeStyle=segCols[sg]; ctx.lineWidth=3.4;
@@ -6983,8 +7054,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     const swingingM= P.poseT>0 && P.poseKind==="swipe";
     ctx.save(); ctx.translate(x,by);
     if(swingingM){ const pr2=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
-      ctx.rotate(P.poseAng + (P.bladeAlt||1)*(1.3-pr2*2.2)); }
-    else ctx.rotate(0.95+Math.sin(G.time*2.1)*0.04);
+      ctx.rotate(P.poseAng + (P.bladeAlt||1)*(pr2<0.38?1.18:-0.95)); } // 2コマ作法
+    else ctx.rotate(0.95); // 待機は固定の構え
     ctx.strokeStyle="#aebadd"; ctx.lineWidth=2.6; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(8,3); ctx.lineTo(21,-3); ctx.stroke();
     ctx.strokeStyle="#20242e"; ctx.lineWidth=2.8;
@@ -7022,8 +7093,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     const swingingMk= P.poseT>0 && P.poseKind==="swipe";
     ctx.save(); ctx.translate(x,by);
     if(swingingMk){ const pr2=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
-      ctx.rotate(P.poseAng + (P.naginataAlt||1)*(1.7-pr2*3)); }
-    else ctx.rotate(0.55+Math.sin(G.time*2.3)*0.05);
+      ctx.rotate(P.poseAng + (P.naginataAlt||1)*(pr2<0.38?1.55:-1.35)); } // 2コマ作法
+    else ctx.rotate(0.55); // 待機は固定の構え
     ctx.strokeStyle="#8a6a45"; ctx.lineWidth=2.8; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(-14,10); ctx.lineTo(16,-4); ctx.stroke(); // 長い柄
     ctx.strokeStyle= soulM? "#eafff3" : (ryuHot? "#ffc46a" : "#dfe6f2"); ctx.lineWidth=3;
@@ -7061,8 +7132,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     const swingingT= P.poseT>0 && P.poseKind==="swipe";
     ctx.save(); ctx.translate(x,by);
     if(swingingT){ const pr2=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
-      ctx.rotate(P.poseAng + (P.tojiAlt||1)*(1.7-pr2*3)); }
-    else ctx.rotate(0.55+Math.sin(G.time*2.3)*0.05);
+      ctx.rotate(P.poseAng + (P.tojiAlt||1)*(pr2<0.38?1.55:-1.35)); } // 2コマ作法
+    else ctx.rotate(0.55); // 待機は固定の構え
     ctx.lineCap="round";
     if(tool==="chain"){ // 万里ノ鎖: 弧を描く鎖＋分銅
       ctx.strokeStyle="#9aa0a8"; ctx.lineWidth=1.6;
@@ -7113,8 +7184,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     const swingingN= P.poseT>0 && P.poseKind==="swipe";
     ctx.save(); ctx.translate(x,by);
     if(swingingN){ const pr2=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
-      ctx.rotate(P.poseAng + (P.hammerAlt||1)*(1.5-pr2*2.6)); }
-    else ctx.rotate(0.6+Math.sin(G.time*2.2)*0.05);
+      ctx.rotate(P.poseAng + (P.hammerAlt||1)*(pr2<0.38?1.35:-1.05)); } // 2コマ作法
+    else ctx.rotate(0.6); // 待機は固定の構え
     ctx.strokeStyle="#8a6a45"; ctx.lineWidth=2.8; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(-4,7); ctx.lineTo(13,-3); ctx.stroke(); // 柄
     ctx.save(); ctx.translate(15,-4); ctx.rotate(-0.42);
@@ -7144,8 +7215,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     const swingingNm= P.poseT>0 && P.poseKind==="swipe";
     ctx.save(); ctx.translate(x,by);
     if(swingingNm){ const pr2=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
-      ctx.rotate(P.poseAng + (P.nanamiAlt||1)*(1.5-pr2*2.6)); }
-    else ctx.rotate(0.62+Math.sin(G.time*2.2)*0.05);
+      ctx.rotate(P.poseAng + (P.nanamiAlt||1)*(pr2<0.38?1.35:-1.05)); } // 2コマ作法
+    else ctx.rotate(0.62); // 待機は固定の構え
     ctx.lineCap="round";
     ctx.strokeStyle="#4a4d55"; ctx.lineWidth=4.6; // 鈍刀の刃（文様のある布を巻いた刃 ― 布ごと叩く厚い一振り）
     ctx.beginPath(); ctx.moveTo(10,3); ctx.lineTo(30,-5); ctx.stroke();
@@ -7203,7 +7274,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     }
     if(!(P.poseT>0)){
       // 待機の構え: 両手に血刃（二本の小刀）。刃の周りでは血が高速回転し、細い輪が明滅する
-      const swayA=Math.sin(G.time*2.2)*0.8;
+      const swayA=Math.round(Math.sin(G.time*2.2)*1.1); // 待機の揺れはドット単位の段差で（滑らかにうねらせない）
       ctx.strokeStyle="#ece4d0"; ctx.lineWidth=4.8;
       ctx.beginPath(); ctx.moveTo(x-8.5,by-0.5); ctx.lineTo(x-13.5,by+3.5+swayA); ctx.moveTo(x+8.5,by-0.5); ctx.lineTo(x+13.5,by+3.5-swayA); ctx.stroke();
       ctx.fillStyle="#f0c8a0"; ctx.beginPath(); ctx.arc(x-14.5,by+4+swayA,2.9,0,TAU); ctx.arc(x+14.5,by+4-swayA,2.9,0,TAU); ctx.fill();
@@ -7262,7 +7333,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       }
     } else if(P.poseT>0 && P.poseKind==="clap"){
       // 不義遊戯の拍手: 両腕を正面で打ち合わせる。合わさる瞬間に小さな衝撃の線が走る
-      const prC=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1), meet=Math.sin(prC*Math.PI);
+      const prC=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1), meet=(prC>=0.3&&prC<0.85)?1:0.12; // 拍手も2コマ: 開いた構え→合わさった瞬間、へ段差で切り替える
       const cxp=x+Math.cos(P.poseAng)*(8+7*meet), cyp=by-3+Math.sin(P.poseAng)*4;
       ctx.strokeStyle=sleeveCol; ctx.lineWidth=6;
       ctx.beginPath(); ctx.moveTo(x-8,by-1); ctx.lineTo(cxp-1.5,cyp); ctx.moveTo(x+8,by-1); ctx.lineTo(cxp+1.5,cyp); ctx.stroke();
@@ -7270,7 +7341,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       if(meet>0.75){ ctx.strokeStyle="rgba(255,220,150,.9)"; ctx.lineWidth=1.6;
         for(let s2=0;s2<4;s2++){ const sa2=s2*Math.PI/2+0.6; ctx.beginPath(); ctx.moveTo(cxp+Math.cos(sa2)*6,cyp+Math.sin(sa2)*6); ctx.lineTo(cxp+Math.cos(sa2)*10.5,cyp+Math.sin(sa2)*10.5); ctx.stroke(); } }
     } else if(P.poseT>0){
-      const pr=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1), ext=Math.sin(pr*Math.PI);
+      const pr=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
+      const ext= (pr>=0.22&&pr<0.82)?1:0; // 2コマ作法: 腕は「構え」と「打ち込み」の2姿勢だけ。間の伸縮トゥイーンは廃止し、攻撃は武器/エフェクトとこの切替で読ませる
       const pa=P.poseAng, L=13+17*ext;
       let hx2,hy2;
       if(P.poseKind==="flick"){ hx2=x+Math.cos(pa)*L; hy2=by-14+Math.sin(pa)*L*0.4; }
@@ -7325,7 +7397,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     }
   }
   // head — 6〜7頭身: 首を立て、頭部全体を HEAD_SCALE で小さく描く（髪型・顔の特徴はそのまま縮む）
-  if(!ghost && kit!=="gojo" && kit!=="yuta" && kit!=="megumi"){ ctx.fillStyle="#f0c8a0"; ctx.fillRect(x-1.7,by-13.5,3.4,5); } // 首（ハイネック勢は襟が担う）
+  if(!ghost && kit!=="gojo" && kit!=="yuta" && kit!=="megumi"){ ctx.fillStyle="#f0c8a0"; ctx.fillRect(x-1.9,by-12.4,3.8,3.1); } // 首は短く太く（頭が肩に座る ― ハイネック勢は襟が担う）
   ctx.save(); ctx.translate(x,hy); ctx.scale(HEAD_SCALE,HEAD_SCALE); ctx.translate(-x,-hy);
   ctx.fillStyle= ghost? (kit==="gojo"?"rgba(160,210,255,.55)":"rgba(255,140,110,.55)") : "#f0c8a0";
   ctx.beginPath(); ctx.arc(x,hy,8.6,0,TAU); ctx.fill();
@@ -7614,6 +7686,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     }
   }
   ctx.restore(); // 頭部スケール解除
+  ctx.restore(); // コントラポスト解除
   ctx.restore();
 }
 function drawSorcererBody(e,camX,camY){
@@ -7625,14 +7698,14 @@ function drawSorcererBody(e,camX,camY){
   ctx.beginPath(); ctx.arc(0,0,e.r+9,0,TAU); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
   ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(0,17,13,4.5,0,0,TAU); ctx.fill();
   // body (uniform)
-  ctx.fillStyle="#14152a"; // 細身の脚（制服のズボン＋靴）
-  ctx.fillRect(-5.6,10,3.8,13); ctx.fillRect(1.8,10,3.8,13);
-  ctx.fillStyle="#0d0d14"; ctx.fillRect(-6.2,22.4,5,2.4); ctx.fillRect(1.4,22.4,5,2.4);
+  ctx.fillStyle="#14152a"; // 脚: 左脚に体重を預け、右足は僅かに浮く（コントラポスト ― プレイヤーと同じ立ち方）
+  ctx.fillRect(-5.6,10,3.8,13); ctx.fillRect(2.2,10,3.8,11.6);
+  ctx.fillStyle="#0d0d14"; ctx.fillRect(-6.2,22.4,5,2.4); ctx.fillRect(1.8,21,5,2.4);
   ctx.fillStyle="#191b28"; ctx.strokeStyle=e.color; ctx.lineWidth=1.6;
-  ctx.beginPath(); ctx.ellipse(0,4,11.5,15,0,0,TAU); ctx.fill(); ctx.stroke(); // 細身の胴
+  ctx.beginPath(); ctx.ellipse(0,3.1,12.6,15.2,0.06,0,TAU); ctx.fill(); ctx.stroke(); // 胴: 肩線を上げて広げ、僅かに傾ける（頭が肩に座る）
   if(e.pattern==="rika"){ ctx.fillStyle="#e8e4da"; ctx.beginPath(); ctx.arc(0,-2,6,0,TAU); ctx.fill(); }
   // head + hair
-  ctx.fillStyle="#f0c8a0"; ctx.fillRect(-1.7,-11,3.4,5); // 首
+  ctx.fillStyle="#f0c8a0"; ctx.fillRect(-1.9,-10.4,3.8,3.2); // 首は短く（頭を肩へ座らせる）
   ctx.save(); ctx.translate(0,-19); ctx.scale(HEAD_SCALE,HEAD_SCALE); ctx.translate(0,19); // 頭部は小さく（6〜7頭身）
   ctx.fillStyle= e.pattern==="rope" ? "#8a5a34" : "#f0c8a0"; ctx.beginPath(); ctx.arc(0,-13,8.6,0,TAU); ctx.fill();
   ctx.fillStyle=e.hair;
@@ -7658,12 +7731,12 @@ function drawSorcererBody(e,camX,camY){
   ctx.restore(); // 頭部スケール解除
   if(e.pattern==="limitless"||e.pattern==="limitless2"){ ctx.fillStyle="#07070d"; ctx.fillRect(-6.2,-16.9,12.4,3.6); } // 目隠しは小さくなった頭に合わせる
   if(e.pattern==="fist"){ ctx.fillStyle="#3a0d12"; ctx.beginPath(); ctx.arc(-2.2,-15.2,1.1,0,TAU); ctx.arc(2.2,-15.2,1.1,0,TAU); ctx.fill(); }
-  if(e.pattern==="blade"){ // weapon
-    const wa=G.time*2.2; ctx.strokeStyle="#cfd6e4"; ctx.lineWidth=3; ctx.lineCap="round";
+  if(e.pattern==="blade"){ // weapon: 固定の構えで保持する（回し続ける滑らかな動きはしない）
+    const wa=0.65; ctx.strokeStyle="#cfd6e4"; ctx.lineWidth=3; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(10,6); ctx.lineTo(10+Math.cos(wa)*20,6+Math.sin(wa)*20); ctx.stroke();
   }
   if(e.pattern==="simple"){ // 日下部: 刀＋簡易領域の輪
-    const wa2=Math.sin(G.time*1.8)*0.3; ctx.strokeStyle="#cfd6e4"; ctx.lineWidth=3; ctx.lineCap="round";
+    const wa2=Math.round(Math.sin(G.time*1.8)*3)*0.1; ctx.strokeStyle="#cfd6e4"; ctx.lineWidth=3; ctx.lineCap="round"; // 刀の角度はドット単位の段差でだけ動く
     ctx.beginPath(); ctx.moveTo(10,6); ctx.lineTo(10+Math.cos(wa2)*22,6+Math.sin(wa2)*22); ctx.stroke();
     if(e.simpleT>0){ ctx.strokeStyle="rgba(201,168,106,.75)"; ctx.lineWidth=2; ctx.setLineDash([7,6]); ctx.lineDashOffset=-G.time*24;
       ctx.beginPath(); ctx.arc(0,0,e.r+16,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
@@ -7814,7 +7887,7 @@ function drawEnemyBody(e,camX,camY){
   }
   else if(v==="gray"){ // 灰色ヒューマノイド: 痩せた灰色・長い腕と大きな手・黒いトゲ髪・巨大な一つ目・ギザギザ口
     ctx.strokeStyle="#a39c90"; ctx.lineWidth=r*0.17; ctx.lineCap="round";
-    const sw=Math.sin(tt*4.4+e.wob)*r*0.1;
+    const sw=Math.round(Math.sin(tt*4.4+e.wob)*3)*r*0.033; // 腕の揺れはドット単位の段差で
     ctx.beginPath(); ctx.moveTo(-r*0.62,-r*0.1); ctx.lineTo(-r*1.02,r*0.62+sw); ctx.moveTo(r*0.62,-r*0.1); ctx.lineTo(r*1.02,r*0.62-sw); ctx.stroke();
     ctx.fillStyle="#b3aca0";
     ctx.beginPath(); ctx.arc(-r*1.02,r*0.68+sw,r*0.21,0,TAU); ctx.arc(r*1.02,r*0.68-sw,r*0.21,0,TAU); ctx.fill();
@@ -7925,7 +7998,7 @@ function drawEnemyBody(e,camX,camY){
   }
   else if(v==="furry"){ // 毛獣: 赤茶の毛玉・緑の目柄・白歯の大笑い・長い淡い腕
     ctx.strokeStyle="#cfc0a0"; ctx.lineWidth=r*0.15; ctx.lineCap="round";
-    const sw=Math.sin(tt*4.5+e.wob)*r*0.08;
+    const sw=Math.round(Math.sin(tt*4.5+e.wob)*3)*r*0.027; // 腕の揺れはドット単位の段差で
     ctx.beginPath(); ctx.moveTo(-r*0.7,r*0.2); ctx.lineTo(-r*1.0,r*0.95+sw); ctx.moveTo(r*0.7,r*0.2); ctx.lineTo(r*1.0,r*0.95-sw); ctx.stroke();
     ctx.fillStyle="#cfc0a0"; ctx.beginPath(); ctx.arc(-r*1.0,r*1.0+sw,r*0.17,0,TAU); ctx.arc(r*1.0,r*1.0-sw,r*0.17,0,TAU); ctx.fill();
     ctx.fillStyle=flashFill||"#9a5a34"; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.fill();
@@ -8499,12 +8572,12 @@ function render(){
   // sukuna domain: shrine + ring (under entities) ― 円も御厨子も「展開した場所」に固定（術者には追従しない）
   if(P.kit==="sukuna"&&P.domainT>0){
     const R=P.domainRActive||P.domainR, dx=P.domainX-camX, dy=P.domainY-camY;
-    ctx.fillStyle="rgba(120,16,8,.13)"; ctx.beginPath(); ctx.arc(dx,dy,R,0,TAU); ctx.fill();
+    pixDisc(dx,dy,R,"#781008",0.16); // 領域の地もドット円で
     if(!P.openDomain){ // 開放した御厨子に淵（閉じた円の縁）はない ― 壁ではなく開けた空間として読ませる
-      ctx.strokeStyle="rgba(255,90,60,.75)"; ctx.lineWidth=2.4; ctx.setLineDash([14,9]); ctx.lineDashOffset=-G.time*40;
-      ctx.beginPath(); ctx.arc(dx,dy,R,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+      pixRingDash(dx,dy,R,4.4,"#ff5a3c",0.8,-G.time*40);
     }
-    // shrine silhouette at the anchored centre
+    // shrine silhouette at the anchored centre （御厨子もドット絵パスで描く）
+    const _shp=pixBegin(dx,dy-40,86);
     ctx.save(); ctx.translate(dx,dy-64); ctx.fillStyle="#160404"; ctx.strokeStyle="#8f2015"; ctx.lineWidth=1.6;
     ctx.fillRect(-34,16,68,10); ctx.strokeRect(-34,16,68,10);
     ctx.beginPath(); ctx.moveTo(-44,16); ctx.lineTo(0,-8); ctx.lineTo(44,16); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -8512,23 +8585,20 @@ function render(){
     ctx.strokeStyle="#e8ddcf"; ctx.beginPath(); ctx.moveTo(-8,0); ctx.quadraticCurveTo(-20,-6,-22,-14); ctx.moveTo(8,0); ctx.quadraticCurveTo(20,-6,22,-14); ctx.stroke();
     ctx.fillStyle="#160404"; ctx.beginPath(); ctx.arc(-3.4,3,1.7,0,TAU); ctx.arc(3.4,3,1.7,0,TAU); ctx.fill();
     ctx.restore();
+    pixEnd(_shp);
   }
   // gojo limitless ring / sukuna cleave ring
   if(P.kit==="gojo"){
-    ctx.strokeStyle="rgba(110,195,255,.28)"; ctx.lineWidth=1.6; ctx.setLineDash([5,9]); ctx.lineDashOffset=G.time*22;
-    ctx.beginPath(); ctx.arc(px,py,P.limitR,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixRingDash(px,py,P.limitR,3,"#6ec3ff",0.4,G.time*22);
   } else if(P.kit==="sukuna" && hasUnlock("cleave")) {
     // 捌の間合い: 触れた呪霊を斬り刻む赤い刃の輪
-    ctx.strokeStyle="rgba(255,70,45,.4)"; ctx.lineWidth=1.8; ctx.setLineDash([3,7]); ctx.lineDashOffset=-G.time*46;
-    ctx.beginPath(); ctx.arc(px,py,P.cleaveR+P.r,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixRingDash(px,py,P.cleaveR+P.r,3.2,"#ff4633",0.5,-G.time*46);
   } else if(P.kit==="todo"){
     // 東堂: 重いパンチの間合い
-    ctx.strokeStyle="rgba(255,196,106,.28)"; ctx.lineWidth=1.4; ctx.setLineDash([4,8]); ctx.lineDashOffset=-G.time*30;
-    ctx.beginPath(); ctx.arc(px,py,P.todoRange,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixRingDash(px,py,P.todoRange,2.8,"#ffc46a",0.4,-G.time*30);
   } else {
     // 虎杖: 拳の間合い
-    ctx.strokeStyle="rgba(255,180,160,.25)"; ctx.lineWidth=1.4; ctx.setLineDash([4,8]); ctx.lineDashOffset=-G.time*30;
-    ctx.beginPath(); ctx.arc(px,py,P.meleeRange,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixRingDash(px,py,P.meleeRange,2.8,"#ffb4a0",0.35,-G.time*30);
   }
 
   // light sources (destructible street lamps)
@@ -8536,13 +8606,13 @@ function render(){
     const sway=Math.sin(G.time*1.7+L.sway)*1.6;
     ctx.strokeStyle="#3a4066"; ctx.lineWidth=3.4; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(x,y+16); ctx.lineTo(x+sway*0.4,y-16); ctx.stroke();
-    ctx.fillStyle="rgba(255,205,110,.16)"; ctx.beginPath(); ctx.arc(x+sway,y-21,13,0,TAU); ctx.fill();
-    ctx.fillStyle="#ffd76a"; ctx.beginPath(); ctx.arc(x+sway,y-21,4.6,0,TAU); ctx.fill();
+    pixDisc(x+sway,y-21,13,"#ffcd6e",0.2);
+    pixDisc(x+sway,y-21,5,"#ffd76a",0.95);
     ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+17,9,3.4,0,0,TAU); ctx.fill();
   }
   // gems (VS colours: blue ≤2 / green ≤9 / red = banked overflow)
   for(let i=0;i<G.gems.length;i++){ const g=G.gems[i]; const x=g.x-camX,y=g.y-camY; if(x<-20||y<-20||x>VW+20||y>VH+20) continue;
-    const s=g.val>=10?10.5:(g.val>=3?6.6:5), pulse=1+Math.sin(G.time*5+i)*0.15;
+    const s=g.val>=10?10.5:(g.val>=3?6.6:5), pulse=1+Math.round(Math.sin(G.time*5+i)*2)*0.07; // 脈動もドット単位の段差で
     ctx.save(); ctx.translate(x,y); ctx.rotate(Math.PI/4); ctx.scale(pulse,pulse);
     ctx.fillStyle= g.val>=10? "#ff4d5e":(g.val>=3?"#39f2c8":"#4db2ff"); ctx.fillRect(-s/2,-s/2,s,s);
     ctx.fillStyle="rgba(255,255,255,.85)"; ctx.fillRect(-s/4,-s/4,s/2,s/2);
@@ -8551,36 +8621,26 @@ function render(){
   // death dissolve corpses
   for(let i=0;i<G.corpses.length;i++){ const c=G.corpses[i]; const x=c.x-camX, y=c.y-camY; if(x<-80||y<-80||x>VW+80||y>VH+80) continue;
     const pr=c.t/c.dur, rr=c.r*(1+pr*(c.big?1.1:0.7));
-    ctx.globalAlpha=(1-pr)*0.55; ctx.fillStyle=c.color;
-    ctx.beginPath(); ctx.arc(x,y-pr*10,rr,0,TAU); ctx.fill();
-    ctx.globalAlpha=(1-pr)*0.8; ctx.strokeStyle=c.color; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(x,y-pr*10,rr*1.18,0,TAU); ctx.stroke(); ctx.globalAlpha=1;
+    pixDisc(x,y-pr*10,rr,c.color,(1-pr)*0.5); // 溶解する死体もドット円で
+    pixRing(x,y-pr*10,rr*1.18,3,c.color,(1-pr)*0.75);
   }
   // domain-cast shockwave rings
   for(let i=0;i<G.rings.length;i++){ const rg=G.rings[i]; const x=rg.x-camX, y=rg.y-camY; const pr=rg.t/rg.dur;
-    ctx.globalAlpha=(1-pr)*0.8; ctx.strokeStyle="rgba("+rg.color+",1)"; ctx.lineWidth=3.4*(1-pr)+0.8;
-    ctx.beginPath(); ctx.arc(x,y,20+(rg.max-20)*pr,0,TAU); ctx.stroke(); ctx.globalAlpha=1;
+    pixRing(x,y,20+(rg.max-20)*pr, Math.max(3,5.5*(1-pr)+2), "rgba("+rg.color+",1)", (1-pr)*0.85); // 衝撃の輪はドットの連なりで広がる
   }
   // blue wells
   for(let i=0;i<G.wells.length;i++){ const w=G.wells[i]; const x=w.x-camX,y=w.y-camY;
-    const grd=ctx.createRadialGradient(x,y,2,x,y,w.r);
-    grd.addColorStop(0,"rgba(190,230,255,.85)"); grd.addColorStop(0.35,"rgba(60,150,255,.4)"); grd.addColorStop(1,"rgba(40,90,255,0)");
-    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,w.r,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(170,220,255,.8)"; ctx.lineWidth=2;
-    for(let k=0;k<3;k++){ const a0=G.time*5.2+k*TAU/3; ctx.beginPath(); ctx.arc(x,y,w.r*(0.45+k*0.2),a0,a0+1.7); ctx.stroke(); }
-    if(w.t>w.dur-0.18){ ctx.strokeStyle="#fff"; ctx.lineWidth=2.4; ctx.beginPath(); ctx.arc(x,y,w.r*(w.t/w.dur),0,TAU); ctx.stroke(); }
+    pixDisc(x,y,w.r,"#2c6fe8",0.30); pixDisc(x,y,w.r*0.62,"#5ea0ff",0.35); pixDisc(x,y,w.r*0.3,"#d8efff",0.6); // 蒼の井戸: 同心のドット円（グラデーションは使わない）
+    for(let k=0;k<3;k++){ const a0=G.time*5.2+k*TAU/3; pixArc(x,y,w.r*(0.45+k*0.2),a0,a0+1.7,3.4,"#aedcff",0.85); }
+    if(w.t>w.dur-0.18){ pixRing(x,y,w.r*(w.t/w.dur),3.4,"#ffffff",0.9); }
   }
   // gojo: 蒼オーブの周回軌道と玉（解放後のみ）
   if(P.kit==="gojo" && hasUnlock("blue")){
-    ctx.strokeStyle="rgba(90,160,255,.16)"; ctx.lineWidth=1.2; ctx.setLineDash([4,8]);
-    ctx.beginPath(); ctx.arc(px,py,P.orbitR,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixRingDash(px,py,P.orbitR,2.6,"#5aa0ff",0.35,0);
     for(let oi=0;oi<P.blueOrbs;oi++){ const a=P.orbitAng+oi*TAU/P.blueOrbs;
       const ox=px+Math.cos(a)*P.orbitR, oy=py+Math.sin(a)*P.orbitR;
-      const grd=ctx.createRadialGradient(ox,oy,1,ox,oy,17);
-      grd.addColorStop(0,"rgba(210,240,255,.95)"); grd.addColorStop(0.4,"rgba(70,150,255,.7)"); grd.addColorStop(1,"rgba(50,110,255,0)");
-      ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(ox,oy,17,0,TAU); ctx.fill();
-      ctx.strokeStyle="rgba(170,220,255,.85)"; ctx.lineWidth=1.6;
-      ctx.beginPath(); ctx.arc(ox,oy,9,G.time*6+oi,G.time*6+oi+2.2); ctx.stroke();
+      pixDisc(ox,oy,15,"#3270e8",0.4); pixDisc(ox,oy,9,"#6db1ff",0.75); pixDisc(ox,oy,4,"#eaf7ff",0.95); // 蒼オーブもドット円の重ね
+      pixArc(ox,oy,11,G.time*6+oi,G.time*6+oi+2.2,3,"#aedcff",0.9);
     }
   }
   // pickups （指 / 神武解）
@@ -8589,20 +8649,14 @@ function render(){
     ctx.save(); ctx.translate(x,y);
     const pulse=1+Math.sin(G.time*6+i)*0.12; ctx.scale(pulse,pulse);
     if(pk.kind==="finger"){
-      // 光の柱（ビーコン）: 群れの中でも見失わない
+      // 光の柱（ビーコン）: 群れの中でも見失わない ― 段差のある帯で立てる
       const beamA=0.15+0.08*Math.sin(G.time*3.2+i);
-      const bg2=ctx.createLinearGradient(0,0,0,-120);
-      bg2.addColorStop(0,"rgba(255,120,90,"+beamA+")"); bg2.addColorStop(1,"rgba(255,120,90,0)");
-      ctx.fillStyle=bg2; ctx.fillRect(-7,-120,14,120);
-      // 脈打つグローと二重リング
-      const fgrd=ctx.createRadialGradient(0,0,2,0,0,34);
-      fgrd.addColorStop(0,"rgba(255,110,80,.55)"); fgrd.addColorStop(1,"rgba(255,110,80,0)");
-      ctx.fillStyle=fgrd; ctx.beginPath(); ctx.arc(0,0,34,0,TAU); ctx.fill();
-      const ringR=17+Math.sin(G.time*4.4+i)*3.2;
-      ctx.strokeStyle="rgba(255,150,120,.9)"; ctx.lineWidth=2.2;
-      ctx.beginPath(); ctx.arc(0,0,ringR,0,TAU); ctx.stroke();
-      ctx.strokeStyle="rgba(255,90,60,.45)"; ctx.lineWidth=1.4;
-      ctx.beginPath(); ctx.arc(0,0,ringR+7,G.time*1.8,G.time*1.8+3.6); ctx.stroke();
+      for(let bs=0;bs<4;bs++){ ctx.fillStyle="rgba(255,120,90,"+(beamA*(1-bs*0.22))+")"; ctx.fillRect(-7,-30*(bs+1),14,30); }
+      // 脈打つグローと二重リング（ドット円）
+      pixDisc(0,0,32,"#ff6e50",0.4); pixDisc(0,0,18,"#ff8a64",0.4);
+      const ringR=17+Math.round(Math.sin(G.time*4.4+i)*2)*1.6;
+      pixRing(0,0,ringR,3.4,"#ff9678",0.9);
+      pixArc(0,0,ringR+8,G.time*1.8,G.time*1.8+3.6,3,"#ff5a3c",0.6);
       // 指本体: ゆっくり揺れながら大きく描く
       ctx.save(); ctx.rotate(0.6+Math.sin(G.time*1.7+i)*0.22); ctx.scale(1.5,1.5);
       ctx.fillStyle="#8a5540"; ctx.strokeStyle="#3d2318"; ctx.lineWidth=1.4;
@@ -8612,18 +8666,14 @@ function render(){
       ctx.restore();
       ctx.fillStyle="#ffb0a0"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("宿儺の指",0,32);
     } else if(pk.kind==="kamutoke"){
-      const grd=ctx.createRadialGradient(0,0,2,0,0,26);
-      grd.addColorStop(0,"rgba(255,224,102,.5)"); grd.addColorStop(1,"rgba(255,224,102,0)");
-      ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(0,0,26,0,TAU); ctx.fill();
+      pixDisc(0,0,25,"#ffe066",0.4); pixDisc(0,0,13,"#fff0b0",0.4);
       ctx.strokeStyle="#ffd76a"; ctx.lineWidth=3; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(0,-13); ctx.lineTo(0,13); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-8,-9); ctx.quadraticCurveTo(0,-15,8,-9); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-8,9); ctx.quadraticCurveTo(0,15,8,9); ctx.stroke();
       ctx.fillStyle="#fff3c4"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("神武解",0,26);
     } else if(pk.kind==="chest"){
-      const grd=ctx.createRadialGradient(0,0,2,0,0,30);
-      grd.addColorStop(0,"rgba(255,215,106,.45)"); grd.addColorStop(1,"rgba(255,215,106,0)");
-      ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(0,0,30,0,TAU); ctx.fill();
+      pixDisc(0,0,29,"#ffd76a",0.38); pixDisc(0,0,15,"#ffe9a0",0.35);
       ctx.fillStyle="#8a5a20"; ctx.strokeStyle="#ffd76a"; ctx.lineWidth=2;
       ctx.beginPath(); ctx.moveTo(-13,0); ctx.quadraticCurveTo(0,-14,13,0); ctx.lineTo(13,3); ctx.lineTo(-13,3); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillRect(-13,3,26,11); ctx.strokeRect(-13,3,26,11);
@@ -8632,9 +8682,7 @@ function render(){
     } else {
       const PM={heal:["#7dff9a","回復"],gold:["#ffd76a","金"],freeze:["#bfe6ff","時止"],vacuum:["#57ffd9","吸引"],rosary:["#ff9ec4","数珠"],clover:["#a8ffb0","運気"]};
       const pm=PM[pk.kind]||["#ffffff","?"];
-      const grd=ctx.createRadialGradient(0,0,2,0,0,24);
-      grd.addColorStop(0,pm[0]); grd.addColorStop(1,"rgba(0,0,0,0)");
-      ctx.globalAlpha=0.5; ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(0,0,24,0,TAU); ctx.fill(); ctx.globalAlpha=1;
+      pixDisc(0,0,23,pm[0],0.4);
       ctx.fillStyle="#101426"; ctx.strokeStyle=pm[0]; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(0,0,10.5,0,TAU); ctx.fill(); ctx.stroke();
       ctx.fillStyle=pm[0]; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText(pm[1],0,24);
@@ -8643,23 +8691,17 @@ function render(){
   }
   // telegraphed strikes
   for(let i=0;i<G.strikes.length;i++){ const s=G.strikes[i]; const x=s.x-camX, y=s.y-camY;
-    if(s.eruption){ // 噴火予告: 溶岩色に脈打つ円＋地割れ
+    if(s.eruption){ // 噴火予告: 溶岩色に脈打つドット円＋地割れ（ドットの折れ線）
       const pu=0.5+Math.sin(G.time*16)*0.5;
-      ctx.globalAlpha=0.13+pu*0.1; ctx.fillStyle="#ff6a1a";
-      ctx.beginPath(); ctx.arc(x,y,s.r,0,TAU); ctx.fill();
-      ctx.globalAlpha=0.75; ctx.strokeStyle="#3d2413"; ctx.lineWidth=2; ctx.beginPath();
-      for(let ck=0;ck<4;ck++){ const ca=ck*1.7+s.r; ctx.moveTo(x,y); ctx.lineTo(x+Math.cos(ca)*s.r*0.55,y+Math.sin(ca)*s.r*0.55); ctx.lineTo(x+Math.cos(ca+0.35)*s.r*0.9,y+Math.sin(ca+0.35)*s.r*0.9); }
-      ctx.stroke(); ctx.globalAlpha=1;
+      pixDisc(x,y,s.r,"#ff6a1a",0.13+pu*0.1);
+      for(let ck=0;ck<4;ck++){ const ca=ck*1.7+s.r; const mx=x+Math.cos(ca)*s.r*0.55, my=y+Math.sin(ca)*s.r*0.55;
+        pixChain(x,y,mx,my,3.4,"#3d2413",0.8); pixChain(mx,my,x+Math.cos(ca+0.35)*s.r*0.9,y+Math.sin(ca+0.35)*s.r*0.9,3.4,"#3d2413",0.8); }
     }
     if(s.root){ // 花御の根: 円から根の棘がせり上がる予告
-      ctx.globalAlpha=0.8; ctx.strokeStyle="#5a7d3a"; ctx.lineWidth=3; ctx.lineCap="round"; ctx.beginPath();
-      for(let rk=0;rk<5;rk++){ const ra=rk*1.31+0.6; ctx.moveTo(x+Math.cos(ra)*s.r*0.3,y+Math.sin(ra)*s.r*0.3); ctx.lineTo(x+Math.cos(ra)*s.r*0.75,y+Math.sin(ra)*s.r*0.75-6); }
-      ctx.stroke(); ctx.globalAlpha=1;
+      for(let rk=0;rk<5;rk++){ const ra=rk*1.31+0.6; pixChain(x+Math.cos(ra)*s.r*0.3,y+Math.sin(ra)*s.r*0.3,x+Math.cos(ra)*s.r*0.75,y+Math.sin(ra)*s.r*0.75-6,4,"#5a7d3a",0.85); }
     }
-    ctx.strokeStyle=s.color; ctx.globalAlpha=0.85; ctx.lineWidth=2.2;
-    ctx.beginPath(); ctx.arc(x,y,s.r,0,TAU); ctx.stroke();
-    ctx.globalAlpha=0.5; ctx.beginPath(); ctx.arc(x,y,s.r*clamp(s.t/s.dur,0,1),0,TAU); ctx.stroke();
-    ctx.globalAlpha=1;
+    pixRing(x,y,s.r,3.2,s.color,0.85);
+    pixRing(x,y,Math.max(4,s.r*clamp(s.t/s.dur,0,1)),3.2,s.color,0.55);
   }
   // enemy domain （特級の領域）: 円内では無下限が無効
   if(G.enemyDomain){ const dc=G.enemyDomain, x=dc.x-camX, y=dc.y-camY;
@@ -8667,21 +8709,22 @@ function render(){
     const domCol= (dc.kind==="uv"||dc.kind==="clash") ? ["rgba(30,40,120,.34)","rgba(140,190,255,.9)","無量空処"]
       : dc.kind==="judgment" ? ["rgba(40,44,80,.36)","rgba(200,210,255,.9)","誅伏賜死"]
       : dc.kind==="junai" ? ["rgba(70,20,110,.34)","rgba(215,170,255,.9)","真贋相愛"] : null;
-    ctx.fillStyle= isDagonDom?"rgba(14,70,130,.32)":(domCol?domCol[0]:"rgba(96,6,22,.3)"); ctx.beginPath(); ctx.arc(x,y,dc.r,0,TAU); ctx.fill();
-    if(isDagonDom){ ctx.fillStyle="rgba(230,205,150,.14)"; ctx.beginPath(); ctx.ellipse(x,y+dc.r*0.45,dc.r*0.95,dc.r*0.3,0,0,TAU); ctx.fill(); } // 浜辺の砂
+    if(isDagonDom) pixDisc(x,y,dc.r,"#0e4682",0.34);
+    else if(dc.kind==="uv"||dc.kind==="clash") pixDisc(x,y,dc.r,"#1e2878",0.36);
+    else if(dc.kind==="judgment") pixDisc(x,y,dc.r,"#282c50",0.38);
+    else if(dc.kind==="junai") pixDisc(x,y,dc.r,"#46146e",0.36);
+    else pixDisc(x,y,dc.r,"#600616",0.32); // 敵領域の地もドット円で
+    if(isDagonDom){ pixEllipse(x,y+dc.r*0.45,dc.r*0.95,dc.r*0.3,"#e6cd96",0.16); } // 浜辺の砂
     if(dc.kind==="junai"){ // 真贋相愛: 地に突き立つ刀の群れ
-      ctx.strokeStyle="rgba(230,215,255,.85)"; ctx.lineWidth=2; ctx.lineCap="round";
       for(let si=0;si<14;si++){ const ha=((si*2654435761)>>>0)/4294967295, hb=(((si*40503+7)>>>0)%100)/100;
         const sx=x+Math.cos(ha*TAU)*dc.r*0.82, sy=y+Math.sin(ha*TAU)*dc.r*0.74+hb*10;
-        ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+3,sy-15); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(sx-3,sy-6); ctx.lineTo(sx+9,sy-6); ctx.stroke(); }
+        pixChain(sx,sy,sx+3,sy-15,3,"#e6d7ff",0.85);
+        pixChain(sx-3,sy-6,sx+9,sy-6,3,"#e6d7ff",0.85); }
     }
     if(dc.kind==="clash"){ // タイマン: 御厨子の気配が内側から押し返している
-      ctx.strokeStyle="rgba(255,90,60,.55)"; ctx.lineWidth=2; ctx.setLineDash([10,12]); ctx.lineDashOffset=G.time*30;
-      ctx.beginPath(); ctx.arc(x,y,dc.r*0.62+Math.sin(G.time*2.2)*8,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+      pixRingDash(x,y,dc.r*0.62+Math.sin(G.time*2.2)*8,3.4,"#ff5a3c",0.6,G.time*30);
     }
-    ctx.strokeStyle= isDagonDom?"rgba(124,196,255,.9)":(domCol?domCol[1]:"rgba(255,43,74,.85)"); ctx.lineWidth=3; ctx.setLineDash([16,10]); ctx.lineDashOffset=G.time*26;
-    ctx.beginPath(); ctx.arc(x,y,dc.r,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixRingDash(x,y,dc.r,4.6, isDagonDom?"#7cc4ff":(dc.kind==="uv"||dc.kind==="clash"?"#8abfff":dc.kind==="judgment"?"#c8d2ff":dc.kind==="junai"?"#d7aaff":"#ff2b4a"), 0.9, G.time*26);
     ctx.fillStyle= isDagonDom?"rgba(170,220,255,.9)":(domCol?"rgba(230,235,255,.92)":"rgba(255,150,165,.8)"); ctx.font="bold 15px serif"; ctx.textAlign="center";
     ctx.fillText(isDagonDom?"領 域 ― 死魚必中":(domCol?("領 域 ― "+domCol[2]):"領 域"), x, y-dc.r+26);
     if(P.kit==="gojo"&&dist2(P.x,P.y,dc.x,dc.y)<dc.r*dc.r){
@@ -8692,9 +8735,7 @@ function render(){
   // 虎杖の領域（終幕）: 静かな光の円が戦場を包む
   if(G.yujiDomain){ const yd=G.yujiDomain, x=yd.x-camX, y=yd.y-camY;
     const grow=clamp(yd.t/1.4,0,1), rr=yd.r*(0.25+0.75*grow);
-    ctx.fillStyle="rgba(255,230,200,.13)"; ctx.beginPath(); ctx.arc(x,y,rr,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(255,230,200,.8)"; ctx.lineWidth=2.6; ctx.setLineDash([18,12]); ctx.lineDashOffset=-G.time*20;
-    ctx.beginPath(); ctx.arc(x,y,rr,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixDisc(x,y,rr,"#ffe6c8",0.15); pixRingDash(x,y,rr,4,"#ffe6c8",0.85,-G.time*20);
     ctx.fillStyle="rgba(255,240,220,.95)"; ctx.font="bold 15px serif"; ctx.textAlign="center";
     ctx.fillText("領 域", x, y-rr+28);
   }
@@ -8703,21 +8744,18 @@ function render(){
     if(x<-s.r-20||y<-s.r-20||x>VW+s.r+20||y>VH+s.r+20) continue;
     const fade=Math.min(1,(s.dur-s.t)/1.2, s.t/0.3+0.2);
     const col= s.kind==="slug" ? "216,210,110" : s.kind==="spore" ? "130,205,110" : s.kind==="pollen" ? "255,190,215" : "90,205,185";
-    ctx.fillStyle="rgba("+col+","+(0.16*fade)+")";
-    ctx.beginPath(); ctx.ellipse(x,y,s.r,s.r*0.72,0,0,TAU); ctx.fill();
-    ctx.fillStyle="rgba("+col+","+(0.3*fade)+")";
-    ctx.beginPath(); ctx.ellipse(x-s.r*0.3,y+s.r*0.15,s.r*0.4,s.r*0.24,0.4,0,TAU); ctx.ellipse(x+s.r*0.35,y-s.r*0.1,s.r*0.3,s.r*0.18,-0.4,0,TAU); ctx.fill();
+    pixEllipse(x,y,s.r,s.r*0.72,"rgb("+col+")",0.18*fade); // 粘液・胞子の溜まりもドット楕円で
+    pixEllipse(x-s.r*0.3,y+s.r*0.15,s.r*0.4,s.r*0.24,"rgb("+col+")",0.3*fade);
+    pixEllipse(x+s.r*0.35,y-s.r*0.1,s.r*0.3,s.r*0.18,"rgb("+col+")",0.3*fade);
   }
   // 脹相の毒ゾーン（血だまり）: 倒れた呪霊の場所に残る深紅のだまり。残り時間が短いと薄れて脈動が速くなる
   if(G.poisonZones) for(let i=0;i<G.poisonZones.length;i++){ const z=G.poisonZones[i]; const x=z.x-camX, y=z.y-camY;
     if(x<-z.r-20||y<-z.r-20||x>VW+z.r+20||y>VH+z.r+20) continue;
     const fade=Math.min(1,(z.dur-z.t)/1.1, z.t/0.25+0.25), pulse=1+Math.sin(G.time*3.4+i*1.7)*0.05;
-    ctx.fillStyle="rgba(120,8,20,"+(0.34*fade)+")";
-    ctx.beginPath(); ctx.ellipse(x,y,z.r*pulse,z.r*0.66*pulse,0,0,TAU); ctx.fill();
-    ctx.fillStyle="rgba(194,23,37,"+(0.3*fade)+")";
-    ctx.beginPath(); ctx.ellipse(x-z.r*0.24,y+z.r*0.1,z.r*0.44,z.r*0.26,0.4,0,TAU); ctx.ellipse(x+z.r*0.3,y-z.r*0.08,z.r*0.3,z.r*0.18,-0.4,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(255,90,110,"+(0.5*fade)+")"; ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.ellipse(x,y,z.r*pulse,z.r*0.66*pulse,0,0,TAU); ctx.stroke();
+    pixEllipse(x,y,z.r*pulse,z.r*0.66*pulse,"#780814",0.36*fade); // 血だまりもドット楕円＋ドットの縁
+    pixEllipse(x-z.r*0.24,y+z.r*0.1,z.r*0.44,z.r*0.26,"#c21725",0.3*fade);
+    pixEllipse(x+z.r*0.3,y-z.r*0.08,z.r*0.3,z.r*0.18,"#c21725",0.3*fade);
+    pixEllipseRing(x,y,z.r*pulse,z.r*0.66*pulse,2.8,"#ff5a6e",0.5*fade);
     ctx.fillStyle="rgba(255,150,160,"+(0.85*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
     ctx.fillText("毒 ― 呪霊のみ", x, y-z.r*0.66-5);
   }
@@ -8725,13 +8763,10 @@ function render(){
   if(G.bloodOrbs) for(let i=0;i<G.bloodOrbs.length;i++){ const o=G.bloodOrbs[i]; const x=o.x-camX, y=o.y-camY+Math.sin(o.t*2.4)*3.4;
     if(x<-50||y<-50||x>VW+50||y>VH+50) continue;
     const pulse=1+Math.sin(o.t*5)*0.1, R=o.r*pulse;
-    const og4=ctx.createRadialGradient(x,y,0.5,x,y,R*2.6);
-    og4.addColorStop(0,"rgba(255,220,222,.95)"); og4.addColorStop(0.4,"rgba(224,49,63,.75)"); og4.addColorStop(1,"rgba(160,10,25,0)");
-    ctx.fillStyle=og4; ctx.beginPath(); ctx.arc(x,y,R*2.6,0,TAU); ctx.fill();
-    ctx.fillStyle="#c21725"; ctx.beginPath(); ctx.arc(x,y,R,0,TAU); ctx.fill();
-    ctx.fillStyle="rgba(255,225,228,.9)"; ctx.beginPath(); ctx.arc(x-R*0.3,y-R*0.32,R*0.3,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(255,150,160,.75)"; ctx.lineWidth=1.1;
-    ctx.beginPath(); ctx.arc(x,y,R+2.6+Math.sin(o.t*5)*1.1,0,TAU); ctx.stroke();
+    pixDisc(x,y,R*2.2,"#a00a19",0.35); pixDisc(x,y,R*1.4,"#e0313f",0.5); // 百斂の球もドット円の重ね（グラデーションなし）
+    pixDisc(x,y,R,"#c21725",1);
+    ctx.fillStyle="rgba(255,225,228,.9)"; ctx.fillRect(snapFx(x-R*0.3)-2, snapFx(y-R*0.32)-2, 4, 4); // ハイライトはドットの塊
+    pixRing(x,y,R+3+Math.round(Math.sin(o.t*5)),2.8,"#ff96a0",0.8);
     ctx.fillStyle="rgba(255,170,178,.95)"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
     ctx.fillText("百斂（"+CHOSO_TECH.senSize[o.size].label+"）", x, y-R-7);
   }
@@ -8740,13 +8775,9 @@ function render(){
     const x1=L.x1-camX, y1=L.y1-camY, x2=L.x2-camX, y2=L.y2-camY;
     if((x1<-80&&x2<-80)||(y1<-80&&y2<-80)||(x1>VW+80&&x2>VW+80)||(y1>VH+80&&y2>VH+80)) continue;
     const fade=Math.min(1,(L.dur-L.t)/0.9, L.t/0.2+0.3), pulse=1+Math.sin(G.time*7+i*2.1)*0.1;
-    ctx.lineCap="round";
-    ctx.strokeStyle="rgba(140,8,22,"+(0.4*fade)+")"; ctx.lineWidth=L.w*1.5*pulse;
-    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-    ctx.strokeStyle="rgba(224,49,63,"+(0.75*fade)+")"; ctx.lineWidth=L.w*0.62*pulse;
-    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-    ctx.strokeStyle="rgba(255,190,195,"+(0.8*fade)+")"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    pixChain(x1,y1,x2,y2,L.w*1.5*pulse,"#8c0816",0.4*fade); // 穿血の残線はドットの連なりで
+    pixChain(x1,y1,x2,y2,Math.max(3,L.w*0.62*pulse),"#e0313f",0.75*fade);
+    pixChain(x1,y1,x2,y2,2.6,"#ffbec3",0.8*fade);
   }
   // enemies
   for(let i=0;i<G.enemies.length;i++) drawEnemy(G.enemies[i],camX,camY);
@@ -8793,9 +8824,8 @@ function render(){
     const mx2=m.x-camX, my2=m.y-camY;
     if(mx2<-80||my2<-80||mx2>VW+80||my2>VH+80) continue;
     ctx.save();
-    ctx.strokeStyle="rgba(120,70,220,.75)"; ctx.lineWidth=2; ctx.setLineDash([5,6]); ctx.lineDashOffset=-G.time*24;
-    ctx.beginPath(); ctx.arc(mx2,my2,m.r*SPRITE_SCALE+6,0,TAU); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle="rgba(10,6,22,.16)"; ctx.beginPath(); ctx.arc(mx2,my2,m.r*SPRITE_SCALE+1,0,TAU); ctx.fill();
+    pixRingDash(mx2,my2,m.r*SPRITE_SCALE+6,3,"#7846dc",0.8,-G.time*24);
+    pixDisc(mx2,my2,m.r*SPRITE_SCALE+1,"#0a0616",0.18);
     ctx.fillStyle="#0a0616"; ctx.strokeStyle="#c9a0ff"; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.arc(mx2,my2-m.r*SPRITE_SCALE-13,5.2,0,TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle="rgba(220,190,255,.95)"; ctx.beginPath(); ctx.arc(mx2-1.5,my2-m.r*SPRITE_SCALE-14.7,1.3,0,TAU); ctx.fill();
@@ -8964,8 +8994,8 @@ function render(){
   }
   // enemy projectiles
   for(let i=0;i<G.eprojs.length;i++){ const pr=G.eprojs[i]; const x=pr.x-camX,y=pr.y-camY;
-    ctx.fillStyle=pr.color; ctx.beginPath(); ctx.arc(x,y,pr.r,0,TAU); ctx.fill();
-    ctx.fillStyle="rgba(255,255,255,.75)"; ctx.beginPath(); ctx.arc(x,y,pr.r*0.45,0,TAU); ctx.fill();
+    ctx.fillStyle=pr.color; const es=Math.max(4,pr.r*1.7); ctx.fillRect(snapFx(x)-es/2,snapFx(y)-es/2,es,es); // 敵弾もドットの塊
+    ctx.fillStyle="rgba(255,255,255,.8)"; const es2=Math.max(2,es*0.4); ctx.fillRect(snapFx(x)-es2/2,snapFx(y)-es2/2,es2,es2);
   }
   // afterimages
   for(let i=0;i<G.afters.length;i++){ const a=G.afters[i]; drawFigure(a.kit,a.x-camX,a.y-camY,(1-a.t/a.dur)*0.5,true); }
@@ -8974,8 +9004,7 @@ function render(){
     if(x<-60||y<-60||x>VW+60||y>VH+60) continue;
     const frac=clamp(bm.t/Math.max(0.01,bm.dur),0,1), blink=Math.sin(G.time*(frac<0.35?26:10))>0;
     ctx.save(); ctx.translate(x,y);
-    ctx.strokeStyle="rgba(255,150,60,"+(blink?0.95:0.45)+")"; ctx.lineWidth=1.8;
-    ctx.beginPath(); ctx.arc(0,0,7+(1-frac)*5,0,TAU); ctx.stroke();
+    pixRing(0,0,7+(1-frac)*5,2.8,"#ff963c",blink?0.95:0.5);
     ctx.rotate(0.7);
     ctx.strokeStyle="#ffd9a0"; ctx.lineWidth=2.2; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(-5,0); ctx.lineTo(5,0); ctx.stroke();
@@ -8990,13 +9019,10 @@ function render(){
       const da=Math.atan2(pr.vy,pr.vx);
       ctx.save(); ctx.translate(x,y); ctx.rotate(da);
       if(pr.nova) ctx.scale(1.45,1.45); // 超新星の散弾は通常の血弾より一回り大きい
-      const dg=ctx.createRadialGradient(0,0,0.5,0,0,11);
-      dg.addColorStop(0,"rgba(255,120,130,.85)"); dg.addColorStop(0.5,"rgba(200,23,37,.5)"); dg.addColorStop(1,"rgba(160,10,25,0)");
-      ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(0,0,11,0,TAU); ctx.fill();
+      pixDisc(0,0,11,"#c81725",0.45); pixDisc(0,0,7,"#ff7882",0.6); // 血弾のグローもドット円
       ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.ellipse(0,0,6.4,4.4,0,0,TAU); ctx.fill();
-      ctx.fillStyle="#ffb3ba"; ctx.beginPath(); ctx.arc(1.8,-1.2,1.7,0,TAU); ctx.fill();
-      ctx.strokeStyle="rgba(224,49,63,.5)"; ctx.lineWidth=2.4; ctx.lineCap="round";
-      ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(-11,0); ctx.stroke(); // 血の尾
+      ctx.fillStyle="#ffb3ba"; ctx.fillRect(0.4,-2.6,3,3); // ハイライトは塊で
+      pixChain(-6,0,-11,0,3,"#e0313f",0.5); // 血の尾
       ctx.restore();
       continue;
     }
@@ -9004,7 +9030,7 @@ function render(){
       // 苅祓＝回転する血の手裏剣／血の矢＝細い矢／翅王＝追尾する血弾
       const pa2=Math.atan2(pr.vy,pr.vx);
       ctx.save(); ctx.translate(x,y);
-      if(pr.kind==="shuriken"){ ctx.rotate(G.time*22+i);
+      if(pr.kind==="shuriken"){ ctx.rotate(Math.round((G.time*22+i)/(Math.PI/4))*(Math.PI/4)); // 回転も8方向の段差で（ドット絵の回転作法）
         ctx.fillStyle="#c21725";
         for(let bl=0;bl<4;bl++){ ctx.rotate(Math.PI/2); ctx.beginPath(); ctx.moveTo(0,-1.8); ctx.lineTo(8.6,0); ctx.lineTo(0,1.8); ctx.closePath(); ctx.fill(); }
         ctx.fillStyle="#ff8296"; ctx.beginPath(); ctx.arc(0,0,2,0,TAU); ctx.fill();
@@ -9015,9 +9041,7 @@ function render(){
         ctx.strokeStyle="rgba(224,49,63,.6)"; ctx.lineWidth=1.6;
         ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(-11,-3); ctx.moveTo(-8,0); ctx.lineTo(-11,3); ctx.stroke();
       } else { ctx.rotate(pa2);
-        const hg=ctx.createRadialGradient(0,0,0.5,0,0,13);
-        hg.addColorStop(0,"rgba(255,150,160,.9)"); hg.addColorStop(0.5,"rgba(200,23,37,.55)"); hg.addColorStop(1,"rgba(160,10,25,0)");
-        ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(0,0,13,0,TAU); ctx.fill();
+        pixDisc(0,0,13,"#c81725",0.5); pixDisc(0,0,8,"#ff96a0",0.55); // 追尾弾のグローもドット円
         ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.ellipse(0,0,7,4.8,0,0,TAU); ctx.fill();
         ctx.fillStyle="#ffd9dc"; ctx.beginPath(); ctx.arc(2,-1.4,1.8,0,TAU); ctx.fill();
       }
@@ -9028,10 +9052,8 @@ function render(){
       // 釘: 進行方向を向いた細い鉄釘（頭の四角＋光る尾）
       const na=Math.atan2(pr.vy,pr.vx);
       ctx.save(); ctx.translate(x,y); ctx.rotate(na); ctx.lineCap="round";
-      ctx.strokeStyle="rgba(255,200,130,.45)"; ctx.lineWidth=3.4;
-      ctx.beginPath(); ctx.moveTo(-11,0); ctx.lineTo(-3,0); ctx.stroke(); // 残光の尾
-      ctx.strokeStyle="#cfd6e8"; ctx.lineWidth=2.4;
-      ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(6,0); ctx.stroke(); // 軸
+      pixChain(-11,0,-3,0,3.4,"#ffc882",0.5); // 残光の尾
+      pixChain(-6,0,6,0,3,"#cfd6e8",0.95); // 軸
       ctx.fillStyle="#8a94a8"; ctx.fillRect(4.4,-3,3.2,6); // 釘頭
       ctx.fillStyle="#fff2d8"; ctx.beginPath(); ctx.arc(6.5,0,1.3,0,TAU); ctx.fill(); // 先端の光
       ctx.restore();
@@ -9049,66 +9071,83 @@ function render(){
       // 解（kai）は抽選段階を持たない: 線の太さは実際の halfW（指×強化の決定的成長）に比例させる。その他の斬撃は従来の段階表現
       const lwMul= pr.kai? clamp(half/106,0.85,2.1) : (tierR===0?0.6 : tierR===2?1.35 : tierR===3?1.9 : 1);
       if(pr.kai){
-        // 解 ― 見えない斬撃: 両端が尖り中央で折れるブーメラン刃を、空気の歪み程度に幽かに描く。
-        // 実体はほぼ透明で、通り道は斬れた瞬間の閃光（着弾FX）が語る。空間斬撃（進化）はヒビで少しだけ視認できる
+        // 解 ― 見えない斬撃（ドット版）: ブーメランの軌跡に沿って、まばらなドットの粒だけが空気の歪みとして瞬く。
+        // 刃の実体は描かない ― 粒の密度と明滅で「何かが通った」ことだけが読める。着弾の閃光はパーティクル（ドットの塊）が担う。
+        // 空間斬撃（進化）のヒビもドットの階段線で描く
         kaiSeen++;
-        const dens=Math.pow(0.78,Math.max(0,kaiSeen-1)); // 密度圧縮: 同時斬撃が増えるほど後発は薄く・細く（幽かな基準から）
-        const shim=0.85+0.15*Math.sin(G.time*34+pr.x*0.11+pr.y*0.07); // 空気の揺らぎ
-        const al=Math.max(0,fade)*dens*shim;
-        const kinkX=bow*1.15, tipX=-Math.abs(bow)*0.55, th=(pr.evo?8.5:7)*lwMul*Math.min(1,dens+0.25);
-        ctx.save(); ctx.translate(x,y); ctx.rotate(a+sweepRot); ctx.lineCap="round"; ctx.lineJoin="round";
-        ctx.strokeStyle= pr.evo? "rgba(190,160,255,"+(0.13*al)+")" : "rgba(175,195,255,"+(0.11*al)+")"; // 屈折のズレ線
-        ctx.lineWidth=3.2*lwMul;
-        ctx.beginPath(); ctx.moveTo(tipX-3.5,-half*0.98); ctx.lineTo(kinkX-3.5,0); ctx.lineTo(tipX-3.5,half*0.98); ctx.stroke();
-        ctx.fillStyle= pr.evo? "rgba(196,150,255,"+(0.10*al)+")" : "rgba(235,242,255,"+(0.075*al)+")"; // 刃の面（ごく薄く）
-        ctx.beginPath();
-        ctx.moveTo(tipX,-half); ctx.lineTo(kinkX,0); ctx.lineTo(tipX,half); ctx.lineTo(kinkX-th,0); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle= pr.evo? "rgba(232,215,255,"+(0.42*al)+")" : "rgba(255,255,255,"+(0.34*al)+")"; // 刃先の薄い輝き
-        ctx.lineWidth=1.5*lwMul;
-        ctx.beginPath(); ctx.moveTo(tipX,-half); ctx.lineTo(kinkX,0); ctx.lineTo(tipX,half); ctx.stroke();
-        if(pr.evo){ // 空間斬撃: 折れ目から走る空間のヒビ
-          ctx.strokeStyle="rgba(205,160,255,"+(0.30*al)+")"; ctx.lineWidth=1.1;
+        const dens=Math.pow(0.78,Math.max(0,kaiSeen-1)); // 密度圧縮: 同時斬撃が増えるほど後発は薄く（幽かな基準から）
+        const al=Math.max(0,fade)*dens;
+        const kinkX=bow*1.15, tipX=-Math.abs(bow)*0.55;
+        const seedBase=Math.floor(pr.x*0.37+pr.y*0.53);
+        ctx.save(); ctx.translate(x,y); ctx.rotate(a+sweepRot);
+        const grainCol= pr.evo? "216,180,255" : "226,238,255";
+        const NSTPK=Math.max(14,Math.floor(half/3.4));
+        for(let seg=0;seg<2;seg++){
+          const gx0= seg? kinkX:tipX, gy0= seg? 0:-half, gx1= seg? tipX:kinkX, gy1= seg? half:0;
+          for(let si2=0;si2<=NSTPK;si2++){ const t=si2/NSTPK;
+            const hsh=((si2*73+seg*191+seedBase*31+Math.floor(G.time*9)*17)%10+10)%10;
+            if(hsh>5) continue; // ディザ: 約半分の粒だけを出す（まばらな歪み）
+            const gx=gx0+(gx1-gx0)*t, gy=gy0+(gy1-gy0)*t;
+            const jx=((si2*37+seg*11)%5)-2, jy=((si2*53+seg*7)%5)-2;
+            const ga=al*(pr.evo?0.5:0.4)*(0.55+0.45*Math.sin(G.time*30+si2*1.7+seg*2.4));
+            if(ga<=0.02) continue;
+            ctx.fillStyle="rgba("+grainCol+","+ga+")";
+            const gs= pr.evo? 4.6:4;
+            ctx.fillRect(gx+jx-gs/2, gy+jy-gs/2, gs, gs);
+          }
+        }
+        // 刃先のライン上にだけ、少し明るい粒を点々と（輪郭の気配）
+        ctx.fillStyle= pr.evo? "rgba(238,222,255,"+(0.5*al)+")" : "rgba(255,255,255,"+(0.42*al)+")";
+        for(let si2=0;si2<=NSTPK;si2+=3){ const t=si2/NSTPK;
+          const seg= t<0.5?0:1, lt= seg? (t-0.5)*2 : t*2;
+          const gx= seg? kinkX+(tipX-kinkX)*lt : tipX+(kinkX-tipX)*lt;
+          const gy= seg? half*lt : -half+half*lt;
+          ctx.fillRect(gx-1.6,gy-1.6,3.2,3.2);
+        }
+        if(pr.evo){ // 空間斬撃: 折れ目から走るヒビはドットの階段線で
           for(let ci=0;ci<3;ci++){ const ca=-0.7+ci*0.7+Math.sin(pr.x*0.05+ci)*0.15, cl2=half*(0.3+0.1*ci);
-            ctx.beginPath(); ctx.moveTo(kinkX,0);
-            ctx.lineTo(kinkX+Math.cos(ca)*cl2*0.55, Math.sin(ca)*cl2*0.55);
-            ctx.lineTo(kinkX+Math.cos(ca+0.3)*cl2, Math.sin(ca+0.3)*cl2); ctx.stroke(); }
+            const ex1=kinkX+Math.cos(ca)*cl2, ey1=Math.sin(ca)*cl2;
+            const steps=Math.max(4,Math.floor(cl2/5));
+            ctx.fillStyle="rgba(205,160,255,"+(0.4*al)+")";
+            for(let stp=0;stp<=steps;stp++){ const t=stp/steps;
+              const bend=(stp%2? 2.4:-1.2)*Math.sin(t*Math.PI); // 階段状の折れ
+              ctx.fillRect(kinkX+(ex1-kinkX)*t + bend*0.4 -1.8, ey1*t + bend -1.8, 3.6, 3.6);
+            }
+          }
         }
         ctx.restore(); ctx.globalAlpha=1;
         continue;
       }
       const bigGlow= tierR===3;
-      ctx.save(); ctx.translate(x,y); ctx.rotate(a+sweepRot); ctx.globalAlpha=Math.max(0,fade)*(tierR===0?0.8:1); ctx.lineCap="round";
-      // ローカル座標: X=進行方向 / Y=直交方向（前線の長軸）
-      if(bigGlow){ ctx.strokeStyle= pr.evo?"rgba(200,140,255,.5)":"rgba(255,240,200,.5)"; ctx.lineWidth=30*lwMul*0.6;
-        ctx.beginPath(); ctx.moveTo(0,-half*1.04); ctx.quadraticCurveTo(bow*1.2,0,0,half*1.04); ctx.stroke(); }
-      ctx.strokeStyle= pr.evo?"rgba(176,107,255,.30)":"rgba(255,255,255,.20)"; ctx.lineWidth=17*lwMul;
-      ctx.beginPath(); ctx.moveTo(0,-half); ctx.quadraticCurveTo(bow,0,0,half); ctx.stroke();
-      ctx.strokeStyle= bigGlow?"rgba(255,250,225,.98)":(pr.evo?"rgba(230,215,255,.92)":"rgba(255,255,255,.88)"); ctx.lineWidth=6.5*lwMul;
-      ctx.beginPath(); ctx.moveTo(0,-half); ctx.quadraticCurveTo(bow,0,0,half); ctx.stroke();
-      ctx.strokeStyle="rgba(255,255,255,.98)"; ctx.lineWidth=2.4*lwMul;
-      ctx.beginPath(); ctx.moveTo(bow*0.35,-half*0.92); ctx.quadraticCurveTo(bow*1.15,0,bow*0.35,half*0.92); ctx.stroke();
-      if(bigGlow){ ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineWidth=3;
-        ctx.beginPath(); ctx.moveTo(-bow*0.4,-half*0.7); ctx.quadraticCurveTo(bow*0.6,0,-bow*0.4,half*0.7); ctx.stroke(); }
+      ctx.save(); ctx.translate(x,y); ctx.rotate(a+sweepRot);
+      // ドット斬撃: 三日月の軌跡に沿って塊を並べる（太いグロー→芯の順に重ねる）。ローカル座標: X=進行方向 / Y=直交方向（前線の長軸）
+      const fadeA=Math.max(0,fade)*(tierR===0?0.8:1);
+      function slashPt(t,bw){ return [2*t*(1-t)*bw, (1-t)*(1-t)*(-half)+t*t*half]; }
+      const NSTP=Math.max(10,Math.floor(half/4));
+      if(bigGlow){ ctx.fillStyle= pr.evo?"#c88cff":"#fff0c8"; ctx.globalAlpha=fadeA*0.5;
+        for(let si2=0;si2<=NSTP;si2++){ const pp2=slashPt(si2/NSTP,bow*1.2); ctx.fillRect(pp2[0]-8,pp2[1]-8,16,16); } }
+      ctx.fillStyle= pr.evo?"#b06bff":"#ffffff"; ctx.globalAlpha=fadeA*0.35;
+      for(let si2=0;si2<=NSTP;si2++){ const pp2=slashPt(si2/NSTP,bow); ctx.fillRect(pp2[0]-6,pp2[1]-6,12,12); }
+      ctx.fillStyle= bigGlow?"#fffce1":(pr.evo?"#e6d7ff":"#ffffff"); ctx.globalAlpha=fadeA*0.95;
+      for(let si2=0;si2<=NSTP;si2++){ const pp2=slashPt(si2/NSTP,bow); ctx.fillRect(pp2[0]-3,pp2[1]-3,6,6); }
+      ctx.fillStyle="#ffffff"; ctx.globalAlpha=fadeA;
+      for(let si2=0;si2<=NSTP;si2++){ const pp2=slashPt(si2/NSTP,bow*1.15); ctx.fillRect(pp2[0]-1.6,pp2[1]-1.6,3.2,3.2); }
       // 前線の両端の残光
-      ctx.fillStyle= pr.evo?"rgba(200,150,255,.8)":"rgba(255,255,255,.65)";
-      ctx.beginPath(); ctx.arc(0,-half,3.2,0,TAU); ctx.arc(0,half,3.2,0,TAU); ctx.fill();
+      ctx.fillStyle= pr.evo?"#c896ff":"#ffffff"; ctx.globalAlpha=fadeA*0.8;
+      ctx.fillRect(-3,-half-3,6,6); ctx.fillRect(-3,half-3,6,6);
       ctx.restore(); ctx.globalAlpha=1;
       continue;
     }
-    const grd=ctx.createRadialGradient(x,y,1,x,y,pr.r*2.3);
-    grd.addColorStop(0,"rgba(255,220,225,.95)"); grd.addColorStop(0.4,"rgba(255,60,80,.75)"); grd.addColorStop(1,"rgba(255,40,60,0)");
-    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,pr.r*2.3,0,TAU); ctx.fill();
+    pixDisc(x,y,pr.r*2.2,"#ff283c",0.4); pixDisc(x,y,pr.r*1.2,"#ff3c50",0.7); pixDisc(x,y,pr.r*0.55,"#ffdcdf",0.95); // 赫オーブもドット円の重ね
   }
   // 術師ステーション（模倣）: 固定位置の味方。光の柱と名前で見つけられる
   for(let i=0;i<G.stations.length;i++){ const st=G.stations[i]; const x=st.x-camX, y=st.y-camY;
     if(x<-90||y<-120||x>VW+90||y>VH+90) continue;
     const ready=st.cdT<=0, pulse=0.6+Math.sin(G.time*3+i)*0.25;
-    if(ready){ const grd=ctx.createRadialGradient(x,y-30,2,x,y-30,90);
-      grd.addColorStop(0,"rgba(200,170,255,"+(0.22*pulse+0.12)+")"); grd.addColorStop(1,"rgba(200,170,255,0)");
-      ctx.fillStyle=grd; ctx.fillRect(x-90,y-130,180,190);
-      ctx.fillStyle="rgba(220,200,255,"+(0.14*pulse+0.06)+")"; ctx.fillRect(x-3,y-118,6,118); }
-    ctx.strokeStyle= ready? "rgba(220,200,255,.85)":"rgba(140,140,170,.4)"; ctx.lineWidth=2; ctx.setLineDash([6,7]); ctx.lineDashOffset=-G.time*18;
-    ctx.beginPath(); ctx.arc(x,y,40,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    if(ready){ pixDisc(x,y-30,86,"#c8aaff",0.20*pulse+0.08);
+      for(let bs=0;bs<4;bs++){ ctx.fillStyle="rgba(220,200,255,"+((0.16*pulse+0.05)*(1-bs*0.2))+")"; ctx.fillRect(x-3,y-118+bs*30,6,30); } }
+    pixRingDash(x,y,40,3.2, ready?"#dcc8ff":"#8c8caa", ready?0.9:0.45, -G.time*18);
+    const _stp=pixBegin(x,y,64); // ステーションの術師もドット絵で描く
     ctx.globalAlpha= ready?1:0.45;
     // 狗巻棘: 白髪・口元まで覆う高襟の制服
     ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+16,12,4.2,0,0,TAU); ctx.fill();
@@ -9120,6 +9159,7 @@ function render(){
     for(let s=-2;s<=2;s++){ const hx=x+s*3.6; ctx.beginPath(); ctx.moveTo(hx-2.6,y-17); ctx.lineTo(hx,y-24-Math.abs(s)*-1); ctx.lineTo(hx+2.6,y-17); ctx.closePath(); ctx.fill(); }
     ctx.fillStyle="#23263a"; ctx.fillRect(x-8.4,y-12.6,16.8,5.6); // 口元を覆う襟（呪言の印を隠す）
     ctx.globalAlpha=1;
+    pixEnd(_stp);
     ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px sans-serif";
     ctx.fillStyle=st.def.color; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText(st.def.name+" ― "+st.def.tech, x, y-34);
@@ -9140,11 +9180,8 @@ function render(){
     } else {
       ctx.save(); ctx.translate(x,y);
       const pulse=0.7+Math.sin(G.time*4)*0.2;
-      const grd=ctx.createRadialGradient(0,-38,2,0,-38,74);
-      grd.addColorStop(0,"rgba(255,190,80,"+(0.30*pulse+0.14)+")"); grd.addColorStop(1,"rgba(255,190,80,0)");
-      ctx.fillStyle=grd; ctx.fillRect(-74,-112,148,140);
-      ctx.strokeStyle="rgba(255,215,106,.8)"; ctx.lineWidth=2; ctx.setLineDash([6,7]); ctx.lineDashOffset=-G.time*18;
-      ctx.beginPath(); ctx.arc(0,0,46,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+      pixDisc(0,-38,72,"#ffbe50",0.30*pulse+0.12);
+      pixRingDash(0,0,46,3.4,"#ffd76a",0.85,-G.time*18);
       ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(0,16,34,7,0,0,TAU); ctx.fill();
       ctx.fillStyle="#2a1608"; ctx.strokeStyle="#8a5a20"; ctx.lineWidth=1.6;
       ctx.fillRect(-32,0,64,17); ctx.strokeRect(-32,0,64,17); // 屋台のカウンター
@@ -9185,29 +9222,24 @@ function render(){
   // 嵌合暗翳庭: 展開した場所の地面が液体の影になる（波紋と影の棘）― 固定円で描く
   if(P.kit==="megumi"&&P.domainT>0){
     const dR=P.domainRActive||P.domainR, dx=P.domainX-camX, dy=P.domainY-camY;
-    ctx.fillStyle="rgba(4,6,18,.5)"; ctx.beginPath(); ctx.arc(dx,dy,dR,0,TAU); ctx.fill();
-    ctx.fillStyle="rgba(10,16,40,.45)"; ctx.beginPath(); ctx.arc(dx,dy,dR*0.72,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(90,120,255,.85)"; ctx.lineWidth=2.6; ctx.setLineDash([14,9]); ctx.lineDashOffset=-G.time*30;
-    ctx.beginPath(); ctx.arc(dx,dy,dR,0,TAU); ctx.stroke(); ctx.setLineDash([]);
-    ctx.strokeStyle="rgba(120,150,255,.35)"; ctx.lineWidth=1.8;
+    pixDisc(dx,dy,dR,"#040612",0.55); pixDisc(dx,dy,dR*0.72,"#0a1028",0.5); // 影の地もドット円で
+    pixRingDash(dx,dy,dR,4.6,"#5a78ff",0.9,-G.time*30);
     for(let rp=0;rp<3;rp++){ const rr2=((G.time*46+rp*90)%(dR*0.8))+14;
-      ctx.beginPath(); ctx.arc(dx,dy,rr2,0,TAU); ctx.stroke(); }
+      pixRing(dx,dy,rr2,3,"#7896ff",0.4); }
     ctx.font="bold 21px serif"; ctx.fillStyle="rgba(190,210,255,.92)"; ctx.textAlign="center";
     ctx.fillText("嵌合暗翳庭",VW/2,54);
   }
   // 真贋相愛: 固定円＋地面に刺さる刀
   if(P.kit==="yuta"&&P.domainT>0){
     const dR=P.domainRActive||P.domainR, dx=P.domainX-camX, dy=P.domainY-camY;
-    ctx.fillStyle="rgba(52,16,90,.24)"; ctx.beginPath(); ctx.arc(dx,dy,dR,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(200,150,255,.85)"; ctx.lineWidth=2.6; ctx.setLineDash([14,9]); ctx.lineDashOffset=-G.time*34;
-    ctx.beginPath(); ctx.arc(dx,dy,dR,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixDisc(dx,dy,dR,"#34105a",0.3); pixRingDash(dx,dy,dR,4.6,"#c896ff",0.9,-G.time*34);
     ctx.font="bold 21px serif"; ctx.fillStyle="rgba(230,205,255,.92)"; ctx.textAlign="center";
     ctx.fillText("真贋相愛",VW/2,54);
   }
   for(let i=0;i<G.domainSwords.length;i++){ const sw=G.domainSwords[i]; const x=sw.x-camX, y=sw.y-camY;
     if(x<-30||y<-40||x>VW+30||y>VH+30) continue;
     const bobS=Math.sin(G.time*4+i*1.7)*1.6, appear=Math.min(1,sw.t/0.3);
-    ctx.fillStyle="rgba(200,150,255,"+(0.3*appear)+")"; ctx.beginPath(); ctx.arc(x,y,16+Math.sin(G.time*5+i)*2,0,TAU); ctx.fill();
+    pixDisc(x,y,16+Math.round(Math.sin(G.time*5+i))*2,"#c896ff",0.32*appear);
     ctx.save(); ctx.translate(x,y+bobS); ctx.rotate(0.5); ctx.globalAlpha=appear;
     ctx.strokeStyle="#dfe6f2"; ctx.lineWidth=3.2; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(0,8); ctx.lineTo(0,-20); ctx.stroke(); // 地面に刺さる刃
@@ -9223,6 +9255,7 @@ function render(){
     const rx=P.rikaX-camX, ry=P.rikaY-camY;
     const rise= P.rikaRiseT>0? clamp(1-P.rikaRiseT/0.85,0,1):1;
     const rr=46*(0.4+0.6*rise), bobR=Math.sin(G.time*3.4)*2.4;
+    const _rkp=pixBegin(rx,ry+bobR,124); // リカもドット絵パスで描く（オーラのグラデーションごとドット化される）
     ctx.save(); ctx.translate(rx,ry+bobR); ctx.globalAlpha=0.35+0.65*rise;
     const rgrd=ctx.createRadialGradient(0,0,6,0,0,rr*1.9);
     rgrd.addColorStop(0,"rgba(160,110,255,.4)"); rgrd.addColorStop(1,"rgba(160,110,255,0)");
@@ -9250,6 +9283,7 @@ function render(){
     for(let f=0;f<5;f++){ const fx=-rr*0.44+f*rr*0.22; ctx.beginPath(); ctx.moveTo(fx,-rr*0.16); ctx.lineTo(fx+rr*0.09,rr*0.08); ctx.lineTo(fx+rr*0.18,-rr*0.16); ctx.closePath(); ctx.fill(); }
     for(let f=0;f<4;f++){ const fx=-rr*0.34+f*rr*0.22; ctx.beginPath(); ctx.moveTo(fx,rr*0.5*mo); ctx.lineTo(fx+rr*0.09,rr*0.28*mo); ctx.lineTo(fx+rr*0.18,rr*0.5*mo); ctx.closePath(); ctx.fill(); }
     ctx.restore();
+    pixEnd(_rkp);
     ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px sans-serif";
     ctx.fillStyle="#e6ccff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText("リカ ― 残り "+Math.ceil(P.rikaT)+"秒", rx, ry-rr-16); ctx.shadowBlur=0; ctx.restore();
@@ -9304,42 +9338,46 @@ function render(){
   if(P.hurtFlash>0){ ctx.fillStyle="rgba(255,30,50,"+(P.hurtFlash*1.4)+")"; ctx.fillRect(0,0,VW,VH); }
   // purple telegraph
   if(G.pendingPurple){ const pp=G.pendingPurple;
-    ctx.strokeStyle="rgba(176,107,255,"+(0.3+Math.sin(G.time*30)*0.18)+")"; ctx.lineWidth=3; ctx.setLineDash([10,8]);
-    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+Math.cos(pp.ang)*1180, py+Math.sin(pp.ang)*1180); ctx.stroke(); ctx.setLineDash([]);
+    const ta=0.3+Math.sin(G.time*30)*0.18, ex=px+Math.cos(pp.ang)*1180, ey=py+Math.sin(pp.ang)*1180;
+    ctx.fillStyle="#b06bff"; ctx.globalAlpha=ta; // 予告線はドットの破線で
+    const nst=Math.floor(Math.hypot(ex-px,ey-py)/16);
+    for(let s2=0;s2<nst;s2++){ if(s2%2) continue; const t=s2/nst; ctx.fillRect(snapFx(px+(ex-px)*t)-2.4, snapFx(py+(ey-py)*t)-2.4, 4.8, 4.8); }
+    ctx.globalAlpha=1;
   }
   // junai telegraph （純愛砲）
   if(G.pendingJunai){ const pj=G.pendingJunai;
-    ctx.strokeStyle="rgba(220,180,255,"+(0.35+Math.sin(G.time*30)*0.2)+")"; ctx.lineWidth=5; ctx.setLineDash([12,8]);
-    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px+Math.cos(pj.ang)*1240, py+Math.sin(pj.ang)*1240); ctx.stroke(); ctx.setLineDash([]);
+    const ta2=0.35+Math.sin(G.time*30)*0.2, ex2=px+Math.cos(pj.ang)*1240, ey2=py+Math.sin(pj.ang)*1240;
+    ctx.fillStyle="#dcb4ff"; ctx.globalAlpha=ta2;
+    const nst2=Math.floor(Math.hypot(ex2-px,ey2-py)/18);
+    for(let s2=0;s2<nst2;s2++){ if(s2%2) continue; const t=s2/nst2; ctx.fillRect(snapFx(px+(ex2-px)*t)-3.2, snapFx(py+(ey2-py)*t)-3.2, 6.4, 6.4); }
+    ctx.globalAlpha=1;
   }
   // beams （茈 / 開）
   for(let i=0;i<G.beams.length;i++){ const b=G.beams[i]; const x=b.x-camX,y=b.y-camY;
     const fade=1-b.t/b.dur, x2=x+Math.cos(b.ang)*b.len, y2=y+Math.sin(b.ang)*b.len;
     const cols= b.kind==="fire" ? ["rgba(255,90,20,","rgba(255,122,42,","rgba(255,233,176,"] : b.kind==="blood" ? ["rgba(150,8,22,","rgba(224,49,63,","rgba(255,205,208,"] : b.kind==="red" ? ["rgba(255,60,70,","rgba(255,77,94,","rgba(255,235,238,"] : b.kind==="uzumaki" ? ["rgba(26,6,54,","rgba(96,44,168,","rgba(238,220,255,"] : ["rgba(140,60,255,","rgba(176,107,255,","rgba(255,255,255,"];
-    ctx.lineCap="round";
-    ctx.strokeStyle=cols[0]+(0.32*fade)+")"; ctx.lineWidth=b.w; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2); ctx.stroke();
-    ctx.strokeStyle=cols[1]+(0.85*fade)+")"; ctx.lineWidth=b.w*0.55; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2); ctx.stroke();
-    ctx.strokeStyle=cols[2]+(0.95*fade)+")"; ctx.lineWidth=b.w*0.22; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x2,y2); ctx.stroke();
+    const beamCols= b.kind==="fire" ? ["#ff5a14","#ff7a2a","#ffe9b0"] : b.kind==="blood" ? ["#960816","#e0313f","#ffccd0"] : b.kind==="red" ? ["#ff3c46","#ff4d5e","#ffebee"] : b.kind==="uzumaki" ? ["#3c1470","#602ca8","#eedcff"] : ["#8c3cff","#b06bff","#ffffff"];
+    pixChain(x,y,x2,y2,Math.max(4,b.w),beamCols[0],0.4*fade); // ビーム本体はドットの連なり（外殻→中→芯）
+    pixChain(x,y,x2,y2,Math.max(3,b.w*0.55),beamCols[1],0.9*fade);
+    pixChain(x,y,x2,y2,Math.max(2,b.w*0.22),beamCols[2],0.95*fade);
     if(b.kind==="red"||b.kind==="purple"||b.kind==="uzumaki"||b.kind==="blood"){
       // swirling energy RIBBONS around the beam (reference Red art: long red ribbons spiralling out)
       const dxu=Math.cos(b.ang), dyu=Math.sin(b.ang), pxu=-dyu, pyu=dxu;
       const ribCol= b.kind==="red" ? "255,77,94" : (b.kind==="blood" ? "224,49,63" : (b.kind==="uzumaki" ? "110,55,205" : "200,110,255"));
       for(let rb=0;rb<2;rb++){
-        ctx.strokeStyle="rgba("+ribCol+","+(0.5*fade)+")"; ctx.lineWidth=rb?2:3.2; ctx.beginPath();
         const ph=rb*Math.PI + b.t*22, amp=(b.w*0.62+7)*(rb?1.25:1), wav=b.len/3.1;
-        for(let s=0;s<=22;s++){ const tt=s/22, lx=x+dxu*b.len*tt, ly=y+dyu*b.len*tt;
+        ctx.fillStyle="rgba("+ribCol+","+(0.55*fade)+")";
+        for(let s=0;s<=22;s+=2){ const tt=s/22, lx=x+dxu*b.len*tt, ly=y+dyu*b.len*tt;
           const off=Math.sin(tt*wav*0.06+ph)*amp*(0.25+tt*0.75);
-          const X=lx+pxu*off, Y=ly+pyu*off; if(s===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }
-        ctx.stroke();
+          const X=lx+pxu*off, Y=ly+pyu*off, rs=rb?3.4:5;
+          ctx.fillRect(snapFx(X)-rs/2, snapFx(Y)-rs/2, rs, rs); } // リボンもドットの連なりで
       }
     }
     if(b.kind==="fire"){
       // 開: arrowhead spearhead of flame at the beam's leading tip
       const tx2=x+Math.cos(b.ang)*b.len*0.97, ty2=y+Math.sin(b.ang)*b.len*0.97;
       ctx.save(); ctx.translate(tx2,ty2); ctx.rotate(b.ang); ctx.globalAlpha=fade;
-      const fg2=ctx.createLinearGradient(-8,0,26,0);
-      fg2.addColorStop(0,"rgba(255,110,20,.85)"); fg2.addColorStop(0.6,"rgba(255,175,45,.95)"); fg2.addColorStop(1,"rgba(255,240,175,.98)");
-      ctx.fillStyle=fg2; ctx.beginPath();
+      ctx.fillStyle="#ff9e28"; ctx.beginPath(); // 開の矢じりは単色のシルエットで（グラデーションなし）
       ctx.moveTo(-8,-b.w*0.3); ctx.quadraticCurveTo(10,-b.w*0.52,26,0); ctx.quadraticCurveTo(10,b.w*0.52,-8,b.w*0.3);
       ctx.quadraticCurveTo(4,0,-8,-b.w*0.3); ctx.closePath(); ctx.fill();
       ctx.restore(); ctx.globalAlpha=1;
@@ -9351,44 +9389,38 @@ function render(){
     const curA=sw.ang0 + TAU*prog, fade=1-prog*0.3;
     const sx=P.x-camX, sy=P.y-camY, ex=sx+Math.cos(curA)*sw.len, ey=sy+Math.sin(curA)*sw.len;
     ctx.save(); ctx.lineCap="round"; ctx.globalAlpha=fade;
-    if(prog>0){ // 通過した扇の残光（薄い血の膜）と、円周の軌跡（先端が描いた円）
+    if(prog>0){ // 通過した扇の残光（薄い血の膜）と、円周の軌跡（先端が描いた円 ― ドットの弧で）
       ctx.fillStyle="rgba(224,49,63,.07)";
       ctx.beginPath(); ctx.moveTo(sx,sy); ctx.arc(sx,sy,sw.len,sw.ang0,curA); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle="rgba(255,130,150,.55)"; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.arc(sx,sy,sw.len,sw.ang0,curA); ctx.stroke();
-      ctx.strokeStyle="rgba(224,49,63,.3)"; ctx.lineWidth=1.4;
-      ctx.beginPath(); ctx.arc(sx,sy,sw.len*0.55,sw.ang0,curA); ctx.stroke();
+      pixArc(sx,sy,sw.len,sw.ang0,curA,4,"#ff8296",0.6);
+      pixArc(sx,sy,sw.len*0.55,sw.ang0,curA,3,"#e0313f",0.35);
     }
-    // ビーム本体: 脹相（軸）から真っ直ぐ伸びる一本の線
-    ctx.strokeStyle="rgba(150,8,22,.4)"; ctx.lineWidth=sw.w; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
-    ctx.strokeStyle="rgba(224,49,63,.9)"; ctx.lineWidth=sw.w*0.55; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
-    ctx.strokeStyle="rgba(255,205,208,.95)"; ctx.lineWidth=sw.w*0.22; ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
+    // ビーム本体: 脹相（軸）から真っ直ぐ伸びるドットの連なり
+    pixChain(sx,sy,ex,ey,sw.w,"#960816",0.45);
+    pixChain(sx,sy,ex,ey,Math.max(3,sw.w*0.55),"#e0313f",0.9);
+    pixChain(sx,sy,ex,ey,Math.max(2,sw.w*0.22),"#ffccd0",0.95);
     // 軸（脹相の足元）と先端の小さな輝点 ― 球ではなく、線の端であることが分かる大きさに留める
-    ctx.strokeStyle="rgba(255,170,178,.8)"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(sx,sy,15,0,TAU); ctx.stroke();
-    ctx.fillStyle="rgba(255,220,222,.95)"; ctx.beginPath(); ctx.arc(ex,ey,3.4,0,TAU); ctx.fill();
+    pixRing(sx,sy,15,3,"#ffaab2",0.85);
+    ctx.fillStyle="rgba(255,220,222,.95)"; ctx.fillRect(snapFx(ex)-3, snapFx(ey)-3, 6, 6);
     ctx.restore(); ctx.globalAlpha=1;
   }
   // slashes
   for(let i=0;i<G.slashes.length;i++){ const s=G.slashes[i]; const x=s.x-camX,y=s.y-camY;
     const fade=1-s.t/s.dur, len=s.big?52:34;
-    ctx.save(); ctx.translate(x,y); ctx.rotate(s.ang); ctx.lineCap="round";
-    ctx.strokeStyle=s.color; ctx.globalAlpha=fade; ctx.lineWidth=s.big?4.4:2.6;
-    ctx.beginPath(); ctx.moveTo(-len/2,0); ctx.quadraticCurveTo(0,-len*0.16,len/2,0); ctx.stroke();
+    ctx.save(); ctx.translate(x,y); ctx.rotate(s.ang); ctx.globalAlpha=fade;
+    ctx.fillStyle=s.color; // 斬撃の残光もドットの連なりで
+    const nst=Math.max(6,Math.floor(len/4));
+    for(let q=0;q<=nst;q++){ const t=q/nst, qx=(1-t)*(1-t)*(-len/2)+t*t*(len/2), qy=2*t*(1-t)*(-len*0.16);
+      const qs=s.big?6.4:4.4; ctx.fillRect(qx-qs/2,qy-qs/2,qs,qs); }
     ctx.restore(); ctx.globalAlpha=1;
   }
   // punch / blade arcs （虎杖の薙ぎ払い・旋回薙ぎ、伏黒の刃物）: 扇の輪郭で範囲を見せる
   if(G.arcs) for(let i=0;i<G.arcs.length;i++){ const a=G.arcs[i]; const x=a.x-camX, y=a.y-camY;
     const pr=a.t/a.dur, fade=1-pr;
     const sweepA= a.spin? (a.ang + pr*TAU) : a.ang;
-    ctx.save(); ctx.globalAlpha=fade*0.85; ctx.lineCap="round";
-    ctx.strokeStyle="rgba("+a.color+",.28)"; ctx.lineWidth=a.spin?15:11;
-    ctx.beginPath(); ctx.arc(x,y,a.r*0.82, sweepA-a.half, sweepA+a.half); ctx.stroke();
-    ctx.strokeStyle="rgba("+a.color+",.95)"; ctx.lineWidth=a.spin?4.4:3.2;
-    ctx.beginPath(); ctx.arc(x,y,a.r*0.97, sweepA-a.half, sweepA+a.half); ctx.stroke();
-    ctx.strokeStyle="rgba(255,255,255,.8)"; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.arc(x,y,a.r*1.03, sweepA-a.half*0.92, sweepA+a.half*0.92); ctx.stroke();
-    ctx.restore(); ctx.globalAlpha=1;
+    pixArc(x,y,a.r*0.82, sweepA-a.half, sweepA+a.half, a.spin?13:10, "rgb("+a.color+")", fade*0.3); // 拳・刃の弧もドットの連なりで範囲を見せる
+    pixArc(x,y,a.r*0.97, sweepA-a.half, sweepA+a.half, a.spin?6:5, "rgb("+a.color+")", fade*0.95);
+    pixArc(x,y,a.r*1.03, sweepA-a.half*0.92, sweepA+a.half*0.92, 3, "#ffffff", fade*0.8);
   }
   // black flash bolts / lightning
   for(let i=0;i<G.bolts.length;i++){ const b=G.bolts[i]; const fade=1-b.t/b.dur;
@@ -9396,37 +9428,30 @@ function render(){
     if(b.kind==="bf"){
       // 黒閃: radiating jagged branches — thick black core edged in red, with a hot centre star
       const bx=b.x-camX, byy=b.y-camY;
-      ctx.globalAlpha=fade*0.55; ctx.fillStyle="#ff2b2b";
-      ctx.beginPath(); ctx.arc(bx,byy,13*(1-b.t/b.dur)+4,0,TAU); ctx.fill();
-      b.branches.forEach(function(pts){
-        ctx.globalAlpha=fade; ctx.strokeStyle="#0a0a0f"; ctx.lineWidth=5;
-        ctx.beginPath(); pts.forEach(function(pt,j){ const X=pt[0]-camX,Y=pt[1]-camY; if(j===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }); ctx.stroke();
-        ctx.strokeStyle="#ff2b2b"; ctx.lineWidth=2; ctx.stroke();
-        ctx.strokeStyle="rgba(255,120,110,.85)"; ctx.lineWidth=0.8; ctx.stroke();
+      pixDisc(bx,byy,13*(1-b.t/b.dur)+4,"#ff2b2b",fade*0.55); // 黒閃の核もドット円
+      b.branches.forEach(function(pts){ // 稲妻の枝はドットの連なりで（黒芯→赤）
+        for(let j=0;j<pts.length-1;j++) pixChain(pts[j][0]-camX,pts[j][1]-camY,pts[j+1][0]-camX,pts[j+1][1]-camY,6.4,"#0a0a0f",fade);
+        for(let j=0;j<pts.length-1;j++) pixChain(pts[j][0]-camX,pts[j][1]-camY,pts[j+1][0]-camX,pts[j+1][1]-camY,2.8,"#ff2b2b",fade);
       });
       ctx.globalAlpha=fade; ctx.fillStyle="#fff1e6";
-      ctx.beginPath(); ctx.arc(bx,byy,3.2,0,TAU); ctx.fill();
+      ctx.fillRect(snapFx(bx)-3,snapFx(byy)-3,6,6);
       ctx.globalAlpha=1; continue;
     }
-    ctx.globalAlpha=fade;
-    ctx.strokeStyle="#0a0a0f"; ctx.lineWidth=4.4; ctx.beginPath();
-    b.pts.forEach(function(pt,j){ const X=pt[0]-camX,Y=pt[1]-camY; if(j===0) ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }); ctx.stroke();
-    ctx.strokeStyle="#ff2b2b"; ctx.lineWidth=1.8; ctx.stroke();
-    ctx.globalAlpha=1;
+    for(let j=0;j<b.pts.length-1;j++) pixChain(b.pts[j][0]-camX,b.pts[j][1]-camY,b.pts[j+1][0]-camX,b.pts[j+1][1]-camY,5.6,"#0a0a0f",fade);
+    for(let j=0;j<b.pts.length-1;j++) pixChain(b.pts[j][0]-camX,b.pts[j][1]-camY,b.pts[j+1][0]-camX,b.pts[j+1][1]-camY,2.6,"#ff2b2b",fade);
   }
-  // particles
+  // particles ― 全てドットの塊（四角）で描く: 座標はエフェクト格子に吸着。解の着弾閃光・爆発・ヒットスパークは全部ここを通る
   for(let i=0;i<G.parts.length;i++){ const pt=G.parts[i]; const x=pt.x-camX,y=pt.y-camY;
     ctx.globalAlpha=1-pt.t/pt.dur; ctx.fillStyle=pt.color;
-    ctx.beginPath(); ctx.arc(x,y,pt.size,0,TAU); ctx.fill();
+    const ss=Math.max(2,Math.round(pt.size*1.7));
+    ctx.fillRect(snapFx(x)-ss/2, snapFx(y)-ss/2, ss, ss);
   }
   ctx.globalAlpha=1;
   // gojo domain: 無量空処 ― 固定円内は情報の奔流で完全停止（宿儺の領域＝ダメージ と対の円）
   if(P.kit==="gojo"&&P.domainT>0){
     const dR=P.domainRActive||P.domainR, dx=P.domainX-camX, dy=P.domainY-camY;
     ctx.fillStyle="rgba(16,8,52,.22)"; ctx.fillRect(0,0,VW,VH);
-    ctx.fillStyle="rgba(46,32,130,.26)"; ctx.beginPath(); ctx.arc(dx,dy,dR,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(190,220,255,.85)"; ctx.lineWidth=2.6; ctx.setLineDash([14,9]); ctx.lineDashOffset=-G.time*34;
-    ctx.beginPath(); ctx.arc(dx,dy,dR,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    pixDisc(dx,dy,dR,"#2e2082",0.3); pixRingDash(dx,dy,dR,4.6,"#bedcff",0.9,-G.time*34);
     ctx.fillStyle="rgba(200,220,255,.85)";
     for(let i=0;i<34;i++){ const aa=i*2.39+G.time*0.07, rr=((i*67)%Math.floor(dR-14))+8;
       ctx.fillRect(dx+Math.cos(aa)*rr, dy+Math.sin(aa)*rr, 2, 2); }
@@ -9440,14 +9465,12 @@ function render(){
   // 領域崩壊の残像: 固定円に亀裂が走り、薄れて消える（術者が外へ出た時だけ出る）
   if(G.domainCollapse){ const dc=G.domainCollapse, x=dc.x-camX, y=dc.y-camY, pr=dc.t/dc.dur, al=1-pr;
     ctx.save(); ctx.globalAlpha=al;
-    ctx.fillStyle="rgba("+dc.color+","+(0.10*al)+")"; ctx.beginPath(); ctx.arc(x,y,dc.r,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba("+dc.color+",.9)"; ctx.lineWidth=2.6;
+    pixDisc(x,y,dc.r,"rgb("+dc.color+")",0.12*al); // 崩壊の残像もドット円＋ドットの亀裂で
     for(let seg=0;seg<6;seg++){ const a0=dc.seed+seg*TAU/6+pr*0.24, a1=a0+TAU/6*(0.82-pr*0.3);
-      ctx.beginPath(); ctx.arc(x,y,dc.r*(1-pr*0.05),a0,a1); ctx.stroke(); }
-    ctx.strokeStyle="rgba(255,255,255,.75)"; ctx.lineWidth=1.7; ctx.lineCap="round";
+      pixArc(x,y,dc.r*(1-pr*0.05),a0,a1,4.4,"rgb("+dc.color+")",0.9*al); }
     for(let ck=0;ck<7;ck++){ const a=dc.seed+ck*TAU/7+0.3, mx=x+Math.cos(a+0.14)*dc.r*0.52, my=y+Math.sin(a+0.14)*dc.r*0.52;
-      ctx.beginPath(); ctx.moveTo(x+Math.cos(a)*dc.r*0.12, y+Math.sin(a)*dc.r*0.12);
-      ctx.lineTo(mx,my); ctx.lineTo(x+Math.cos(a)*dc.r*0.99, y+Math.sin(a)*dc.r*0.99); ctx.stroke(); }
+      pixChain(x+Math.cos(a)*dc.r*0.12, y+Math.sin(a)*dc.r*0.12, mx,my, 3, "#ffffff", 0.75*al);
+      pixChain(mx,my, x+Math.cos(a)*dc.r*0.99, y+Math.sin(a)*dc.r*0.99, 3, "#ffffff", 0.75*al); }
     ctx.font="bold 20px serif"; ctx.textAlign="center"; ctx.fillStyle="rgba(255,225,220,"+al+")";
     ctx.fillText("領域崩壊", x, y-8);
     ctx.restore();
