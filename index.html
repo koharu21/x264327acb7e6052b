@@ -295,6 +295,8 @@
       .set-btn.on{ color:var(--xp); border-color:rgba(87,255,217,.5); }
       /* ---------- audio settings (pause menu) ---------- */
       .audio-panel{ width:min(420px,100%); margin-top:14px; background:rgba(18,21,42,.85); border:1px solid var(--line); border-radius:12px; padding:12px 16px 14px; }
+      #title-audio{ width:min(740px,100%); margin-top:22px; }
+      #t-set-mute.on{ color:#ff8296; border-color:rgba(255,77,94,.55); }
       .audio-title{ margin:0 0 6px; font-size:12px; letter-spacing:.14em; color:var(--ink-dim); text-align:center; }
       .audio-row{ display:flex; align-items:center; gap:12px; font-size:13px; color:var(--ink); padding:3px 0; }
       .audio-row span{ flex:0 0 76px; text-align:left; white-space:nowrap; }
@@ -372,6 +374,16 @@
           <div class="appr-portrait-row"><canvas id="ap-portrait" width="112" height="112" aria-hidden="true"></canvas><div class="kit-banner" id="ap-kit"></div></div>
           <button id="start-btn" type="button">夜の帳へ ― 出陣</button>
         </div>
+      </div>
+
+      <div class="audio-panel" id="title-audio">
+        <p class="audio-title">サウンド</p>
+        <label class="audio-row"><span>BGM 音量</span><input type="range" id="t-vol-bgm" min="0" max="100" value="80" aria-label="BGM音量（タイトル画面）" /></label>
+        <label class="audio-row"><span>SE 音量</span><input type="range" id="t-vol-se" min="0" max="100" value="90" aria-label="SE音量（タイトル画面）" /></label>
+        <div class="set-row" style="margin-top:8px;">
+          <button class="set-btn" id="t-set-mute" type="button">ミュート</button>
+        </div>
+        <p class="audio-note">音量とミュートはこの端末に保存され、次回もそのまま使われます</p>
       </div>
 
       <div class="howto">
@@ -589,6 +601,18 @@ const BGM_DATA = "data:audio/mpeg;base64,SUQzBAAAAAxCSVRJVDIAAAAaAAADQ3Vyc2VkIEN
 const AudioSys=(function(){
   let ctx=null, master=null, bgmBus=null, seBus=null, noiseBuf=null;
   let volBgm=0.8, volSe=0.9, muted=false;
+  const SET_KEY="cs_audio_v1";
+  (function(){ // 保存済みの音量設定を復元（端末内のみ・失敗しても既定値で続行）
+    try{
+      const s=JSON.parse(localStorage.getItem(SET_KEY)||"null");
+      if(s){
+        if(typeof s.bgm==="number"&&isFinite(s.bgm)) volBgm=Math.min(1,Math.max(0,s.bgm));
+        if(typeof s.se==="number"&&isFinite(s.se)) volSe=Math.min(1,Math.max(0,s.se));
+        muted=!!s.muted;
+      }
+    }catch(e){}
+  })();
+  function saveSet(){ try{ localStorage.setItem(SET_KEY, JSON.stringify({bgm:volBgm, se:volSe, muted:muted})); }catch(e){} }
   let mp3El=null, usingMp3=false;
   let synthOn=false, schedTimer=0, nextStepTime=0, stepIdx=0;
   let droneNodes=null;
@@ -950,10 +974,12 @@ const AudioSys=(function(){
 
   return {
     ensure:ensure, startRun:startRun, stopAll:stopAll, frame:frame,
-    setBgmVol:function(v){ volBgm=v; applyVol(); },
-    setSeVol:function(v){ volSe=v; applyVol(); },
-    setMuted:function(m){ muted=m; applyVol(); },
+    setBgmVol:function(v){ volBgm=v; applyVol(); saveSet(); },
+    setSeVol:function(v){ volSe=v; applyVol(); saveSet(); },
+    setMuted:function(m){ muted=m; applyVol(); saveSet(); },
     isMuted:function(){ return muted; },
+    getBgmVol:function(){ return volBgm; },
+    getSeVol:function(){ return volSe; },
     seHit:seHit, seKill:seKill, seBlackFlash:seBlackFlash, seBreak:seBreak, seHurt:seHurt,
     seGem:seGem, seLevelUp:seLevelUp, seUnlock:seUnlock, seConfirm:seConfirm, seClick:seClick,
     seFinger:seFinger,
@@ -9296,16 +9322,39 @@ document.getElementById("chest-close-btn").addEventListener("click",closeChest);
     document.getElementById(pair[0]).classList.toggle("on",G.settings[pair[1]]);
   });
 });
-/* ---------- サウンド設定（ポーズメニュー） ---------- */
-document.getElementById("vol-bgm").addEventListener("input",function(){ AudioSys.setBgmVol(this.value/100); });
-document.getElementById("vol-se").addEventListener("input",function(){ AudioSys.setSeVol(this.value/100); AudioSys.seClick(); });
-document.getElementById("set-mute").addEventListener("click",function(){
-  const m=!AudioSys.isMuted();
-  AudioSys.setMuted(m);
-  this.classList.toggle("on",m);
-  this.textContent= m ? "ミュート中（タップで解除）" : "ミュート";
-  if(!m) AudioSys.seConfirm();
-});
+/* ---------- サウンド設定（タイトル画面／ポーズメニュー共通・相互同期＋保存） ---------- */
+(function(){
+  const bgmEls=[document.getElementById("vol-bgm"), document.getElementById("t-vol-bgm")];
+  const seEls=[document.getElementById("vol-se"), document.getElementById("t-vol-se")];
+  const muteEls=[document.getElementById("set-mute"), document.getElementById("t-set-mute")];
+  function syncSliders(){
+    const b=Math.round(AudioSys.getBgmVol()*100), s=Math.round(AudioSys.getSeVol()*100);
+    bgmEls.forEach(function(el){ if(el) el.value=b; });
+    seEls.forEach(function(el){ if(el) el.value=s; });
+  }
+  function syncMute(){
+    const m=AudioSys.isMuted();
+    muteEls.forEach(function(b){ if(!b) return; b.classList.toggle("on",m); b.textContent= m ? "ミュート中（タップで解除）" : "ミュート"; });
+  }
+  bgmEls.forEach(function(el){
+    if(!el) return;
+    el.addEventListener("input",function(){ AudioSys.setBgmVol(this.value/100); syncSliders(); });
+  });
+  seEls.forEach(function(el){
+    if(!el) return;
+    el.addEventListener("input",function(){ AudioSys.ensure(); AudioSys.setSeVol(this.value/100); syncSliders(); AudioSys.seClick(); });
+  });
+  muteEls.forEach(function(el){
+    if(!el) return;
+    el.addEventListener("click",function(){
+      const m=!AudioSys.isMuted();
+      AudioSys.setMuted(m);
+      syncMute();
+      if(!m) AudioSys.seConfirm();
+    });
+  });
+  syncSliders(); syncMute();
+})();
 if(BGM_DATA) document.getElementById("bgm-note").textContent="BGM ― 収録曲をループ再生中";
 </script>
 </body>
