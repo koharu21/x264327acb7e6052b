@@ -303,6 +303,60 @@
       .audio-row input[type="range"]{ flex:1; min-height:32px; accent-color:#7a3fd1; }
       .audio-note{ margin:8px 0 0; font-size:11.5px; color:var(--ink-faint); text-align:center; }
       #set-mute.on{ color:#ff8296; border-color:rgba(255,77,94,.55); }
+      /* ---------- personal records (local only) ---------- */
+      #records-entry{ width:min(740px,100%); }
+      #records-entry .rec-entry-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+      #records-entry .rec-entry-sum{ color:var(--ink-dim); font-size:13.5px; line-height:1.7; }
+      #records-entry .rec-entry-sum b{ color:var(--gold); font-size:16px; }
+      #records-open-btn{ border:1px solid var(--gold); border-radius:10px; padding:12px 26px; font-size:15px; font-weight:800; letter-spacing:.1em;
+        background:rgba(255,215,106,.1); color:var(--gold); }
+      #records-open-btn:active{ transform:translateY(1px); }
+      #screen-records{ display:none; min-height:100dvh; flex-direction:column; align-items:center; padding:28px 16px 56px;
+        background:
+          radial-gradient(900px 500px at 15% -10%, rgba(77,178,255,.14), transparent 60%),
+          radial-gradient(900px 520px at 90% 0%, rgba(255,90,60,.12), transparent 60%),
+          linear-gradient(180deg,#07080f,#0a0c1a 55%,#07080f); }
+      #screen-records.show{ display:flex; }
+      #screen-records h1{ font-size:clamp(26px,7vw,38px); margin:6px 0 0; letter-spacing:.06em; text-align:center; }
+      #screen-records .rec-note{ color:var(--ink-dim); font-size:13px; margin:8px 0 0; text-align:center; line-height:1.7; }
+      .rec-card{ width:min(740px,100%); }
+      .rec-stat-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+      @media (min-width:560px){ .rec-stat-grid{ grid-template-columns:repeat(4,1fr); } }
+      .rec-stat{ border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:12px 10px; text-align:center; }
+      .rec-stat .rs-k{ font-size:11px; color:var(--ink-dim); letter-spacing:.1em; }
+      .rec-stat .rs-v{ font-size:21px; font-weight:800; margin-top:4px; font-variant-numeric:tabular-nums; }
+      .rec-stat .rs-s{ font-size:11px; color:var(--ink-faint); margin-top:3px; line-height:1.5; min-height:16px; }
+      .rec-list{ display:flex; flex-direction:column; }
+      .rec-row{ display:flex; align-items:center; gap:10px; padding:9px 2px; border-bottom:1px solid rgba(42,47,82,.55); font-size:13.5px; }
+      .rec-row:last-child{ border-bottom:none; }
+      .rec-rank{ flex:0 0 30px; text-align:center; font-weight:800; font-size:16px; color:var(--ink-faint); font-variant-numeric:tabular-nums; }
+      .rec-rank.r1{ color:var(--gold); text-shadow:0 0 10px rgba(255,215,106,.55); }
+      .rec-rank.r2{ color:#dfe6f2; }
+      .rec-rank.r3{ color:#e8a06a; }
+      .rec-main{ flex:1 1 auto; min-width:0; }
+      .rec-main .rm-top{ font-weight:700; font-size:14.5px; }
+      .rec-main .rm-top .rm-score{ color:var(--gold); font-variant-numeric:tabular-nums; }
+      .rec-main .rm-sub{ color:var(--ink-faint); font-size:11.5px; margin-top:2px; line-height:1.55; }
+      .rec-side{ flex:0 0 auto; text-align:right; font-size:12px; color:var(--ink-dim); line-height:1.55; font-variant-numeric:tabular-nums; }
+      .res-badge{ display:inline-block; font-size:10.5px; font-weight:800; letter-spacing:.08em; border-radius:99px; padding:2px 9px; margin-left:6px; vertical-align:1px; }
+      .res-death{ color:#ff9aa8; border:1px solid rgba(255,77,94,.55); background:rgba(255,45,70,.1); }
+      .res-clear{ color:#1c1502; background:linear-gradient(90deg,#ffe9a0,var(--gold)); }
+      .res-retreat{ color:var(--ink-dim); border:1px solid var(--line); }
+      .rec-empty{ color:var(--ink-faint); font-size:13.5px; line-height:1.8; padding:10px 2px; }
+      #records-back-btn{ width:min(740px,100%); margin-top:22px; border:none; border-radius:10px; padding:14px;
+        background:linear-gradient(90deg,#3155d4,#7a3fd1); color:#fff; font-size:16px; font-weight:800; letter-spacing:.12em; }
+      #records-clear-btn{ margin-top:12px; border:1px solid rgba(255,77,94,.5); border-radius:10px; padding:11px 22px; font-size:13.5px;
+        background:rgba(255,45,70,.07); color:#ff9aa8; }
+      #records-clear-confirm{ display:none; margin-top:12px; border:1px solid rgba(255,77,94,.55); border-radius:12px;
+        background:rgba(43,6,13,.55); padding:14px 16px; width:min(740px,100%); text-align:center; }
+      #records-clear-confirm.show{ display:block; }
+      #records-clear-confirm p{ margin:0 0 12px; font-size:13.5px; line-height:1.7; color:#f0c4c4; }
+      #records-clear-confirm .rcc-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+      #rcc-yes{ border:none; border-radius:9px; padding:11px 24px; font-size:14px; font-weight:800; background:#c21725; color:#fff; }
+      #rcc-no{ border:1px solid var(--line); border-radius:9px; padding:11px 24px; font-size:14px; background:rgba(18,21,42,.9); color:var(--ink); }
+      #go-record{ display:none; margin:10px 0 0; font-size:16px; font-weight:800; letter-spacing:.06em; color:var(--gold);
+        text-shadow:0 0 14px rgba(255,215,106,.55); text-align:center; }
+      #go-record.show{ display:block; animation:fadein .45s ease both; }
       /* ---------- landscape phones: short, wide viewport ---------- */
       @media (orientation:landscape) and (max-height:600px){
         /* プレイ画面は dvh いっぱいを占有し、上下に帯（余白）を作らない */
@@ -386,6 +440,14 @@
         <p class="audio-note">音量とミュートはこの端末に保存され、次回もそのまま使われます</p>
       </div>
 
+      <div class="card" id="records-entry">
+        <h2>個人記録</h2>
+        <div class="rec-entry-row">
+          <p class="rec-entry-sum" id="records-entry-sum" style="margin:0;">まだ記録がありません。出陣すると戦績がここに残ります。</p>
+          <button id="records-open-btn" type="button">記録を見る</button>
+        </div>
+      </div>
+
       <div class="howto">
         <h3>遊び方</h3>
         <ul>
@@ -435,6 +497,47 @@
           <li><b>伏黒恵は実装済み</b>（玉犬／蝦蟇／鵺／脱兎／満象／大蛇の固定ロスター、顕現容量＝玉犬ペア1・満象2、破壊→継承と玉犬「渾」、嵌合暗翳庭、影移動、そして未調伏の一回切りカード＝貫牛／円鹿／ネタ枠の魔虚羅）。<b>混合（融合）戦術も実装済み</b> ― 拡張カード「不知井底」（鵺＋蝦蟇、枠1つで両者の強化を引き継ぐ）と、玉犬の融合形態「渾」。融合獣「顎吐」は宿儺が伏黒の体で使った融合なので、伏黒の手札には入れていない。大蛇は調伏済みとして実装 ― ただし原作通り<b>破壊された式神は二度と召喚できない</b>ため、大蛇が破壊されたらそのランでは永久喪失し、力は玉犬へ継承される。虎葬は未描写のため不在、円鹿・貫牛は伏黒本人の調伏描写がないため正式ロスター外 ― ロスターは原作準拠。</li>
           <li>虎杖の囲み対策は実装済み（拳の薙ぎ払い／逕庭拳の範囲衝撃／旋回薙ぎ）。全部「物理」のまま ― 契闊の面白さはそのままに、本人の足りなさだけを埋めた。</li>
         </ul>
+      </div>
+    </div>
+
+    <!-- ================= Personal records (local only) ================= -->
+    <div id="screen-records">
+      <h1 class="serif">個人記録</h1>
+      <p class="rec-note">さとし専用の戦績。記録はこの端末の中だけに保存され、どこにも送信されません。</p>
+
+      <div class="card rec-card">
+        <h2>自己ベスト</h2>
+        <div class="rec-stat-grid" id="rec-bests"></div>
+      </div>
+
+      <div class="card rec-card">
+        <h2>スコアランキング ― 自分の TOP 10</h2>
+        <div class="rec-list" id="rec-ranking"></div>
+      </div>
+
+      <div class="card rec-card">
+        <h2>キャラ別ベスト</h2>
+        <div class="rec-list" id="rec-charbests"></div>
+      </div>
+
+      <div class="card rec-card">
+        <h2>累計</h2>
+        <div id="rec-totals"></div>
+      </div>
+
+      <div class="card rec-card">
+        <h2>最近の記録</h2>
+        <div class="rec-list" id="rec-history"></div>
+      </div>
+
+      <button id="records-back-btn" type="button">タイトルに戻る</button>
+      <button id="records-clear-btn" type="button">記録を消す</button>
+      <div id="records-clear-confirm">
+        <p>保存されている戦績をすべて消します。元に戻せません。本当に消しますか？</p>
+        <div class="rcc-row">
+          <button id="rcc-yes" type="button">消す</button>
+          <button id="rcc-no" type="button">やめる</button>
+        </div>
       </div>
     </div>
 
@@ -566,7 +669,9 @@
           <div class="appr-row"><span class="k">術師</span><span class="v" id="go-char">—</span></div>
           <div class="appr-row"><span class="k">今回の記録</span><span class="v" id="go-best">—</span></div>
         </div>
+        <p id="go-record" role="status"></p>
         <button class="big-btn" id="retry-btn" type="button">もう一度出陣</button>
+        <button class="ghost-btn" id="go-records-btn" type="button">記録を見る</button>
         <button class="ghost-btn" id="go-title-btn" type="button">タイトルに戻る</button>
       </div>
     </div>
@@ -2166,7 +2271,7 @@ function startGame(appr){
     fireDmg:300, fireW:116, fireLen:900, fireBlastR:120,
     domainR:330, domainDur: kit==="megumi"?8:6, domainDps:55,
     fingers:1, trueForm:false, kamutoke:false, kamutokeT:2.2, kamutokeCd:2.6, kamutokeDmg:95, kamutokeCount:1,
-    bfChain:0, bfT:0, igniteT:0, slowT:0, kaiAlt:1,
+    bfChain:0, bfT:0, bfCount:0, _recordSaved:false, igniteT:0, slowT:0, kaiAlt:1,
     lungeCd:2.1, lungeT:1.2,
     // yuta: 刀（打撃・黒閃可）/ 呪力放出 / リカ（自動顕現）/ 純愛砲 / 真贋相愛 / 模倣（呪言）
     katanaDmg:40, katanaRange:126, katanaArc:1.02, katanaAlt:1, katanaKB:330,
@@ -2448,7 +2553,7 @@ function hitEnemy(e, base, opts){
     applyKnockback(e, dx, dy, opts.kb*(crit?1.7:1), !!(opts.heavy||(crit&&opts.physical)), !!opts.soulCut);
   }
   if(!opts.noText) spawnText(e.x, e.y-e.r-4, Math.round(dmg), crit?"#ff4040":"#ffffff", crit?17:12);
-  if(crit){ spawnBlackFlash(e.x,e.y); AudioSys.seBlackFlash();
+  if(crit){ spawnBlackFlash(e.x,e.y); AudioSys.seBlackFlash(); P.bfCount=(P.bfCount||0)+1; // 個人記録用：黒閃の累計カウント
     P.bfChain=Math.min(5,P.bfChain+1); P.bfT=4;
     spawnText(e.x, e.y-e.r-22, P.bfChain>1?("黒閃 ×"+P.bfChain):"黒閃", "#ff5040", 15);
     spawnParticles(e.x,e.y,7,"#ff2b2b",200,3.2,0.35);
@@ -4501,6 +4606,7 @@ function finalVictory(){ // 終幕 = CLEAR。死でもループでもなく、�
   const isBest= P.kills>sessionBest.kills || (P.kills===sessionBest.kills && G.elapsed>sessionBest.time);
   if(P.kills>sessionBest.kills) sessionBest.kills=P.kills;
   if(G.elapsed>sessionBest.time) sessionBest.time=G.elapsed;
+  const recInfo=saveRunRecord("clear",bonus); // 個人記録へ保存（終幕ボーナス込み・この端末のみ）
   document.querySelector("#gameover-overlay h2").textContent="終幕 ― 新宿決戦 CLEAR";
   document.getElementById("go-sub").textContent="新宿に集った術師たち全員と渡り合い、虎杖の領域に至るまで戦い抜いた ― 呪いの王の完全勝利。";
   document.getElementById("go-time").textContent=fmtTime(G.elapsed);
@@ -4509,9 +4615,10 @@ function finalVictory(){ // 終幕 = CLEAR。死でもループでもなく、�
   document.getElementById("go-gold").textContent=(P.gold||0)+" G";
   const goldConv=Math.floor((P.gold||0)*GOLD_ECON.scoreRate);
   document.getElementById("go-goldconv").textContent="+"+goldConv+"（残金 "+(P.gold||0)+" G × "+GOLD_ECON.scoreRate+"）";
-  document.getElementById("go-score").textContent=(P.kills*10 + Math.floor(G.elapsed) + P.level*25 + goldConv + bonus)+" 点（終幕ボーナス +"+bonus+"）";
+  document.getElementById("go-score").textContent=(recInfo ? recInfo.rec.score : (P.kills*10 + Math.floor(G.elapsed) + P.level*25 + goldConv + bonus))+" 点（終幕ボーナス +"+bonus+"）";
   document.getElementById("go-char").textContent= P.baseKit==="yuji" ? "虎杖悠仁 ― 宿儺解放" : "両面宿儺 ― 御厨子";
-  document.getElementById("go-best").textContent=(isBest?"セッション新記録！ ":"")+"ベスト "+sessionBest.kills+"体 / "+fmtTime(sessionBest.time);
+  document.getElementById("go-best").textContent= recInfo ? ("自己ベスト "+recInfo.bestScore.toLocaleString()+" 点（"+recInfo.rec.charName+"）") : ((isBest?"セッション新記録！ ":"")+"ベスト "+sessionBest.kills+"体 / "+fmtTime(sessionBest.time));
+  showRecordNotice(recInfo);
   document.getElementById("boss-wrap").style.display="none";
   document.getElementById("gameover-overlay").classList.add("show");
 }
@@ -4866,6 +4973,204 @@ function gainXp(v){
   if(P.pendingLevels>0 && state==="playing") openLevelUp();
 }
 
+/* ---------- personal records (local only) ----------
+   自分専用の戦績。localStorage の cs_records_v1 にだけ保存し、外部へは一切送信しない。
+   保存タイミングはランの終わり（戦死／終幕CLEAR／ポーズからの撤退）のみで、1ラン1回だけ記録する。 */
+const REC_KEY="cs_records_v1";
+const REC_HISTORY_KEEP=200; // 履歴の保持上限（累計は別枠で数え続けるので、切り捨てても総数は壊れない）
+function loadRecords(){
+  let d=null;
+  try{ d=JSON.parse(localStorage.getItem(REC_KEY)||"null"); }catch(e){}
+  if(!d||typeof d!=="object") d={};
+  if(!Array.isArray(d.runs)) d.runs=[];
+  if(!d.totals||typeof d.totals!=="object") d.totals={runs:0,kills:0,time:0,blackFlashes:0};
+  ["runs","kills","time","blackFlashes"].forEach(function(k){ if(typeof d.totals[k]!=="number"||!(d.totals[k]>=0)) d.totals[k]=0; });
+  if(!d.charBests||typeof d.charBests!=="object") d.charBests={};
+  return d;
+}
+function storeRecords(d){ try{ localStorage.setItem(REC_KEY, JSON.stringify(d)); }catch(e){} }
+function fmtRecDate(ts){ const d=new Date(ts), p=function(n){ return String(n).padStart(2,"0"); };
+  return d.getFullYear()+"/"+p(d.getMonth()+1)+"/"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes()); }
+function fmtRecPlayTime(sec){ sec=Math.floor(sec||0);
+  if(sec>=3600){ const h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60); return h+"時間"+(m?(" "+m+"分"):""); }
+  if(sec>=60){ return Math.floor(sec/60)+"分"+(sec%60?(" "+(sec%60)+"秒"):""); }
+  return sec+"秒"; }
+function recCharName(kit){ const c=charByKit(kit); return c?c.name:(kit||"—"); }
+function computeRunScore(bonus){ // 終了画面の表示と必ず一致させる（残金は GOLD_ECON.scoreRate で換算）
+  const goldConv=Math.floor((P.gold||0)*GOLD_ECON.scoreRate);
+  return { goldConv:goldConv, score: P.kills*10 + Math.floor(G.elapsed) + P.level*25 + goldConv + (bonus||0) };
+}
+function saveRunRecord(result, bonus){ // result: "death" | "clear" | "retreat"。戻り値は自己ベスト判定つき
+  if(!P||!G||P._recordSaved) return null;
+  P._recordSaved=true;
+  const sc=computeRunScore(bonus);
+  const kit=P.baseKit||P.kit;
+  const fingerRun= (kit==="yuji" || P.kit==="sukuna"); // 指の記録は宿儺／虎杖（器）ランだけ
+  const rec={ ts:Date.now(), charKit:kit, charName:recCharName(kit),
+    time:Math.floor(G.elapsed), score:sc.score, kills:P.kills, level:P.level,
+    fingers: fingerRun ? (P.fingers||0) : null,
+    result:result, gold:(P.gold||0), goldConv:sc.goldConv, bonus:(bonus||0),
+    blackFlashes:(P.bfCount||0) };
+  const d=loadRecords();
+  const isFirst= d.totals.runs===0;
+  const prevBestScore= d.runs.reduce(function(m,r){ return Math.max(m, r.score||0); }, 0);
+  const prevChar= d.charBests[kit];
+  const isOverallBest= !isFirst && rec.score>prevBestScore;
+  const isCharBest= !isFirst && !!prevChar && rec.score>(prevChar.score||0);
+  d.runs.unshift(rec);
+  if(d.runs.length>REC_HISTORY_KEEP) d.runs.length=REC_HISTORY_KEEP;
+  d.totals.runs++; d.totals.kills+=rec.kills; d.totals.time+=rec.time; d.totals.blackFlashes+=rec.blackFlashes;
+  const cb= prevChar || {score:0,scoreTs:0,time:0,timeTs:0,runs:0};
+  cb.runs=(cb.runs||0)+1;
+  if(rec.score>(cb.score||0)){ cb.score=rec.score; cb.scoreTs=rec.ts; }
+  if(rec.time>(cb.time||0)){ cb.time=rec.time; cb.timeTs=rec.ts; }
+  d.charBests[kit]=cb;
+  storeRecords(d);
+  return { rec:rec, isFirst:isFirst, isOverallBest:isOverallBest, isCharBest:isCharBest,
+    bestScore:Math.max(prevBestScore, rec.score), bestCharScore:cb.score };
+}
+function showRecordNotice(info){ // 終了画面の「自己ベスト更新！」表示
+  const el=document.getElementById("go-record"); if(!el) return;
+  el.classList.remove("show"); el.textContent="";
+  if(!info) return;
+  if(info.isOverallBest){ el.textContent="自己ベスト更新！"; el.classList.add("show"); }
+  else if(info.isCharBest){ el.textContent=info.rec.charName+" の自己ベスト更新！"; el.classList.add("show"); }
+  else if(info.isFirst){ el.textContent="記録に保存しました ― 最初の戦績です"; el.classList.add("show"); }
+}
+function recResultLabel(r){ return r==="clear" ? "終幕" : (r==="retreat" ? "撤退" : "戦死"); }
+function recResultClass(r){ return r==="clear" ? "res-clear" : (r==="retreat" ? "res-retreat" : "res-death"); }
+function refreshTitleRecordSummary(){
+  const el=document.getElementById("records-entry-sum"); if(!el) return;
+  const d=loadRecords();
+  if(!d.runs.length){ el.textContent="まだ記録がありません。出陣すると戦績がここに残ります。"; return; }
+  const best=d.runs.reduce(function(m,r){ return Math.max(m, r.score||0); }, 0);
+  el.innerHTML="最高スコア <b></b> 点 ・ 出陣 "+d.totals.runs+" 回 ・ 累計 "+d.totals.kills.toLocaleString()+" 体祓い";
+  el.querySelector("b").textContent=best.toLocaleString();
+}
+function renderRecords(){
+  const d=loadRecords();
+  const has= d.runs.length>0;
+  /* --- 自己ベスト --- */
+  const bestsEl=document.getElementById("rec-bests"); bestsEl.innerHTML="";
+  const mkStat=function(k,v,s){
+    const box=document.createElement("div"); box.className="rec-stat";
+    const kk=document.createElement("div"); kk.className="rs-k"; kk.textContent=k;
+    const vv=document.createElement("div"); vv.className="rs-v"; vv.textContent=v;
+    const ss=document.createElement("div"); ss.className="rs-s"; ss.textContent=s;
+    box.appendChild(kk); box.appendChild(vv); box.appendChild(ss); bestsEl.appendChild(box);
+  };
+  if(!has){ mkStat("最高スコア","—",""); mkStat("最長生存","—",""); mkStat("最多祓い","—",""); mkStat("最高レベル","—",""); }
+  else{
+    const byScore=d.runs.reduce(function(a,r){ return (r.score||0)>(a.score||0)?r:a; }, d.runs[0]);
+    const byTime=d.runs.reduce(function(a,r){ return (r.time||0)>(a.time||0)?r:a; }, d.runs[0]);
+    const byKills=d.runs.reduce(function(a,r){ return (r.kills||0)>(a.kills||0)?r:a; }, d.runs[0]);
+    const byLevel=d.runs.reduce(function(a,r){ return (r.level||0)>(a.level||0)?r:a; }, d.runs[0]);
+    mkStat("最高スコア", byScore.score.toLocaleString()+" 点", byScore.charName+" ・ "+fmtRecDate(byScore.ts));
+    mkStat("最長生存", fmtTime(byTime.time), byTime.charName+" ・ "+fmtRecDate(byTime.ts));
+    mkStat("最多祓い", byKills.kills.toLocaleString()+" 体", byKills.charName+" ・ "+fmtRecDate(byKills.ts));
+    mkStat("最高レベル", "Lv."+byLevel.level, byLevel.charName+" ・ "+fmtRecDate(byLevel.ts));
+  }
+  /* --- ランキング TOP10（自分のランだけ） --- */
+  const rankEl=document.getElementById("rec-ranking"); rankEl.innerHTML="";
+  if(!has){ rankEl.innerHTML='<p class="rec-empty">まだ記録がありません。</p>'; }
+  else{
+    const top=d.runs.slice().sort(function(a,b){ return (b.score-a.score)||(b.time-a.time); }).slice(0,10);
+    top.forEach(function(r,i){
+      const row=document.createElement("div"); row.className="rec-row";
+      const rk=document.createElement("div"); rk.className="rec-rank"+(i<3?(" r"+(i+1)):""); rk.textContent=(i+1);
+      const main=document.createElement("div"); main.className="rec-main";
+      const topLine=document.createElement("div"); topLine.className="rm-top";
+      const nm=document.createElement("span"); nm.textContent=r.charName+" ";
+      const sc=document.createElement("span"); sc.className="rm-score"; sc.textContent=r.score.toLocaleString()+" 点";
+      const bd=document.createElement("span"); bd.className="res-badge "+recResultClass(r.result); bd.textContent=recResultLabel(r.result);
+      topLine.appendChild(nm); topLine.appendChild(sc); topLine.appendChild(bd);
+      const sub=document.createElement("div"); sub.className="rm-sub";
+      sub.textContent=fmtRecDate(r.ts)+" ・ 生存 "+fmtTime(r.time)+" ・ 祓い "+r.kills.toLocaleString()+" 体 ・ Lv."+r.level
+        +(r.fingers!==null&&r.fingers!==undefined?(" ・ 指 "+r.fingers+" 本"):"")
+        +(r.blackFlashes?(" ・ 黒閃 "+r.blackFlashes+" 回"):"");
+      main.appendChild(topLine); main.appendChild(sub);
+      row.appendChild(rk); row.appendChild(main); rankEl.appendChild(row);
+    });
+  }
+  /* --- キャラ別ベスト --- */
+  const cbEl=document.getElementById("rec-charbests"); cbEl.innerHTML="";
+  const playedKits=CHARACTERS.map(function(c){ return c.kit; }).filter(function(k){ return d.charBests[k]; });
+  Object.keys(d.charBests).forEach(function(k){ if(playedKits.indexOf(k)<0) playedKits.push(k); });
+  if(!playedKits.length){ cbEl.innerHTML='<p class="rec-empty">まだ出陣したキャラがいません。</p>'; }
+  else{
+    playedKits.forEach(function(k){
+      const cb=d.charBests[k];
+      const row=document.createElement("div"); row.className="rec-row";
+      const main=document.createElement("div"); main.className="rec-main";
+      const topLine=document.createElement("div"); topLine.className="rm-top";
+      topLine.textContent=recCharName(k)+" ";
+      const sc=document.createElement("span"); sc.className="rm-score"; sc.textContent=(cb.score||0).toLocaleString()+" 点";
+      topLine.appendChild(sc);
+      const sub=document.createElement("div"); sub.className="rm-sub"; sub.textContent="出陣 "+(cb.runs||0)+" 回";
+      main.appendChild(topLine); main.appendChild(sub);
+      const side=document.createElement("div"); side.className="rec-side";
+      side.textContent="最長 "+fmtTime(cb.time||0);
+      row.appendChild(main); row.appendChild(side); cbEl.appendChild(row);
+    });
+  }
+  /* --- 累計 --- */
+  const totEl=document.getElementById("rec-totals"); totEl.innerHTML="";
+  const mkRow=function(k,v){
+    const row=document.createElement("div"); row.className="appr-row";
+    const kk=document.createElement("span"); kk.className="k"; kk.textContent=k;
+    const vv=document.createElement("span"); vv.className="v"; vv.textContent=v;
+    row.appendChild(kk); row.appendChild(vv); totEl.appendChild(row);
+  };
+  mkRow("総出陣", d.totals.runs.toLocaleString()+" 回");
+  mkRow("累計で祓った呪霊", d.totals.kills.toLocaleString()+" 体");
+  mkRow("累計プレイ時間", fmtRecPlayTime(d.totals.time));
+  mkRow("累計黒閃", d.totals.blackFlashes.toLocaleString()+" 回");
+  /* --- 最近の記録（新しい順・最大20件） --- */
+  const histEl=document.getElementById("rec-history"); histEl.innerHTML="";
+  if(!has){ histEl.innerHTML='<p class="rec-empty">まだ記録がありません。出陣してランが終わると、ここに戦績が残ります。</p>'; }
+  else{
+    d.runs.slice(0,20).forEach(function(r){
+      const row=document.createElement("div"); row.className="rec-row";
+      const main=document.createElement("div"); main.className="rec-main";
+      const topLine=document.createElement("div"); topLine.className="rm-top";
+      const nm=document.createElement("span"); nm.textContent=r.charName+" ";
+      const sc=document.createElement("span"); sc.className="rm-score"; sc.textContent=r.score.toLocaleString()+" 点";
+      const bd=document.createElement("span"); bd.className="res-badge "+recResultClass(r.result); bd.textContent=recResultLabel(r.result);
+      topLine.appendChild(nm); topLine.appendChild(sc); topLine.appendChild(bd);
+      const sub=document.createElement("div"); sub.className="rm-sub";
+      sub.textContent=fmtRecDate(r.ts);
+      main.appendChild(topLine); main.appendChild(sub);
+      const side=document.createElement("div"); side.className="rec-side";
+      side.textContent="生存 "+fmtTime(r.time)+"\n祓い "+r.kills.toLocaleString()+" 体 ・ Lv."+r.level
+        +(r.fingers!==null&&r.fingers!==undefined?("\n指 "+r.fingers+" 本"):"")
+        +(r.blackFlashes?("\n黒閃 "+r.blackFlashes+" 回"):"")
+        +"\n残金換算 +"+(r.goldConv||0);
+      side.style.whiteSpace="pre-line";
+      row.appendChild(main); row.appendChild(side); histEl.appendChild(row);
+    });
+  }
+}
+function openRecords(){
+  renderRecords();
+  document.getElementById("records-clear-confirm").classList.remove("show");
+  document.getElementById("screen-title").style.display="none";
+  document.getElementById("screen-records").classList.add("show");
+  window.scrollTo(0,0);
+}
+function closeRecords(){
+  document.getElementById("screen-records").classList.remove("show");
+  document.getElementById("screen-title").style.display="";
+  refreshTitleRecordSummary();
+  window.scrollTo(0,0);
+}
+function clearAllRecords(){
+  storeRecords({runs:[], totals:{runs:0,kills:0,time:0,blackFlashes:0}, charBests:{}});
+  sessionBest={kills:0,time:0};
+  document.getElementById("records-clear-confirm").classList.remove("show");
+  renderRecords();
+  refreshTitleRecordSummary();
+}
+
 /* ---------- pause / game over ---------- */
 function pauseGame(){ if(state!=="playing") return; state="paused"; resetInput(); document.getElementById("pause-overlay").classList.add("show"); }
 function resumeGame(){ if(state!=="paused") return; state="playing"; document.getElementById("pause-overlay").classList.remove("show"); }
@@ -4899,15 +5204,19 @@ function goFullscreen(){
 document.addEventListener("fullscreenchange",function(){ setTimeout(resize,60); });
 document.addEventListener("webkitfullscreenchange",function(){ setTimeout(resize,60); });
 function quitToTitle(){
+  // ラン途中でタイトルへ戻る＝「撤退」として個人記録に残す（終了済みのランは二重に数えない。誤タップ対策に5秒未満は記録しない）
+  if(P&&G&&!P._recordSaved&&state!=="over"&&state!=="title"&&G.elapsed>=5) saveRunRecord("retreat",0);
   state="title"; G=null; P=null; resetInput(); hideRotateHint();
   AudioSys.stopAll(); // タイトルに戻ったらBGMも止める（次の出陣でまた鳴り始める）
   document.getElementById("screen-game").classList.remove("show");
+  document.getElementById("screen-records").classList.remove("show");
   document.getElementById("screen-title").style.display="";
   document.getElementById("pause-overlay").classList.remove("show");
   document.getElementById("gameover-overlay").classList.remove("show");
   document.getElementById("levelup-overlay").classList.remove("show");
   document.getElementById("stall-overlay").classList.remove("show");
   document.getElementById("boss-wrap").style.display="none";
+  refreshTitleRecordSummary();
 }
 function gameOver(){
   state="over"; resetInput(); hideRotateHint();
@@ -4915,19 +5224,21 @@ function gameOver(){
   const isBest= P.kills>sessionBest.kills || (P.kills===sessionBest.kills && G.elapsed>sessionBest.time);
   if(P.kills>sessionBest.kills) sessionBest.kills=P.kills;
   if(G.elapsed>sessionBest.time) sessionBest.time=G.elapsed;
+  const recInfo=saveRunRecord("death",0); // 個人記録へ保存（この端末のみ）
   document.getElementById("go-sub").textContent= P.deathLine ? P.deathLine : (P.apprName+" の戦いは終わった。だが帳はまた下りる。");
   document.querySelector("#gameover-overlay h2").textContent= P.deathLine ? "調伏失敗 ― 魔虚羅は伏黒を屠った" : "死 ― 任務終了";
   document.getElementById("go-time").textContent=fmtTime(G.elapsed);
   document.getElementById("go-kills").textContent=P.kills+" 体";
   document.getElementById("go-level").textContent="Lv."+P.level;
   document.getElementById("go-gold").textContent=(P.gold||0)+" G";
-  const goldConv=Math.floor((P.gold||0)*GOLD_ECON.scoreRate); // 残金はスコアへ換算される ― 無駄にはならない
+  const goldConv= recInfo ? recInfo.rec.goldConv : Math.floor((P.gold||0)*GOLD_ECON.scoreRate); // 残金はスコアへ換算される ― 無駄にはならない
   document.getElementById("go-goldconv").textContent="+"+goldConv+"（残金 "+(P.gold||0)+" G × "+GOLD_ECON.scoreRate+"）";
-  document.getElementById("go-score").textContent=(P.kills*10 + Math.floor(G.elapsed) + P.level*25 + goldConv)+" 点";
+  document.getElementById("go-score").textContent=(recInfo ? recInfo.rec.score : (P.kills*10 + Math.floor(G.elapsed) + P.level*25 + goldConv))+" 点";
   document.getElementById("go-char").textContent= P.kit==="gojo" ? "五条悟 ― 無下限呪術" : (P.kit==="yuta" ? "乙骨憂太 ― 模倣 / 里香" : (P.kit==="geto" ? "夏油傑 ― 呪霊操術（配下総戦力はうずまきで0に）" : (P.kit==="megumi" ? "伏黒恵 ― 十種影法術" : (P.kit==="todo" ? "東堂葵 ― 不義遊戯" : (P.kit==="maki" ? "禪院真希 ― 天与呪縛（呪力なし）" : (P.kit==="nobara" ? "釘崎野薔薇 ― 芻霊呪法" : (P.kit==="nanami" ? "七海建人 ― 十劃呪法" : (P.baseKit==="yuji" ? (P.liberated?"虎杖悠仁 ― 宿儺解放":"虎杖悠仁 ― 宿儺の器（契闊）") : "両面宿儺 ― 御厨子"))))))));
   if(P.kit==="choso") document.getElementById("go-char").textContent="脹相 ― 赤血操術（毒は呪霊のみ）";
   if(P.kit==="toji") document.getElementById("go-char").textContent="伏黒甚爾 ― 天与呪縛（呪力ゼロ・術師殺し）";
-  document.getElementById("go-best").textContent=(isBest?"セッション新記録！ ":"")+"ベスト "+sessionBest.kills+"体 / "+fmtTime(sessionBest.time);
+  document.getElementById("go-best").textContent= recInfo ? ("自己ベスト "+recInfo.bestScore.toLocaleString()+" 点（"+recInfo.rec.charName+"）") : ((isBest?"セッション新記録！ ":"")+"ベスト "+sessionBest.kills+"体 / "+fmtTime(sessionBest.time));
+  showRecordNotice(recInfo);
   document.getElementById("gameover-overlay").classList.add("show");
 }
 
@@ -9510,6 +9821,14 @@ document.getElementById("fs-btn").addEventListener("click",goFullscreen);
 document.getElementById("quit-btn").addEventListener("click",quitToTitle);
 document.getElementById("go-title-btn").addEventListener("click",quitToTitle);
 document.getElementById("retry-btn").addEventListener("click",function(){ if(selectedChar) startGame({kit:selectedChar.kit, name:selectedChar.name}); });
+/* ---------- 個人記録の導線 ---------- */
+document.getElementById("records-open-btn").addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); openRecords(); });
+document.getElementById("records-back-btn").addEventListener("click",function(){ AudioSys.seClick(); closeRecords(); });
+document.getElementById("go-records-btn").addEventListener("click",function(){ quitToTitle(); openRecords(); });
+document.getElementById("records-clear-btn").addEventListener("click",function(){ document.getElementById("records-clear-confirm").classList.add("show"); });
+document.getElementById("rcc-no").addEventListener("click",function(){ document.getElementById("records-clear-confirm").classList.remove("show"); });
+document.getElementById("rcc-yes").addEventListener("click",function(){ clearAllRecords(); AudioSys.seClick(); });
+refreshTitleRecordSummary();
 document.getElementById("reroll-btn").addEventListener("click",rerollChoices);
 document.getElementById("skip-btn").addEventListener("click",skipChoice);
 document.getElementById("banish-btn").addEventListener("click",function(){
