@@ -585,6 +585,26 @@ function dist2(ax,ay,bx,by){ const dx=ax-bx, dy=ay-by; return dx*dx+dy*dy; }
 function fmtTime(sec){ sec=Math.floor(sec); const m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
 const TAU=Math.PI*2;
 
+/* ---------- 図形の見た目: 全体スケール／頭身／ドット絵 ---------- */
+const SPRITE_SCALE=0.7;  // フィールド上の図形（キャラ・敵・式神・配下）の描画倍率。判定・射程・当たり判定は変えない
+const HEAD_SCALE=0.62;   // 人型の頭の縮小率 ― 6〜7頭身化（頭を小さく、首・胴・脚を長く）
+const PIXEL_SCALE=0.42;  // ドット絵の粗さ: 図形はこの倍率の低解像で描き、最近傍拡大で貼る
+const sprCv=document.createElement("canvas"); sprCv.width=256; sprCv.height=256;
+const sprCtx=sprCv.getContext("2d");
+function pixBegin(cx,cy,half){ // 図形1体分の低解像パス開始: 以後の ctx はオフスクリーンを指す（画面座標のまま描いてよい）
+  const low=Math.max(8,Math.round(half*2*PIXEL_SCALE));
+  sprCtx.setTransform(1,0,0,1,0,0); sprCtx.clearRect(0,0,low,low);
+  sprCtx.setTransform(PIXEL_SCALE,0,0,PIXEL_SCALE,(half-cx)*PIXEL_SCALE,(half-cy)*PIXEL_SCALE);
+  const m=ctx; ctx=sprCtx;
+  return {m:m,low:low,cx:cx,cy:cy,half:half};
+}
+function pixEnd(p){ // 低解像で描いた図形を、スムージングなし（最近傍）で画面へ貼る
+  ctx=p.m;
+  ctx.save(); ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(sprCv,0,0,p.low,p.low,p.cx-p.half,p.cy-p.half,p.half*2,p.half*2);
+  ctx.restore();
+}
+
 /* ============================================================
    AUDIO ― SEは全てWebAudioでその場で合成する（音声ファイル不使用）。
    BGMは下の BGM_DATA に曲データが入っていればそれをループ再生し、
@@ -654,7 +674,7 @@ const AudioSys=(function(){
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(o.vol||0.2, t0+(o.attack||0.008));
     g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
-    osc.connect(g); g.connect(o.dest||seBus);
+    osc.connect(g); g.connect(panDest(o.pan,o.dest));
     osc.start(t0); osc.stop(t0+dur+0.05);
   }
   function noise(o){ // ノイズ: {t,dur,vol,fType,freq,freqEnd,q,rate,attack,dest}
@@ -668,7 +688,7 @@ const AudioSys=(function(){
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.exponentialRampToValueAtTime(o.vol||0.2, t0+(o.attack||0.006));
     g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
-    src.connect(f); f.connect(g); g.connect(o.dest||seBus);
+    src.connect(f); f.connect(g); g.connect(panDest(o.pan,o.dest));
     src.start(t0); src.stop(t0+dur+0.05);
   }
 
@@ -813,6 +833,81 @@ const AudioSys=(function(){
   function slashSE(t,vol,up){ // 刀: 帯域ノイズの金属スイープ（抜刀／斬撃）
     noise({t:t, dur:0.16, vol:vol, freq:up?1400:6800, freqEnd:up?7200:1100, q:6, attack:0.004});
     noise({t:t, dur:0.1, vol:vol*0.5, freq:up?900:4200, freqEnd:up?4600:800, q:3, attack:0.003});
+  }
+  function panDest(pan,dest){ // ステレオ定位: o.pan (-1..1) があれば専用パンナーを挟む
+    const d=dest||seBus;
+    if(pan===undefined||pan===null||!ctx||!ctx.createStereoPanner) return d;
+    const pn=ctx.createStereoPanner(); pn.pan.value=clamp(pan,-1,1); pn.connect(d); return pn;
+  }
+  let echoBus=null;
+  function echoDest(){ // 領域の残響: 簡易フィードバックディレイ（コンボルバ不使用の反響尾）
+    if(!ctx) return seBus;
+    if(echoBus) return echoBus;
+    echoBus=ctx.createGain(); echoBus.connect(seBus);
+    const dl=ctx.createDelay(1); dl.delayTime.value=0.17;
+    const lp=ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2300;
+    const fb=ctx.createGain(); fb.gain.value=0.34;
+    const wet=ctx.createGain(); wet.gain.value=0.55;
+    echoBus.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(seBus);
+    return echoBus;
+  }
+  /* ---------- 宿儺の斬撃SE（解／捌／空間斬撃／伏魔御厨子）: 見えない斬撃を層で作る ---------- */
+  let slashEv=[]; // 直近の斬撃イベント時刻 ― 連射時の疲労（レイヤー間引き・声数上限）判定
+  function slashFatigue(ms){ const now=performance.now(); slashEv=slashEv.filter(function(t){ return now-t<ms; }); return slashEv.length; }
+  function seKaiLaunch(o){ // 解の発射: 空を断つ「ヒュッ」。1発ごとにピッチが揺れ、定位は薙ぐ向きへ寄る
+    if(!ctx) return; o=o||{};
+    slashEv.push(performance.now());
+    const fat=slashFatigue(300), thin=fat>4, fScale= thin?0.55:1; // 連射時は層を薄くして輪郭だけ残す
+    const n=Math.min(o.count||1,4), pan=o.pan||0, t0=ctx.currentTime;
+    for(let i=0;i<n;i++){
+      const tt=t0+i*0.09+(o.evo?0.12:0), pv=0.92+Math.random()*0.18;
+      const v=(o.evo?0.15:0.125)*fScale*(i?0.55:1);
+      noise({t:tt, dur:0.13, vol:v, freq:5600*pv, freqEnd:1450*pv, q:2.4, attack:0.003, pan:pan}); // 空斬り本体: 速い下降グライド
+      if(!thin) noise({t:tt, dur:0.09, vol:v*0.4, freq:2500*pv, freqEnd:880*pv, q:1.1, attack:0.003, pan:pan});
+      if(o.evo && i===0){ // 空間斬撃: 逆再生のような膨らみ → ガラスのヒビ → 重低音の落下（解の層は下に残す）
+        noise({t:t0, dur:0.13, vol:0.055, fType:"lowpass", freq:320, freqEnd:2100, attack:0.11, pan:pan});
+        const cp=[2870,3910,5230,7140];
+        for(let k=0;k<cp.length;k++) tone({type:"sine", freq:cp[k]*(0.95+Math.random()*0.1), t:tt+k*0.008, dur:Math.max(0.02,0.06-k*0.008), vol:0.038-k*0.006, attack:0.002, pan:pan});
+        noise({t:tt, dur:0.035, vol:0.07, fType:"highpass", freq:6200, attack:0.002, pan:pan});
+        tone({type:"sine", freq:132, freqEnd:31, t:tt, dur:0.3, vol:0.2, attack:0.004, pan:pan});
+      }
+    }
+  }
+  function seKaiHit(e,o){ // 解の着弾: 肉を断つ「ザクッ」。対象の格で重さが変わり、貫通は小さな時間差で重なる
+    if(!ctx||!e) return; o=o||{};
+    slashEv.push(performance.now());
+    const fat=slashFatigue(300); if(fat>9) return; // 飽和時は着弾層を落とし、空斬りだけ残す（声数の上限）
+    const fScale=clamp(1.12-fat*0.07,0.4,1);
+    const heavy= (e.type==="special"||e.type==="grade1"||e.type==="midboss"||e.type==="sorcerer"||e.isSorcerer||e.maxHp>=380||e.r>=27)?2:((e.maxHp>=120||e.r>=19)?1:0);
+    const t=ctx.currentTime+Math.min(o.sweepIdx||0,4)*0.028;
+    const pan= (typeof P!=="undefined"&&P)? clamp((e.x-P.x)/520,-0.8,0.8):0;
+    noise({t:t, dur:heavy?0.16:0.1, vol:(heavy?0.30:(heavy===1?0.21:0.15))*fScale, fType:"lowpass", freq:heavy?760:1280, attack:0.002, pan:pan});
+    tone({type:"sine", freq:heavy?118:152, freqEnd:46, t:t, dur:heavy?0.13:0.09, vol:(heavy?0.26:0.13)*fScale, attack:0.003, pan:pan});
+    if(heavy===2) noise({t:t+0.012, dur:0.12, vol:0.13*fScale, freq:520, freqEnd:210, q:1.2, attack:0.003, pan:pan}); // 格上には深く湿った斬れを足す
+    if(o.evo){ const cp=[3400,4700,6100]; for(let k=0;k<3;k++) tone({type:"sine", freq:cp[k]*(0.95+Math.random()*0.1), t:t+k*0.007, dur:0.045, vol:0.026*fScale, attack:0.002, pan:pan}); }
+  }
+  function seKaiWhiff(o){ // 空振り: 空斬りだけが細く残る ― 斬れた時との差が耳で分かる
+    if(!ctx||!throttle("kaiwhiff",90)) return; o=o||{};
+    noise({dur:0.1, vol:0.042, freq:6900, freqEnd:2300, q:3.2, attack:0.004, pan:o.pan||0});
+  }
+  function seCleaveGrind(depth){ // 捌: 食い込む削り音。長く噛むほどピッチと粗さが上がる（離れるとリセット）
+    if(!ctx||!throttle("cleave",105)) return;
+    depth=clamp(depth||0,0,1);
+    const t=ctx.currentTime;
+    const ticks= 2+Math.round(depth*2);
+    for(let i=0;i<ticks;i++)
+      noise({t:t+i*0.034, dur:0.028, vol:0.045+depth*0.05, freq:640+depth*680+Math.random()*140, q:5.5, attack:0.001});
+    noise({t:t, dur:0.09, vol:0.06+depth*0.055, fType:"lowpass", freq:300+depth*170, attack:0.004});
+    tone({type:"sine", freq:66+depth*38, freqEnd:44, t:t, dur:0.1, vol:0.07+depth*0.04, attack:0.004});
+  }
+  function seDomainStorm(){ // 伏魔御厨子: 遠くで重なる無数の解 ― 反響尾つきの、見えない刃の嵐
+    if(!ctx||!throttle("domstorm",250)) return;
+    const t=ctx.currentTime, ed=echoDest();
+    for(let k=0;k<3;k++){
+      const tt=t+k*(0.05+Math.random()*0.06), pv=0.9+Math.random()*0.25, pan=Math.random()*1.7-0.85;
+      noise({t:tt, dur:0.11, vol:0.05, freq:4900*pv, freqEnd:1250*pv, q:2.2, attack:0.003, pan:pan, dest:(k===1)?ed:undefined});
+      if(k===2) noise({t:tt+0.02, dur:0.09, vol:0.035, fType:"lowpass", freq:900, attack:0.003, pan:pan, dest:ed});
+    }
   }
   function breathSE(t,dur,vol,freq){ // 尺八の息: 帯域ノイズ＋ビブラートのかかったサイン
     if(!ctx) return;
@@ -984,6 +1079,7 @@ const AudioSys=(function(){
     seGem:seGem, seLevelUp:seLevelUp, seUnlock:seUnlock, seConfirm:seConfirm, seClick:seClick,
     seFinger:seFinger,
     seDomain:function(){ seDomain(false); }, seEnemyDomain:function(){ seDomain(true); },
+    seKaiLaunch:seKaiLaunch, seKaiHit:seKaiHit, seKaiWhiff:seKaiWhiff, seCleaveGrind:seCleaveGrind, seDomainStorm:seDomainStorm,
     seDash:seDash, seFire:seFire, seChest:seChest, seHeal:seHeal, seItem:seItem,
     seGameOver:seGameOver, seVictory:seVictory
   };
@@ -1458,7 +1554,8 @@ function drawPortrait(kit,target){
 "use strict";
 /* ================= GAME ENGINE ================= */
 const canvas=document.getElementById("game-canvas");
-const ctx=canvas.getContext("2d");
+const mainCtx=canvas.getContext("2d");
+let ctx=mainCtx; // 通常は本キャンバス。ドット絵パス（pixBegin/pixEnd）の間だけオフスクリーンへ差し替わる
 let VW=0,VH=0;
 function resize(){ const dpr=Math.min(window.devicePixelRatio||1,2);
   // 描画はコンテナの実寸に合わせる（dvh と innerHeight のズレで帯にならないように）
@@ -2323,7 +2420,7 @@ function hitEnemy(e, base, opts){
       spawnParticles(e.x,e.y,3,"#ff8fb0",120,2.6,0.3);
       if(Math.random()<0.3) spawnText(e.x,e.y-e.r-30,"共鳴り","#ff8fb0",11); }
   }
-  AudioSys.seHit(crit);
+  if(opts.kaiHit) AudioSys.seKaiHit(e,opts); else AudioSys.seHit(crit); // 解の着弾は専用の「ザクッ」
   if(e.hp<=0) killEnemy(e);
   return crit;
 }
@@ -3072,7 +3169,7 @@ function updateBrother(dt){
    発動はピンチへの突入時のみ。再発動まで rescueCd 秒（回復して閾値を戻ってもクールダウンは残る） */
 function stockedOrbPos(idx,size){ // ストック球の浮遊位置（drawFigure の周回描画と一致させる・ワールド座標）
   const oa=G.time*2.2+idx*(TAU/Math.max(1,P.orbStockMax||4));
-  return {x:P.x+Math.cos(oa)*(18+size*2), y:P.y+Math.sin(oa)*8};
+  return {x:P.x+Math.cos(oa)*(18+size*2)*SPRITE_SCALE, y:P.y+Math.sin(oa)*8*SPRITE_SCALE}; // 周回位置は縮んだ姿の見た目に合わせる
 }
 function summonRescue(){
   P.rescueActive=true; P.rescueCdT=CHOSO_TECH.rescueCd;
@@ -4239,6 +4336,7 @@ function updateFinalBattle(dt){
       if(!F.uv && fr<=FB_TUNE.gojoDomainAt){ F.uv=true; castEnemyDomain(g,"uv",FB_TUNE.uvDur,330); }
       if(!F.slash && fr<=FB_TUNE.gojoSlashAt){ F.slash=true; P.worldSlash=true; P.kaiDmg*=1.35; P.cleaveDps*=1.25; P.kaiSizeMul=(P.kaiSizeMul||1)*1.3;
         showBanner("宿儺 ― 世界を断つ斬撃を掴んだ","#ffd76a","rgba(90,16,8,.92)");
+        AudioSys.seKaiLaunch({evo:true, count:1, pan:0}); // 空間が軋んで割れる音
         spawnText(P.x,P.y-52,"解と捌が跳ね上がった","#ffd76a",14); }
       if(fr<=FB_TUNE.gojoEndAt){
         if(G.enemyDomain && G.enemyDomain.caster===g) endEnemyDomain(true);
@@ -5654,7 +5752,7 @@ function update(dt){
             e.shimT=(e.shimT||0)-dt; if(e.shimT<=0){ e.shimT=0.16; spawnSlashFx(e.x,e.y,false, isCleave?"rgba(255,80,60,.9)":"rgba(255,255,255,.85)"); } } }
         P.domainFxT=(P.domainFxT||0)-dt;
         if(P.domainFxT<=0){ P.domainFxT=0.12; const a=Math.random()*TAU, rr=Math.random()*dR;
-          G.slashes.push({x:dcx+Math.cos(a)*rr,y:dcy+Math.sin(a)*rr,ang:Math.random()*TAU,t:0,dur:0.16,big:false,color:"rgba(255,255,255,.5)"}); }
+          G.slashes.push({x:dcx+Math.cos(a)*rr,y:dcy+Math.sin(a)*rr,ang:Math.random()*TAU,t:0,dur:0.16,big:false,color:"rgba(255,255,255,.5)"}); AudioSys.seDomainStorm(); }
       }
       if(P.domainT<=0){ P.domainT=0; G.domainSwords.length=0;
         if(P.kit==="sukuna" && P.domainDust){ P.domainDust=false;
@@ -5986,6 +6084,7 @@ function update(dt){
           vx:Math.cos(aim)*spd, vy:Math.sin(aim)*spd, r:halfW, halfW:halfW, depth:30, dmg:P.kaiDmg,
           t:0, life:life, delay:i*0.09, sweepDir:sweepDir, evo:evoKai, tier:1, hitSet:new Set()});
       }
+      AudioSys.seKaiLaunch({evo:evoKai, count:n, pan:clamp(Math.cos(aim)*0.65+sweepDir*0.2,-0.85,0.85)}); // 解の空斬り（定位は薙ぐ向き）
     }
   }
 
@@ -6062,11 +6161,11 @@ function update(dt){
         const along=rx*ux+ry*uy, perp=rx*pvx+ry*pvy;
         if(Math.abs(along)<pr.depth+e.r && Math.abs(perp)<pr.halfW+e.r*0.6){
           pr.hitSet.add(e);
-          hitEnemy(e,pr.dmg,{cat:"slash",spaceCut:!!pr.evo,kb:P.slashKB*(pr.evo?1.3:1),dirX:pr.vx,dirY:pr.vy,heavy:!!pr.evo});
+          hitEnemy(e,pr.dmg,{cat:"slash",spaceCut:!!pr.evo,kb:P.slashKB*(pr.evo?1.3:1),dirX:pr.vx,dirY:pr.vy,heavy:!!pr.evo,kaiHit:!!pr.kai,sweepIdx:pr.hitSet.size-1,evo:!!pr.evo});
           if(pr.evo && !e.dead) e.poise=(e.poise||0)+26; // 空間斬撃は体勢（ポイズ）の一部も切り裂く
-          spawnSlashFx(e.x,e.y,false, pr.evo?"#d9b8ff":"#ffffff");
+          spawnSlashFx(e.x,e.y,!!pr.kai, pr.evo?"#d9b8ff":"#ffffff"); // 解は斬れた瞬間だけ強く閃く（通り道は斬撃そのものではなく切り口が語る）
         } }
-      if(pr.t>pr.life) G.projs.splice(i,1);
+      if(pr.t>pr.life){ if(pr.kai && pr.hitSet && pr.hitSet.size===0){ const sp2=Math.hypot(pr.vx,pr.vy)||1; AudioSys.seKaiWhiff({pan:clamp(pr.vx/sp2*0.8,-0.8,0.8)}); } G.projs.splice(i,1); }
       continue;
     }
     if(pr.kind==="dart"){
@@ -6196,7 +6295,10 @@ function update(dt){
         const adapt= e.maxHp>=380 ? e.maxHp*0.012 : 0;
         rawDamage(e,(P.cleaveDps+adapt)*dt,"slash"); if(e.dead) continue;
         e.shimT=(e.shimT||0)-dt;
-        if(e.shimT<=0){ e.shimT=0.14; spawnSlashFx(e.x+(Math.random()*18-9), e.y+(Math.random()*18-9), false, "rgba(255,95,70,.9)"); } }
+        if(e.shimT<=0){ e.shimT=0.14; spawnSlashFx(e.x+(Math.random()*18-9), e.y+(Math.random()*18-9), false, "rgba(255,95,70,.9)"); }
+        e.cleaveChewT=(e.cleaveChewT||0)+dt; // 捌の食い込み: 長く噛み続けるほど削り音が深く荒くなる
+        AudioSys.seCleaveGrind(e.maxHp>=380? clamp(e.cleaveChewT/3.5,0,1) : clamp(e.cleaveChewT/6,0,0.45));
+      } else e.cleaveChewT=0;
     }
     let mx=0,my=0, spd=e.spd;
     if(e.frozenT<=0){
@@ -6700,12 +6802,18 @@ function update(dt){
   hudT-=dt; if(hudT<=0){ hudT=0.12; updateHUD(); }
 }
 /* ---------- render ---------- */
-function drawFigure(kit,x,y,alpha,ghost){
+function drawFigure(kit,x,y,alpha,ghost){ // 本体はドット絵パスで描き、最近傍で貼る（UIは対象外）
+  const p=pixBegin(x,y,76);
+  drawFigureBody(kit,x,y,alpha,ghost);
+  pixEnd(p);
+}
+function drawFigureBody(kit,x,y,alpha,ghost){
   ctx.save(); ctx.globalAlpha=alpha;
+  ctx.translate(x,y); ctx.scale(SPRITE_SCALE,SPRITE_SCALE); ctx.translate(-x,-y); // 全体スケール（判定・射程は不変）
   if(!ghost && kit==="sukuna" && P && P.trueForm){ ctx.translate(x,y); ctx.scale(1.3,1.3); ctx.translate(-x,-y); }
   const spdA=(!ghost&&P)?Math.hypot(P.vx,P.vy):0;
   const lowHp=(!ghost&&P&&(P.hp/P.maxHp)<0.3);
-  const walkBob=(!ghost&&P&&spdA>30)?Math.sin(P.walkPhase*2)*2.6:0;
+  const walkBob=(!ghost&&P&&spdA>30)?Math.sin(P.walkPhase*2)*1.1:0; // ヴァンサバ式: 移動はほぼ滑走、上下動は控えめに
   const bob= kit==="gojo"? Math.sin(G.time*2.4)*3 : (Math.sin(G.time*(lowHp?5.4:2.2))*(lowHp?2.1:1.3)+walkBob);
   if(!ghost&&P){
     const lean=clamp(P.vx*0.00045,-0.17,0.17)+Math.sin(G.time*1.4)*0.018; // 移動方向へ体が傾く
@@ -6735,7 +6843,7 @@ function drawFigure(kit,x,y,alpha,ghost){
     // shadow
     ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+16,13,4.5,0,0,TAU); ctx.fill();
   }
-  const by=y+3+bob, hy=y-12+bob;
+  const by=y+3+bob, hy=y-19+bob; // 6〜7頭身: 頭の位置を上げ、首・胴・脚で背丈を作る
   if(!ghost && kit==="sukuna" && P && P.trueForm){
     // 本当の姿: 四本腕 ― 外側の一対が大きく、内側の一対は領域の印を結ぶ。裸腕に黒の帯（上腕・手首）
     const sw1=Math.sin(G.time*3.6)*4.5, sw2=Math.cos(G.time*2.9)*4.5; // 余分な二腕も独立して薙ぐ
@@ -6784,11 +6892,19 @@ function drawFigure(kit,x,y,alpha,ghost){
   ctx.fillStyle= ghost? (kit==="gojo"?"rgba(120,190,255,.5)":(kit==="yuta"?"rgba(190,150,255,.5)":(kit==="geto"?"rgba(140,100,230,.5)":(kit==="megumi"?"rgba(110,140,230,.5)":(kit==="todo"?"rgba(255,190,100,.5)":(kit==="maki"?"rgba(140,230,180,.5)":(kit==="nobara"?"rgba(255,180,120,.5)":(kit==="nanami"?"rgba(225,200,140,.5)":(kit==="choso"?"rgba(255,120,130,.5)":(kit==="toji"?"rgba(220,190,130,.5)":"rgba(255,110,80,.5)")))))))))) : (kit==="gojo"?"#23264a":(hoodForm?"#1d2438":(kit==="sukuna"?"#e9e2d4":(kit==="yuta"?"#e9e9f0":(kit==="geto"?"#252a4a":(kit==="megumi"?"#1d2440":(kit==="todo"?"#232a38":(kit==="maki"?"#22262f":(kit==="nobara"?"#262038":(kit==="nanami"?"#b3a284":(kit==="choso"?"#ece4d0":(kit==="toji"?"#2b2e35":"#221118"))))))))))));
   ctx.strokeStyle= ghost? "transparent" : (kit==="gojo"?"#4d5590":(hoodForm?"#39466a":(kit==="sukuna"?"#9a8d76":(kit==="yuta"?"#9a9ab0":(kit==="geto"?"#46538c":(kit==="megumi"?"#46538c":(kit==="todo"?"#4a5a75":(kit==="maki"?"#55606e":(kit==="nobara"?"#574e7a":(kit==="nanami"?"#6e6250":(kit==="choso"?"#9a8d76":(kit==="toji"?"#565d68":"#7a3030"))))))))))));
   ctx.lineWidth=1.6;
-  ctx.beginPath(); ctx.arc(x,by,13,0,TAU); ctx.fill(); ctx.stroke();
+  const legCol= ghost? "rgba(120,120,160,.5)" : (kit==="nanami" ? "#8a7c62" : (kit==="choso" ? "#17171d" : ((kit==="sukuna" && P && P.trueForm) ? "#a9bccb" : ((kit==="sukuna" && !vesselSukuna) ? "#cfc4ae" : "#141a2c"))));
+  { // 脚: 細身の二脚＋靴。歩行で僅かに交互するだけで、基本は滑走（アニメはエフェクト側が担う）
+    const stepA=(!ghost&&P&&spdA>30)? Math.sin(P.walkPhase)*2 : 0;
+    ctx.strokeStyle= legCol; ctx.lineWidth=4.4; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(x-4.4,by+7); ctx.lineTo(x-4.8,by+22-Math.max(0,stepA)); ctx.moveTo(x+4.4,by+7); ctx.lineTo(x+4.8,by+22-Math.max(0,-stepA)); ctx.stroke();
+    ctx.fillStyle= ghost? "rgba(90,90,130,.5)" : "#12121c";
+    ctx.beginPath(); ctx.ellipse(x-4.8,by+23-Math.max(0,stepA),3.4,1.9,0,0,TAU); ctx.ellipse(x+4.8,by+23-Math.max(0,-stepA),3.4,1.9,0,0,TAU); ctx.fill();
+  }
+  ctx.beginPath(); ctx.ellipse(x,by+1,11,14.5,0,0,TAU); ctx.fill(); ctx.stroke(); // 細身の胴: 縦長の楕円
   if(!ghost && kit==="sukuna" && P && P.trueForm){
     // 本当の姿の胴: 筋骨隆々の裸の胸腹＋薄青灰の袴（着物ではない）。胸の黒帯と、腹の第二の口
     ctx.save();
-    ctx.beginPath(); ctx.ellipse(x,by,15.6,13.6,0,0,TAU); ctx.clip();
+    ctx.beginPath(); ctx.ellipse(x,by+1,14.5,15.5,0,0,TAU); ctx.clip();
     ctx.fillStyle="#eec39c"; ctx.fillRect(x-16,by-14,32,15); // 裸の胸・腹
     ctx.fillStyle="#a9bccb"; ctx.fillRect(x-16,by+1,32,14); // 袴（薄青灰）
     ctx.strokeStyle="rgba(70,90,110,.55)"; ctx.lineWidth=1.3;
@@ -6805,7 +6921,7 @@ function drawFigure(kit,x,y,alpha,ghost){
     ctx.fillStyle="#f4ead8";
     for(let t2=-3;t2<=3;t2++){ ctx.beginPath(); ctx.moveTo(x+t2*2.4-1,by+4.6); ctx.lineTo(x+t2*2.4+1,by+4.6); ctx.lineTo(x+t2*2.4,by+6.4); ctx.closePath(); ctx.fill(); } // 上の歯
     ctx.restore();
-    ctx.strokeStyle="#8a5a3a"; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(x,by,15.6,13.6,0,0,TAU); ctx.stroke();
+    ctx.strokeStyle="#8a5a3a"; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(x,by+1,14.5,15.5,0,0,TAU); ctx.stroke();
   }
   if(!ghost && kit==="yuta"){
     // 白いハイネック制服: 高い襟＋前立ての斜めライン＋金の渦ボタン
@@ -6835,7 +6951,7 @@ function drawFigure(kit,x,y,alpha,ghost){
   }
   if(!ghost && kit==="geto"){
     // 袈裟: 金の斜め帯＋緑のパネル（体円にクリップ）
-    ctx.save(); ctx.beginPath(); ctx.arc(x,by,13,0,TAU); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(x,by+1,11,14.5,0,0,TAU); ctx.clip();
     ctx.strokeStyle="#c9a227"; ctx.lineWidth=5.4; ctx.beginPath(); ctx.moveTo(x-13,by+9); ctx.lineTo(x+13,by-11); ctx.stroke();
     ctx.strokeStyle="rgba(120,85,10,.55)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x-13,by+5.4); ctx.lineTo(x+13,by-14.6); ctx.moveTo(x-13,by+12.6); ctx.lineTo(x+13,by-7.4); ctx.stroke();
     ctx.fillStyle="#2e5d43"; ctx.fillRect(x+1.5,by+0.5,12,13);
@@ -6878,7 +6994,7 @@ function drawFigure(kit,x,y,alpha,ghost){
   if(!ghost && kit==="todo"){
     // 東堂: 全キャラ一の体格 ― 広い肩と厚い胸。制服を大きく開き、胸元は肌
     ctx.fillStyle="#232a38"; ctx.strokeStyle="#4a5a75"; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.ellipse(x,by+1.5,16.5,11.5,0,0,TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x,by+1.5,14.5,13.5,0,0,TAU); ctx.fill(); ctx.stroke(); // 東堂: 体格は最大級のまま、縦にも伸ばす
     ctx.fillStyle="#f0c8a0"; ctx.beginPath(); ctx.moveTo(x-4.6,by-9.5); ctx.lineTo(x+4.6,by-9.5); ctx.lineTo(x,by+1.5); ctx.closePath(); ctx.fill(); // 開いた胸元
     ctx.strokeStyle="rgba(160,90,60,.6)"; ctx.lineWidth=1.1;
     ctx.beginPath(); ctx.moveTo(x-4,by-1.5); ctx.quadraticCurveTo(x-2,by+0.5,x,by-1.5); ctx.moveTo(x,by-1.5); ctx.quadraticCurveTo(x+2,by+0.5,x+4,by-1.5); ctx.stroke(); // 胸筋
@@ -7208,7 +7324,9 @@ function drawFigure(kit,x,y,alpha,ghost){
       }
     }
   }
-  // head
+  // head — 6〜7頭身: 首を立て、頭部全体を HEAD_SCALE で小さく描く（髪型・顔の特徴はそのまま縮む）
+  if(!ghost && kit!=="gojo" && kit!=="yuta" && kit!=="megumi"){ ctx.fillStyle="#f0c8a0"; ctx.fillRect(x-1.7,by-13.5,3.4,5); } // 首（ハイネック勢は襟が担う）
+  ctx.save(); ctx.translate(x,hy); ctx.scale(HEAD_SCALE,HEAD_SCALE); ctx.translate(-x,-hy);
   ctx.fillStyle= ghost? (kit==="gojo"?"rgba(160,210,255,.55)":"rgba(255,140,110,.55)") : "#f0c8a0";
   ctx.beginPath(); ctx.arc(x,hy,8.6,0,TAU); ctx.fill();
   if(!ghost){
@@ -7495,21 +7613,27 @@ function drawFigure(kit,x,y,alpha,ghost){
       }
     }
   }
+  ctx.restore(); // 頭部スケール解除
   ctx.restore();
 }
-function drawSorcerer(e,camX,camY){
+function drawSorcererBody(e,camX,camY){
   const x=e.x-camX, y=e.y-camY;
   if(x<-90||y<-90||x>VW+90||y>VH+90) return;
-  ctx.save(); ctx.translate(x,y);
+  ctx.save(); ctx.translate(x,y); ctx.scale(SPRITE_SCALE,SPRITE_SCALE); // 全体スケール（判定半径 e.r は不変）
   ctx.globalAlpha=0.55+Math.sin(G.time*4)*0.15;
   ctx.strokeStyle=e.color; ctx.lineWidth=2.2; ctx.setLineDash([8,7]); ctx.lineDashOffset=-G.time*30;
   ctx.beginPath(); ctx.arc(0,0,e.r+9,0,TAU); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
   ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(0,17,13,4.5,0,0,TAU); ctx.fill();
   // body (uniform)
+  ctx.fillStyle="#14152a"; // 細身の脚（制服のズボン＋靴）
+  ctx.fillRect(-5.6,10,3.8,13); ctx.fillRect(1.8,10,3.8,13);
+  ctx.fillStyle="#0d0d14"; ctx.fillRect(-6.2,22.4,5,2.4); ctx.fillRect(1.4,22.4,5,2.4);
   ctx.fillStyle="#191b28"; ctx.strokeStyle=e.color; ctx.lineWidth=1.6;
-  ctx.beginPath(); ctx.arc(0,3,14.5,0,TAU); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0,4,11.5,15,0,0,TAU); ctx.fill(); ctx.stroke(); // 細身の胴
   if(e.pattern==="rika"){ ctx.fillStyle="#e8e4da"; ctx.beginPath(); ctx.arc(0,-2,6,0,TAU); ctx.fill(); }
   // head + hair
+  ctx.fillStyle="#f0c8a0"; ctx.fillRect(-1.7,-11,3.4,5); // 首
+  ctx.save(); ctx.translate(0,-19); ctx.scale(HEAD_SCALE,HEAD_SCALE); ctx.translate(0,19); // 頭部は小さく（6〜7頭身）
   ctx.fillStyle= e.pattern==="rope" ? "#8a5a34" : "#f0c8a0"; ctx.beginPath(); ctx.arc(0,-13,8.6,0,TAU); ctx.fill();
   ctx.fillStyle=e.hair;
   if(e.pattern==="gavel"){ ctx.fillRect(-8.6,-19,17.2,6); }
@@ -7531,8 +7655,9 @@ function drawSorcerer(e,camX,camY){
     ctx.fillRect(6,-22,4.4,12); // ponytail
     ctx.strokeStyle="#dfe8ff"; ctx.lineWidth=1.4; ctx.strokeRect(-7.4,-16.4,14.8,5.6); // glasses
   } else { for(let i=-2;i<=2;i++){ const hx=i*4.4; ctx.beginPath(); ctx.moveTo(hx-3.2,-18); ctx.lineTo(hx,-27-Math.abs(i)*-1.2); ctx.lineTo(hx+3.2,-18); ctx.closePath(); ctx.fill(); } }
-  if(e.pattern==="limitless"||e.pattern==="limitless2"){ ctx.fillStyle="#07070d"; ctx.fillRect(-9.4,-15.4,18.8,5.4); }
-  if(e.pattern==="fist"){ ctx.fillStyle="#3a0d12"; ctx.beginPath(); ctx.arc(-3.4,-13.8,1.4,0,TAU); ctx.arc(3.4,-13.8,1.4,0,TAU); ctx.fill(); }
+  ctx.restore(); // 頭部スケール解除
+  if(e.pattern==="limitless"||e.pattern==="limitless2"){ ctx.fillStyle="#07070d"; ctx.fillRect(-6.2,-16.9,12.4,3.6); } // 目隠しは小さくなった頭に合わせる
+  if(e.pattern==="fist"){ ctx.fillStyle="#3a0d12"; ctx.beginPath(); ctx.arc(-2.2,-15.2,1.1,0,TAU); ctx.arc(2.2,-15.2,1.1,0,TAU); ctx.fill(); }
   if(e.pattern==="blade"){ // weapon
     const wa=G.time*2.2; ctx.strokeStyle="#cfd6e4"; ctx.lineWidth=3; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(10,6); ctx.lineTo(10+Math.cos(wa)*20,6+Math.sin(wa)*20); ctx.stroke();
@@ -7557,7 +7682,7 @@ function drawSorcerer(e,camX,camY){
     ctx.fillStyle="#0d0603"; ctx.beginPath(); ctx.arc(13,4,1,0,TAU); ctx.fill();
   }
   if(e.pattern==="boogie"){ // 東堂: 左頬から額への傷
-    ctx.strokeStyle="#a33b2e"; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(-6,-9); ctx.lineTo(-2.4,-19); ctx.stroke();
+    ctx.strokeStyle="#a33b2e"; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(-3.7,-12.8); ctx.lineTo(-1.5,-19); ctx.stroke();
   }
   if(e.pattern==="limitless2"){ // 乙骨（五条の体）: 刀を携える
     ctx.strokeStyle="#cfd6e4"; ctx.lineWidth=3; ctx.lineCap="round";
@@ -7569,15 +7694,27 @@ function drawSorcerer(e,camX,camY){
   if(e.poisonT>0){ ctx.fillStyle="rgba(150,60,220,.3)"; ctx.beginPath(); ctx.arc(0,0,e.r,0,TAU); ctx.fill(); }
   if(e.frozenT>0){ ctx.fillStyle="rgba(165,220,255,.42)"; ctx.beginPath(); ctx.arc(0,0,e.r+2,0,TAU); ctx.fill(); }
   ctx.restore();
+}
+function drawSorcererLabels(e,camX,camY){ // 名前とHPはドット絵化せずクッキリ描く（位置は縮んだ体に合わせる）
+  const x=e.x-camX, y=e.y-camY;
+  if(x<-90||y<-90||x>VW+90||y>VH+90) return;
+  const top=y-e.r*SPRITE_SCALE;
   ctx.save(); ctx.textAlign="center";
   ctx.font="bold 13px sans-serif"; ctx.fillStyle=e.color; ctx.shadowColor="#000"; ctx.shadowBlur=4;
-  ctx.fillText(e.name, x, y-e.r-17); ctx.shadowBlur=0;
-  ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-32,y-e.r-13,64,5);
-  ctx.fillStyle="#ff2b4a"; ctx.fillRect(x-32,y-e.r-13,64*clamp(e.hp/e.maxHp,0,1),5);
+  ctx.fillText(e.name, x, top-17); ctx.shadowBlur=0;
+  ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-32,top-13,64,5);
+  ctx.fillStyle="#ff2b4a"; ctx.fillRect(x-32,top-13,64*clamp(e.hp/e.maxHp,0,1),5);
   ctx.restore();
 }
-function drawEnemy(e,camX,camY){
-  if(e.type==="sorcerer"){ drawSorcerer(e,camX,camY); return; }
+function drawSorcerer(e,camX,camY){
+  const x=e.x-camX, y=e.y-camY;
+  if(x<-90||y<-90||x>VW+90||y>VH+90) return;
+  const p=pixBegin(x,y,e.r+42);
+  drawSorcererBody(e,camX,camY);
+  pixEnd(p);
+  drawSorcererLabels(e,camX,camY);
+}
+function drawEnemyBody(e,camX,camY){
   const x=e.x-camX, y=e.y-camY;
   if(x<-110||y<-110||x>VW+110||y>VH+110) return;
   const tt=G.time, v=e.variant||"generic";
@@ -7622,6 +7759,7 @@ function drawEnemy(e,camX,camY){
     if(e.rockT>0) rot+=e.rockDir*Math.sin((0.55-e.rockT)/0.55*Math.PI)*0.38;
     if(e.staggerT>0) rot+=e.rockDir*0.22;
     ctx.translate(0,ty2); ctx.rotate(rot); ctx.scale(sx,sy);
+    ctx.scale(SPRITE_SCALE,SPRITE_SCALE); // 全体スケール（判定半径 e.r は不変）
   }
   if(v==="mask") ctx.globalAlpha=0.6+Math.sin(tt*7+e.wob)*0.16; // 半透明の煙体
   const isElite=(e.type==="grade1"||e.type==="special"||e.type==="midboss");
@@ -7633,7 +7771,7 @@ function drawEnemy(e,camX,camY){
   }
   if(e.type==="dasher"&&e.state==="windup"){
     ctx.strokeStyle="rgba(255,110,140,.65)"; ctx.setLineDash([6,7]); ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(P.x-e.x,P.y-e.y); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo((P.x-e.x)/SPRITE_SCALE,(P.y-e.y)/SPRITE_SCALE); ctx.stroke(); ctx.setLineDash([]); // 予告線はプレイヤーまで届く（射程表示は縮めない）
   }
   if(e.type==="grade1"&&v==="prayer"&&e.state==="pray"){ // 合掌中は淡く光る
     ctx.strokeStyle="rgba(160,200,255,"+(0.45+Math.sin(tt*10)*0.25)+")"; ctx.lineWidth=2.4;
@@ -7646,7 +7784,7 @@ function drawEnemy(e,camX,camY){
   const flashFill= (e.type==="exploder"&&e.fuse>=0&&Math.sin(tt*36)>0) ? "#fff2cc" : null;
   if(e.type==="exploder"&&e.fuse>=0){
     ctx.strokeStyle="rgba(255,90,40,.5)"; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.arc(0,0,118,0,TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0,0,118/SPRITE_SCALE,0,TAU); ctx.stroke(); // 爆発範囲の予告円は判定そのもの ― 縮めない
   }
 
   /* ================= variant bodies (reference art) ================= */
@@ -8282,29 +8420,42 @@ function drawEnemy(e,camX,camY){
   if(e.flashT>0 && (!G.settings || G.settings.flash)){ ctx.globalAlpha=clamp(e.flashT/0.12,0,1)*0.75; ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(0,0,r+1,0,TAU); ctx.fill(); ctx.globalAlpha=1; }
   if(e.staggerT>0){ ctx.fillStyle="#ffd76a"; ctx.font="bold 13px sans-serif"; ctx.textAlign="center"; ctx.fillText("✦",-r*0.5,-r*0.95); ctx.fillText("✦",r*0.42,-r*1.1); }
   ctx.restore();
-  // elite labels + hp
-  if(isElite && !e.isMinion){
-    ctx.save(); ctx.textAlign="center";
-    ctx.font="bold 12px sans-serif";
-    ctx.fillStyle= e.type==="special"?"#ff8296":(e.type==="midboss"?"#ffd9a0":"#ff9ec4");
-    ctx.shadowColor="#000"; ctx.shadowBlur=4;
-    ctx.fillText(e.type==="midboss"? ("― "+(e.name||"中ボス")+"（1級） ―") : (e.name? ("― "+e.name+" ―") : ("― "+e.grade+"呪霊 ―")), x, y-r-16);
-    ctx.shadowBlur=0;
-    ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-30,y-r-12,60,5);
-    ctx.fillStyle= e.type==="special"?"#ff2b4a":(e.type==="midboss"?"#ffb03a":"#c792ff"); ctx.fillRect(x-30,y-r-12,60*clamp(e.hp/e.maxHp,0,1),5);
-    if(e.variant==="mahoraga" && e.adapt){ // 適応ピップ: カテゴリ色の玉＋段階数
-      const cats=ADAPT_CATS.filter(function(c){ return e.adapt[c[0]] && e.adapt[c[0]].lv>0; });
-      if(cats.length){
-        const pw=cats.length*17;
-        ctx.fillStyle="rgba(6,6,16,.72)"; ctx.fillRect(x-pw/2-4,y-r-3,pw+8,13);
-        cats.forEach(function(c,i){ const cx=x-pw/2+8.5+i*17, cy=y-r+3.5;
-          ctx.fillStyle=c[2]; ctx.beginPath(); ctx.arc(cx,cy,4.6,0,TAU); ctx.fill();
-          ctx.fillStyle="#0a0a12"; ctx.font="bold 8px sans-serif"; ctx.fillText(String(e.adapt[c[0]].lv),cx,cy+2.8); ctx.font="bold 12px sans-serif";
-        });
-      }
+}
+function drawEnemyLabels(e,camX,camY){ // 名前・HP・適応ピップはドット絵化せずクッキリ描く（位置は縮んだ体に合わせる）
+  const x=e.x-camX, y=e.y-camY;
+  if(x<-110||y<-110||x>VW+110||y>VH+110) return;
+  const isElite=(e.type==="grade1"||e.type==="special"||e.type==="midboss");
+  if(!isElite || e.isMinion) return;
+  const top=y-e.r*(1+Math.sin(G.time*6+e.wob)*0.045)*SPRITE_SCALE;
+  ctx.save(); ctx.textAlign="center";
+  ctx.font="bold 12px sans-serif";
+  ctx.fillStyle= e.type==="special"?"#ff8296":(e.type==="midboss"?"#ffd9a0":"#ff9ec4");
+  ctx.shadowColor="#000"; ctx.shadowBlur=4;
+  ctx.fillText(e.type==="midboss"? ("― "+(e.name||"中ボス")+"（1級） ―") : (e.name? ("― "+e.name+" ―") : ("― "+e.grade+"呪霊 ―")), x, top-16);
+  ctx.shadowBlur=0;
+  ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-30,top-12,60,5);
+  ctx.fillStyle= e.type==="special"?"#ff2b4a":(e.type==="midboss"?"#ffb03a":"#c792ff"); ctx.fillRect(x-30,top-12,60*clamp(e.hp/e.maxHp,0,1),5);
+  if(e.variant==="mahoraga" && e.adapt){ // 適応ピップ: カテゴリ色の玉＋段階数
+    const cats=ADAPT_CATS.filter(function(c){ return e.adapt[c[0]] && e.adapt[c[0]].lv>0; });
+    if(cats.length){
+      const pw=cats.length*17;
+      ctx.fillStyle="rgba(6,6,16,.72)"; ctx.fillRect(x-pw/2-4,top-3,pw+8,13);
+      cats.forEach(function(c,i){ const cx=x-pw/2+8.5+i*17, cy=top+3.5;
+        ctx.fillStyle=c[2]; ctx.beginPath(); ctx.arc(cx,cy,4.6,0,TAU); ctx.fill();
+        ctx.fillStyle="#0a0a12"; ctx.font="bold 8px sans-serif"; ctx.fillText(String(e.adapt[c[0]].lv),cx,cy+2.8); ctx.font="bold 12px sans-serif";
+      });
     }
-    ctx.restore();
   }
+  ctx.restore();
+}
+function drawEnemy(e,camX,camY){
+  if(e.type==="sorcerer"){ drawSorcerer(e,camX,camY); return; }
+  const x=e.x-camX, y=e.y-camY;
+  if(x<-110||y<-110||x>VW+110||y>VH+110) return;
+  const p=pixBegin(x,y,e.r+46);
+  drawEnemyBody(e,camX,camY);
+  pixEnd(p);
+  drawEnemyLabels(e,camX,camY);
 }
 function render(){
   const shakeOn=!G.settings || G.settings.shake;
@@ -8604,7 +8755,7 @@ function render(){
     const x=e.x-camX, y=e.y-camY; if(x<-60||y<-60||x>VW+60||y>VH+60) continue;
     const fade= e.dustT!==undefined? clamp(e.dustT/DUST_FADE,0.25,1) : 1;
     if(fade<1 && Math.sin(G.time*10)>0.35) continue; // 残りわずかは点滅で知らせる
-    const pw=e.dust*11, y0=y-e.r-26-(e.type==="special"||e.type==="midboss"||e.type==="grade1"?14:0);
+    const pw=e.dust*11, y0=y-e.r*SPRITE_SCALE-26-(e.type==="special"||e.type==="midboss"||e.type==="grade1"?14:0);
     ctx.save(); ctx.globalAlpha=0.55+0.45*fade; ctx.textAlign="center";
     ctx.fillStyle="rgba(6,6,12,.72)"; ctx.fillRect(x-pw/2-4,y0-6,pw+8,12);
     for(let dp=0;dp<e.dust;dp++){ ctx.fillStyle= dp<e.dust? "#d8d2c4":"#55504a";
@@ -8618,10 +8769,10 @@ function render(){
     const x=e.x-camX, y=e.y-camY; if(x<-60||y<-60||x>VW+60||y>VH+60) continue;
     if(e.bloodMarkT<1.2 && Math.sin(G.time*10)>0.35) continue;
     ctx.save(); ctx.textAlign="center";
-    ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.arc(x, y-e.r-13, 3.6, 0, TAU); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(x-3.2, y-e.r-13.6); ctx.lineTo(x, y-e.r-21); ctx.lineTo(x+3.2, y-e.r-13.6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.arc(x, y-e.r*SPRITE_SCALE-13, 3.6, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x-3.2, y-e.r*SPRITE_SCALE-13.6); ctx.lineTo(x, y-e.r*SPRITE_SCALE-21); ctx.lineTo(x+3.2, y-e.r*SPRITE_SCALE-13.6); ctx.closePath(); ctx.fill();
     ctx.fillStyle="rgba(255,190,195,.95)"; ctx.font="bold 8.5px sans-serif";
-    ctx.fillText("血", x, y-e.r-25);
+    ctx.fillText("血", x, y-e.r*SPRITE_SCALE-25);
     ctx.restore();
   }
   // 不義遊戯の混乱／脆弱インジケータ（画面座標で全敵共通）: 混乱は金の星が頭上を回り、脆弱は紫で示す
@@ -8630,10 +8781,10 @@ function render(){
     ctx.save(); ctx.textAlign="center";
     if(e.confuseT>0){ ctx.fillStyle="#ffd76a"; ctx.font="bold 12px sans-serif";
       for(let s3=0;s3<3;s3++){ const sa3=G.time*3.4+s3*TAU/3;
-        ctx.fillText("✦", x+Math.cos(sa3)*13, y-e.r-14+Math.sin(sa3)*3.4); }
-      ctx.font="bold 9px sans-serif"; ctx.fillText("混乱", x, y-e.r-26); }
+        ctx.fillText("✦", x+Math.cos(sa3)*13, y-e.r*SPRITE_SCALE-14+Math.sin(sa3)*3.4); }
+      ctx.font="bold 9px sans-serif"; ctx.fillText("混乱", x, y-e.r*SPRITE_SCALE-26); }
     if(e.vulnT>0){ ctx.fillStyle="#d9a8ff"; ctx.font="bold 10px sans-serif";
-      ctx.fillText("脆弱", x, y-e.r-(e.confuseT>0?40:22)); }
+      ctx.fillText("脆弱", x, y-e.r*SPRITE_SCALE-(e.confuseT>0?40:22)); }
     ctx.restore();
   }
   // 夏油の配下（取り込んだ呪霊）: 敵と同じ姿だが、暗いオーラと首元の黒い玉で味方と分かる
@@ -8643,23 +8794,24 @@ function render(){
     if(mx2<-80||my2<-80||mx2>VW+80||my2>VH+80) continue;
     ctx.save();
     ctx.strokeStyle="rgba(120,70,220,.75)"; ctx.lineWidth=2; ctx.setLineDash([5,6]); ctx.lineDashOffset=-G.time*24;
-    ctx.beginPath(); ctx.arc(mx2,my2,m.r+6,0,TAU); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle="rgba(10,6,22,.16)"; ctx.beginPath(); ctx.arc(mx2,my2,m.r+1,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx2,my2,m.r*SPRITE_SCALE+6,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="rgba(10,6,22,.16)"; ctx.beginPath(); ctx.arc(mx2,my2,m.r*SPRITE_SCALE+1,0,TAU); ctx.fill();
     ctx.fillStyle="#0a0616"; ctx.strokeStyle="#c9a0ff"; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.arc(mx2,my2-m.r-13,5.2,0,TAU); ctx.fill(); ctx.stroke();
-    ctx.fillStyle="rgba(220,190,255,.95)"; ctx.beginPath(); ctx.arc(mx2-1.5,my2-m.r-14.7,1.3,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(mx2,my2-m.r*SPRITE_SCALE-13,5.2,0,TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="rgba(220,190,255,.95)"; ctx.beginPath(); ctx.arc(mx2-1.5,my2-m.r*SPRITE_SCALE-14.7,1.3,0,TAU); ctx.fill();
     ctx.textAlign="center"; ctx.font="bold 11px sans-serif";
     ctx.fillStyle="#d9b8ff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
-    ctx.fillText("配下 "+m.value, mx2, my2-m.r-24); ctx.shadowBlur=0;
-    ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(mx2-24,my2+m.r+8,48,4.6);
-    ctx.fillStyle="#9d6bff"; ctx.fillRect(mx2-24,my2+m.r+8,48*clamp(m.hp/m.maxHp,0,1),4.6);
+    ctx.fillText("配下 "+m.value, mx2, my2-m.r*SPRITE_SCALE-24); ctx.shadowBlur=0;
+    ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(mx2-24,my2+m.r*SPRITE_SCALE+8,48,4.6);
+    ctx.fillStyle="#9d6bff"; ctx.fillRect(mx2-24,my2+m.r*SPRITE_SCALE+8,48*clamp(m.hp/m.maxHp,0,1),4.6);
     ctx.restore();
   }
   // 伏黒の式神: 影から現れる十種。玉犬は白（額に道反玉の赤い印）／黒（影のシルエット＋光る目＋死反玉の淡い印）のはっきり大きい狼犬
   if(G.shiki) for(let i=0;i<G.shiki.length;i++){ const s=G.shiki[i]; const x=s.x-camX, y=s.y-camY;
     if(x<-90||y<-90||x>VW+90||y>VH+90) continue;
     const fl2= s.flashT>0;
-    ctx.save(); ctx.translate(x,y);
+    const _pp=pixBegin(x,y,s.r*2+20);
+    ctx.save(); ctx.translate(x,y); ctx.scale(SPRITE_SCALE,SPRITE_SCALE); // 全体スケール（判定半径 s.r は不変）
     ctx.fillStyle="rgba(2,4,12,.5)"; ctx.beginPath(); ctx.ellipse(0,s.r*0.85,s.r*1.05,s.r*0.32,0,0,TAU); ctx.fill(); // 足元の影だまり
     if(s.kind==="dog"){
       const white= s.slotIdx===0 && !s.kon;
@@ -8696,7 +8848,7 @@ function render(){
         ctx.beginPath(); ctx.arc(0,0,s.r+7,0,TAU); ctx.stroke(); ctx.setLineDash([]); }
     } else if(s.kind==="toad"){
       if(s.tongueT>0){ ctx.strokeStyle="#d98aa5"; ctx.lineWidth=3.4; ctx.lineCap="round";
-        ctx.beginPath(); ctx.moveTo(s.r*0.5,-s.r*0.1); ctx.lineTo(s.tongueX-s.x,s.tongueY-s.y); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(s.r*0.5,-s.r*0.1); ctx.lineTo((s.tongueX-s.x)/SPRITE_SCALE,(s.tongueY-s.y)/SPRITE_SCALE); ctx.stroke(); } // 舌は対象まで届く（射程は縮めない）
       ctx.fillStyle= fl2? "#ffffff" : "#14161f"; ctx.strokeStyle="rgba(235,242,255,.85)"; ctx.lineWidth=2;
       ctx.beginPath(); ctx.ellipse(0,0,s.r*1.15,s.r*0.8,0,0,TAU); ctx.fill(); ctx.stroke(); // 影色の体＋白い輪郭光
       ctx.fillStyle="#3d4356"; ctx.beginPath(); ctx.ellipse(0,s.r*0.34,s.r*0.7,s.r*0.4,0,0,Math.PI); ctx.fill(); // 明るい腹
@@ -8725,7 +8877,7 @@ function render(){
     } else if(s.kind==="wellfrog"){
       // 不知井底: 影色の蝦蟇の体に鵺の翼。舌は蝦蟇と同じく描く
       if(s.tongueT>0){ ctx.strokeStyle="#d98aa5"; ctx.lineWidth=3; ctx.lineCap="round";
-        ctx.beginPath(); ctx.moveTo(s.r*0.5,-s.r*0.1); ctx.lineTo(s.tongueX-s.x,s.tongueY-s.y); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(s.r*0.5,-s.r*0.1); ctx.lineTo((s.tongueX-s.x)/SPRITE_SCALE,(s.tongueY-s.y)/SPRITE_SCALE); ctx.stroke(); } // 舌は対象まで届く（射程は縮めない）
       const flapW=Math.sin(G.time*15+i*1.7)*0.5;
       ctx.fillStyle= fl2? "#ffffff" : "#2c3550";
       ctx.save(); ctx.translate(-s.r*0.45,-s.r*0.42); ctx.rotate(-0.5-flapW*0.45); ctx.beginPath(); ctx.ellipse(-s.r*0.6,0,s.r*0.85,s.r*0.27,0,0,TAU); ctx.fill(); ctx.restore();
@@ -8800,12 +8952,13 @@ function render(){
         ctx.beginPath(); ctx.moveTo(-s.r*1.2,0); ctx.lineTo(-s.r*2.1,0); ctx.stroke(); }
     }
     ctx.restore();
+    pixEnd(_pp);
     if(s.kind!=="rabbit"){
       ctx.save(); ctx.textAlign="center"; ctx.font="bold 11px sans-serif";
       ctx.fillStyle="#cfe0ff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
-      if(!((s.kind==="wellfrog"&&s.slotIdx>0)||(s.kind==="orochi"&&s.state==="sub"))) ctx.fillText(s.name, x, y-s.r-14); ctx.shadowBlur=0;
-      if(s.hp<s.maxHp){ ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-22,y+s.r+7,44,4.4);
-        ctx.fillStyle="#4d6fd8"; ctx.fillRect(x-22,y+s.r+7,44*clamp(s.hp/s.maxHp,0,1),4.4); }
+      if(!((s.kind==="wellfrog"&&s.slotIdx>0)||(s.kind==="orochi"&&s.state==="sub"))) ctx.fillText(s.name, x, y-s.r*SPRITE_SCALE-14); ctx.shadowBlur=0;
+      if(s.hp<s.maxHp){ ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-22,y+s.r*SPRITE_SCALE+7,44,4.4);
+        ctx.fillStyle="#4d6fd8"; ctx.fillRect(x-22,y+s.r*SPRITE_SCALE+7,44*clamp(s.hp/s.maxHp,0,1),4.4); }
       ctx.restore();
     }
   }
@@ -8830,6 +8983,7 @@ function render(){
     ctx.restore();
   }
   // player projectiles (red orbs / flying slashes)
+  let kaiSeen=0; // 解の同時表示数（密度圧縮: 後発ほど薄く・細く）
   for(let i=0;i<G.projs.length;i++){ const pr=G.projs[i]; const x=pr.x-camX,y=pr.y-camY;
     if(pr.kind==="dart"){
       // 血弾: 進行方向へ少し伸びた深紅の雫（核は明るく、尾は透ける）
@@ -8894,8 +9048,36 @@ function render(){
       const tierR=pr.tier||1;
       // 解（kai）は抽選段階を持たない: 線の太さは実際の halfW（指×強化の決定的成長）に比例させる。その他の斬撃は従来の段階表現
       const lwMul= pr.kai? clamp(half/106,0.85,2.1) : (tierR===0?0.6 : tierR===2?1.35 : tierR===3?1.9 : 1);
-      const bigGlow= !pr.kai && tierR===3;
-      ctx.save(); ctx.translate(x,y); ctx.rotate(a+sweepRot); ctx.globalAlpha=Math.max(0,fade)*(tierR===0&&!pr.kai?0.8:1); ctx.lineCap="round";
+      if(pr.kai){
+        // 解 ― 見えない斬撃: 両端が尖り中央で折れるブーメラン刃を、空気の歪み程度に幽かに描く。
+        // 実体はほぼ透明で、通り道は斬れた瞬間の閃光（着弾FX）が語る。空間斬撃（進化）はヒビで少しだけ視認できる
+        kaiSeen++;
+        const dens=Math.pow(0.78,Math.max(0,kaiSeen-1)); // 密度圧縮: 同時斬撃が増えるほど後発は薄く・細く（幽かな基準から）
+        const shim=0.85+0.15*Math.sin(G.time*34+pr.x*0.11+pr.y*0.07); // 空気の揺らぎ
+        const al=Math.max(0,fade)*dens*shim;
+        const kinkX=bow*1.15, tipX=-Math.abs(bow)*0.55, th=(pr.evo?8.5:7)*lwMul*Math.min(1,dens+0.25);
+        ctx.save(); ctx.translate(x,y); ctx.rotate(a+sweepRot); ctx.lineCap="round"; ctx.lineJoin="round";
+        ctx.strokeStyle= pr.evo? "rgba(190,160,255,"+(0.13*al)+")" : "rgba(175,195,255,"+(0.11*al)+")"; // 屈折のズレ線
+        ctx.lineWidth=3.2*lwMul;
+        ctx.beginPath(); ctx.moveTo(tipX-3.5,-half*0.98); ctx.lineTo(kinkX-3.5,0); ctx.lineTo(tipX-3.5,half*0.98); ctx.stroke();
+        ctx.fillStyle= pr.evo? "rgba(196,150,255,"+(0.10*al)+")" : "rgba(235,242,255,"+(0.075*al)+")"; // 刃の面（ごく薄く）
+        ctx.beginPath();
+        ctx.moveTo(tipX,-half); ctx.lineTo(kinkX,0); ctx.lineTo(tipX,half); ctx.lineTo(kinkX-th,0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle= pr.evo? "rgba(232,215,255,"+(0.42*al)+")" : "rgba(255,255,255,"+(0.34*al)+")"; // 刃先の薄い輝き
+        ctx.lineWidth=1.5*lwMul;
+        ctx.beginPath(); ctx.moveTo(tipX,-half); ctx.lineTo(kinkX,0); ctx.lineTo(tipX,half); ctx.stroke();
+        if(pr.evo){ // 空間斬撃: 折れ目から走る空間のヒビ
+          ctx.strokeStyle="rgba(205,160,255,"+(0.30*al)+")"; ctx.lineWidth=1.1;
+          for(let ci=0;ci<3;ci++){ const ca=-0.7+ci*0.7+Math.sin(pr.x*0.05+ci)*0.15, cl2=half*(0.3+0.1*ci);
+            ctx.beginPath(); ctx.moveTo(kinkX,0);
+            ctx.lineTo(kinkX+Math.cos(ca)*cl2*0.55, Math.sin(ca)*cl2*0.55);
+            ctx.lineTo(kinkX+Math.cos(ca+0.3)*cl2, Math.sin(ca+0.3)*cl2); ctx.stroke(); }
+        }
+        ctx.restore(); ctx.globalAlpha=1;
+        continue;
+      }
+      const bigGlow= tierR===3;
+      ctx.save(); ctx.translate(x,y); ctx.rotate(a+sweepRot); ctx.globalAlpha=Math.max(0,fade)*(tierR===0?0.8:1); ctx.lineCap="round";
       // ローカル座標: X=進行方向 / Y=直交方向（前線の長軸）
       if(bigGlow){ ctx.strokeStyle= pr.evo?"rgba(200,140,255,.5)":"rgba(255,240,200,.5)"; ctx.lineWidth=30*lwMul*0.6;
         ctx.beginPath(); ctx.moveTo(0,-half*1.04); ctx.quadraticCurveTo(bow*1.2,0,0,half*1.04); ctx.stroke(); }
