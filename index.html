@@ -6235,12 +6235,14 @@ function updateHUD(force){
   const pachiWrap=document.getElementById("pachi-wrap");
   if(pachiWrap){ const pachiOn= P.kit==="hakari"; pachiWrap.style.display= pachiOn? "block":"none";
     if(pachiOn){ const pt=document.getElementById("pachi-text"), pb=document.getElementById("pachibar");
+      /* 領域中は台パネル（キャンバス）側の1行ステータスに一本化する ― ここの文章ブロックは行ごと消し、バーだけ残す。
+         以前は同じ情報が「ここの文章／パネル下段／発射ボタンの小字」の3か所に出て、図柄に被って読めなかった */
+      if(pt.parentNode) pt.parentNode.style.display= P.hkDomain? "none" : "";
       if(P.hkBonusT>0){ pt.textContent= "ボーナス ― 残り "+fmtTime(Math.ceil(P.hkBonusT*2))+"（2倍速）／ 大当たり "+(P.hkJackpots||0)+"回";
         pb.style.width= clamp(P.hkBonusT/(HAKARI_TECH.bonusReal+(P.hkBonusAdd||0)/2)*100,0,100)+"%"; }
       else if(P.hkBurnout){ pt.textContent= "術式焼き切り ― 素手のみ ／ 呪力回復中 "+Math.floor(P.gauge)+"/200（MAXで術式復活）";
         pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; }
-      else if(P.hkDomain){ const modeTx= P.hkMode==="kaku"? "確変 1/8" : (P.hkMode==="jitan"? "時短 "+(P.hkJitanSpins||30) : "通常 1/24");
-        pt.textContent= modeTx+" ― "+(P.hkSpinCount||0)+"回転 ／ 保留 "+P.hkStock.length+"/"+P.hkHoldMax+((P.hkRewind||0)>0? " ／ リワインド×"+P.hkRewind : "")+" ／ 天井 あと"+Math.max(0,HAKARI_TECH.pity-(P.hkSpinCount||0))+"回転 ／ 呪力 "+Math.floor(P.gauge)+"（あと約"+Math.floor(P.gauge/HAKARI_TECH.spinCost)+"回転分）";
+      else if(P.hkDomain){ pt.textContent= "";
         pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; }
       else { pt.textContent= (P.hkMode==="kaku"? "確変保持 ― 次は 1/8" : (P.hkMode==="jitan"? "時短保持 ― 次は高速回転" : "大当たり "+(P.hkJackpots||0)+"回"))+" ／ MAXで領域展開";
         pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; } } }
@@ -6437,8 +6439,12 @@ function updateHUD(force){
       document.querySelector("#domain-btn small").textContent= "呪力MAXで術式復活";
     } else if(P.hkDomain){
       bb.classList.toggle("ready",true);
-      bb.firstChild.textContent="パチンコ発射";
-      document.querySelector("#big-btn small").textContent= "タップ/長押しで発射 ― 1回転 呪力"+HAKARI_TECH.spinCost+" ・ 保留 "+P.hkStock.length+"/"+P.hkHoldMax+" ・ あと約"+Math.floor(P.gauge/HAKARI_TECH.spinCost)+"回転分";
+      bb.firstChild.textContent="発射";
+      /* ボタンには「発射」と保留ドットだけ（ステータス文章は台パネルの1行に一本化 ― 小字の段落は出さない）。
+         ドットの色は保留玉の格そのもの */
+      let hkDots="";
+      for(let hdi=0;hdi<P.hkHoldMax;hdi++){ hkDots+= hdi<P.hkStock.length? '<span style="color:'+HK_TIER_COL[P.hkStock[hdi].tier]+';text-shadow:0 0 5px '+HK_TIER_COL[P.hkStock[hdi].tier]+'">●</span>' : '<span style="color:rgba(205,210,235,.32)">●</span>'; }
+      document.querySelector("#big-btn small").innerHTML= hkDots;
       db.firstChild.textContent="回転中";
       document.querySelector("#domain-btn small").textContent= P.hkSpin? (P.hkSpin.reach==="beni"? "便意我慢 ― 連打しろ！！" : HK_TIER_JP[P.hkSpin.tier]+"演出中…") : "押して回転";
     } else if(P.hkBonusT>0){
@@ -10982,18 +10988,31 @@ function render(){
     ctx.fillStyle="rgba(185,168,232,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
     ctx.fillText("鯰の穴", x, y-pr2-6);
   }
-  // 秤のシャッター: 敵の位置に顕れた電車ドアが閉まる（枠の色＝予告演出の格、そのまま威力になる）
+  // 秤のシャッター: 敵の位置に顕れた電車ドアが閉まる（枠の色＝予告演出の格、そのまま威力になる）。
+  // 見た目は「電車の両開きドア」: 半透明のパネル＋窓スリット＋中央の合わせ目。以前は不透明な大きな板で、
+  // 敵と重なった秤本人まで埋めてしまっていた ― パネル越しにキャラが見える濃さに落とし、一回り小さくした
   if(G.hkDoors) for(let i=0;i<G.hkDoors.length;i++){ const dr=G.hkDoors[i]; const x=dr.x-camX, y=dr.y-camY;
     if(x<-80||y<-80||x>VW+80||y>VH+80) continue;
     const close=clamp(dr.t/0.12,0,1), fade= dr.t>0.2? clamp((dr.dur-dr.t)/0.1,0,1):1;
-    const W=56, H=66, pw2=W/2*close;
-    ctx.save(); ctx.globalAlpha=0.92*fade;
-    ctx.fillStyle="rgba(8,8,14,.35)"; ctx.fillRect(x-W/2-4,y-H/2-4,W+8,H+8);
-    ctx.fillStyle="#3c414e"; ctx.fillRect(x-W/2,y-H/2,pw2,H); ctx.fillRect(x+W/2-pw2,y-H/2,pw2,H); // 両側から閉まっていくドア
-    ctx.fillStyle="#596273"; ctx.fillRect(x-W/2,y-H/2,pw2,7); ctx.fillRect(x+W/2-pw2,y-H/2,pw2,7); // 上部の帯
-    if(pw2>9){ ctx.fillStyle="#bfe6ff"; ctx.fillRect(x-W/2+4,y-H/2+11,pw2-8,15); ctx.fillRect(x+W/2-pw2+4,y-H/2+11,pw2-8,15); } // 窓
-    ctx.strokeStyle=HK_TIER_COL[dr.tier]; ctx.lineWidth=2.6; ctx.strokeRect(x-W/2,y-H/2,W,H);
-    if(dr.t>=0.12 && dr.t<0.22){ ctx.fillStyle=HK_TIER_COL[dr.tier]; ctx.font="bold 13px sans-serif"; ctx.textAlign="center"; ctx.fillText("バン！", x, y-H/2-8); }
+    const W=48, H=58, pw2=W/2*close, tier=HK_TIER_COL[dr.tier];
+    ctx.save(); ctx.globalAlpha=fade;
+    ctx.fillStyle="rgba(0,0,0,.30)"; ctx.fillRect(x-W/2-3,y+H/2-1,W+6,5); // 足元の影だけ（背後の暗幕は敷かない）
+    function hkPanel(px){ // px=パネルの左端。幅 pw2 で両側から滑ってくる
+      if(pw2<=1.5) return;
+      ctx.fillStyle="rgba(74,82,102,.60)"; ctx.fillRect(px,y-H/2,pw2,H); // 車体（半透明 ― 向こうのキャラが透ける）
+      ctx.fillStyle="rgba(140,152,180,.55)"; ctx.fillRect(px,y-H/2,pw2,6); // 上部のレール帯
+      if(pw2>8){ ctx.fillStyle="rgba(191,230,255,.78)"; ctx.fillRect(px+3,y-H/2+10,pw2-6,13); // 窓スリット
+        ctx.fillStyle="rgba(28,38,58,.45)"; ctx.fillRect(px+3,y-H/2+16,pw2-6,1.6); } // 窓の桟
+      ctx.fillStyle=tier; ctx.globalAlpha=fade*0.9; ctx.fillRect(px,y+3,pw2,4); ctx.globalAlpha=fade; // 格カラーの帯
+      ctx.fillStyle="rgba(18,20,28,.55)"; ctx.fillRect(px,y+H/2-7,pw2,7); // 下部の蹴込み板
+    }
+    hkPanel(x-W/2); hkPanel(x+W/2-pw2);
+    // 合わせ目のゴムシール（閉まるほど中央に寄る）と、閉まり切った時の中央シーム
+    ctx.fillStyle="rgba(10,10,16,.85)";
+    if(pw2>1.5){ ctx.fillRect(x-W/2+pw2-1.5,y-H/2,3,H); ctx.fillRect(x+W/2-pw2-1.5,y-H/2,3,H); }
+    if(close>=0.98) ctx.fillRect(x-0.75,y-H/2,1.5,H);
+    ctx.strokeStyle=tier; ctx.lineWidth=2; ctx.strokeRect(x-W/2,y-H/2,W,H);
+    if(dr.t>=0.12 && dr.t<0.22){ ctx.fillStyle=tier; ctx.font="bold 13px sans-serif"; ctx.textAlign="center"; ctx.fillText("バン！", x, y-H/2-8); }
     ctx.restore();
   }
   // 高羽の魂の共鳴: ネタ空間（クイズ会場／ファンタの海／病院／野外ステージ）
@@ -12077,12 +12096,25 @@ function hkDrawReach(sp, px0, pw, py0, ph, tierCol){
     ctx.fillText(caption, cx, vy0+vh-7); }
   ctx.restore();
 }
+/* 領域パネルを標準HUD（HPバー／タイマー／キル数行／キャラ名）の下に置くための実測オフセット。
+   DOMの実寸（CSS px＝キャンバス座標）をそのまま使うので、画面幅やHUDの折り返しが変わっても重ならない */
+let _hkHudB=0, _hkHudBT=-9;
+function hkHudBottom(){
+  const now=G? G.time:0;
+  if(_hkHudB>0 && now-_hkHudBT<0.3) return _hkHudB;
+  let b=132;
+  const ids=["hud-left","hud-center","char-label","boss-wrap"];
+  for(let i=0;i<ids.length;i++){ const el=document.getElementById(ids[i]); if(!el) continue;
+    const r=el.getBoundingClientRect(); if(r.height>0 && r.bottom>b) b=r.bottom; }
+  _hkHudB=b; _hkHudBT=now; return b;
+}
 function drawHakariFront(){
   if(P.hkDomain || P.hkBonusT>0){
-    // パチンコ台の列: 画面の左右の縁に、奥へ小さくなりながら並ぶ
+    // パチンコ台の列: 画面の左右の縁に、奥へ小さくなりながら並ぶ（上端は標準HUDの下から ― HUDには被せない）
+    const colTop=hkHudBottom()+14;
     for(let side=0;side<2;side++){
       for(let i=0;i<7;i++){
-        const mh=54-i*4, mw=30-i*2.2, my=26+i*((VH-60)/6)-mh/2;
+        const mh=54-i*4, mw=30-i*2.2, my=colTop+i*Math.max(30,(VH-16-colTop-mh)/6);
         const mx= side===0? 6+i*1.5 : VW-6-mw-i*1.5;
         ctx.save(); ctx.globalAlpha=0.85-i*0.1;
         ctx.fillStyle="#241a08"; ctx.fillRect(mx,my,mw,mh);
@@ -12097,24 +12129,43 @@ function drawHakariFront(){
     ctx.fillStyle="rgba(10,6,0,.16)"; ctx.fillRect(0,0,VW,VH); // 背面の戦闘を僅かに落とす
   }
   if(P.hkDomain){
-    const pw=Math.min(440, VW-72), ph=126, px0=(VW-pw)/2, py0=48;
+    /* コンパクト帯: 標準HUDの真下に、不透明な1帯だけを置く（タイトル行と下段ステータスは廃止し、
+       ステータスは帯の最上段の1行に集約 ― HPバー／タイマー／キル数行には絶対に被せない） */
+    const pw=Math.min(400, VW-84), ph=92, px0=(VW-pw)/2, py0=hkHudBottom()+8;
     const sp=P.hkSpin;
     const tierCol= sp? HK_TIER_COL[sp.tier] : "#ffd76a";
     const spr= sp? sp.t/sp.dur : 0;
     ctx.save();
     // チャンスアップ「夢背景」: リーチ中、台の背面が夢の色に染まって瞬く
     const yumeBg= sp && sp.chanceUp==="yume" && spr>=0.5;
-    ctx.fillStyle= yumeBg? "rgba(56,14,38,.92)" : "rgba(12,8,2,.88)"; ctx.fillRect(px0,py0,pw,ph);
+    ctx.fillStyle= yumeBg? "rgba(56,14,38,.97)" : "rgba(10,7,2,.96)"; ctx.fillRect(px0,py0,pw,ph);
     if(yumeBg){ ctx.fillStyle="#ff9de2";
       for(let sk=0;sk<14;sk++){ const sx2=px0+((sk*67+Math.floor(G.time*3)*13)%Math.max(40,pw-8)), sy2=py0+6+((sk*41)%(ph-14));
         ctx.globalAlpha=0.35+0.3*Math.sin(G.time*5+sk); ctx.fillRect(sx2,sy2,2.4,2.4); }
       ctx.globalAlpha=1;
-      if(pw>=400){ ctx.globalAlpha=0.4; hkDrawFigure(3, px0+pw-58, py0+8, 50, 76, false); ctx.globalAlpha=1; } }
+      if(pw>=340){ ctx.globalAlpha=0.4; hkDrawFigure(3, px0+pw-52, py0+22, 44, 64, false); ctx.globalAlpha=1; } }
     ctx.strokeStyle=tierCol; ctx.lineWidth= sp&&sp.tier==="rainbow"? 4:2.4; ctx.strokeRect(px0,py0,pw,ph);
-    ctx.fillStyle="#ffe9a8"; ctx.font="bold 9.5px sans-serif"; ctx.textAlign="left";
-    ctx.fillText("CR私鉄純愛列車 1/239ver.", px0+8, py0+11);
+    /* ステータスはこの1行だけ: 確率 ・ 回転数 ・ 天井まで ・ 呪力（＋右端に保留ランプ）。
+       以前は同じ内容が左の文章ブロック／パネル下段／ボタンの小字の3か所に出て図柄に被っていた */
+    const modeTx= P.hkMode==="kaku"? "確変 1/8" : (P.hkMode==="jitan"? "時短" : "通常 1/24");
+    const stTx= modeTx+" ・ "+(P.hkSpinCount||0)+"回転 ・ 天井あと"+Math.max(0,HAKARI_TECH.pity-(P.hkSpinCount||0))+" ・ 呪力 "+Math.floor(P.gauge);
+    const lampW= 30 + P.hkHoldMax*15;
+    ctx.textAlign="left"; ctx.fillStyle="#ffe9a8";
+    let stSize=11; ctx.font="bold "+stSize+"px sans-serif";
+    while(stSize>9.5 && ctx.measureText(stTx).width > pw-lampW-14){ stSize-=0.5; ctx.font="bold "+stSize+"px sans-serif"; }
+    ctx.fillText(stTx, px0+8, py0+15);
+    // 保留ランプ: ステータス行の右端（ストックした玉の色がそのまま「次の熱さ」になる）
+    const lampY=py0+11, lampX0=px0+pw-lampW+2;
+    ctx.font="bold 9px sans-serif"; ctx.fillStyle="#ffe9a8"; ctx.textAlign="left";
+    ctx.fillText("保留", lampX0, lampY+3);
+    for(let li=0;li<P.hkHoldMax;li++){
+      const lx=lampX0+27+li*15, stocked= li<P.hkStock.length;
+      ctx.beginPath(); ctx.arc(lx,lampY,5.2,0,TAU);
+      if(stocked){ ctx.fillStyle=HK_TIER_COL[P.hkStock[li].tier]; ctx.fill(); ctx.strokeStyle="#fff2c8"; ctx.lineWidth=1; ctx.stroke(); }
+      else { ctx.strokeStyle="rgba(255,215,106,.45)"; ctx.lineWidth=1.2; ctx.stroke(); }
+    }
     // 図柄リール: 登場人物の肖像が3つ並ぶ。回転中は流れ、左→中→右の順に止まる（結果は抽選済み ― ここは見せるだけ）
-    const winW=76, winH=86, gap=10, totalW=winW*3+gap*2, wx0=px0+(pw-totalW)/2, wy0=py0+16;
+    const winW=62, winH=62, gap=8, totalW=winW*3+gap*2, wx0=px0+(pw-totalW)/2, wy0=py0+22;
     for(let wi=0;wi<3;wi++){
       const wx=wx0+wi*(winW+gap);
       let digit, settled=false;
@@ -12127,31 +12178,21 @@ function drawHakariFront(){
       ctx.strokeStyle= settled? (digit%2===1? "rgba(255,106,90,.85)":"rgba(125,180,255,.85)") : "rgba(255,215,106,.5)";
       ctx.lineWidth=1.4; ctx.strokeRect(wx,wy0,winW,winH);
     }
-    // 保留ランプ: ストックした玉の色がそのまま「次の熱さ」になる
-    const lampY=py0+ph-13, lampX0=px0+12;
-    ctx.font="bold 10px sans-serif"; ctx.textAlign="left"; ctx.fillStyle="#ffe9a8";
-    ctx.fillText("保留", lampX0, lampY+4);
-    for(let li=0;li<P.hkHoldMax;li++){
-      const lx=lampX0+32+li*16, stocked= li<P.hkStock.length;
-      ctx.beginPath(); ctx.arc(lx,lampY,5.6,0,TAU);
-      if(stocked){ ctx.fillStyle=HK_TIER_COL[P.hkStock[li].tier]; ctx.fill(); ctx.strokeStyle="#fff2c8"; ctx.lineWidth=1; ctx.stroke(); }
-      else { ctx.strokeStyle="rgba(255,215,106,.45)"; ctx.lineWidth=1.2; ctx.stroke(); }
-    }
-    ctx.textAlign="right"; ctx.font="bold 10.5px sans-serif"; ctx.fillStyle="#ffe9a8";
-    const modeTx= P.hkMode==="kaku"? "確変中 1/8" : (P.hkMode==="jitan"? "時短中" : "通常 1/24");
-    ctx.fillText(modeTx+" ・ "+(P.hkSpinCount||0)+"回転 ・ 呪力 "+Math.floor(P.gauge), px0+pw-10, lampY+4);
-    if(sp){
-      const chainShown= sp.chain>0? Math.min(sp.chain, 1+Math.floor(spr*sp.chain)) : 0;
-      if(chainShown>0){ ctx.textAlign="right"; ctx.fillStyle="#ff9de2"; ctx.font="bold 11.5px sans-serif";
-        ctx.fillText("疑似連 ×"+chainShown+(chainShown>=4? " ― 確定！" : ""), px0+pw-8, py0+11); }
-      if(sp.tier==="gold"||sp.tier==="rainbow"){ // 金・虹の回転は画面の縁が燃える（中央は空ける）
-        ctx.strokeStyle=tierCol; ctx.globalAlpha=0.5+Math.sin(G.time*10)*0.25; ctx.lineWidth=5; ctx.strokeRect(3,3,VW-6,VH-6); ctx.globalAlpha=1; }
-    }
+    /* 疑似連とリワインドは帯の下隅の小さなバッジ（ステータス行には混ぜない ― 1行の読みやすさを守る） */
+    if(sp && sp.chain>0){ const cs2=Math.min(sp.chain, 1+Math.floor(spr*sp.chain));
+      if(cs2>0){ ctx.textAlign="left"; ctx.font="bold 10.5px sans-serif"; ctx.lineWidth=3; ctx.strokeStyle="rgba(5,3,10,.85)";
+        const chTx="疑似連×"+cs2+(cs2>=4? " 確定！" : "");
+        ctx.strokeText(chTx, px0+7, py0+ph-5); ctx.fillStyle="#ff9de2"; ctx.fillText(chTx, px0+7, py0+ph-5); } }
+    if((P.hkRewind||0)>0){ ctx.textAlign="right"; ctx.font="bold 9.5px sans-serif"; ctx.lineWidth=3; ctx.strokeStyle="rgba(5,3,10,.85)";
+      const rwTx="リワインド×"+P.hkRewind;
+      ctx.strokeText(rwTx, px0+pw-7, py0+ph-5); ctx.fillStyle="#ffd76a"; ctx.fillText(rwTx, px0+pw-7, py0+ph-5); }
+    if(sp && (sp.tier==="gold"||sp.tier==="rainbow")){ // 金・虹の回転は画面の縁が燃える（中央は空ける）
+      ctx.strokeStyle=tierCol; ctx.globalAlpha=0.5+Math.sin(G.time*10)*0.25; ctx.lineWidth=5; ctx.strokeRect(3,3,VW-6,VH-6); ctx.globalAlpha=1; }
     ctx.restore();
     if(sp && sp.reach && spr>=0.5) hkDrawReach(sp, px0, pw, py0, ph, tierCol); // リーチアクションの小劇場
   }
   if(P.hkBonusT>0){
-    const disp=Math.ceil(P.hkBonusT*2), pw=250, px0=(VW-pw)/2, py0=56;
+    const disp=Math.ceil(P.hkBonusT*2), pw=250, px0=(VW-pw)/2, py0=hkHudBottom()+8;
     ctx.save();
     ctx.fillStyle="rgba(12,8,2,.85)"; ctx.fillRect(px0,py0,pw,52);
     const cols=["#ff5a5a","#ffb03a","#fff26a","#57e389","#6db1ff","#c792ff"];
