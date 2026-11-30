@@ -2781,7 +2781,7 @@ function startGame(appr){
   G={ elapsed:0, spawnT:0.6, eliteMark:0, shake:0, time:0,
       enemies:[], gems:[], projs:[], wells:[], parts:[], texts:[], slashes:[], beams:[], afters:[], bolts:[], eprojs:[], pickups:[], strikes:[], delayed:[], slimes:[], booms:[],
       corpses:[], rings:[], lights:[], lightT:3, poisonZones:[], bloodLines:[], meteors:[], forests:[], burnZones:[], fishSwarmT:0, fishSpawnT:0, pits:[], ganeshaFx:null, rockMarks:[], bloodOrbs:[], sweeps:[], freezeT:0, zoomPulse:0, reaper:null, reaperT:0, chestData:null, banishArm:false,
-      skitZones:[], truckWarn:null, truck:null, wifiFx:null, kbRocks:[], tkb:null, hkDoors:[], hkShatter:null,
+      skitZones:[], truckWarn:null, truck:null, wifiFx:null, kbRocks:[], tkb:null, hkDoors:[], hkShatter:null, cutin:null,
       stations:[], domainSwords:[], pendingJunai:null, minions:[], arcs:[], shiki:[],
       waveMin:-1, settings:{ dmg:true, shake:true, flash:true },
       finalStage:false, fb:null, yb:null, ybFlash:0, kamuDropped:false, boss:null, enemyDomain:null, pendingPurple:null, domainCollapse:null, stall:null, stallNext:300, stallOffers:null };
@@ -4172,11 +4172,11 @@ function castDomain(){
   P.domainX=P.x; P.domainY=P.y; P.domainRActive=P.domainR; P.domainDust=false;
   P.domainPoseT=0.7; G.zoomPulse=0.3;
   G.rings.push({x:P.x,y:P.y,r:20,t:0,dur:0.55,max:P.domainR,color:P.kit==="gojo"?"190,220,255":(P.kit==="yuta"?"200,150,255":(P.kit==="megumi"?"90,120,255":"255,110,80"))});
-  if(P.kit==="gojo"){ P.domainT=P.domainDur; showBanner("領域展開 ― 無量空処","#9fd0ff","rgba(20,30,90,.82)"); }
-  else if(P.kit==="megumi"){ P.domainT=P.domainDur; P.domainTick=0.3; showBanner("領域展開 ― 嵌合暗翳庭","#9fc0ff","rgba(8,14,44,.88)"); }
-  else if(P.kit==="yuta"){ P.domainT=P.domainDur; P.swordT=0.4; showBanner("領域展開 ― 真贋相愛","#d9b8ff","rgba(52,16,90,.85)"); }
-  else if(P.kit==="kenjaku"){ P.domainT=P.domainDur; P.domainTick=0.4; showBanner("領域展開 ― 胎蔵遍野（開放）","#d9a8ff","rgba(40,8,66,.88)"); spawnText(P.x,P.y-66,"千年の計画に、淀みなし","#d9a8ff",13); }
-  else { P.domainT=P.domainDur; showBanner("領域展開 ― 伏魔御厨子","#ffb0a0","rgba(90,16,8,.82)"); }
+  if(P.kit==="gojo"){ P.domainT=P.domainDur; startDomainCutin("gojo"); showBanner("領域展開 ― 無量空処","#9fd0ff","rgba(20,30,90,.82)"); }
+  else if(P.kit==="megumi"){ P.domainT=P.domainDur; P.domainTick=0.3; startDomainCutin("megumi"); showBanner("領域展開 ― 嵌合暗翳庭","#9fc0ff","rgba(8,14,44,.88)"); }
+  else if(P.kit==="yuta"){ P.domainT=P.domainDur; P.swordT=0.4; startDomainCutin("yuta"); showBanner("領域展開 ― 真贋相愛","#d9b8ff","rgba(52,16,90,.85)"); }
+  else if(P.kit==="kenjaku"){ P.domainT=P.domainDur; P.domainTick=0.4; startDomainCutin("kenjaku"); showBanner("領域展開 ― 胎蔵遍野（開放）","#d9a8ff","rgba(40,8,66,.88)"); spawnText(P.x,P.y-66,"千年の計画に、淀みなし","#d9a8ff",13); }
+  else { P.domainT=P.domainDur; startDomainCutin("sukuna"); showBanner("領域展開 ― 伏魔御厨子","#ffb0a0","rgba(90,16,8,.82)"); }
   G.shake=Math.max(G.shake,7);
   AudioSys.seDomain();
   updateHUD(true);
@@ -5119,6 +5119,8 @@ function castEnemyDomain(e, kind, dur, r){
   G.enemyDomain={x:e.x, y:e.y, r:r||320, caster:e, kind:kind, sorc:true, t:0, dur:dur, tickT:1.2, supT:2};
   e.isDomainCaster=true;
   const names={uv:"無量空処", judgment:"誅伏賜死", junai:"真贋相愛", clash:"無量空処"};
+  const cutinSign={uv:"gojo", junai:"yuta", clash:"gojo"}[kind]; // 敵版の発動でも術者本人の手印カットインを流用する（タイマンは五条の体の乙骨が無量空処の印を組む）
+  if(cutinSign) startDomainCutin(cutinSign);
   showBanner("領域展開 ― "+(names[kind]||"領域"),"#ff8296","rgba(80,4,18,.9)");
   G.rings.push({x:e.x,y:e.y,r:20,t:0,dur:0.5,max:r||320,color:"255,90,110"});
   G.shake=Math.max(G.shake,7);
@@ -5291,6 +5293,8 @@ function runFinale(dt){
     const y=fbFind("yuji");
     const cx=y? (y.x+P.x)/2 : P.x, cy=y? (y.y+P.y)/2 : P.y;
     G.yujiDomain={x:cx,y:cy,r:560,t:0,dur:7};
+    startDomainCutin("yuji"); // 虎杖の領域に名前はない ― カットインは「領域展開」の文字だけ（領域名は一切出さない）
+    AudioSys.seDomain();
     showBanner("領域展開 ― 虎杖悠仁","#ffe9d0","rgba(40,26,60,.92)");
     G.rings.push({x:cx,y:cy,r:20,t:0,dur:0.8,max:560,color:"255,220,180"});
     G.shake=Math.max(G.shake,6); }
@@ -11949,6 +11953,133 @@ function render(){
     ctx.strokeStyle="rgba(255,40,60,"+(0.35+Math.sin(G.time*6)*0.2)+")"; ctx.lineWidth=5; ctx.strokeRect(2,2,VW-4,VH-4);
   }
   if(P.kit==="hakari") drawHakariFront();
+  drawDomainCutin();
+  ctx.restore();
+}
+
+/* ---------- 領域展開カットイン（全術師共通） ----------
+   秤の弁財天カットインと同じ作法: 発動の瞬間だけ約0.85秒時間を止め、黒地に手印を見せる。
+   手印は解剖学的な手ではなく「記号」として読める太いシルエットで描く ― 濃い影色の塊に
+   術者のアクセント色の縁光、指の分かれ目だけを細線で示唆する。再突入や展開中には出ない（発動時のみ）。
+   虎杖の領域は原作で最後まで名が明かされなかった ― カットインにも領域名は一切出さない（name:null） */
+const DOMAIN_CUTIN_DUR=0.85;
+const DOMAIN_SIGNS={
+  sukuna:{ name:"伏魔御厨子", col:"#ff5a3c", rgb:"255,90,60" },
+  gojo:{ name:"無量空処", col:"#4db2ff", rgb:"77,178,255" },
+  megumi:{ name:"嵌合暗翳庭", col:"#5a78ff", rgb:"90,120,255" },
+  yuta:{ name:"真贋相愛", col:"#b06bff", rgb:"176,107,255" },
+  kenjaku:{ name:"胎蔵遍野", col:"#c478ff", rgb:"196,120,255" },
+  yuji:{ name:null, col:"#ffb3a0", rgb:"255,179,160" }
+};
+function startDomainCutin(sign){
+  const def=DOMAIN_SIGNS[sign]; if(!def || !G) return;
+  if(G.cutin && G.cutin.t>0) return; // カットインの上書きはしない
+  G.cutin={ sign:sign, t:DOMAIN_CUTIN_DUR, dur:DOMAIN_CUTIN_DUR, name:def.name, col:def.col, rgb:def.rgb };
+}
+const CUTIN_SIL="#17121f";
+function cutinFinger(x1,y1,x2,y2,w,col){ // 縁光つきの太い指（シルエットの芯＋色の縁）
+  ctx.lineCap="round";
+  ctx.strokeStyle=col; ctx.lineWidth=w+4; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.strokeStyle=CUTIN_SIL; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+}
+function cutinBlob(x,y,rx,ry,rot,col){ // 掌の塊
+  ctx.beginPath(); ctx.ellipse(x,y,rx,ry,rot,0,TAU);
+  ctx.fillStyle=CUTIN_SIL; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.stroke();
+}
+function cutinSlits(pts,col){ // 指の分かれ目の示唆（アクセントの細線）
+  ctx.save(); ctx.globalAlpha=0.55; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.lineCap="round";
+  ctx.beginPath(); for(let i=0;i+3<pts.length;i+=4){ ctx.moveTo(pts[i],pts[i+1]); ctx.lineTo(pts[i+2],pts[i+3]); } ctx.stroke();
+  ctx.restore();
+}
+function cutinSign(sign, slide, pr, col){
+  if(sign==="sukuna"){ // 閻魔天印: 左右の手が鏡合わせに、指先を合わせて尖塔（厨子の屋根）を成す
+    for(let f=-1;f<=1;f+=2){
+      ctx.save(); ctx.translate(f*(1-slide)*54,(1-slide)*-12); ctx.scale(f,1);
+      ctx.beginPath();
+      ctx.moveTo(34,92); ctx.lineTo(60,46); ctx.lineTo(64,4); ctx.lineTo(44,-36); ctx.lineTo(10,-86);
+      ctx.lineTo(0,-44); ctx.lineTo(6,6); ctx.lineTo(12,52); ctx.lineTo(15,92); ctx.closePath();
+      ctx.fillStyle=CUTIN_SIL; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=2.6; ctx.stroke();
+      cutinSlits([38,-44,26,-32, 28,-60,16,-48, 19,-74,8,-63], col);
+      ctx.restore();
+    }
+    ctx.save(); ctx.globalAlpha=slide; ctx.strokeStyle=col; ctx.lineWidth=2.4; // 頂点で触れ合う指先
+    ctx.beginPath(); ctx.moveTo(0,-100); ctx.lineTo(0,-80); ctx.stroke(); ctx.restore();
+  } else if(sign==="gojo"){ // 無量空処: 顔の前の一手 ― 中指と人差し指の交差、横に覗く六眼
+    ctx.beginPath(); ctx.arc(0,-2,88,0,TAU); ctx.fillStyle="#0d1322"; ctx.fill(); // 顔の気配
+    ctx.save(); ctx.globalAlpha=0.45; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+    ctx.fillStyle=CUTIN_SIL; ctx.beginPath(); // 白髪の棘
+    for(let sp2=0;sp2<6;sp2++){ const sx=-70+sp2*28; ctx.moveTo(sx,-62); ctx.lineTo(sx+12,-100-Math.sin(sp2*1.1)*10); ctx.lineTo(sx+24,-60); }
+    ctx.fill();
+    ctx.save(); ctx.translate((1-slide)*-8,(1-slide)*38);
+    cutinBlob(-4,30,31,38,0.12,col);
+    cutinFinger(6,-2,-34,-72,12,col);  // 人差し指（奥）
+    cutinFinger(-14,-4,26,-80,13,col); // 中指（手前で交差）
+    cutinFinger(-26,44,-40,66,10,col); // 折れた薬指
+    cutinFinger(20,46,32,64,10,col);   // 折れた小指
+    ctx.restore();
+    if(pr>0.35){ const ea=clamp((pr-0.35)/0.3,0,1); // 六眼: 後半に開く
+      ctx.save(); ctx.globalAlpha=ea;
+      ctx.beginPath(); ctx.ellipse(56,-14,15,9,-0.15,0,TAU); ctx.fillStyle="#eaf6ff"; ctx.fill();
+      ctx.beginPath(); ctx.arc(56,-14,6,0,TAU); ctx.fillStyle=col; ctx.fill();
+      ctx.beginPath(); ctx.arc(56,-14,2.4,0,TAU); ctx.fillStyle="#06121f"; ctx.fill();
+      ctx.restore(); }
+  } else if(sign==="megumi"){ // 嵌合暗翳庭: 両手を組み、指を絡めて下へ ― 影絵の形。足元に影の溜まり
+    ctx.beginPath(); ctx.ellipse(0,88,86,13,0,0,TAU); ctx.fillStyle="#04050a"; ctx.fill();
+    ctx.save(); ctx.globalAlpha=0.6; ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(0,(1-slide)*-34);
+    cutinBlob(-18,-14,29,40,0.16,col);
+    cutinBlob(18,-14,29,40,-0.16,col);
+    const fx=[-44,-27,-9,9,27,44], fl=[46,62,72,72,62,46];
+    for(let i=0;i<6;i++) cutinFinger(fx[i],6,fx[i]*0.94,fl[i],11,col);
+    cutinSlits([-35,-2,-35,10, -18,-4,-18,8, 0,-4,0,8, 18,-4,18,8, 35,-2,35,10], col);
+    ctx.restore();
+  } else if(sign==="yuta"){ // 真贋相愛: 指を絡めた合掌の印 ― 背後にリカの指輪
+    ctx.beginPath(); ctx.arc(0,-26,66,0,TAU);
+    ctx.save(); ctx.globalAlpha=0.75; ctx.strokeStyle="#ffd76a"; ctx.lineWidth=3; ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(0,(1-slide)*34);
+    cutinBlob(0,26,35,50,0,col);
+    const fx=[-27,-14,0,14,27], ft=[-52,-72,-84,-72,-52];
+    for(let i=0;i<5;i++) cutinFinger(fx[i],-16,fx[i]*0.9,ft[i],11,col);
+    cutinFinger(-13,38,11,10,9,col); // 交差する親指
+    cutinFinger(13,38,-11,10,9,col);
+    ctx.restore();
+  } else if(sign==="kenjaku"){ // 胎蔵遍野: 指を複雑に絡めた合掌 ― 構図の上に額の縫い目モチーフ
+    ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.globalAlpha=0.9; // 縫合の破線＋十字の縫い目
+    ctx.beginPath(); ctx.moveTo(-72,-66); ctx.lineTo(72,-66); ctx.stroke();
+    for(let sx=-63;sx<=63;sx+=14){ ctx.beginPath(); ctx.moveTo(sx,-73); ctx.lineTo(sx,-59); ctx.stroke(); }
+    ctx.restore();
+    ctx.save(); ctx.translate((1-slide)*-46,0); cutinBlob(-16,6,34,42,0.1,col); ctx.restore();
+    ctx.save(); ctx.translate((1-slide)*46,0); cutinBlob(16,6,34,42,-0.1,col); ctx.restore();
+    for(let i=0;i<4;i++){ const fy=-20+i*17, dir=i%2? 1:-1; // 絡み合う指の段（交互に差し込む）
+      cutinFinger(dir*-46,fy, dir*18,fy+3,10,col); }
+  } else if(sign==="yuji"){ // 虎杖の印: 指を絡ませた結印 ― 名前は出さない
+    ctx.save(); ctx.translate(0,(1-slide)*30);
+    cutinBlob(-17,16,31,40,0.14,col);
+    cutinBlob(17,16,31,40,-0.14,col);
+    for(let i=0;i<8;i++){ const kx=-42+i*12, ky=-30-(i%2? 5:0); // 組み合う指のこぶ（交互に重なる）
+      ctx.beginPath(); ctx.arc(kx,ky,8.5,0,TAU); ctx.fillStyle=CUTIN_SIL; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(-11,44); ctx.lineTo(0,22); ctx.lineTo(11,44); ctx.closePath(); // 親指の三角
+    ctx.fillStyle=CUTIN_SIL; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=2.2; ctx.stroke();
+    ctx.restore();
+  }
+}
+function drawDomainCutin(){
+  if(!G || !G.cutin || G.cutin.t<=0) return;
+  const C=G.cutin, pr=1-C.t/C.dur, cx=VW/2, cy=VH/2, slide=Math.min(1,pr*2.2);
+  const s=clamp(Math.min(VW,VH)/360,0.78,1.8);
+  ctx.save();
+  ctx.fillStyle="#000"; ctx.fillRect(0,0,VW,VH);
+  const glow=ctx.createRadialGradient(cx,cy,4,cx,cy,170*s);
+  glow.addColorStop(0,"rgba("+C.rgb+","+(0.5*slide)+")"); glow.addColorStop(1,"rgba("+C.rgb+",0)");
+  ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(cx,cy,170*s,0,TAU); ctx.fill();
+  ctx.save(); ctx.translate(cx,cy); ctx.scale(s,s);
+  cutinSign(C.sign, slide, pr, C.col);
+  ctx.restore();
+  ctx.fillStyle="#f4ead8"; ctx.font="bold 34px serif"; ctx.textAlign="center";
+  const moji="領域展開";
+  for(let mi=0;mi<moji.length;mi++) ctx.fillText(moji[mi], VW-52, 70+mi*40);
+  if(C.name){ ctx.fillStyle=C.col; ctx.font="bold 30px serif"; ctx.fillText(C.name, cx, VH-56); } // 虎杖だけ name=null ― 領域名は一切表示しない
+  if(pr>0.8){ ctx.fillStyle="rgba("+C.rgb+","+((pr-0.8)*2.6)+")"; ctx.fillRect(0,0,VW,VH); } // 術者の色の閃光で弾けて領域へ
   ctx.restore();
 }
 
@@ -12279,6 +12410,7 @@ function loop(ts){
   try{ AudioSys.frame(); }catch(err){ frameErr("audio",err); }
   if(state==="playing"&&G&&P){
     if(P.kit==="hakari" && P.hkCutinT>0){ P.hkCutinT-=dt; G.time+=dt; } // 秤の手印カットイン中は時間が止まる（演出だけが進む）
+    else if(G.cutin && G.cutin.t>0){ G.cutin.t-=dt; G.time+=dt; if(G.cutin.t<=0) G.cutin=null; } // 全術師共通の領域カットインも同じ作法で時間を止める
     else { try{ update(dt); }catch(err){ frameErr("update",err); } }
   }
   if(G&&P&&(state==="playing"||state==="levelup"||state==="paused"||state==="over"||state==="chest")){
