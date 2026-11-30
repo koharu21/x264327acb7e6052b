@@ -82,6 +82,7 @@
       .kit-choso{ background:rgba(150,25,40,.13); border:1px solid rgba(255,90,110,.55); }
       .kit-toji{ background:rgba(120,110,80,.13); border:1px solid rgba(214,178,106,.55); }
       .kit-takaba{ background:rgba(160,110,10,.14); border:1px solid rgba(255,205,60,.6); }
+      .kit-hakari{ background:rgba(150,110,10,.16); border:1px solid rgba(255,205,60,.75); }
       @keyframes fadein{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
       .appr-row{ display:flex; justify-content:space-between; gap:12px; padding:8px 2px; border-bottom:1px solid rgba(42,47,82,.55); font-size:15px; }
       .appr-row:last-of-type{ border-bottom:none; }
@@ -120,8 +121,9 @@
       #xpbar-wrap{ position:absolute; top:0; left:0; right:0; height:12px; background:rgba(10,12,28,.85); border-bottom:1px solid var(--line); }
       #xpbar{ height:100%; width:0%; background:linear-gradient(90deg,#1fd6a2,var(--xp)); box-shadow:0 0 12px rgba(87,255,217,.7); transition:width .15s; }
       #lvl-label{ position:absolute; top:16px; left:12px; font-weight:800; font-size:15px; text-shadow:0 1px 4px #000; }
-      #hud-left{ position:absolute; top:38px; left:12px; width:min(300px,44vw); }
+      #hud-left{ position:absolute; top:42px; left:12px; width:min(300px,44vw); }
       .bar-label{ font-size:11px; color:var(--ink-dim); letter-spacing:.1em; margin:0 0 3px; text-shadow:0 1px 3px #000; display:flex; justify-content:space-between;}
+      .bar-label>span:first-child{ flex:none; white-space:nowrap; } /* ラベル側は絶対に割らない（「坐殺博／徒」のような途中改行を防ぐ。値側だけが折り返す） */
       .bar{ height:13px; background:rgba(8,10,24,.8); border:1px solid var(--line); border-radius:99px; overflow:hidden; }
       .bar > div{ height:100%; transition:width .12s; }
       #hpbar{ background:linear-gradient(90deg,#d92b4a,var(--hp)); box-shadow:0 0 10px rgba(255,90,118,.6); width:100%; }
@@ -130,9 +132,9 @@
       #gaugebar{ background:linear-gradient(90deg,#7a3fd1,var(--gauge)); box-shadow:0 0 10px rgba(199,146,255,.6); width:0%; }
       .gauge-wrap{ position:relative; margin-top:8px; }
       .gauge-tick{ position:absolute; top:-2px; bottom:-2px; left:50%; width:2px; background:rgba(255,255,255,.55); }
-      #hud-center{ position:absolute; top:16px; left:50%; transform:translateX(-50%); text-align:center; }
+      #hud-center{ position:absolute; top:7px; left:50%; transform:translateX(-50%); text-align:center; }
       #timer{ font-size:24px; font-weight:800; letter-spacing:.08em; text-shadow:0 2px 8px #000; font-variant-numeric:tabular-nums; }
-      #kills{ font-size:12px; color:var(--ink-dim); text-shadow:0 1px 4px #000; margin-top:2px; }
+      #kills{ font-size:12px; color:var(--ink-dim); text-shadow:0 1px 4px #000; margin-top:0; } /* タイマー＋キル数行が左カラムのHPバー帯（42px〜）に届かないよう、中央ブロック全体を上へ寄せて縦の帯を分ける */
       #char-label{ position:absolute; top:38px; right:64px; text-align:right; font-size:13px; color:var(--ink-dim); text-shadow:0 1px 4px #000; }
       #char-label b{ color:var(--ink); font-size:15px; display:block; }
       #finger-label{ position:absolute; top:76px; right:12px; text-align:right; font-size:13px; font-weight:700; color:#ffb0a0;
@@ -359,6 +361,12 @@
       #go-record{ display:none; margin:10px 0 0; font-size:16px; font-weight:800; letter-spacing:.06em; color:var(--gold);
         text-shadow:0 0 14px rgba(255,215,106,.55); text-align:center; }
       #go-record.show{ display:block; animation:fadein .45s ease both; }
+      /* ---------- narrow portrait phones: 中央のキル数行が左カラムのHP数値に被らないよう、帯を分ける ---------- */
+      @media (max-width:560px){
+        #hud-left{ width:min(240px,36vw); }
+        #hud-center{ left:54%; }
+        #kills{ font-size:11px; }
+      }
       /* ---------- landscape phones: short, wide viewport ---------- */
       @media (orientation:landscape) and (max-height:600px){
         /* プレイ画面は dvh いっぱいを占有し、上下に帯（余白）を作らない */
@@ -468,6 +476,7 @@
           <li><b>夏油傑</b>：遊雲スタート（三節棍。間合いは刀より少し短いが<b>全キャラ最大のノックバック</b>と高い素の威力。<b>黒閃は絶対に出ない</b> ― 夏油は原作で黒閃未経験のため、彼の池に黒閃カードはない）。術式解放で <b>呪霊操術</b>（弱った呪霊に黒い玉の印が出て、その状態で倒すと<b>取り込んでストック</b>になる。1級は確率、 中ボスは低確率の大当たり、特級・ボスは不可）→ <b>極の番「うずまき」</b>（領域枠を置き換える必殺）。取り込んだ呪霊は1体ごとに個別の戦力値を持ち、<b>別枠の「配下総戦力」台帳</b>に加算されていく。配下は強い個体から自動で配備され、取り込んだ個体のステータスのまま独立して戦う。<b>うずまきは台帳の合計をそのまま火力に変え、配下もストックも全部消えて台帳は0に戻る</b>。直後は呪力切れで取り込みも配備も止まる ― 数字を育てて、賭けるキャラ。</li>
           <li><b>羂索</b>：夏油の体と呪霊操術を持つが、<b>取り込みも台帳も配下も持たない</b>。固定の禍々しい呪霊を自分から放ち続ける：開始攻撃は<b>百足の大群</b>（うねって吸い付く百足呪霊の連射）。術式解放で <b>鯰の呪霊</b>（群れの足元から呑み込み、高空から落とす）→ <b>鈍像の呪霊</b>（頭上に巨大な鈍像を落とす）→ <b>アジアの神の呪い</b>（合掌して広範囲の障害を除去）／<b>反重力機構</b>（周囲に重力場、敵を縫い止めて圧殺）→ <b>エイ型呪霊</b>（ダッシュがエイ騎乗に変化）→ <b>うずまき</b>（何も消費しない渦の爆発）→ 領域<b>「胎蔵遍野」</b>（結界のない開放型 ― 外へ出ても崩壊せず、中は重力で潰され続ける）。<b>うずまきを撃つと術式抽出が武装</b>され、その後の中ボス／特級の撃破で術式を<b>1回切り・保持1つ</b>で奪える（漏瑚＝隕石／真人＝無為転変／花御＝森を生やす／陀艮＝魚の奔流）。<b>黒閃は出ない</b>。反転術式は使える。見分けは額の縫い目と紫のオーラ。<b>ラスボスは乙骨憂太</b>：抽出術式を2回放つか25:00に達すると、予告バナーなしで隣に現れ、斬首級の一閃から戦いが始まる。倒せば<b>終幕クリア</b>、敗れれば原作通り首を落とされる。</li>
           <li><b>高羽史彦</b>：術式『超人（コメディアン）』の持ち主だが、<b>本人は術式の存在を全く自覚していない</b>。基本攻撃は<b>ハリセン</b>（扇範囲・強烈な吹き飛ばし・敵弾を弾く。解放で数発ごとに<b>ドロップキック</b>の突進が混ざる）。全ての源は<b>自信（ウケ）ゲージ</b>：ギャグを<b>放つ</b>たびに大きく跳ね上がり（本人がウケたと信じているかが全て）、クリーンヒットや「客ゼロ」の空転で大きく崩れる、波の激しい芸人だ。<b>ギャグ補正</b>で重い一撃は確率で「効かなかった事に」なり、致命傷も自信が残っていれば一度だけ踏みとどまる。傷はいつの間にか治る。<b>巻き込みギャグ</b>（自動）で敵に落書き・グラサン・鏡・バナナの皮・タライが付き、十八番<b>「余計なお世Wi-Fi」</b>は盛大にスベって周囲を沈黙で止める（<b>BGMまで止まる</b>）。術式解放で <b>トラック召喚</b>（轢かれた呪霊は<b>特級でも即死</b>。術師ボスだけ特大ダメージ）→ <b>魂の共鳴</b>（クイズ会場／ファンタの海／病院／野外ステージが場を乗っ取る）。領域はなく、大技は自信70%以上の<b>「大ウケ」</b>（全ギャグ同時多発＋トラックのフィナーレ）。自信が頂点に達すると補正はほぼ絶対になり、稀に特級へ<b>「確信」</b>のギャグが直撃する ― 天井は全キャラ最高クラス。<b>黒閃は出ない</b>。ラスボスは<b>羂索</b>：大ウケを2回放つか25:00到達でお笑い対決が始まり、勝てば決着ではなく<b>コンビ結成</b>の終幕になる。</li>
+          <li><b>秤金次</b>：この帳で最もゲーム性が違う男。通常攻撃は拳ではなく<b>シャッター（電車ドア）</b> ― 敵の位置にドアが顕れて<b>バチンと閉まり</b>、挟撃＋強ノックバック、時々転倒・目くらまし。攻撃のたびに<b>予告演出の色</b>が抽選される（緑→赤→<b>金</b>→<b>虹</b>、色そのものが威力）。<b>保留玉</b>の指弾が自動で飛び、呪力は<b>ざらつき（ヤスリ状）</b> ― 全ての命中に追加の削り（激痛）が残る。<b>黒閃なし・反転術式カードなし</b>。呪力ゲージが<b>MAX</b>になると領域<b>「坐殺博徒」</b>が開く：弁財天の手印のカットインの後、戦場は金色のパチンコワールドに変わり、秤は上着を脱いでノースリーブ姿になる。戦闘は背面で続き、正面では図柄が回り続ける ― 右下のボタンが<b>パチンコの発射ボタン</b>に変身し、タップで1回転・長押しで連射。回転の結果は開始の瞬間に抽選され（基本 <b>1/24</b>、ただし豪運で<b>30回転以内に必ず当たる</b>）、演出の格は結果で加重される（派手＝確定ではない。金リーチのハズレもある）。保留は最大4個（強化で増加）、<b>虹演出か疑似連4回目で大当たり確定</b>。<b>大当たり</b>を引くと「飛ぶぜ！！」と共にボーナスラウンド：表示 <b>4:11</b> が<b>2倍速</b>で進み（実時間 約2分5秒）、その間は無限呪力＋自動反転で<b>実質不死</b>、攻撃は<b>虹色の拳のラッシュ</b>に変わる。終われば呪力は全回復して即再展開可能。奇数図柄（777等）なら<b>確変</b>（次の領域は 1/8、疑似連リワインドで致命傷を1回巻き戻す）、偶数なら<b>時短</b>（次の領域の最初の30回転が速く回る）。なお原作台『CR私鉄純愛列車1/239ver.』の公称スペックは <b>大当たり確率 約1/239・確変突入率 約75%</b> ― この帳の抽選は回転速度に合わせた調整値で回っている。</li>
           <li><b>伏黒恵</b>：本体は全キャラで一番脆く、短い刃物も心許ない。<b>本当の武器は式神</b>だ。最初から<b>玉犬（白・黒の2匹）</b>が影から現れて独立に噛みつき回る。レベルアップの術式解放で増えるのは、伏黒が調伏できた式神だけ：<b>蝦蟇</b>（舌で掴んで止める壁。攻撃力は低く、窮地では舌で伏黒自身を引き戻す）、<b>鵺</b>（髑髏の仮面＋電撃体当たり＋時折の一撃肩代わり＋足が速くなる）、<b>脱兎</b>（白兎の大群が囮になる。核の1匹が生きる限り尽きず、核が倒れると全群崩壊）、<b>満象</b>（踏み潰しと放水、顕現容量2つ）、<b>大蛇</b>（影からの奇襲。破壊されたらそのランでは二度と戻らず、力は玉犬へ継承）。玉犬は2匹で顕現容量1つ。<b>円鹿と貫牛は未調伏</b>（原作で使ったのは宿儺の受肉時だけ）― 稀に出る一回切りの儀カードとしてだけ顕現し、保持はできない（貫牛＝一直線の特大突進／円鹿＝6秒の反転回復）。本体側の手札は<b>影移動</b>（影に沈むダッシュ）と影の収納の武器取り出し。同時に出せる数には<b>顕現容量</b>があり（開始2、玉犬ペアで1、満象は2と重い）、式神はボタンで<b>出し入れ</b>する ― 重い式神は出して仕事をさせ、引っ込めて次を出すのが基本戦術。領域の中では容量+2。式神が破壊されると長い調伏直し（クールダウン）に入る代わり、<b>その力の一部は残りの式神へ継承</b>される。玉犬は相方がやられると<b>「渾」</b>になって継ぐ。領域<b>「嵌合暗翳庭」</b>では影の中で式神が強化され、再召喚が劇的に速くなり、影の棘が敵を打つ。回復はアイテムと円鹿（未調伏）の儀のみ。<b>鵺と蝦蟇の両方を解放</b>すると、拡張カード<b>「不知井底」</b>が池に現れる ― 両者を翼ある蝦蟇の小群へ<b>融合</b>させる伏黒の混合戦術で、空から舌で掴み、小さな落雷を吐き、<b>顕現容量は1で済む</b>（両者の強化は引き継がれ、全滅時は融合ごと長い再調伏）。玉犬の<b>「渾」</b>も融合の一形だ。終盤には禁じ手の賭けカード<b>「魔虚羅（未調伏）」【ネタ枠】</b>が現れることがある ― 約18秒暴れた末に、<b>必ず伏黒を一撃で殺す</b>。ランが終わりかけのスコアアタック用。<b>黒閃は出ない</b>（伏黒は原作で黒閃未経験）。</li>
           <li><b>禪院真希（覚醒・天与呪縛）</b>：呪具の薙刀で開始。<b>呪力は一切ない</b> ― 呪力ゲージは表示されず、<b>黒閃・反転術式・領域展開は全て存在しない</b>。代わりの資源は<b>呪具／スタミナ</b>（薙刀ヒットと時間で溜まり、大技ボタンで呪具解放の旋回薙ぎに使う）。金枠の<b>呪具解放</b>で順に開く：<b>龍骨</b>（当てる・受けるで力が蓄積し、次の一撃に乗る）→ <b>釈魂刀</b>（魂を直接斬る刀。以後の斬撃は敵の体勢・耐性・適応の割合軽減を無視する）。各呪具の強化は解放後にだけ池に入る。<b>全キャラ最速</b>で、ダッシュは最初から3回分。</li>
           <li><b>釘崎野薔薇</b>：金槌の近接打撃で開始（やや広い前方扇・ノックバック小）。<b>黒閃が乗るのは金槌の直接打撃だけ</b> ― 釘・簪・共鳴りには絶対に乗らない。術式解放で <b>釘撃ち</b>（直線・貫通なしの飛び道具）→ <b>簪</b>（命中した釘が一定確率で少し遅れて起爆する範囲爆発）→ <b>共鳴り</b>（強敵／エリート専用の自動リンク ― 藁人形のマーカーが付いた敵へのダメージの一部が呪力ダメージとして反響する。持続が切れるか対象が倒れるとリンク解除、再リンクには間隔が要る。通常の雑魚には付かない）と順に開く。各術式の強化は解放後にだけ池に入る。<b>領域展開はない</b>。</li>
@@ -575,6 +584,10 @@
           <div id="uke-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>自信（ウケ）</span><span id="uke-text"></span></p>
             <div class="bar"><div id="ukebar" style="background:linear-gradient(90deg,#c9860a,#ffd76a); box-shadow:0 0 10px rgba(255,200,60,.7); width:30%;"></div></div>
+          </div>
+          <div id="pachi-wrap" style="display:none; margin-top:8px;">
+            <p class="bar-label"><span>坐殺博徒</span><span id="pachi-text"></span></p>
+            <div class="bar"><div id="pachibar" style="background:linear-gradient(90deg,#c9860a,#ffd76a,#ff9de2); box-shadow:0 0 10px rgba(255,200,60,.7); width:0%;"></div></div>
           </div>
           <div id="shiki-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>式神（十種影法術）</span><span id="shiki-text"></span></p>
@@ -1298,6 +1311,10 @@ const CHARACTERS=[
     style:"ハリセンで開始 ― 自信（ウケ）が全ての源。ギャグを放つたび自信が跳ね上がり、ウケMAXでは特級すら巻き込む最強の可能性が開く。冷えると脆い、波の激しい芸人型",
     flavor:"売れない芸人。自分に術式があることなど、露ほども知らない。",
     kitText:"<b>高羽史彦 ― 超人（コメディアン）</b><br />まず断っておくが、<b>高羽本人は自分に術式があることを全く認識していない</b>。ただ「ウケる」と確信した想像が現実の側を書き換えてしまう ― 地の文で<b>五条悟に対抗し得る</b>とまで書かれた術式『超人』だ。基本攻撃は<b>ハリセン</b>：威力は普通だが扇範囲を薙ぎ、敵を回転させながら強く吹き飛ばし、<b>敵弾を弾き飛ばす</b>。解放で混ざる<b>ドロップキック</b>は長距離の突進蹴り。全ての源は<b>自信（ウケ）ゲージ</b> ― ギャグを<b>放つ</b>たびに大きく跳ね上がる（当たるかどうかではない。本人が「ウケた」と信じているかが全てだ）。逆にクリーンヒットを食らうか、客のいない所でギャグが空転すると大きく崩れる。<b>ギャグ補正</b>：重い一撃は自信に応じた確率で「効かなかった事に」され、小火傷程度に化ける。致命傷も自信が残っていれば一度だけ「あぶなーい！！」で死ななかった事になる。傷はいつの間にか治っている。<b>巻き込みギャグ</b>は自動：近くの敵に落書き・グラサン＋バンダナ・鏡・バナナの皮・タライが反応できない速さで付く。十八番の<b>「余計なお世Wi-Fi」</b>は盛大にスベる ― だがスベった沈黙は本物で、周囲の敵は数秒止まり、<b>BGMまで止まる</b>（本人はウケたと信じているので自信は減らない。客がゼロなら話は別だ）。解放で開く<b>トラック召喚</b>は作中屈指の殺傷力：警告の後、横切るトラックに轢かれた呪霊は<b>格を問わず即死</b>する（「赤は御法度」の補正は呪霊には適用されない ― 特級でも一コマで四散する）。術師ボスにだけは特大ダメージに留まる。<b>魂の共鳴</b>を解放すれば、クイズ会場・ファンタの海・病院・野外ステージのネタ空間が周期的に場を乗っ取る。そして自信が頂点（ウケMAX）に達した高羽は、<b>この帳で最も天井の高い存在</b>になる：補正はほぼ絶対、トラックは巨大化して間隔も縮み、共鳴は重なり、格上への巻き込みも解禁され、稀に特級やボス級へ<b>「確信」</b>のギャグが直撃して理不尽な大ダメージと硬直を強いる。<b>黒閃は出ない</b>（原作で未使用）。領域も持たない ― 代わりに自信70%以上で大技ボタンが<b>「大ウケ」</b>になり、全ギャグ同時多発のフィーバーで舞台ごと持っていく。ラスボスは<b>羂索</b> ― 大ウケを2回放つか25:00到達でお笑い対決が始まる。自信が上がるほど羂索はギャグに引きずり込まれ、勝敗の先にあるのは死闘の決着ではなく<b>コンビ結成</b>だ。" },
+  { kit:"hakari", name:"秤金次", grade:"特級相当（高専3年）", tech:"坐殺博徒（パチンコ領域）", domain:"坐殺博徒", rct:"使用不可（大当たり中のみ自動反転）",
+    style:"シャッター（電車ドア）で開始 ― 殴らず「閉める」位置取り型。呪力MAXで領域を開き、移動しながらパチンコを打ち、大当たりの4:11（2倍速）で虹の拳の不死ラッシュに変わる、最もゲーム性の違う男",
+    flavor:"「熱」こそ全て ― 豪運で鳴らす、高専きっての賭博師。",
+    kitText:"<b>秤金次 ― 坐殺博徒</b><br />秤の通常攻撃は拳ではない。<b>シャッター</b> ― 電車のドアが敵の位置に顕れて<b>バチンと閉まる</b>挟撃がデフォルトで、強烈なノックバックに時々転倒と目くらましが混ざる。「閉める」位置取りで戦う男だ。攻撃のたびに<b>予告演出の色</b>が抽選される：<b>緑</b>（通常）→<b>赤</b>（強い）→<b>金</b>（特大）→<b>虹</b>（激レア・超特大）。色そのものが威力になる。副武装は<b>保留玉</b>の指弾（弱い牽制、これも色抽選）。そして五条が評した通り、秤の呪力は<b>ざらついている</b> ― ヤスリ状の呪力が全ての命中に追加の削り（激痛の持続ダメージ）を残す。<b>黒閃は出ない。反転術式のカードもない</b>（反転は大当たりの時だけ、溢れる呪力に肉体が反射でついていくものだ）。本体は領域<b>「坐殺博徒」</b>：呪力ゲージが<b>MAX</b>で開くと、画面いっぱいに<b>弁財天の手印</b>のカットインが走り、戦場は両脇にパチンコ台の列が並ぶ<b>金色のパチンコワールド</b>に変貌する（秤は上着を脱ぎ、黒のノースリーブ姿になる）。戦闘は背面で続いたまま、正面では<b>図柄のリールと保留ランプ</b>が回り続ける（中央の戦場は演出に隠れない）。右下のボタンはそのまま<b>パチンコの発射ボタン</b>になる ― <b>タップで1回転、長押しで打ちっぱなし</b>。左手のスティックで移動し、ドア攻撃も自動で回るから、「移動しながら台を打つ」が成立する。抽選は本物と同じ作りだ：<b>回転が始まる瞬間に結果だけが乱数で決まり</b>、演出の格は結果で加重される。大当たり回転は金・虹が濃厚だが、ハズレ回転でもたまに<b>金リーチで外れる</b> ― 派手＝確定には決してならない。基本確率は <b>1/24</b>。ただし秤の<b>豪運</b>は仕様である ― 「MAXでも30回以上ハマったことがない」：<b>30回転以内に必ず大当たりが来る</b>。演出の格が上がるほど1回転は長く（青0.8秒→虹6秒）、派手な演出ほど無防備な時間も長い。回転中のボタン押しは<b>保留玉</b>として最大4個までストックされ（強化で増える）、乱数は玉が入った時点で引かれる ― <b>金色の保留</b>が溜まれば次が熱い。<b>疑似連</b>のカウンターが育ち、<b>虹演出か疑似連4回目で大当たりが確定</b>する。<b>大当たり</b>の瞬間、正面が全面ジャックされて「<b>飛ぶぜ！！</b>」― 領域は閉じ、ボーナスラウンドが始まる。HUDのタイマーは <b>4:11</b> を表示して<b>2倍速</b>で進む（実時間 約2分5秒）。その間、秤には無制限に呪力が溢れ、肉体を守るために反転術式が全自動で回り続ける ― <b>実質不死</b>。傷は見る間に閉じ、致命傷すら再生で踏み越える。攻撃はドアから<b>虹色の呪力を纏った拳のラッシュ</b>に切り替わり、足も拳も速くなる。曲が終われば呪力と術式は回復しきっている ― <b>ゲージはMAXに戻り、即座に再展開できる</b>。大当たり図柄が<b>奇数</b>（777・333…）なら<b>確変</b>：次の領域の確率は <b>1/8</b> まで跳ね上がり、確変中の領域では<b>疑似連リワインド</b>が武装する ― 致命傷を1回だけ、ガラスが割れるように「一連の攻防の前」へ巻き戻す。図柄が<b>偶数</b>なら<b>時短</b>：次の領域の最初の30回転が速く回る。強化カードは全部パチンコ用語だ：大当たり確率アップ／回転速度アップ／保留+1／確変継続／大当たり延長／金扉率アップ／呪力のざらつき／ドア強化。なおモデルとなった実在台『CR私鉄純愛列車1/239ver.』の公称スペックは <b>大当たり確率 約1/239・確変突入率 約75%</b>（この帳の大当たり図柄も、奇数＝確変が約75%になるよう振られている）。ゲーム内の抽選は回転速度に合わせた調整値で回る ― が、豪運だけは原作通りだ。" },
   { kit:"megumi", name:"伏黒恵", grade:"1級術師（特級相当の潜在）", tech:"十種影法術", domain:"嵌合暗翳庭", rct:"使用不可（回復はアイテム／円鹿（未調伏）のみ）",
     style:"玉犬スタート ― 本体は脆い召喚主。固定の精鋭式神ロスターと融合（不知井底／玉犬「渾」）、領域で戦う、夏油とは逆の召喚型",
     flavor:"「玉犬」― 影の中に、十種の獣が眠っている。",
@@ -1514,6 +1531,14 @@ function drawPortrait(kit,target){
     // チョーカー: 首元の帯（両端が頬の下に覗く）＋小さい丸いエンブレム
     c.fillStyle="#c8ccd4"; c.fillRect(X-11,HY+14,22,4.4);
     c.fillStyle="#ffd92e"; c.strokeStyle="#a88400"; c.lineWidth=1; c.beginPath(); c.arc(X,HY+20.6,2.6,0,Math.PI*2); c.fill(); c.stroke();
+  } else if(kit==="hakari"){
+    // 秤: 黒のハイネックジャケット ― 高い襟＋金のボタン。重い布の垂れと前立て
+    c.fillStyle="#17171f"; c.strokeStyle="#45455c"; c.lineWidth=2;
+    c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle="#17171f"; c.fillRect(X-13,HY+11,26,15); c.strokeRect(X-13,HY+11,26,15); // 高い襟（顎下まで）
+    c.strokeStyle="rgba(0,0,0,.55)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(X,BY-12); c.lineTo(X,BY+16); c.stroke(); // 前立て
+    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2;
+    c.beginPath(); c.arc(X+8,BY-4,3.2,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(X+8,BY-4,1.7,0.4,4.4); c.stroke(); // 金のボタン
   } else {
     c.fillStyle="#e9e2d4"; c.strokeStyle="#9a8d76"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
@@ -1733,6 +1758,28 @@ function drawPortrait(kit,target){
     c.fillStyle="#7a2418"; c.beginPath(); c.ellipse(X,HY+7.6,6.4,3.6,0,0,Math.PI*2); c.fill();
     c.fillStyle="#fff6e8"; c.fillRect(X-5.8,HY+4.6,11.6,2.6); // 上の歯
     c.strokeStyle="#8a4a34"; c.lineWidth=1.4; c.beginPath(); c.arc(X,HY+5.2,6.6,0.08*Math.PI,0.92*Math.PI); c.stroke();
+  } else if(kit==="hakari"){
+    // 秤: 金髪のウェーブポンパドール（波打つ大きな前髪の塊が前に張り出す）、細い目、歯を見せる鋭い笑み、小さなピアス
+    c.fillStyle="#c9a24a";
+    c.beginPath(); c.arc(X,HY-6,18.6,Math.PI*0.95,Math.PI*2.05); c.closePath(); c.fill(); // ポンパの土台
+    c.fillStyle="#eed284"; // 波打つ前髪の塊（重なる丸みでウェーブを作る）
+    [[-12,-12.5,6.4],[-4,-16,7.2],[4.5,-15.5,7],[12,-12,6.2],[0,-10.5,7.4]].forEach(function(bm){ c.beginPath(); c.arc(X+bm[0],HY+bm[1],bm[2],0,Math.PI*2); c.fill(); });
+    c.fillStyle="#c9a24a"; c.fillRect(X-18,HY-8,3.8,9); c.fillRect(X+14.2,HY-8,3.8,9); // 両サイドは短く刈る
+    c.strokeStyle="#8a6a1e"; c.lineWidth=1.3; c.lineCap="round"; // 波の陰影
+    c.beginPath(); c.arc(X-6,HY-12.5,4.6,0.3,2.4); c.arc(X+5,HY-13.5,4.2,0.5,2.6); c.stroke();
+    c.strokeStyle="#241a12"; c.lineWidth=2.3; // 眉（細く、少し吊り気味）
+    c.beginPath(); c.moveTo(X-10.5,HY-4.6); c.lineTo(X-3.6,HY-5.8); c.moveTo(X+10.5,HY-4.6); c.lineTo(X+3.6,HY-5.8); c.stroke();
+    // 細い目: 白目の細いスリット＋小さい瞳（余裕の目つき）
+    c.fillStyle="#f4f2ec"; c.beginPath(); c.ellipse(X-6.6,HY-0.6,3.4,1.7,0,0,Math.PI*2); c.ellipse(X+6.6,HY-0.6,3.4,1.7,0,0,Math.PI*2); c.fill();
+    c.fillStyle="#241a10"; c.beginPath(); c.arc(X-6.6,HY-0.6,1.5,0,Math.PI*2); c.arc(X+6.6,HY-0.6,1.5,0,Math.PI*2); c.fill();
+    // 歯を見せる鋭い笑み: 大きく開いた口＋白い歯の列＋犬歯
+    c.fillStyle="#7a2418"; c.beginPath(); c.ellipse(X,HY+7.2,7,3.9,0,0,Math.PI*2); c.fill();
+    c.fillStyle="#fff6e8"; c.fillRect(X-6.6,HY+4.3,13.2,2.7);
+    c.strokeStyle="rgba(122,36,24,.6)"; c.lineWidth=0.9;
+    c.beginPath(); c.moveTo(X-3.3,HY+4.3); c.lineTo(X-3.3,HY+7); c.moveTo(X,HY+4.3); c.lineTo(X,HY+7); c.moveTo(X+3.3,HY+4.3); c.lineTo(X+3.3,HY+7); c.stroke();
+    c.fillStyle="#fff6e8"; c.beginPath(); c.moveTo(X-5.6,HY+7); c.lineTo(X-4.2,HY+7); c.lineTo(X-4.9,HY+8.9); c.closePath(); c.fill(); // 犬歯
+    c.strokeStyle="#8a4a34"; c.lineWidth=1.5; c.beginPath(); c.arc(X,HY+4.8,7.2,0.1*Math.PI,0.9*Math.PI); c.stroke();
+    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=0.8; c.beginPath(); c.arc(X-17.8,HY+3.4,1.8,0,Math.PI*2); c.fill(); c.stroke(); // 小さなピアス
   } else {
     spikes([-17,-10,-3.5,3,10,17],[26,33,36,34,30,23],9,"#d96f5f","#f09a82",4.5);
     c.strokeStyle="#180a0e"; c.lineWidth=2.4; c.lineCap="round"; c.lineJoin="round";
@@ -1775,7 +1822,7 @@ function drawPortrait(kit,target){
     document.getElementById("ap-domain").textContent=ch.domain;
     document.getElementById("ap-rct").textContent=ch.rct;
     const banner=document.getElementById("ap-kit");
-    banner.className="kit-banner "+(ch.kit==="gojo"?"kit-gojo":(ch.kit==="yuji"?"kit-yuji":(ch.kit==="yuta"?"kit-yuta":(ch.kit==="geto"?"kit-geto":(ch.kit==="kenjaku"?"kit-kenjaku":(ch.kit==="megumi"?"kit-megumi":(ch.kit==="todo"?"kit-todo":(ch.kit==="maki"?"kit-maki":(ch.kit==="nobara"?"kit-nobara":(ch.kit==="nanami"?"kit-nanami":(ch.kit==="choso"?"kit-choso":(ch.kit==="toji"?"kit-toji":(ch.kit==="takaba"?"kit-takaba":"kit-sukuna")))))))))))));
+    banner.className="kit-banner "+(ch.kit==="gojo"?"kit-gojo":(ch.kit==="yuji"?"kit-yuji":(ch.kit==="yuta"?"kit-yuta":(ch.kit==="geto"?"kit-geto":(ch.kit==="kenjaku"?"kit-kenjaku":(ch.kit==="megumi"?"kit-megumi":(ch.kit==="todo"?"kit-todo":(ch.kit==="maki"?"kit-maki":(ch.kit==="nobara"?"kit-nobara":(ch.kit==="nanami"?"kit-nanami":(ch.kit==="choso"?"kit-choso":(ch.kit==="toji"?"kit-toji":(ch.kit==="takaba"?"kit-takaba":(ch.kit==="hakari"?"kit-hakari":"kit-sukuna"))))))))))))));
     banner.innerHTML=ch.kitText;
     drawPortrait(ch.kit);
     const detail=document.getElementById("char-detail");
@@ -2083,6 +2130,107 @@ function takabaUpgrades(){ return [
   { id:"hp", name:"最大HP上昇", max:5, desc:function(){return "最大HP +20、その場で20回復";}, apply:function(p){ p.maxHp+=20; p.hp=Math.min(p.maxHp,p.hp+20); } }
 ];}
 const TAKABA_GATE={ dkup:"dropkick", truckbig:"truck", truckcd:"truck", resocd:"reso" };
+/* ---------- 秤金次: 坐殺博徒。デフォルト攻撃はシャッター（電車ドアの挟撃）、本体はパチンコ領域。
+   抽選は本物と同じ作り ― 回転が始まる瞬間に結果だけを乱数で決め、演出の格は結果で加重する（派手＝確定ではない）。
+   確率は調整値（基本1/24・確変1/8）。原作台の公称は 約1/239・確変突入率 約75%（大当たり図柄の奇数率で再現）。
+   豪運は仕様：30回転以内に必ず当たる。黒閃なし・反転術式カードなし（反転は大当たり中だけの自動反射）。 ---------- */
+const HAKARI_TECH={ doorDmg:48, doorRange:345, doorKB:660, doorTargets:2,
+  ballDmg:15, ballCd:0.55, ballSpd:640,
+  shredDps:9, shredDur:2.6,
+  punchDmg:52, punchRange:122,
+  baseOdds:1/24, kakuOdds:1/8, kakuRate:0.75, pity:30,
+  spinDur:{blue:0.8, green:1.4, red:2.4, gold:4.0, rainbow:6.0},
+  bonusReal:125.5, cutinDur:0.85, jitanMul:0.55 };
+const HK_TIER_MUL={green:1, red:1.7, gold:3.0, rainbow:5.5};
+const HK_TIER_COL={blue:"#6db1ff", green:"#57e389", red:"#ff5a5a", gold:"#ffd76a", rainbow:"#ff9de2"};
+const HK_TIER_JP={blue:"青", green:"緑", red:"赤", gold:"金", rainbow:"虹"};
+function hkDoorTier(){ const gr=(P&&P.hkGoldRate)||0, r=Math.random(); // ドアの色抽選: 緑（通常）→赤→金→虹。色そのものが威力
+  if(r<0.03+gr*0.35) return "rainbow";
+  if(r<0.13+gr) return "gold";
+  if(r<0.40+gr*0.5) return "red";
+  return "green"; }
+function hkBallTier(){ const r=Math.random(); if(r<0.05) return "gold"; if(r<0.28) return "red"; return "green"; }
+function hkDrawSpin(){ // 回転の抽選: 結果はこの瞬間に決まる。演出（色・図柄・疑似連）は結果に合わせて後から選ぶ
+  const inKaku= P.hkMode==="kaku";
+  const odds= (inKaku? HAKARI_TECH.kakuOdds : HAKARI_TECH.baseOdds) * (P.hkOddsMul||1) * (inKaku? (P.hkKakuMul||1) : 1);
+  P.hkSpinCount=(P.hkSpinCount||0)+1;
+  let jackpot= Math.random()<odds;
+  if(P.hkSpinCount>=HAKARI_TECH.pity) jackpot=true; // 豪運: 「MAXでも30回以上ハマったことがない」― 30回転で天井
+  let tier;
+  const gr=P.hkGoldRate||0;
+  if(jackpot){ const r=Math.random(); tier= r<0.22? "rainbow" : (r<0.60? "gold" : (r<0.86? "red" : "green")); }
+  else { const r=Math.random(); tier= r<0.07+gr*0.5? "gold" : (r<0.20+gr*0.5? "red" : (r<0.48? "green" : "blue")); }
+  if(tier==="rainbow") jackpot=true; // 虹演出はそれだけで大当たり確定
+  let figs;
+  if(jackpot){ const odd= Math.random()<HAKARI_TECH.kakuRate; // 奇数図柄＝確変（突入率 約75% はここで再現）
+    const d= odd? [1,3,5,7,9][Math.floor(Math.random()*5)] : [2,4,6,8][Math.floor(Math.random()*4)];
+    figs=[d,d,d]; }
+  else { const reach= tier!=="blue" && Math.random()<0.55; const d=1+Math.floor(Math.random()*9);
+    if(reach){ let d3=d; while(d3===d) d3=1+Math.floor(Math.random()*9); figs=[d,d,d3]; }
+    else { let a=d, b=d, c2=d; while(b===a) b=1+Math.floor(Math.random()*9); while(c2===a||c2===b) c2=1+Math.floor(Math.random()*9); figs=[a,b,c2]; } }
+  // 疑似連: 1回転の中で見せる「失敗の積み重ね」。×4 の表示は大当たり確定の合図（ハズレ回転では絶対に出ない）
+  const chain= jackpot? (Math.random()<0.3? 4 : (Math.random()<0.45? 3 : Math.floor(Math.random()*3))) : Math.floor(Math.random()*3);
+  let dur= HAKARI_TECH.spinDur[tier] / (P.hkSpinSpdMul||1);
+  if(P.hkMode==="jitan" && P.hkSpinCount<=30) dur*=HAKARI_TECH.jitanMul; // 時短: 最初の30回転は速く回る
+  return {tier:tier, jackpot:jackpot, figs:figs, chain:chain, t:0, dur:dur};
+}
+function hkFeed(){ // 発射ボタン: 空いていれば即回転、回転中なら保留へ（乱数は玉が入ったこの瞬間に引く）
+  if(!P || P.kit!=="hakari" || !P.hkDomain || P.hkBonusT>0) return;
+  if(P.hkSpin && P.hkStock.length>=(P.hkHoldMax||4)) { if(Math.random()<0.3) spawnText(P.x,P.y-46,"保留いっぱい","#ffd76a",11); return; }
+  const sp=hkDrawSpin();
+  if(!P.hkSpin) P.hkSpin=sp; else P.hkStock.push(sp);
+  spawnParticles(P.x,P.y-8,2,"#ffd76a",90,2.2,0.2);
+  AudioSys.seClick();
+  updateHUD(true);
+}
+function hkJackpot(sp){ // 大当たり: 正面ジャックの祝福 → 領域は閉じ、4:11（2倍速）のボーナスラウンドへ
+  P.hkDomain=false; P.domainT=0; P.hkSpin=null; P.hkStock=[];
+  P.hkJackpots=(P.hkJackpots||0)+1;
+  const odd= sp.figs[0]%2===1;
+  P.hkMode= odd? "kaku" : "jitan"; // 次の領域の状態がここで決まる（確変 or 時短）
+  P.hkCelebT=1.6; P.hkCelebFigs=sp.figs; P.hkCelebOdd=odd;
+  P.hkBonusT= HAKARI_TECH.bonusReal + (P.hkBonusAdd||0)/2; // 延長は表示秒数で足し、実時間は半分（2倍速）
+  showBanner("大当たり ― "+sp.figs.join("")+(odd? "（確変突入）" : "（時短）"),"#ffd76a","rgba(90,64,4,.9)");
+  spawnText(P.x,P.y-64,"飛ぶぜ！！","#ffd76a",22);
+  spawnParticles(P.x,P.y-10,34,"#ffd76a",380,4.6,0.6);
+  spawnParticles(P.x,P.y-10,18,"#ff9de2",300,4,0.5);
+  G.shake=Math.max(G.shake,10);
+  AudioSys.seUnlock(); AudioSys.seDomain();
+  updateHUD(true);
+}
+function castHakariDomain(){ // 坐殺博徒: 呪力MAXでのみ開く。手印のカットイン（hkCutinT の間、loop 側で時間が止まる）→ パチンコワールド
+  if(P.hkDomain || P.hkBonusT>0) return;
+  if(P.gauge<200){ spawnText(P.x,P.y-42,"坐殺博徒 ― 呪力MAXで開く（今 "+Math.floor(P.gauge)+"/200）","#ffd76a",13); return; }
+  P.gauge=0;
+  P.hkDomain=true; P.domainT=1e9; P.domainX=P.x; P.domainY=P.y; P.domainRActive=1e6; // 世界そのものが台の世界 ― 固定円の崩壊対象ではない
+  P.hkSpinCount=0; P.hkStock=[]; P.hkSpin=null; P.hkFeedT=0;
+  P.hkCutinT=HAKARI_TECH.cutinDur;
+  P.hkHpAtDomainOpen=P.hp;
+  P.hkRewind= (P.hkMode==="kaku")? (1+(P.hkRewindBonus||0)) : 0; // 確変中の領域だけ、疑似連リワインドが武装する
+  P.domainPoseT=0.7; G.zoomPulse=0.3;
+  showBanner(P.hkMode==="kaku"? "領域展開 ― 坐殺博徒（確変中）" : (P.hkMode==="jitan"? "領域展開 ― 坐殺博徒（時短中）" : "領域展開 ― 坐殺博徒"),"#ffd76a","rgba(80,58,4,.88)");
+  spawnText(P.x,P.y-58, P.hkMode==="kaku"? "確変中 ― 確率 1/8・リワインド武装" : (P.hkMode==="jitan"? "時短中 ― 最初の30回転が速い" : "確率 1/24 ― 豪運で30回転以内に必ず当たる"),"#ffd76a",13);
+  AudioSys.seDomain();
+  updateHUD(true);
+}
+function hakariUpgrades(){ return [
+  { id:"hk_odds", name:"大当たり確率アップ", max:4, desc:function(){return "抽選確率 +35%（通常時 1/24・確変時 1/8 がそれぞれ重くなる）。豪運の天井30回転は変わらない";}, apply:function(p){ p.hkOddsMul*=1.35; } },
+  { id:"hk_spd", name:"回転速度アップ", max:4, desc:function(){return "1回転の演出時間 -16%（派手な演出ほど長く無防備 ― その時間を削る）";}, apply:function(p){ p.hkSpinSpdMul*=1.19; } },
+  { id:"hk_hold", name:"保留+1", max:3, desc:function(){return "保留玉のストック上限 +1（最大4→7）。乱数は玉が入った時点で引かれる ― 金保留を溜め込める";}, apply:function(p){ p.hkHoldMax+=1; } },
+  { id:"hk_kaku", name:"確変継続", max:3, desc:function(){return "確変中の確率がさらに +45%。初段では疑似連リワインドの回数 +1（確変の領域ごとに）";}, apply:function(p){ p.hkKakuMul*=1.45; if((p.upStacks["hk_kaku"]||0)===0) p.hkRewindBonus+=1; } },
+  { id:"hk_bonus", name:"大当たり延長", max:3, desc:function(){return "ボーナスの表示時間 +20秒（4:11 が伸びる。2倍速なので実時間は +10秒）";}, apply:function(p){ p.hkBonusAdd+=20; } },
+  { id:"hk_gold", name:"金扉率アップ", max:4, desc:function(){return "ドア攻撃と抽選演出で、金・虹が出やすくなる（金の保留も増える）";}, apply:function(p){ p.hkGoldRate+=0.05; } },
+  { id:"hk_shred", name:"呪力のざらつき", max:5, desc:function(){return "ざらつき呪力の削り（激痛の持続ダメージ）+40%";}, apply:function(p){ p.hkShredDps*=1.40; } },
+  { id:"hk_door", name:"ドア強化", max:5, desc:function(){return "シャッターの挟撃ダメージ +30%（色の倍率はそのまま乗る）";}, apply:function(p){ p.doorDmg*=1.30; } },
+  { id:"hk_doorrate", name:"ドア ― 連撃", max:4, desc:function(){return "シャッターの間隔 -12%";}, apply:function(p){ p.atkInterval*=0.88; } },
+  { id:"hk_doortgt", name:"ドア ― 同時閉撃", max:2, desc:function(){return "一度に閉まるドア +1組（狙う敵が増える）";}, apply:function(p){ p.doorTargets+=1; } },
+  { id:"hk_ball", name:"保留玉強化", max:3, desc:function(){return "指弾の威力 +45%、発射間隔も少し縮む";}, apply:function(p){ p.hkBallDmg*=1.45; p.hkBallCdMax*=0.9; } },
+  { id:"hk_punch", name:"虹の拳強化", max:4, desc:function(){return "大当たり中の虹色の拳ラッシュの威力 +35%";}, apply:function(p){ p.hkPunchDmg*=1.35; } },
+  { id:"speed", name:"疾走", max:5, desc:function(){return "移動速度 +9%";}, apply:function(p){ p.speed*=1.09; } },
+  { id:"hk_doorreach", name:"ドア ― 間合い", max:3, desc:function(){return "シャッターが顕れる射程 +13%（遠くの敵の足元でも閉まる）";}, apply:function(p){ p.doorRange*=1.13; } },
+  { id:"hp", name:"最大HP上昇", max:5, desc:function(){return "最大HP +20、その場で20回復";}, apply:function(p){ p.maxHp+=20; p.hp=Math.min(p.maxHp,p.hp+20); } }
+];}
+const HAKARI_GATE={};
 /* ---------- 伏黒恵: 十種影法術（固定ロスターの精鋭召喚。夏油＝量と台帳、伏黒＝質と継承） ---------- */
 function megumiUnlockApply(kind){ return function(p){ p.unlocked[kind]=true; if(p.shikiOrder.indexOf(kind)<0) p.shikiOrder.push(kind); p.shikiUnlockCount=(p.shikiUnlockCount||0)+1; if(p.shikiUnlockCount<=3) p.shikiSlots+=1; p.summonPoseT=0.6; }; }
 function megumiUnlocks(){ return [
@@ -2325,7 +2473,7 @@ const NANAMI_GATE={ratiocrit:"ratio", ratiodur:"ratio", ratiotarget:"ratio", otd
 const CHOSO_GATE={senpower:"senketsu", senwidth:"senketsu", sencd:"senketsu", senstage:"senketsu", byakuup:"byakuren", novapower:"supernova", novashards:"supernova", kariup:"karibarai", karicount:"karibarai", sekiup:"sekiran", sekisai:"sekiran", meteorup:"meteor", arrowup:"bloodarrow", wingup:"shio", rctup:"chosorct"};
 const TOJI_GATE={chainpower:"chain", chaincd:"chain", chaincount:"chain", chainrange:"chain", speardmg:"spear", spearradius:"spear", souldmg:"soul", soulreach:"soul"};
 function poolAllowed(u,effKit){
-  const gate= effKit==="gojo"?GOJO_GATE:(effKit==="sukuna"?SUKUNA_GATE:(effKit==="yuta"?YUTA_GATE:(effKit==="geto"?GETO_GATE:(effKit==="megumi"?MEGUMI_GATE:(effKit==="todo"?TODO_GATE:(effKit==="maki"?MAKI_GATE:(effKit==="nobara"?NOBARA_GATE:(effKit==="nanami"?NANAMI_GATE:(effKit==="choso"?CHOSO_GATE:(effKit==="toji"?TOJI_GATE:(effKit==="kenjaku"?KENJAKU_GATE:(effKit==="takaba"?TAKABA_GATE:null))))))))))));
+  const gate= effKit==="gojo"?GOJO_GATE:(effKit==="sukuna"?SUKUNA_GATE:(effKit==="yuta"?YUTA_GATE:(effKit==="geto"?GETO_GATE:(effKit==="megumi"?MEGUMI_GATE:(effKit==="todo"?TODO_GATE:(effKit==="maki"?MAKI_GATE:(effKit==="nobara"?NOBARA_GATE:(effKit==="nanami"?NANAMI_GATE:(effKit==="choso"?CHOSO_GATE:(effKit==="toji"?TOJI_GATE:(effKit==="kenjaku"?KENJAKU_GATE:(effKit==="takaba"?TAKABA_GATE:(effKit==="hakari"?HAKARI_GATE:null)))))))))))));
   if(!gate) return true;
   const need=gate[u.id]; if(!need) return true;
   return hasUnlock(need);
@@ -2365,11 +2513,11 @@ function unlockAvailable(u){
 /* 現在のプール（解放カード含む/含まないを選べる）。effKit は器ルートの形態で決まる */
 function buildPool(includeUnlocks){
   const effKit=(P.baseKit==="yuji"&&!P.liberated)?"yuji":P.kit;
-  const base=(effKit==="gojo"?gojoUpgrades():(effKit==="yuji"?yujiUpgrades():(effKit==="yuta"?yutaUpgrades():(effKit==="geto"?getoUpgrades():(effKit==="megumi"?megumiUpgrades():(effKit==="todo"?todoUpgrades():(effKit==="maki"?makiUpgrades():(effKit==="nobara"?nobaraUpgrades():(effKit==="nanami"?nanamiUpgrades():(effKit==="choso"?chosoUpgrades():(effKit==="toji"?tojiUpgrades():(effKit==="kenjaku"?kenjakuUpgrades():(effKit==="takaba"?takabaUpgrades():sukunaUpgrades())))))))))))));
+  const base=(effKit==="gojo"?gojoUpgrades():(effKit==="yuji"?yujiUpgrades():(effKit==="yuta"?yutaUpgrades():(effKit==="geto"?getoUpgrades():(effKit==="megumi"?megumiUpgrades():(effKit==="todo"?todoUpgrades():(effKit==="maki"?makiUpgrades():(effKit==="nobara"?nobaraUpgrades():(effKit==="nanami"?nanamiUpgrades():(effKit==="choso"?chosoUpgrades():(effKit==="toji"?tojiUpgrades():(effKit==="kenjaku"?kenjakuUpgrades():(effKit==="takaba"?takabaUpgrades():(effKit==="hakari"?hakariUpgrades():sukunaUpgrades()))))))))))))));
   const pool=base.filter(function(u){ return (P.upStacks[u.id]||0)<u.max && !P.banished[u.id] && poolAllowed(u,effKit) && !(u.late && (!G || G.elapsed<540)) && fusionReady(u) && stackReqReady(u); });
   let unlocks=[];
   if(includeUnlocks){
-    unlocks= effKit==="gojo"?gojoUnlocks():(effKit==="sukuna"?sukunaUnlocks():(effKit==="yuta"?yutaUnlocks():(effKit==="geto"?getoUnlocks():(effKit==="megumi"?megumiUnlocks():(effKit==="todo"?todoUnlocks():(effKit==="maki"?makiUnlocks():(effKit==="nobara"?nobaraUnlocks():(effKit==="nanami"?nanamiUnlocks():(effKit==="choso"?chosoUnlocks():(effKit==="toji"?tojiUnlocks():(effKit==="kenjaku"?kenjakuUnlocks():(effKit==="takaba"?takabaUnlocks():[])))))))))))); // 虎杖形態の池に宿儺の術式は絶対に入らない（純・虎杖育成）。解放後の宿儺形態は effKit=sukuna 側で通常通り開く
+    unlocks= effKit==="gojo"?gojoUnlocks():(effKit==="sukuna"?sukunaUnlocks():(effKit==="yuta"?yutaUnlocks():(effKit==="geto"?getoUnlocks():(effKit==="megumi"?megumiUnlocks():(effKit==="todo"?todoUnlocks():(effKit==="maki"?makiUnlocks():(effKit==="nobara"?nobaraUnlocks():(effKit==="nanami"?nanamiUnlocks():(effKit==="choso"?chosoUnlocks():(effKit==="toji"?tojiUnlocks():(effKit==="kenjaku"?kenjakuUnlocks():(effKit==="takaba"?takabaUnlocks():[])))))))))))); // 虎杖形態の池に宿儺の術式は絶対に入らない（純・虎杖育成）。解放後の宿儺形態は effKit=sukuna 側で通常通り開く。秤に解放カードはない ― 坐殺博徒は呪力MAXが条件の固有システム
     unlocks.forEach(function(u){ if(unlockAvailable(u) && !P.banished[u.id] && (P.upStacks[u.id]||0)<u.max) pool.push(u); });
   }
   if(P.kit==="sukuna"&&P.kamutoke){ for(let i=0;i<KAMUTOKE_UPGRADES.length;i++){ const ku=KAMUTOKE_UPGRADES[i]; if((P.upStacks[ku.id]||0)<ku.max&&!P.banished[ku.id]) pool.push(ku); } }
@@ -2447,12 +2595,12 @@ function startGame(appr){
   P={
     kit:kit, baseKit:kit, apprName:appr.name,
     x:0,y:0, vx:0,vy:0, r:15, face:0,
-    hp: kit==="yuji"?155:((kit==="geto"||kit==="kenjaku")?115:(kit==="megumi"?92:(kit==="todo"?135:(kit==="maki"?125:(kit==="nobara"?118:(kit==="nanami"?128:(kit==="choso"?122:(kit==="toji"?140:(kit==="takaba"?124:100))))))))), maxHp: kit==="yuji"?155:((kit==="geto"||kit==="kenjaku")?115:(kit==="megumi"?92:(kit==="todo"?135:(kit==="maki"?125:(kit==="nobara"?118:(kit==="nanami"?128:(kit==="choso"?122:(kit==="toji"?140:(kit==="takaba"?124:100))))))))), regen:0,
+    hp: kit==="yuji"?155:((kit==="geto"||kit==="kenjaku")?115:(kit==="megumi"?92:(kit==="todo"?135:(kit==="maki"?125:(kit==="nobara"?118:(kit==="nanami"?128:(kit==="choso"?122:(kit==="toji"?140:(kit==="takaba"?124:(kit==="hakari"?132:100)))))))))), maxHp: kit==="yuji"?155:((kit==="geto"||kit==="kenjaku")?115:(kit==="megumi"?92:(kit==="todo"?135:(kit==="maki"?125:(kit==="nobara"?118:(kit==="nanami"?128:(kit==="choso"?122:(kit==="toji"?140:(kit==="takaba"?124:(kit==="hakari"?132:100)))))))))), regen:0,
     level:1, xp:0, xpNext:5,
     gauge:0, kills:0,
-    speed: kit==="gojo"?272:(kit==="yuji"?308:((kit==="geto"||kit==="kenjaku")?272:(kit==="megumi"?250:(kit==="todo"?282:(kit==="maki"?348:(kit==="nobara"?292:(kit==="nanami"?280:(kit==="choso"?288:(kit==="toji"?356:(kit==="takaba"?294:268)))))))))),
-    atkInterval: kit==="gojo"?GOJO_TUNING.redInterval:(kit==="yuji"?0.33:(kit==="geto"?0.52:(kit==="kenjaku"?0.34:(kit==="megumi"?0.55:(kit==="todo"?0.52:(kit==="maki"?0.42:(kit==="nobara"?0.46:(kit==="nanami"?0.48:(kit==="choso"?0.30:(kit==="toji"?0.44:(kit==="takaba"?0.42:0.5))))))))))), atkT:0.4, turn:0, targets:1,
-    critCh: (kit==="geto"||kit==="kenjaku"||kit==="megumi"||kit==="maki"||kit==="choso"||kit==="toji"||kit==="takaba")?0:(kit==="gojo"?0.05:(kit==="yuji"?0.12:(kit==="todo"?0.10:(kit==="nobara"?0.10:(kit==="nanami"?0.10:0.08))))),
+    speed: kit==="gojo"?272:(kit==="yuji"?308:((kit==="geto"||kit==="kenjaku")?272:(kit==="megumi"?250:(kit==="todo"?282:(kit==="maki"?348:(kit==="nobara"?292:(kit==="nanami"?280:(kit==="choso"?288:(kit==="toji"?356:(kit==="takaba"?294:(kit==="hakari"?298:268))))))))))),
+    atkInterval: kit==="gojo"?GOJO_TUNING.redInterval:(kit==="yuji"?0.33:(kit==="geto"?0.52:(kit==="kenjaku"?0.34:(kit==="megumi"?0.55:(kit==="todo"?0.52:(kit==="maki"?0.42:(kit==="nobara"?0.46:(kit==="nanami"?0.48:(kit==="choso"?0.30:(kit==="toji"?0.44:(kit==="takaba"?0.42:(kit==="hakari"?0.62:0.5)))))))))))), atkT:0.4, turn:0, targets:1,
+    critCh: (kit==="geto"||kit==="kenjaku"||kit==="megumi"||kit==="maki"||kit==="choso"||kit==="toji"||kit==="takaba"||kit==="hakari")?0:(kit==="gojo"?0.05:(kit==="yuji"?0.12:(kit==="todo"?0.10:(kit==="nobara"?0.10:(kit==="nanami"?0.10:0.08))))),
     // 打撃（物理）: 黒閃が乗るのはここだけ。虎杖の拳／宿儺の素殴り／五条の近接反撃
     punchDmg:47, divergentMul:0.65, divergentDelay:0.26, divergentRadius:54, zoneT:0, zoneDur:3, zoneUnlocked:false,
     // 虎杖の囲み対策（全部「物理」）: 拳の薙ぎ払い（弧・巻き込み）／旋回薙ぎ（数発ごとの360°）
@@ -2554,6 +2702,14 @@ function startGame(appr){
     wifiT:6, wifiTextT:0, truckCdMax:TAKABA_TECH.truckCd, truckT:5, truckSizeMul:1,
     resoCdMax:TAKABA_TECH.resoCd, resoT:8,
     correctMul:1, healMul:1, rewriteCd:0, rewriteCdMax:22, gagInvulnT:0, oukeT:0, oukeUses:0, oukeRainT:0, singedT:0,
+    // hakari: 坐殺博徒。ドア（シャッター）がデフォルト攻撃、保留玉が副武装、ざらつき呪力が全命中に削りを残す。領域はパチンコ抽選そのもの
+    doorDmg:HAKARI_TECH.doorDmg, doorRange:HAKARI_TECH.doorRange, doorKB:HAKARI_TECH.doorKB, doorTargets:HAKARI_TECH.doorTargets,
+    hkBallDmg:HAKARI_TECH.ballDmg, hkBallCdMax:HAKARI_TECH.ballCd, hkBallT:0.6, hkBallSpd:HAKARI_TECH.ballSpd,
+    hkShredDps:HAKARI_TECH.shredDps, hkShredDur:HAKARI_TECH.shredDur,
+    hkPunchDmg:HAKARI_TECH.punchDmg, hkPunchRange:HAKARI_TECH.punchRange, hkPunchAlt:1, hkPunchCount:0,
+    hkDomain:false, hkCutinT:0, hkMode:"normal", hkSpin:null, hkStock:[], hkHoldMax:4, hkSpinCount:0, hkFeedT:0, hkHoldBtn:false,
+    hkOddsMul:1, hkKakuMul:1, hkSpinSpdMul:1, hkGoldRate:0, hkRewindBonus:0, hkRewind:0, hkInvulnT:0, hkHpAtDomainOpen:0,
+    hkBonusT:0, hkBonusAdd:0, hkJackpots:0, hkCelebT:0, hkCelebFigs:null, hkCelebOdd:false,
     domainT:0, domainTick:0, hurtFlash:0,
     // 領域は展開した場所（ワールド座標）に固定される。中心と半径は発動時に確定し、二度と動かない
     domainX:0, domainY:0, domainRActive:330, domainDust:false, openDomain:false,
@@ -2567,7 +2723,7 @@ function startGame(appr){
   G={ elapsed:0, spawnT:0.6, eliteMark:0, shake:0, time:0,
       enemies:[], gems:[], projs:[], wells:[], parts:[], texts:[], slashes:[], beams:[], afters:[], bolts:[], eprojs:[], pickups:[], strikes:[], delayed:[], slimes:[], booms:[],
       corpses:[], rings:[], lights:[], lightT:3, poisonZones:[], bloodLines:[], meteors:[], forests:[], burnZones:[], fishSwarmT:0, fishSpawnT:0, pits:[], ganeshaFx:null, rockMarks:[], bloodOrbs:[], sweeps:[], freezeT:0, zoomPulse:0, reaper:null, reaperT:0, chestData:null, banishArm:false,
-      skitZones:[], truckWarn:null, truck:null, wifiFx:null, kbRocks:[], tkb:null,
+      skitZones:[], truckWarn:null, truck:null, wifiFx:null, kbRocks:[], tkb:null, hkDoors:[], hkShatter:null,
       stations:[], domainSwords:[], pendingJunai:null, minions:[], arcs:[], shiki:[],
       waveMin:-1, settings:{ dmg:true, shake:true, flash:true },
       finalStage:false, fb:null, yb:null, ybFlash:0, kamuDropped:false, boss:null, enemyDomain:null, pendingPurple:null, domainCollapse:null, stall:null, stallNext:300, stallOffers:null };
@@ -2585,6 +2741,7 @@ function startGame(appr){
   if(kit==="toji"){ document.getElementById("char-label").innerHTML="<b>伏黒甚爾</b>天与呪縛"; document.getElementById("big-btn").firstChild.textContent="呪具切替"; }
   if(kit==="kenjaku"){ document.getElementById("char-label").innerHTML="<b>羂索</b>呪霊操術／術式抽出"; document.getElementById("big-btn").firstChild.textContent="うずまき"; document.getElementById("domain-btn").firstChild.textContent="胎蔵遍野"; }
   if(kit==="takaba"){ document.getElementById("char-label").innerHTML="<b>高羽史彦</b>超人（コメディアン）"; document.getElementById("big-btn").firstChild.textContent="大ウケ"; document.getElementById("domain-btn").firstChild.textContent="領域なし"; }
+  if(kit==="hakari"){ document.getElementById("char-label").innerHTML="<b>秤金次</b>坐殺博徒"; document.getElementById("big-btn").firstChild.textContent="坐殺博徒"; document.getElementById("domain-btn").firstChild.textContent="坐殺博徒"; }
   state="playing";
   resetInput();
   updateHUD(true);
@@ -2757,7 +2914,7 @@ function hitEnemy(e, base, opts){
   /* 黒閃は【打撃（物理）でのみ】迸る。術式・飛び道具・DoT・領域・落雷は opts.physical を付けないので絶対に乗らない。
      さらに夏油傑は原作で黒閃未経験 ― 遊雲の打撃でも絶対に迸らない（編成ルール：黒閃は経験したキャラだけ） */
   /* 真希は呪力がない ― 薙刀が物理でも黒閃は絶対に迸らない（夏油・伏黒と同じ編成ルールで封じる） */
-  if(opts.physical && (opts.guest || (P.kit!=="geto" && P.kit!=="kenjaku" && P.kit!=="megumi" && P.kit!=="maki" && P.kit!=="choso" && P.kit!=="toji" && P.kit!=="takaba"))){ // 甚爾は呪力ゼロ ― 全攻撃で黒閃ロールを行わない。高羽も原作で黒閃未使用 ― ハリセンが物理でも絶対に迸らない。ただしゲストの虎杖の拳は虎杖自身の打撃 ― 脹相ランでも黒閃が乗る
+  if(opts.physical && (opts.guest || (P.kit!=="geto" && P.kit!=="kenjaku" && P.kit!=="megumi" && P.kit!=="maki" && P.kit!=="choso" && P.kit!=="toji" && P.kit!=="takaba" && P.kit!=="hakari"))){ // 甚爾は呪力ゼロ ― 全攻撃で黒閃ロールを行わない。高羽も原作で黒閃未使用 ― ハリセンが物理でも絶対に迸らない。秤も黒閃は使わない（虹の拳でも迸らない）。ただしゲストの虎杖の拳は虎杖自身の打撃 ― 脹相ランでも黒閃が乗る
     if(P.bfT>0) dmg*= 1 + 0.08*P.bfChain; // 黒閃連鎖バフも打撃の威力・速度だけを押し上げる
     if(P.zoneT>0) dmg*=1.25; // ゾーン中は打撃が冴える
     const ch= opts.critCh!==undefined ? opts.critCh : (P.critCh + (P.bfT>0 ? 0.04*P.bfChain : 0)); // ブラザー等のゲスト打撃は専用確率を指定できる
@@ -2806,6 +2963,8 @@ function hitEnemy(e, base, opts){
       spawnParticles(e.x,e.y,3,"#ff8fb0",120,2.6,0.3);
       if(Math.random()<0.3) spawnText(e.x,e.y-e.r-30,"共鳴り","#ff8fb0",11); }
   }
+  /* 秤のざらつき呪力: ヤスリ状の呪力が傷に残り、激痛の削りが続く。全ての命中が対象（ドアも玉も虹の拳も） */
+  if(P.kit==="hakari" && !opts.dot && !opts.guest && !e.dead){ e.shredT=Math.max(e.shredT||0, P.hkShredDur||HAKARI_TECH.shredDur); e.shredDps=Math.max(e.shredDps||0, P.hkShredDps||HAKARI_TECH.shredDps); }
   if(opts.kaiHit) AudioSys.seKaiHit(e,opts); else AudioSys.seHit(crit); // 解の着弾は専用の「ザクッ」
   if(e.hp<=0) killEnemy(e);
   return crit;
@@ -3005,7 +3164,7 @@ function spawnEnemy(type,x,y){
     hp:hp, maxHp:hp, spd:base.spd*spdMul*(0.9+Math.random()*0.2), r:base.r,
     dmg:base.dmg, xpVal:base.xp, grade:base.grade, color:base.color,
     variant:variant, poiseMul:poiseMul, waveT:3.5+Math.random()*2, lockA:0, lockT:0,
-    dead:false, frozenT:0, vulnT:0, confuseT:0, burnT:0, burnDps:0, poisonT:0, poisonDps:0, cleaveT:0, shimT:0, pulledT:0, shootT:1+Math.random()*2,
+    dead:false, frozenT:0, vulnT:0, confuseT:0, burnT:0, burnDps:0, poisonT:0, poisonDps:0, shredT:0, shredDps:0, cleaveT:0, shimT:0, pulledT:0, shootT:1+Math.random()*2,
     state:"chase", stateT:0, dashX:0, dashY:0, fuse:-1, wob:Math.random()*TAU,
     patT:2.5, sumT:5, splitDone:false, flashT:0,
     poise:0, poiseImmuneT:0, staggerT:0, rockT:0, rockDir:1, squashT:0, squashAng:0 };
@@ -3138,6 +3297,27 @@ function damagePlayer(d,src){
       return;
     }
   }
+  /* 秤: 大当たり中は溢れる呪力で自動反転が常時回る ― ダメージは浅くなる（致命傷の踏み越えは下の最終処理で）。
+     確変中の領域では疑似連リワインドが武装する：致命傷を1回だけ「一連の攻防の前」へ巻き戻す（反転術式ではない） */
+  if(P.kit==="hakari"){
+    if(P.hkInvulnT>0) return; // リワインド直後の無敵時間
+    if(P.hkBonusT>0){
+      d*=0.3;
+      if(Math.random()<0.5) spawnParticles(P.x,P.y-8,3,"#7dff9a",110,2.6,0.3); // 傷が見る間に閉じていく
+    } else if(P.hkDomain && (P.hkRewind||0)>0 && P.hp-d<=0){
+      P.hkRewind--; P.hkInvulnT=1.2;
+      P.hp=Math.max(1, P.hkHpAtDomainOpen||Math.round(P.maxHp*0.5));
+      G.hkShatter={t:0, dur:0.7};
+      showBanner("疑似連 ― ダメージが巻き戻った","#ffd76a","rgba(90,64,4,.9)");
+      spawnText(P.x,P.y-58,"受けていたダメージが、攻防の前に戻った","#ffd76a",13);
+      spawnParticles(P.x,P.y-8,16,"#ffe9a8",260,3.6,0.45);
+      G.shake=Math.max(G.shake,6);
+      P.hurtFlash=0.15;
+      AudioSys.seUnlock();
+      updateHUD(true);
+      return;
+    }
+  }
   /* 高羽・ギャグ補正: 重い一撃は自信に応じた確率で「効かなかった事に」される（小火傷程度に化ける）。
      致命傷は、自信が閾値を超えていれば一度だけ死ななかった事に書き換わる（クールダウン制） */
   if(P.kit==="takaba"){
@@ -3169,7 +3349,13 @@ function damagePlayer(d,src){
   }
   P.hp-=d; P.hurtFlash=0.18; P.flinchT=Math.max(P.flinchT, P.kit==="kenjaku" ? (P.hp>P.maxHp*0.5?0.04:0.11) : 0.2); // 羂索: 千年の術師は傷では揺るがない（HPが高いほど無反応）
   AudioSys.seHurt();
-  if(P.hp<=0){ P.hp=0; gameOver(); }
+  if(P.hp<=0 && P.kit==="hakari" && P.hkBonusT>0){ // 大当たり中の致命傷は、溢れる呪力への反射の自動反転が踏み越える ― 4:11の間は死なない
+    P.hp=Math.max(1, Math.round(P.maxHp*0.35));
+    spawnText(P.x,P.y-56,"反転術式 ― 自動再生（不死）","#7dff9a",14);
+    spawnParticles(P.x,P.y-8,18,"#7dff9a",260,3.8,0.5);
+    spawnParticles(P.x,P.y-8,10,"#ffd76a",220,3.2,0.45);
+  }
+  else if(P.hp<=0){ P.hp=0; gameOver(); }
 }
 
 /* ---------- casts ---------- */
@@ -3756,6 +3942,11 @@ function castBig(){
   if(P.kit==="choso"){ castSupernova(); return; } // 大技ボタンは超新星の手動起爆。穿血はストックから自動で撃つ
   if(P.kit==="kenjaku"){ castKenjakuBig(); return; } // 羂索: 切り札を保持していればそれを、なければ「うずまき」（撃てば術式抽出が武装）
   if(P.kit==="takaba"){ castOuke(); return; } // 高羽: 大技は「大ウケ」― 自信を燃やすフィーバー
+  if(P.kit==="hakari"){ // 秤: 領域中はこのボタン自体がパチンコの発射ボタンになる。領域外では坐殺博徒の展開
+    if(P.hkDomain){ hkFeed(); }
+    else if(P.hkBonusT>0){ spawnText(P.x,P.y-42,"ボーナス中 ― 虹の拳で殴り続けろ","#ffd76a",13); }
+    else castHakariDomain();
+    return; }
   if(P.kit==="todo"){ castBoogie(); return; }
   if(P.kit==="megumi"){ deployNextShiki(); return; }
   if(P.kit==="nobara"){ // 共鳴りは自動発動のリンク術式 ― ボタンで撃つものではない
@@ -3913,6 +4104,7 @@ function castDomain(){
   if(P.kit==="nanami"){ spawnText(P.x,P.y-42,"七海に領域はない ― 答えは十劃と時間外労働だ","#ffd76a",13); return; }
   if(P.kit==="choso"){ castWingKing(); return; } // 脹相に領域はない ― 領域枠は奥義「翅王」
   if(P.kit==="takaba"){ spawnText(P.x,P.y-42,"高羽に領域はない ― 舞台は最初から世界だ","#ffd76a",13); return; }
+  if(P.kit==="hakari"){ if(P.hkDomain){ hkFeed(); return; } castHakariDomain(); return; } // 秤の領域は最初から固有システム（呪力MAX条件・解放カードなし）
   if(P.kit==="toji"){ spawnText(P.x,P.y-42,"甚爾に領域はない ― 呪力ゼロ。答えは呪具と肉体だ","#d6b26a",13); return; }
   if(P.kit==="yuji"){ spawnText(P.x,P.y-42,"虎杖に領域はない","#ffd9d0",13); return; }
   if(!hasUnlock("domain")){ spawnText(P.x,P.y-42,"領域 ― 未解放（レベルアップで解放せよ）","#ffd9a0",13); return; }
@@ -5959,6 +6151,7 @@ function gameOver(){
   if(P.kit==="toji") document.getElementById("go-char").textContent="伏黒甚爾 ― 天与呪縛（呪力ゼロ・術師殺し）";
   if(P.kit==="kenjaku") document.getElementById("go-char").textContent="羂索 ― 呪霊操術／術式抽出（奪った術式を切り札に）";
   if(P.kit==="takaba") document.getElementById("go-char").textContent="高羽史彦 ― 超人（コメディアン）";
+  if(P.kit==="hakari") document.getElementById("go-char").textContent="秤金次 ― 坐殺博徒";
   if(P.kit==="takaba" && G && G.tkb && !G.tkb.done){ document.getElementById("go-sub").textContent="お笑い対決は羂索に軍配が上がった。だが千年の術師は、確かに何度か笑った ― 高羽の舞台は、届いていた。"; document.querySelector("#gameover-overlay h2").textContent="終演 ― お笑い対決に敗れた"; }
   document.getElementById("go-best").textContent= recInfo ? ("自己ベスト "+recInfo.bestScore.toLocaleString()+" 点（"+recInfo.rec.charName+"）") : ((isBest?"セッション新記録！ ":"")+"ベスト "+sessionBest.kills+"体 / "+fmtTime(sessionBest.time));
   showRecordNotice(recInfo);
@@ -5981,6 +6174,16 @@ function updateHUD(force){
       const cf2=Math.floor(P.conf||0);
       const mood= cf2>=100? "ウケMAX ― 絶好調" : (cf2>=75? "ノッてる" : (cf2>=50? "上向き" : (cf2>=25? "普通" : "スベり気味")));
       document.getElementById("uke-text").textContent= cf2+"% ― "+mood+((P.rewriteCd>0)? "（踏みとどまり あと"+Math.ceil(P.rewriteCd)+"秒）":""); } }
+  const pachiWrap=document.getElementById("pachi-wrap");
+  if(pachiWrap){ const pachiOn= P.kit==="hakari"; pachiWrap.style.display= pachiOn? "block":"none";
+    if(pachiOn){ const pt=document.getElementById("pachi-text"), pb=document.getElementById("pachibar");
+      if(P.hkBonusT>0){ pt.textContent= "ボーナス ― 残り "+fmtTime(Math.ceil(P.hkBonusT*2))+"（2倍速）／ 大当たり "+(P.hkJackpots||0)+"回";
+        pb.style.width= clamp(P.hkBonusT/(HAKARI_TECH.bonusReal+(P.hkBonusAdd||0)/2)*100,0,100)+"%"; }
+      else if(P.hkDomain){ const modeTx= P.hkMode==="kaku"? "確変 1/8" : (P.hkMode==="jitan"? "時短" : "通常 1/24");
+        pt.textContent= modeTx+" ― "+(P.hkSpinCount||0)+"回転 ／ 保留 "+P.hkStock.length+"/"+P.hkHoldMax+((P.hkRewind||0)>0? " ／ リワインド×"+P.hkRewind : "")+" ／ 天井 あと"+Math.max(0,HAKARI_TECH.pity-(P.hkSpinCount||0))+"回転";
+        pb.style.width= P.hkSpin? clamp(P.hkSpin.t/Math.max(0.01,P.hkSpin.dur)*100,0,100)+"%" : clamp(P.hkStock.length/Math.max(1,P.hkHoldMax)*100,0,100)+"%"; }
+      else { pt.textContent= (P.hkMode==="kaku"? "確変保持 ― 次は 1/8" : (P.hkMode==="jitan"? "時短保持 ― 次は高速回転" : "大当たり "+(P.hkJackpots||0)+"回"))+" ／ MAXで領域展開";
+        pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; } } }
   /* 真希には呪力ゲージが存在しない ― 隠して、代わりに呪具／スタミナと龍骨チャージを見せる。
      甚爾も呪力ゼロ ― 同じ枠に「呪具切替メーター」と装備中の呪具を見せる（真希のスタミナとは別名・別扱い） */
   const gw=document.getElementById("gauge-wrap"), tw=document.getElementById("tool-wrap");
@@ -6031,6 +6234,7 @@ function updateHUD(force){
     else { ll.innerHTML="解放まで：指 "+Math.min(P.fingers,LIB_FINGERS)+"/"+LIB_FINGERS+"本 ・ 契闊累計 "+Math.floor(P.enmatenTotal)+"/"+LIB_TIME+'秒<br /><span class="bound">契闊の宿儺は最終決戦に行けない</span>'; }
   } else ll.style.display="none";
   const bb=document.getElementById("big-btn"), db=document.getElementById("domain-btn");
+  if(P.kit==="hakari") db.style.display="none"; else if(P.kit!=="toji") db.style.display=""; // 秤は領域＝発射ボタン兼用で大技ボタン1つに集約 ― 領域ボタンも出すと「坐殺博徒」が右下に二つ並ぶ。甚爾の非表示は startGame 側の指定をそのまま残す
   bb.classList.remove("dust"); // 粉塵グローは宿儺の開だけ ― 他キットの分岐では必ず落とす（宿儺分岐で付け直す）
   if(P.kit==="geto"){
     document.getElementById("army-wrap").style.display="block";
@@ -6162,6 +6366,29 @@ function updateHUD(force){
     if(dbnK){ dbnK.firstChild.textContent= (P.unlocked && P.unlocked.ei)? "エイ騎乗" : "ダッシュ";
       dbnK.querySelector("small").textContent="残り "+P.dashCharges+" / Shift";
       dbnK.classList.toggle("ready",P.dashCharges>0); }
+  } else if(P.kit==="hakari"){
+    document.getElementById("inf-wrap").style.display="none";
+    document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
+    if(P.hkDomain){
+      bb.classList.toggle("ready",true);
+      bb.firstChild.textContent="パチンコ発射";
+      document.querySelector("#big-btn small").textContent= "タップ=1回転／長押し=連射 ― 保留 "+P.hkStock.length+"/"+P.hkHoldMax+" ・ "+(P.hkSpinCount||0)+"回転";
+      db.firstChild.textContent="回転中";
+      document.querySelector("#domain-btn small").textContent= P.hkSpin? (HK_TIER_JP[P.hkSpin.tier]+"演出中…") : "押して回転";
+    } else if(P.hkBonusT>0){
+      bb.classList.toggle("ready",true);
+      bb.firstChild.textContent="ボーナス中";
+      document.querySelector("#big-btn small").textContent= "残り "+fmtTime(Math.ceil(P.hkBonusT*2))+"（2倍速）― 不死・虹の拳";
+      db.firstChild.textContent="坐殺博徒";
+      document.querySelector("#domain-btn small").textContent= "終了後、呪力全回復で即再展開";
+    } else {
+      const hkReady= P.gauge>=200;
+      bb.classList.toggle("ready",hkReady);
+      bb.firstChild.textContent="坐殺博徒";
+      document.querySelector("#big-btn small").textContent= hkReady? "呪力MAX ― 領域展開 / J" : ("呪力MAXで点灯 ― 今 "+Math.floor(P.gauge)+"/200");
+      db.firstChild.textContent="坐殺博徒";
+      document.querySelector("#domain-btn small").textContent= hkReady? "呪力MAX ― 展開 / K" : ("呪力MAXで点灯 ― 今 "+Math.floor(P.gauge)+"/200");
+    }
   } else if(P.kit==="takaba"){
     document.getElementById("inf-wrap").style.display="none";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
@@ -6194,7 +6421,7 @@ function updateHUD(force){
   }
   if(P.kit==="gojo") document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("red")? "未解放 ― Lvアップで解放" : "未解放 ― 赫が必要");
   if(P.kit!=="geto") document.getElementById("army-wrap").style.display="none";
-  const canDomain= P.kit==="geto" ? (hasUnlock("uzumaki") && P.ledger>=10 && P.uzuDepleteT<=0) : (P.kit==="choso" ? (hasUnlock("shio") && P.wingT<=0 && P.wingCd<=0) : (P.kit!=="yuji" && hasUnlock("domain") && P.gauge>=200));
+  const canDomain= P.kit==="geto" ? (hasUnlock("uzumaki") && P.ledger>=10 && P.uzuDepleteT<=0) : (P.kit==="choso" ? (hasUnlock("shio") && P.wingT<=0 && P.wingCd<=0) : (P.kit==="hakari" ? (P.gauge>=200 && !P.hkDomain && P.hkBonusT<=0) : (P.kit!=="yuji" && hasUnlock("domain") && P.gauge>=200)));
   db.classList.toggle("ready-domain",canDomain);
   db.classList.toggle("ready",canDomain);
   if(G&&G.boss&&!G.boss.dead){
@@ -6284,7 +6511,7 @@ function update(dt){
   if(G.yb) updateYutaBoss(dt);
   /* --- 高羽専用ラスボス: 羂索（お笑い対決） ― 大ウケを2回放つか25:00到達で、千年の術師が舞台に上がる --- */
   if(P.kit==="takaba" && !G.tkb && state==="playing" && ((P.oukeUses||0)>=2 || G.elapsed>=1500)) startKenjakuBoss();
-  if(G.tkb) updateKenjakuBoss(dt);
+  if(G.tkb){ try{ updateKenjakuBoss(dt); }catch(err){ frameErr("kenjaku-boss",err); } } // 対決の更新で例外が出てもランは止めない
   const ybActive= !!(G.yb && !G.yb.done) || !!(G.tkb && !G.tkb.done); // ボス戦の間、背景の湧きは最終決戦並みに細る
   /* --- scripted wave director (VS): per-minute floor + interval + events --- */
   const waveMinNow=Math.floor(G.elapsed/60);
@@ -6373,6 +6600,8 @@ function update(dt){
   }
   if(P.kit==="nanami" && P.otT>0) spdMul*=P.otSpdMul; // 時間外労働: 縛りが解けている間は足も速い
   if(P.kit==="choso" && P.sekiranT>0) spdMul*= (P.sekiSai? CHOSO_TECH.saiSpdMul : CHOSO_TECH.sekiSpdMul); // 赤鱗躍動／載: 血流加速で足が速い（時間制）
+  if(P.kit==="hakari" && P.hkBonusT>0) spdMul*=1.35; // 大当たり中: 溢れる呪力で足も速い
+  if(P.kit==="hakari" && P.hkDomain) spdMul*=1.05; // 領域の中では「熱」で僅かに乗る
   if(P.kit==="choso" && P.fireT>0) spdMul*= CHOSO_TECH.fireSpdMul; // 兄弟の力: 弟たちの力を借りて足も速い（時間制）
   if(P.kit==="choso" && P.kanno && G.boss && !G.boss.dead) spdMul*=1.08; // 感応能力: 強大な気配を感じている間は冴える
   if(P.kit==="choso" && P.wingT>0) spdMul*=1.1; // 翅王: 血の翅が運ぶ
@@ -6733,7 +6962,7 @@ function update(dt){
   }
 
   /* --- 高羽システム: 自信（ウケ）／巻き込みギャグ／余計なお世Wi-Fi／トラック／魂の共鳴／大ウケ --- */
-  if(P.kit==="takaba" && state==="playing"){
+  if(P.kit==="takaba" && state==="playing"){ try{ // 高羽の仕組みは毎フレーム密度が最も高い ― 例外が出てもこのブロックの中だけに閉じ込め、世界の更新は止めない
     if(!G.skitZones) G.skitZones=[];
     if(!G.kbRocks) G.kbRocks=[];
     const conf=P.conf||0, confF=conf/100;
@@ -6892,6 +7121,53 @@ function update(dt){
         G.shake=Math.max(G.shake,7);
         AudioSys.seHit(true);
       } }
+  }catch(err){ frameErr("takaba",err); } }
+  /* --- 秤システム: 保留玉の自動指弾／パチンコ抽選（領域中）／ボーナス（大当たり中） ---
+     抽選の結果は回転開始の瞬間に決まっている（hkDrawSpin）。ここでは演出の時計を進め、終われば結果を確定させるだけ。
+     長押し（ボタン／J／Kキー）は保留へ玉を送り続け、保留は自動で消化される ― 「移動しながら台を打つ」が両手で成立する */
+  if(P.kit==="hakari" && state==="playing"){
+    if(P.hkInvulnT>0) P.hkInvulnT-=dt;
+    if(P.hkCelebT>0) P.hkCelebT-=dt;
+    /* 保留玉: 敵が見えれば自動で指弾（弱い牽制・色抽選つき）。ボーナス中は拳に専念する */
+    if(P.hkBonusT<=0){
+      P.hkBallT-=dt;
+      if(P.hkBallT<=0){
+        const bt=nearestEnemies(1,600);
+        if(bt.length){ const be=bt[0], baim=Math.atan2(be.y-P.y,be.x-P.x), btier=hkBallTier();
+          P.hkBallT=P.hkBallCdMax;
+          G.projs.push({kind:"hkball", x:P.x+Math.cos(baim)*18, y:P.y+Math.sin(baim)*18, vx:Math.cos(baim)*P.hkBallSpd, vy:Math.sin(baim)*P.hkBallSpd, r:6, dmg:P.hkBallDmg*(btier==="gold"?2.6:(btier==="red"?1.5:1)), t:0, life:0.95, col:HK_TIER_COL[btier]});
+          if(btier!=="green" && Math.random()<0.5) spawnText(P.x,P.y-40, HK_TIER_JP[btier]+"の保留玉", HK_TIER_COL[btier], 11);
+        } else P.hkBallT=0.15;
+      }
+    }
+    /* ドアの残像とリワインドの残像 */
+    if(G.hkDoors) for(let i=G.hkDoors.length-1;i>=0;i--){ const dr=G.hkDoors[i]; dr.t+=dt; if(dr.t>=dr.dur) G.hkDoors.splice(i,1); }
+    if(G.hkShatter){ G.hkShatter.t+=dt; if(G.hkShatter.t>=G.hkShatter.dur) G.hkShatter=null; }
+    /* ボーナス: 表示4:11・2倍速。自動反転の奔流でHPは満ち続け、終われば呪力全回復 ― 即再展開できる */
+    if(P.hkBonusT>0){
+      P.hkBonusT-=dt;
+      P.hp=Math.min(P.maxHp, P.hp + 55*dt);
+      if(Math.random()<0.35) spawnParticles(P.x+(Math.random()*36-18), P.y+(Math.random()*30-15), 1, Math.random()<0.5?"#7dff9a":"#ffd76a", 60, 2.6, 0.4);
+      if(P.hkBonusT<=0){ P.hkBonusT=0; P.gauge=200;
+        spawnText(P.x,P.y-56,"曲が終わった ― 呪力全回復、即再展開できる","#ffd76a",14);
+        showBanner("ボーナス終了 ― 呪力全回復","#ffd76a","rgba(80,58,4,.88)");
+        updateHUD(true);
+      }
+    }
+    /* 領域中: 長押しで保留へ玉が入り、回転が終われば次の保留が自動で回る */
+    if(P.hkDomain){
+      const wantFeed= P.hkHoldBtn || keys["KeyJ"] || keys["KeyK"];
+      if(wantFeed){ P.hkFeedT-=dt; if(P.hkFeedT<=0){ P.hkFeedT=0.14; hkFeed(); } }
+      else P.hkFeedT=0;
+      if(P.hkSpin){ const sp=P.hkSpin; sp.t+=dt;
+        if(sp.t>=sp.dur){ P.hkSpin=null;
+          if(sp.jackpot){ hkJackpot(sp); }
+          else { if(sp.tier==="gold"||sp.tier==="red") spawnText(P.x,P.y-52, HK_TIER_JP[sp.tier]+"リーチ ― ハズレ…","#c9d2ff",12);
+            if(P.hkStock.length) P.hkSpin=P.hkStock.shift();
+            updateHUD(true); }
+        }
+      } else if(P.hkStock.length){ P.hkSpin=P.hkStock.shift(); }
+    }
   }
 
   /* --- 伏黒システム: 式神の配備・自由行動・継承 --- */
@@ -7133,7 +7409,7 @@ function update(dt){
      例外: 開放した伏魔御厨子に淵はない ― 宿儺が出ても領域は据え置かれ、効果は円内だけに出続ける */
   if(P.domainT>0){
     const dcx=P.domainX, dcy=P.domainY, dR=P.domainRActive||P.domainR, dR2=dR*dR;
-    if(dist2(P.x,P.y,dcx,dcy) > dR2 && !(P.kit==="sukuna"&&P.openDomain) && P.kit!=="kenjaku"){ // 胎蔵遍野も開放型 ― 淵はなく、術者が出ても崩壊しない
+    if(dist2(P.x,P.y,dcx,dcy) > dR2 && !(P.kit==="sukuna"&&P.openDomain) && P.kit!=="kenjaku" && P.kit!=="hakari"){ // 胎蔵遍野も開放型 ― 淵はなく、術者が出ても崩壊しない。坐殺博徒は世界そのものが領域 ― 円という概念がない
       collapseDomain();
     } else {
       P.domainT-=dt;
@@ -7179,6 +7455,8 @@ function update(dt){
           G.shake=Math.max(G.shake,3.5);
           spawnText(dcx,dcy-dR-14,"重力に潰されよ","#d9a8ff",13);
         }
+      } else if(P.kit==="hakari"){
+        // 坐殺博徒: 領域効果は「パチンコ抽選」そのもの ― 時計と抽選は秤システム側で回す。ここでは何もしない
       } else {
         // 伏魔御厨子: 固定円内の全てを持続的に斬り続ける（低位・物体には解、高位の呪力対象には捌 ― 自動で切り替わる）
         // 斬られた敵には「粉塵」が積もる。粉塵は領域が終わっても敵に残り（20秒）、開（フーガ）で点火できる
@@ -7213,6 +7491,7 @@ function update(dt){
     if(P.kit==="gojo") effAtkInterval= gojoInUV()? GOJO_TUNING.uvRedInterval : P.atkInterval*gojoTechCdMul();
     if(P.kit==="choso" && P.sekiranT>0) effAtkInterval*= (P.sekiSai? CHOSO_TECH.saiAtkMul : CHOSO_TECH.sekiAtkMul); // 赤鱗躍動／載: 血刃の連斬が速くなる
     if(P.kit==="choso" && P.fireT>0) effAtkInterval*= CHOSO_TECH.fireAtkMul; // 兄弟の力: 連斬も速くなる
+    if(P.kit==="hakari" && P.hkBonusT>0) effAtkInterval=0.17; // 大当たり中: 虹の拳は別次元の速さで回る
     P.atkT=Math.max(0.12,effAtkInterval);
     if(P.kit==="gojo"){
       castRed(); // 赫: 頻繁に放ち、包囲を割る
@@ -7280,6 +7559,51 @@ function update(dt){
         spawnParticles(P.x,P.y,6,"#8a6adf",200,3.4,0.3);
       }
       if(!struck) P.atkT=0.12;
+    } else if(P.kit==="hakari"){
+      if(P.hkBonusT>0){
+        // 大当たり中: 虹色の呪力を纏った拳のラッシュ ― ドアは消え、ボコスカ殴るだけになる（黒閃は絶対に乗らない）
+        const ts=nearestEnemies(1,P.hkPunchRange+70);
+        let struck=false;
+        if(ts.length){ const e=ts[0];
+          if(Math.hypot(e.x-P.x,e.y-P.y) < P.hkPunchRange + e.r){ struck=true;
+            const aim=Math.atan2(e.y-P.y,e.x-P.x);
+            P.face=aim;
+            P.hkPunchAlt=-(P.hkPunchAlt||1); P.hkPunchCount=(P.hkPunchCount||0)+1;
+            P.poseKind="swipe"; P.poseT=0.11; P.poseDur=0.11; P.poseAng=aim;
+            const hueCols=["255,90,90","255,170,60","255,240,110","120,255,140","110,200,255","200,130,255","255,120,220"];
+            G.arcs.push({x:P.x,y:P.y,ang:aim,half:1.02,r:P.hkPunchRange+16,t:0,dur:0.13,color:hueCols[P.hkPunchCount%hueCols.length]});
+            for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
+              const dd=Math.hypot(en.x-P.x,en.y-P.y);
+              if(dd > P.hkPunchRange + en.r) continue;
+              let da=Math.atan2(en.y-P.y,en.x-P.x)-aim;
+              while(da>Math.PI) da-=TAU; while(da<-Math.PI) da+=TAU;
+              if(Math.abs(da) < 1.02 + Math.atan2(en.r,Math.max(30,dd))){
+                hitEnemy(en,P.hkPunchDmg,{kb:540,dirX:Math.cos(aim),dirY:Math.sin(aim),heavy:true});
+                spawnSlashFx(en.x,en.y,false,"rgba(255,240,180,.9)");
+              } }
+            spawnParticles(P.x+Math.cos(aim)*44,P.y+Math.sin(aim)*44,5,"#ffe9a8",190,3.2,0.28);
+          } }
+        if(!struck) P.atkT=0.09;
+      } else {
+        // シャッター: 敵の位置に電車ドアが顕れて閉まる。殴るのではなく「閉める」位置取りの攻撃 ― 色がそのまま威力になる
+        const ts=nearestEnemies(P.doorTargets||2, P.doorRange);
+        let struck=false;
+        for(let ti=0;ti<ts.length;ti++){ const e=ts[ti]; struck=true;
+          const tier=hkDoorTier(), mul=HK_TIER_MUL[tier];
+          if(ti===0){ P.face=Math.atan2(e.y-P.y,e.x-P.x); P.poseKind="flick"; P.poseT=0.16; P.poseDur=0.16; P.poseAng=P.face; }
+          if(!G.hkDoors) G.hkDoors=[];
+          G.hkDoors.push({x:e.x, y:e.y, tier:tier, t:0, dur:0.3});
+          hitEnemy(e, P.doorDmg*mul, {kb:P.doorKB, srcX:P.x, srcY:P.y, heavy:tier==="gold"||tier==="rainbow"});
+          if(!e.dead){ // 閉撃の副次効果: 足を挟んで転ばせる（転倒）／視界を塞ぐ（目くらまし＝混乱）
+            if(Math.random()<0.22){ e.frozenT=Math.max(e.frozenT||0,0.7); if(Math.random()<0.5) spawnText(e.x,e.y-e.r-16,"足を挟んだ！","#ffd76a",11); }
+            else if(Math.random()<0.16){ e.confuseT=Math.max(e.confuseT||0,1.1); spawnText(e.x,e.y-e.r-16,"目くらまし","#ffd76a",11); }
+          }
+          spawnParticles(e.x,e.y, tier==="green"?5:10, HK_TIER_COL[tier], 220, 3.4, 0.32);
+          if(tier==="gold") spawnText(e.x,e.y-e.r-26,"金扉！！","#ffd76a",15);
+          else if(tier==="rainbow") spawnText(e.x,e.y-e.r-26,"虹扉！！","#ff9de2",16);
+        }
+        if(!struck) P.atkT=0.12;
+      }
     } else if(P.kit==="takaba"){
       // ハリセン: 扇範囲を薙ぐ物理の一撃。威力は普通だが吹き飛ばしは桁違いで、敵弾を弾く。数発ごとにドロップキックが混ざる（解放後）
       const ts=nearestEnemies(1,P.hariRange+70);
@@ -7675,6 +7999,19 @@ function update(dt){
       if(pr.t>pr.life){ if(pr.kai && pr.hitSet && pr.hitSet.size===0){ const sp2=Math.hypot(pr.vx,pr.vy)||1; AudioSys.seKaiWhiff({pan:clamp(pr.vx/sp2*0.8,-0.8,0.8)}); } G.projs.splice(i,1); }
       continue;
     }
+    if(pr.kind==="hkball"){
+      // 秤の保留玉: 指弾の牽制。直線・貫通なし、最初に触れた1体に当たって消える（色は威力の抽選結果）
+      let hitH=null;
+      for(let j=0;j<G.enemies.length;j++){ const e=G.enemies[j]; if(e.dead) continue;
+        if(dist2(pr.x,pr.y,e.x,e.y)<(pr.r+e.r)*(pr.r+e.r)){ hitH=e; break; } }
+      if(hitH){
+        hitEnemy(hitH,pr.dmg,{kb:90,dirX:pr.vx,dirY:pr.vy});
+        spawnParticles(pr.x,pr.y,4,pr.col||"#ffd76a",140,2.6,0.25);
+        G.projs.splice(i,1); continue;
+      }
+      if(pr.t>pr.life){ G.projs.splice(i,1); continue; }
+      continue;
+    }
     if(pr.kind==="dart"){
       // 脹相の血弾: 直線・貫通なし。最初に触れた1体に刺さって消える（血液の術式ダメージ ― 黒閃は乗らない）
       let hitD=null;
@@ -7801,6 +8138,7 @@ function update(dt){
       continue; }
     if(e.burnT>0){ e.burnT-=dt; rawDamage(e,e.burnDps*dt,"fire"); if(Math.random()<0.25) spawnParticles(e.x,e.y,1,"#ff8a3c",60,3,0.4); if(e.dead) continue; }
     if(e.poisonT>0){ e.poisonT-=dt; rawDamage(e,e.poisonDps*dt); if(Math.random()<0.25) spawnParticles(e.x,e.y,1,"#b04df0",60,3,0.4); if(e.dead) continue; } // 脹相の毒（超新星の散弾）
+    if(e.shredT>0){ e.shredT-=dt; rawDamage(e,(e.shredDps||0)*dt,"other"); if(Math.random()<0.3) spawnParticles(e.x,e.y,1,"#cfd4da",70,2.6,0.35); if(e.dead) continue; } // 秤のざらつき呪力: 傷に残る激痛の削り
     const pd=Math.hypot(P.x-e.x,P.y-e.y)||1; // プレイヤーまでの実距離（接触判定・領域判定はこちら）
     /* 標的: 通常はプレイヤー。脱兎に気を取られている間は兎へ。未調伏の魔虚羅は一番近い存在（敵含む）を狙う */
     let tx=P.x, ty=P.y;
@@ -8400,6 +8738,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     else if(kit==="nanami"){ grd.addColorStop(0,"rgba(220,190,110,.30)"); grd.addColorStop(1,"rgba(220,190,110,0)"); }
     else if(kit==="choso"){ if(P && P.fireT>0){ const fl=0.5+Math.sin(G.time*11)*0.1; grd.addColorStop(0,"rgba(255,36,54,"+fl+")"); grd.addColorStop(0.55,"rgba(200,16,36,.28)"); grd.addColorStop(1,"rgba(160,8,25,0)"); } else { grd.addColorStop(0,"rgba(200,30,50,.32)"); grd.addColorStop(1,"rgba(200,30,50,0)"); } } // 兄弟の力: 血色のオーラが燃え上がる
     else if(kit==="takaba"){ const ta=(!ghost&&P&&(P.conf||0)>=100)?0.55:0.34; grd.addColorStop(0,"rgba(255,205,60,"+ta+")"); grd.addColorStop(1,"rgba(255,170,20,0)"); } // 舞台の明かりのような金 ― ウケMAXでは一段と明るい
+    else if(kit==="hakari"){ if(P && P.hkBonusT>0){ const hcols=["255,90,90","255,170,60","255,240,110","120,255,140","110,200,255","200,130,255"]; const hc=hcols[Math.floor(G.time*4)%hcols.length]; grd.addColorStop(0,"rgba("+hc+",.5)"); grd.addColorStop(1,"rgba("+hc+",0)"); } else if(P && P.hkDomain){ grd.addColorStop(0,"rgba(255,205,80,.46)"); grd.addColorStop(1,"rgba(255,170,20,0)"); } else { grd.addColorStop(0,"rgba(255,215,120,.28)"); grd.addColorStop(1,"rgba(255,215,120,0)"); } } // 秤: 普段は淡い金、領域では濃く、大当たり中は虹色に回る
     else if(kit==="toji"){ grd.addColorStop(0,"rgba(214,178,106,.30)"); grd.addColorStop(1,"rgba(214,178,106,0)"); } // 呪力のオーラではない ― 体の圧だけが滲む
     else { grd.addColorStop(0,"rgba(255,80,50,.30)"); grd.addColorStop(1,"rgba(255,80,50,0)"); }
     ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,auraR,0,TAU); ctx.fill();
@@ -8454,10 +8793,10 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.fillStyle="#b81f2d"; ctx.beginPath(); ctx.ellipse(x,by-7.5,13.5,7.6,0,0,TAU); ctx.fill();
     ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.ellipse(x,by-8.6,11.5,5.8,0,0,TAU); ctx.fill();
   }
-  ctx.fillStyle= ghost? (kit==="gojo"?"rgba(120,190,255,.5)":(kit==="yuta"?"rgba(190,150,255,.5)":((kit==="geto"||kit==="kenjaku")?"rgba(170,110,255,.5)":(kit==="megumi"?"rgba(110,140,230,.5)":(kit==="todo"?"rgba(255,190,100,.5)":(kit==="maki"?"rgba(140,230,180,.5)":(kit==="nobara"?"rgba(255,180,120,.5)":(kit==="nanami"?"rgba(225,200,140,.5)":(kit==="choso"?"rgba(255,120,130,.5)":(kit==="toji"?"rgba(220,190,130,.5)":"rgba(255,110,80,.5)")))))))))) : (kit==="gojo"?"#23264a":(hoodForm?"#1d2438":(kit==="sukuna"?"#e9e2d4":(kit==="yuta"?"#e9e9f0":((kit==="geto"||kit==="kenjaku")?"#252a4a":(kit==="megumi"?"#1d2440":(kit==="todo"?"#232a38":(kit==="maki"?"#22262f":(kit==="nobara"?"#262038":(kit==="nanami"?"#b3a284":(kit==="choso"?"#ece4d0":(kit==="toji"?"#2b2e35":(kit==="takaba"?"#2456c8":"#221118")))))))))))));
-  ctx.strokeStyle= ghost? "transparent" : (kit==="gojo"?"#4d5590":(hoodForm?"#39466a":(kit==="sukuna"?"#9a8d76":(kit==="yuta"?"#9a9ab0":((kit==="geto"||kit==="kenjaku")?"#46538c":(kit==="megumi"?"#46538c":(kit==="todo"?"#4a5a75":(kit==="maki"?"#55606e":(kit==="nobara"?"#574e7a":(kit==="nanami"?"#6e6250":(kit==="choso"?"#9a8d76":(kit==="toji"?"#565d68":(kit==="takaba"?"#16367c":"#7a3030")))))))))))));
+  ctx.fillStyle= ghost? (kit==="gojo"?"rgba(120,190,255,.5)":(kit==="yuta"?"rgba(190,150,255,.5)":((kit==="geto"||kit==="kenjaku")?"rgba(170,110,255,.5)":(kit==="megumi"?"rgba(110,140,230,.5)":(kit==="todo"?"rgba(255,190,100,.5)":(kit==="maki"?"rgba(140,230,180,.5)":(kit==="nobara"?"rgba(255,180,120,.5)":(kit==="nanami"?"rgba(225,200,140,.5)":(kit==="choso"?"rgba(255,120,130,.5)":(kit==="toji"?"rgba(220,190,130,.5)":"rgba(255,110,80,.5)")))))))))) : (kit==="gojo"?"#23264a":(hoodForm?"#1d2438":(kit==="sukuna"?"#e9e2d4":(kit==="yuta"?"#e9e9f0":((kit==="geto"||kit==="kenjaku")?"#252a4a":(kit==="megumi"?"#1d2440":(kit==="todo"?"#232a38":(kit==="maki"?"#22262f":(kit==="nobara"?"#262038":(kit==="nanami"?"#b3a284":(kit==="choso"?"#ece4d0":(kit==="toji"?"#2b2e35":(kit==="takaba"?"#2456c8":(kit==="hakari"?((P&&(P.hkDomain||P.hkBonusT>0))?"#101014":"#17171f"):"#221118"))))))))))))));
+  ctx.strokeStyle= ghost? "transparent" : (kit==="gojo"?"#4d5590":(hoodForm?"#39466a":(kit==="sukuna"?"#9a8d76":(kit==="yuta"?"#9a9ab0":((kit==="geto"||kit==="kenjaku")?"#46538c":(kit==="megumi"?"#46538c":(kit==="todo"?"#4a5a75":(kit==="maki"?"#55606e":(kit==="nobara"?"#574e7a":(kit==="nanami"?"#6e6250":(kit==="choso"?"#9a8d76":(kit==="toji"?"#565d68":(kit==="takaba"?"#16367c":(kit==="hakari"?"#45455c":"#7a3030"))))))))))))));
   ctx.lineWidth=1.6;
-  const legCol= ghost? "rgba(120,120,160,.5)" : (kit==="nanami" ? "#8a7c62" : (kit==="choso" ? "#17171d" : ((kit==="sukuna" && P && P.trueForm) ? "#a9bccb" : ((kit==="sukuna" && !vesselSukuna) ? "#cfc4ae" : "#141a2c"))));
+  const legCol= ghost? "rgba(120,120,160,.5)" : (kit==="nanami" ? "#8a7c62" : (kit==="choso" ? "#17171d" : (kit==="hakari" ? "#26262f" : ((kit==="sukuna" && P && P.trueForm) ? "#a9bccb" : ((kit==="sukuna" && !vesselSukuna) ? "#cfc4ae" : "#141a2c")))));
   { // 脚: コントラポスト ― 左脚に体重を預けて真っ直ぐ着地、右脚は膝で小さく折れて足が僅かに浮く。歩行時は従来の僅かな交互（基本は滑走）
     const stepA=(!ghost&&P&&spdA>30)? Math.sin(P.walkPhase)*2 : 0;
     const walking=Math.abs(stepA)>0.15;
@@ -8486,6 +8825,25 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.beginPath(); ctx.ellipse(x-5,by+23-Math.max(0,stepA2),3.8,2.2,0,0,TAU); ctx.ellipse(walking2?x+4.8:x+5.2, walking2? by+23-Math.max(0,-stepA2) : by+21.6,3.8,2.2,0,0,TAU); ctx.fill();
   }
   ctx.beginPath(); ctx.ellipse(x,by+0.1,12.3,14.9,0,0,TAU); ctx.fill(); ctx.stroke(); // 胴: 肩線を少し上げて幅を足し、頭が肩にめり込んで座る形に（細身の縦長は維持）
+  if(!ghost && kit==="hakari"){ // 秤: 通常は黒のハイネックジャケット＋金ボタン。領域／ボーナス中はジャケットを脱ぎ、黒のノースリーブ＋剥き出しの太い腕（原作の戦闘形態）
+    const hkOpen= P && (P.hkDomain || P.hkBonusT>0);
+    if(hkOpen){
+      ctx.fillStyle="#f0c8a0"; // 肩の肌
+      ctx.beginPath(); ctx.arc(x-11.6,by-8,4.6,0,TAU); ctx.arc(x+11.6,by-8,4.6,0,TAU); ctx.fill();
+      ctx.strokeStyle="#f0c8a0"; ctx.lineWidth=5.8; ctx.lineCap="round"; // 太い腕
+      ctx.beginPath(); ctx.moveTo(x-11.6,by-7); ctx.lineTo(x-15.5,by+6); ctx.moveTo(x+11.6,by-7); ctx.lineTo(x+15.5,by+6); ctx.stroke();
+      ctx.fillStyle="#f0c8a0"; ctx.beginPath(); ctx.arc(x-15.5,by+7,3.2,0,TAU); ctx.arc(x+15.5,by+7,3.2,0,TAU); ctx.fill(); // 拳
+      ctx.fillStyle="#101014"; ctx.fillRect(x-9,by-12.5,18,7); // ノースリーブの肩口
+      ctx.strokeStyle="rgba(240,200,160,.55)"; ctx.lineWidth=1.1; // 胸筋のライン
+      ctx.beginPath(); ctx.moveTo(x-6,by+1); ctx.quadraticCurveTo(x,by+3,x+6,by+1); ctx.stroke();
+    } else {
+      ctx.fillStyle="#17171f"; ctx.fillRect(x-6.5,hy+9.5,13,7.5); // ハイネックの襟（顎下まで）
+      ctx.strokeStyle="#45455c"; ctx.lineWidth=1.1; ctx.strokeRect(x-6.5,hy+9.5,13,7.5);
+      ctx.fillStyle="#ffd76a"; ctx.beginPath(); ctx.arc(x,by-2.5,1.9,0,TAU); ctx.fill(); // 金ボタン
+      ctx.strokeStyle="#0c0c12"; ctx.lineWidth=1.4;
+      ctx.beginPath(); ctx.moveTo(x,by-1); ctx.lineTo(x,by+11); ctx.stroke(); // 前立て
+    }
+  }
   if(!ghost && kit==="takaba"){ // 分割ヒーロースーツ: 向かって左半分は素肌、右半分は青。胸のスマイリー、白ベルト、チョーカー
     ctx.save();
     ctx.beginPath(); ctx.ellipse(x,by+0.1,12.3,14.9,0,0,TAU); ctx.clip();
@@ -8518,7 +8876,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   }
   if(!ghost && P && !(P.poseT>0) && !(P.domainPoseT>0) && !(kit==="sukuna"&&P.trueForm) && kit!=="maki" && kit!=="toji" && kit!=="choso" && kit!=="takaba"){
     // 待機の腕: 攻撃していない時は、肩から自然に垂らして肘で僅かに折り、手を体から離す固定ポーズ。左肩だけ1px高い非対称つき（武器持ちは構え側の絵が別にある）
-    const armCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? "#e9e2d4" : (kit==="yuta" ? "#e9e9f0" : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : "#f0c8a0"))))))));
+    const armCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? "#e9e2d4" : (kit==="yuta" ? "#e9e9f0" : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="hakari" ? ((P&&(P.hkDomain||P.hkBonusT>0))?"#f0c8a0":"#17171f") : "#f0c8a0")))))))));
     const shX= kit==="todo"? 13.4 : 10.6;
     ctx.strokeStyle=armCol; ctx.lineWidth=4.6; ctx.lineCap="round";
     ctx.beginPath();
@@ -9230,7 +9588,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.fillStyle="#fff6e8";
       ctx.beginPath(); ctx.arc(x-3.9,hy-1,0.55,0,TAU); ctx.arc(x+2.9,hy-1,0.55,0,TAU); ctx.fill();
       // 歯を見せる大きな笑み
-      ctx.fillStyle="#7a2418"; ctx.beginPath(); ctx.ellipse(x,hy+4.6,3.6,2,0,TAU); ctx.fill();
+      ctx.fillStyle="#7a2418"; ctx.beginPath(); ctx.ellipse(x,hy+4.6,3.6,2,0,0,TAU); ctx.fill();
       ctx.fillStyle="#fff6e8"; ctx.fillRect(x-3.3,hy+3.1,6.6,1.5); // 上の歯
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.05;
       ctx.beginPath(); ctx.arc(x,hy+3.4,3.7,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
@@ -9238,6 +9596,26 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#c8ccd4"; ctx.lineWidth=1.7;
       ctx.beginPath(); ctx.arc(x,hy+1.2,8.1,0.32*Math.PI,0.68*Math.PI); ctx.stroke();
       ctx.fillStyle="#ffd92e"; ctx.beginPath(); ctx.arc(x,hy+9.2,1.5,0,TAU); ctx.fill();
+    } else if(kit==="hakari"){
+      // 秤: 金髪のウェーブポンパ（盛り上がった前髪の波）、細い目、歯を見せる鋭い笑み、小さなピアス
+      ctx.fillStyle="#c9a24a";
+      ctx.beginPath(); ctx.arc(x,hy-1.6,9.2,Math.PI,Math.PI*2); ctx.closePath(); ctx.fill(); // 頭頂の髪
+      ctx.fillStyle="#eed284";
+      for(let wb=0;wb<4;wb++){ ctx.beginPath(); ctx.arc(x-6.6+wb*4.4+hairSway*0.3, hy-6.6-Math.sin(wb*1.4)*1.6, 3.1, 0, TAU); ctx.fill(); } // ウェーブポンパの波
+      ctx.fillStyle="#c9a24a"; ctx.fillRect(x-9.6,hy-3.4,2.4,5.2); ctx.fillRect(x+7.2,hy-3.4,2.4,5.2); // 短い両サイド
+      ctx.strokeStyle="#7a5c1e"; ctx.lineWidth=1.4; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(x-5.6,hy-2.8); ctx.lineTo(x-1.7,hy-3.2); ctx.moveTo(x+5.6,hy-2.8); ctx.lineTo(x+1.7,hy-3.2); ctx.stroke(); // 眉
+      ctx.strokeStyle="#241610"; ctx.lineWidth=1.5; // 細い目（切れ長 ― 瞼の線で読ませる）
+      ctx.beginPath(); ctx.moveTo(x-5.2,hy-0.2); ctx.lineTo(x-1.8,hy-0.5); ctx.moveTo(x+5.2,hy-0.2); ctx.lineTo(x+1.8,hy-0.5); ctx.stroke();
+      ctx.fillStyle="#241610";
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.3,0.8,0,TAU); ctx.arc(x+3.4,hy-0.3,0.8,0,TAU); ctx.fill(); // 小さい瞳
+      // 歯を見せる笑み（犬歯つき）
+      ctx.fillStyle="#7a2418"; ctx.beginPath(); ctx.ellipse(x,hy+4.4,3.4,1.8,0,0,TAU); ctx.fill();
+      ctx.fillStyle="#fff6e8"; ctx.fillRect(x-3.1,hy+3.1,6.2,1.3); // 上の歯
+      ctx.beginPath(); ctx.moveTo(x+2.2,hy+4.4); ctx.lineTo(x+3.1,hy+4.4); ctx.lineTo(x+2.6,hy+5.4); ctx.closePath(); ctx.fill(); // 犬歯
+      ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.05;
+      ctx.beginPath(); ctx.arc(x,hy+3.3,3.5,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
+      ctx.fillStyle="#ffd76a"; ctx.beginPath(); ctx.arc(x-8.6,hy+3.6,1.1,0,TAU); ctx.fill(); // 金のピアス
     } else {
       // Sukuna: same salmon hair but sharper / messier, tips swept back（完全体はより大きく逆立つ紅髪）
       const sOffs=[-8.6,-5,-1.6,1.6,5,8.6], sH= (P && P.trueForm)? [16,21,23,21.5,19,15] : [14,18,19.5,18.5,16.5,13];
@@ -10217,6 +10595,10 @@ function render(){
 
   const px=P.x-camX, py=P.y-camY;
 
+  if(P.kit==="hakari" && (P.hkDomain || P.hkBonusT>0 || P.hkCelebT>0)){ // 坐殺博徒: 世界そのものが明るく金色に染まる
+    ctx.fillStyle= P.hkBonusT>0? "rgba(255,180,50,.13)" : "rgba(255,190,70,.09)";
+    ctx.fillRect(0,0,VW,VH);
+  }
   // sukuna domain: shrine + ring (under entities) ― 円も御厨子も「展開した場所」に固定（術者には追従しない）
   if(P.kit==="sukuna"&&P.domainT>0){
     const R=P.domainRActive||P.domainR, dx=P.domainX-camX, dy=P.domainY-camY;
@@ -10478,6 +10860,20 @@ function render(){
     pixRing(x,y,pr2*0.7,2,"#17102a",0.8*fade);
     ctx.fillStyle="rgba(185,168,232,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
     ctx.fillText("鯰の穴", x, y-pr2-6);
+  }
+  // 秤のシャッター: 敵の位置に顕れた電車ドアが閉まる（枠の色＝予告演出の格、そのまま威力になる）
+  if(G.hkDoors) for(let i=0;i<G.hkDoors.length;i++){ const dr=G.hkDoors[i]; const x=dr.x-camX, y=dr.y-camY;
+    if(x<-80||y<-80||x>VW+80||y>VH+80) continue;
+    const close=clamp(dr.t/0.12,0,1), fade= dr.t>0.2? clamp((dr.dur-dr.t)/0.1,0,1):1;
+    const W=56, H=66, pw2=W/2*close;
+    ctx.save(); ctx.globalAlpha=0.92*fade;
+    ctx.fillStyle="rgba(8,8,14,.35)"; ctx.fillRect(x-W/2-4,y-H/2-4,W+8,H+8);
+    ctx.fillStyle="#3c414e"; ctx.fillRect(x-W/2,y-H/2,pw2,H); ctx.fillRect(x+W/2-pw2,y-H/2,pw2,H); // 両側から閉まっていくドア
+    ctx.fillStyle="#596273"; ctx.fillRect(x-W/2,y-H/2,pw2,7); ctx.fillRect(x+W/2-pw2,y-H/2,pw2,7); // 上部の帯
+    if(pw2>9){ ctx.fillStyle="#bfe6ff"; ctx.fillRect(x-W/2+4,y-H/2+11,pw2-8,15); ctx.fillRect(x+W/2-pw2+4,y-H/2+11,pw2-8,15); } // 窓
+    ctx.strokeStyle=HK_TIER_COL[dr.tier]; ctx.lineWidth=2.6; ctx.strokeRect(x-W/2,y-H/2,W,H);
+    if(dr.t>=0.12 && dr.t<0.22){ ctx.fillStyle=HK_TIER_COL[dr.tier]; ctx.font="bold 13px sans-serif"; ctx.textAlign="center"; ctx.fillText("バン！", x, y-H/2-8); }
+    ctx.restore();
   }
   // 高羽の魂の共鳴: ネタ空間（クイズ会場／ファンタの海／病院／野外ステージ）
   if(G.skitZones) for(let i=0;i<G.skitZones.length;i++){ const z=G.skitZones[i]; const x=z.x-camX, y=z.y-camY;
@@ -10846,6 +11242,13 @@ function render(){
   // player projectiles (red orbs / flying slashes)
   let kaiSeen=0; // 解の同時表示数（密度圧縮: 後発ほど薄く・細く）
   for(let i=0;i<G.projs.length;i++){ const pr=G.projs[i]; const x=pr.x-camX,y=pr.y-camY;
+    if(pr.kind==="hkball"){
+      // 保留玉: 色つきのパチンコ玉（核は白く光り、尾に色の残光）。色がそのまま威力の抽選結果
+      pixDisc(x,y,13,pr.col||"#ffd76a",0.4); pixDisc(x,y,8,pr.col||"#ffd76a",0.75);
+      ctx.fillStyle="#f8fafc"; ctx.beginPath(); ctx.arc(x,y,3.6,0,TAU); ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.9)"; ctx.fillRect(snapFx(x)-1.4,snapFx(y)-1.4,2.8,2.8);
+      continue;
+    }
     if(pr.kind==="dart"){
       // 血弾: 進行方向へ少し伸びた深紅の雫（核は明るく、尾は透ける）
       const da=Math.atan2(pr.vy,pr.vx);
@@ -11401,21 +11804,188 @@ function render(){
   if(P.hp/P.maxHp<0.28 && state==="playing"){
     ctx.strokeStyle="rgba(255,40,60,"+(0.35+Math.sin(G.time*6)*0.2)+")"; ctx.lineWidth=5; ctx.strokeRect(2,2,VW-4,VH-4);
   }
+  if(P.kit==="hakari") drawHakariFront();
   ctx.restore();
+}
+
+/* ---------- 秤・坐殺博徒の正面レイヤー ----------
+   戦闘は背面で続く（僅かに落とす）。正面では台の列・図柄リール・保留ランプ・リーチが流れ続けるが、
+   画面中央の戦場は絶対に隠さない（演出は上部と縁だけ）。大当たりの瞬間と手印カットインだけが全面を取る */
+function drawHakariFront(){
+  if(P.hkDomain || P.hkBonusT>0){
+    // パチンコ台の列: 画面の左右の縁に、奥へ小さくなりながら並ぶ
+    for(let side=0;side<2;side++){
+      for(let i=0;i<7;i++){
+        const mh=54-i*4, mw=30-i*2.2, my=26+i*((VH-60)/6)-mh/2;
+        const mx= side===0? 6+i*1.5 : VW-6-mw-i*1.5;
+        ctx.save(); ctx.globalAlpha=0.85-i*0.1;
+        ctx.fillStyle="#241a08"; ctx.fillRect(mx,my,mw,mh);
+        ctx.strokeStyle="#ffd76a"; ctx.lineWidth=1.6; ctx.strokeRect(mx,my,mw,mh);
+        const litCols=["#ff5a5a","#57e389","#6db1ff","#ffd76a","#ff9de2"];
+        ctx.fillStyle=litCols[(i*2+side+Math.floor(G.time*2+i))%litCols.length];
+        ctx.fillRect(mx+4,my+5,mw-8,mh*0.4);
+        ctx.fillStyle="#ffe9a8"; ctx.fillRect(mx+4,my+mh*0.55,mw-8,3);
+        ctx.restore();
+      }
+    }
+    ctx.fillStyle="rgba(10,6,0,.16)"; ctx.fillRect(0,0,VW,VH); // 背面の戦闘を僅かに落とす
+  }
+  if(P.hkDomain){
+    const pw=Math.min(380, VW-96), ph=86, px0=(VW-pw)/2, py0=56;
+    const sp=P.hkSpin;
+    const tierCol= sp? HK_TIER_COL[sp.tier] : "#ffd76a";
+    ctx.save();
+    ctx.fillStyle="rgba(12,8,2,.88)"; ctx.fillRect(px0,py0,pw,ph);
+    ctx.strokeStyle=tierCol; ctx.lineWidth= sp&&sp.tier==="rainbow"? 4:2.4; ctx.strokeRect(px0,py0,pw,ph);
+    // 図柄リール: 3つの窓。回転中は数字が流れ、左→中→右の順に止まる（結果は抽選済み ― ここは見せるだけ）
+    const winW=54, winH=44, gap=10, totalW=winW*3+gap*2, wx0=px0+(pw-totalW)/2, wy0=py0+8;
+    for(let wi=0;wi<3;wi++){
+      ctx.fillStyle="#0a0a12"; ctx.fillRect(wx0+wi*(winW+gap),wy0,winW,winH);
+      ctx.strokeStyle="rgba(255,215,106,.5)"; ctx.lineWidth=1.2; ctx.strokeRect(wx0+wi*(winW+gap),wy0,winW,winH);
+      let digit, settled=false;
+      if(sp){ const settleAt=[0.45,0.7,0.92][wi], pr=sp.t/sp.dur;
+        if(pr>=settleAt){ digit=sp.figs[wi]; settled=true; }
+        else digit=1+Math.floor(Math.random()*9);
+      } else if(P.hkStock.length){ digit=P.hkStock[0].figs[wi]; }
+      else digit=7;
+      ctx.fillStyle= settled? (digit%2===1? "#ff5a5a":"#6db1ff") : "rgba(240,240,250,.75)";
+      ctx.font="bold 30px sans-serif"; ctx.textAlign="center";
+      ctx.fillText(digit, wx0+wi*(winW+gap)+winW/2, wy0+33);
+    }
+    // 保留ランプ: ストックした玉の色がそのまま「次の熱さ」になる
+    const lampY=py0+ph-16, lampX0=px0+14;
+    ctx.font="bold 10px sans-serif"; ctx.textAlign="left"; ctx.fillStyle="#ffe9a8";
+    ctx.fillText("保留", lampX0, lampY+4);
+    for(let li=0;li<P.hkHoldMax;li++){
+      const lx=lampX0+34+li*17, stocked= li<P.hkStock.length;
+      ctx.beginPath(); ctx.arc(lx,lampY,6,0,TAU);
+      if(stocked){ ctx.fillStyle=HK_TIER_COL[P.hkStock[li].tier]; ctx.fill(); ctx.strokeStyle="#fff2c8"; ctx.lineWidth=1; ctx.stroke(); }
+      else { ctx.strokeStyle="rgba(255,215,106,.45)"; ctx.lineWidth=1.2; ctx.stroke(); }
+    }
+    ctx.textAlign="right"; ctx.font="bold 11px sans-serif"; ctx.fillStyle="#ffe9a8";
+    const modeTx= P.hkMode==="kaku"? "確変中 1/8" : (P.hkMode==="jitan"? "時短中" : "通常 1/24");
+    ctx.fillText(modeTx+" ・ "+(P.hkSpinCount||0)+"回転", px0+pw-10, lampY+4);
+    if(sp){
+      const chainShown= sp.chain>0? Math.min(sp.chain, 1+Math.floor((sp.t/sp.dur)*sp.chain)) : 0;
+      if(chainShown>0){ ctx.textAlign="center"; ctx.fillStyle="#ff9de2"; ctx.font="bold 13px sans-serif";
+        ctx.fillText("疑似連 ×"+chainShown, VW/2, py0+ph+18); }
+      const reach= sp.figs[0]===sp.figs[1] && (sp.t/sp.dur)>=0.7;
+      if(reach){ ctx.textAlign="center"; ctx.fillStyle=tierCol; ctx.font="bold 16px sans-serif";
+        ctx.fillText((sp.tier==="gold"||sp.tier==="rainbow")? "激アツリーチ！！" : "リーチ！", VW/2, py0-8); }
+      if(sp.tier==="gold"||sp.tier==="rainbow"){ // 金・虹の回転は画面の縁が燃える（中央は空ける）
+        ctx.strokeStyle=tierCol; ctx.globalAlpha=0.5+Math.sin(G.time*10)*0.25; ctx.lineWidth=5; ctx.strokeRect(3,3,VW-6,VH-6); ctx.globalAlpha=1; }
+      if(sp.tier==="red"||sp.tier==="gold"){ // 電車の横切り予告は上部だけを通過する
+        const trainPr=sp.t/sp.dur;
+        if(trainPr>0.3&&trainPr<0.85){ const tx2=((trainPr-0.3)/0.55)*(VW+320)-160, ty2=py0+ph+30;
+          ctx.save(); ctx.globalAlpha=0.85; ctx.fillStyle="#2c3550"; ctx.fillRect(tx2,ty2,300,26);
+          ctx.fillStyle="#bfe6ff"; for(let tw2=0;tw2<6;tw2++) ctx.fillRect(tx2+12+tw2*48,ty2+6,30,12);
+          ctx.fillStyle=tierCol; ctx.fillRect(tx2,ty2+22,300,4); ctx.restore(); }
+      }
+    }
+    ctx.restore();
+  }
+  if(P.hkBonusT>0){
+    const disp=Math.ceil(P.hkBonusT*2), pw=250, px0=(VW-pw)/2, py0=56;
+    ctx.save();
+    ctx.fillStyle="rgba(12,8,2,.85)"; ctx.fillRect(px0,py0,pw,52);
+    const cols=["#ff5a5a","#ffb03a","#fff26a","#57e389","#6db1ff","#c792ff"];
+    ctx.strokeStyle=cols[Math.floor(G.time*3)%cols.length]; ctx.lineWidth=3; ctx.strokeRect(px0,py0,pw,52);
+    ctx.textAlign="center"; ctx.fillStyle="#ffe9a8"; ctx.font="bold 11px sans-serif";
+    ctx.fillText("ボーナスラウンド ― 自動反転 発動中（不死）", VW/2, py0+17);
+    ctx.fillStyle="#ffd76a"; ctx.font="bold 26px monospace";
+    ctx.fillText(fmtTime(disp), VW/2, py0+44);
+    ctx.restore();
+    ctx.fillStyle="rgba(255,190,60,.06)"; ctx.fillRect(0,0,VW,VH); // 金色の暖かさ
+  }
+  if(P.hkCelebT>0){ // 大当たりの瞬間だけ、正面が全面を取る
+    const a=clamp(P.hkCelebT/1.6,0,1), fadeIn=clamp((1.6-P.hkCelebT)/0.15,0,1);
+    ctx.save(); ctx.globalAlpha=Math.min(1,fadeIn)*Math.min(1,a*3);
+    ctx.fillStyle="rgba(60,40,2,.82)"; ctx.fillRect(0,0,VW,VH);
+    ctx.textAlign="center";
+    ctx.fillStyle="#ffd76a"; ctx.font="bold 54px serif";
+    ctx.fillText("大当たり", VW/2, VH/2-30);
+    if(P.hkCelebFigs){ ctx.font="bold 40px monospace"; ctx.fillStyle= P.hkCelebOdd? "#ff5a5a":"#6db1ff";
+      ctx.fillText(P.hkCelebFigs.join(" "), VW/2, VH/2+22); }
+    ctx.fillStyle="#fff3cf"; ctx.font="bold 30px sans-serif";
+    ctx.fillText("飛ぶぜ！！", VW/2, VH/2+66);
+    ctx.font="bold 14px sans-serif"; ctx.fillStyle="#ffe9a8";
+    ctx.fillText(P.hkCelebOdd? "確変突入 ― 次の領域は 1/8" : "時短突入 ― 次の領域は高速回転", VW/2, VH/2+94);
+    ctx.restore();
+  }
+  if(G.hkShatter){ // 疑似連リワインド: ガラスが割れるように時間が巻き戻る
+    const sh=G.hkShatter, pr=sh.t/sh.dur, al=1-pr, cx=VW/2, cy=VH/2;
+    ctx.save(); ctx.globalAlpha=al;
+    pixRing(cx,cy,40+pr*180,3,"#eaf6ff",0.8*al);
+    for(let ck=0;ck<7;ck++){ const a2=ck*TAU/7+0.3;
+      pixChain(cx,cy, cx+Math.cos(a2)*(60+pr*220), cy+Math.sin(a2)*(60+pr*220), 2.6, "#ffffff", 0.7*al); }
+    ctx.font="bold 20px serif"; ctx.textAlign="center"; ctx.fillStyle="rgba(255,240,200,"+al+")";
+    ctx.fillText("疑似連", cx, cy-14);
+    ctx.restore();
+  }
+  if(P.hkCutinT>0){ // 領域展開カットイン: 黒に両手が別々のコーナーから出て弁財天の手印を組む（約0.85秒・時間は止まる）
+    const total=HAKARI_TECH.cutinDur, pr=1-P.hkCutinT/total, cx=VW/2, cy=VH/2, slide=Math.min(1,pr*2.2);
+    ctx.save();
+    ctx.fillStyle="#000"; ctx.fillRect(0,0,VW,VH);
+    const glow=ctx.createRadialGradient(cx,cy,4,cx,cy,150);
+    glow.addColorStop(0,"rgba(255,215,106,"+(0.55*slide)+")"); glow.addColorStop(1,"rgba(255,215,106,0)");
+    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(cx,cy,150,0,TAU); ctx.fill();
+    function hkHand(hx,hy,flip){
+      ctx.save(); ctx.translate(hx,hy); ctx.scale(flip,1);
+      ctx.fillStyle="#f0c8a0"; ctx.strokeStyle="#8a5a3a"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.ellipse(0,0,26,20,-0.5,0,TAU); ctx.fill(); ctx.stroke(); // 掌
+      ctx.lineCap="round"; ctx.strokeStyle="#f0c8a0"; ctx.lineWidth=8;
+      ctx.beginPath(); ctx.moveTo(10,-12); ctx.lineTo(30,-26); ctx.moveTo(16,-4); ctx.lineTo(38,-10); ctx.moveTo(14,4); ctx.lineTo(34,8); ctx.stroke(); // 指
+      ctx.strokeStyle="#8a5a3a"; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.moveTo(10,-12); ctx.lineTo(30,-26); ctx.moveTo(16,-4); ctx.lineTo(38,-10); ctx.stroke();
+      ctx.restore();
+    }
+    hkHand(cx-190+150*slide, cy-120+84*slide, 1);
+    hkHand(cx+190-150*slide, cy+120-84*slide, -1);
+    ctx.strokeStyle="#ffd76a"; ctx.lineWidth=3; // 触れ合う指先の印（三角）
+    ctx.beginPath(); ctx.moveTo(cx-16,cy+14); ctx.lineTo(cx,cy-20); ctx.lineTo(cx+16,cy+14); ctx.closePath(); ctx.stroke();
+    ctx.fillStyle="#f4ead8"; ctx.font="bold 34px serif"; ctx.textAlign="center";
+    const moji="領域展開";
+    for(let mi=0;mi<moji.length;mi++) ctx.fillText(moji[mi], VW-52, 70+mi*40);
+    ctx.fillStyle="#ffd76a"; ctx.font="bold 30px serif";
+    ctx.fillText("坐殺博徒", cx, VH-56);
+    if(pr>0.8){ ctx.fillStyle="rgba(255,230,150,"+((pr-0.8)*3)+")"; ctx.fillRect(0,0,VW,VH); } // 金の閃光で弾けて台の世界へ
+    ctx.restore();
+  }
 }
 
 /* ---------- loop & wiring ---------- */
 let lastTs=0;
+const _frameErrSeen={};
+function frameErr(stage,err){ // フレーム例外の受け止め: 同じ例外は一度だけ記録し、ループ自体は止めない
+  const key=stage+":"+(err&&err.message?err.message:String(err));
+  if(_frameErrSeen[key]) return;
+  _frameErrSeen[key]=1;
+  if(window.console&&console.warn) console.warn("[curse-survivors] "+stage+" で例外を捕捉（このフレームだけ飛ばして継続）:", err);
+}
 function loop(ts){
   requestAnimationFrame(loop);
   if(!lastTs) lastTs=ts;
   const dt=Math.min((ts-lastTs)/1000,0.033); lastTs=ts;
-  AudioSys.frame();
-  if(state==="playing"&&G&&P) update(dt);
-  if(G&&P&&(state==="playing"||state==="levelup"||state==="paused"||state==="over"||state==="chest")) render();
+  /* 例外は段階ごとに隔離する。以前は update/render のどこか1か所で例外が出ると、そのフレームで
+     処理が打ち切られ、翌フレームも同じ場所で死ぬため「世界が固まり、キャラも描かれない」永久フリーズになった。
+     段階を分けて受け止めれば、1つの仕組みの不調がラン全体を道連れにしない（例外が無ければ挙動は従来通り）。 */
+  try{ AudioSys.frame(); }catch(err){ frameErr("audio",err); }
+  if(state==="playing"&&G&&P){
+    if(P.kit==="hakari" && P.hkCutinT>0){ P.hkCutinT-=dt; G.time+=dt; } // 秤の手印カットイン中は時間が止まる（演出だけが進む）
+    else { try{ update(dt); }catch(err){ frameErr("update",err); } }
+  }
+  if(G&&P&&(state==="playing"||state==="levelup"||state==="paused"||state==="over"||state==="chest")){
+    try{ render(); }catch(err){ if(ctx!==mainCtx) ctx=mainCtx; frameErr("render",err); } // ドット絵パス（pixBegin〜pixEnd）の途中で例外が出ると ctx がオフスクリーンを指したままになり、画面全体が永久に固まる。受け止めたら必ず本キャンバスへ戻す
+  }
 }
 requestAnimationFrame(loop);
 document.getElementById("big-btn").addEventListener("click",castBig);
+// 秤: 領域中は右下ボタンがパチンコの発射ボタン ― 押しっぱなしを検出して連射（保留へ玉が入り続ける）
+["big-btn","domain-btn"].forEach(function(bid){ const bel=document.getElementById(bid); if(!bel) return;
+  bel.addEventListener("pointerdown",function(){ if(P && P.kit==="hakari") P.hkHoldBtn=true; });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){ bel.addEventListener(ev,function(){ if(P && P.kit==="hakari") P.hkHoldBtn=false; }); });
+});
+window.addEventListener("pointerup",function(){ if(P && P.kit==="hakari") P.hkHoldBtn=false; });
 document.getElementById("extract-btn").addEventListener("click",castExtractBtn);
 document.getElementById("domain-btn").addEventListener("click",castDomain);
 document.getElementById("dash-btn").addEventListener("click",tryDash);
