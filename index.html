@@ -2584,7 +2584,7 @@ function tojiUpgrades(){ return [
   {id:"tojipower", name:"太刀 ― 威力上昇", max:5, desc:function(){return "太刀の斬撃ダメージ +30%（純物理 ― 黒閃は発生しない）";}, apply:function(p){ p.tojiDmg*=1.30; }},
   {id:"tojirate", name:"太刀 ― 振りの速さ", max:4, desc:function(){return "太刀を振る間隔 -12%";}, apply:function(p){ p.atkInterval*=0.88; }},
   {id:"tojirange", name:"太刀 ― 間合いの伸び", max:3, desc:function(){return "太刀の間合い +14%、扇の広さ +6%";}, apply:function(p){ p.tojiRange*=1.14; p.tojiArc*=1.06; }},
-  {id:"tojikb", name:"太刀 ― 払いの重さ", max:3, desc:function(){return "太刀のノックバック +30%。硬い呪霊もBREAKさせやすくなる";}, apply:function(p){ p.tojiKB*=1.30; }},
+  {id:"tojikb", name:"太刀 ― 重撃", max:3, desc:function(){return "太刀のノックバック +30%。硬い呪霊もBREAKさせやすくなる";}, apply:function(p){ p.tojiKB*=1.30; }},
   {id:"chainpower", name:"万里ノ鎖 ― 威力上昇", max:5, desc:function(){return "万里ノ鎖の薙ぎ払いダメージ +32%（物理攻撃 ― 黒閃は発生しない）";}, apply:function(p){ p.chainDmg*=1.32; }},
   {id:"chaincd", name:"万里ノ鎖 ― 振り回し", max:3, desc:function(){return "万里ノ鎖が薙ぐ間隔 -16%";}, apply:function(p){ p.chainCdMax*=0.84; }},
   {id:"chaincount", name:"万里ノ鎖 ― 鎖の追加", max:2, desc:function(){return "同時に薙ぐ鎖 +1本（少しずらした角度で広く薙ぐ）";}, apply:function(p){ p.chainCount+=1; }},
