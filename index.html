@@ -119,6 +119,11 @@
       #game-canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; }
       .vignette{ position:absolute; inset:0; pointer-events:none;
         background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55) 100%); }
+      /* 百鬼夜行の予告〜本番: 画面端が闇に落ちる（JSが不透明度を駆動する） */
+      #parade-dark{ position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .35s linear; z-index:1;
+        background:radial-gradient(ellipse at center, transparent 38%, rgba(8,0,22,.5) 74%, rgba(2,0,10,.94) 100%); }
+      #parade-label{ display:none; font-size:12.5px; font-weight:800; letter-spacing:.1em; color:#ff9aa8;
+        text-shadow:0 0 10px rgba(255,60,90,.75), 0 1px 4px #000; margin-top:1px; white-space:nowrap; }
       #hud{ position:absolute; inset:0; pointer-events:none; }
       #xpbar-wrap{ position:absolute; top:0; left:0; right:0; height:12px; background:rgba(10,12,28,.85); border-bottom:1px solid var(--line); }
       #xpbar{ height:100%; width:0%; background:linear-gradient(90deg,#1fd6a2,var(--xp)); box-shadow:0 0 12px rgba(87,255,217,.7); transition:width .15s; }
@@ -133,7 +138,7 @@
       #speech-label{ white-space:nowrap; }
       .act-btn{ overflow:hidden; }
       .act-btn small{ white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; } /* ラベル側は絶対に割らない（「坐殺博／徒」のような途中改行を防ぐ。円からはみ出す分は省略記号で切る） */
-      .bar{ height:13px; background:rgba(8,10,24,.8); border:1px solid var(--line); border-radius:99px; overflow:hidden; }
+      .bar{ height:13px; background:#20243e; border:1px solid #3d4270; border-radius:99px; overflow:hidden; }
       .bar > div{ height:100%; transition:width .12s; }
       #hpbar{ background:linear-gradient(90deg,#d92b4a,var(--hp)); box-shadow:0 0 10px rgba(255,90,118,.6); width:100%; }
       #infbar{ background:linear-gradient(90deg,#2b7fd4,#7cc4ff); box-shadow:0 0 10px rgba(124,196,255,.7); width:100%; }
@@ -502,6 +507,7 @@
           <li><b>五条・宿儺は拳（打撃）から始まる</b>：術式は最初は使えない。レベルアップで現れる金枠の<b>「術式解放」</b>カードを選ぶと順に開いていく ― 五条：蒼（玉2個）→赫→茈（蒼＋赫の両方が必要）→無量空処（赫が必要）／宿儺：解→捌→開（解が必要）→伏魔御厨子（捌が必要）。各術式の強化カードは、その術式を解放してから初めて出る。序盤は打撃・黒閃・六眼（五条）・HPなどのカードで殴り勝て。五条の無下限は最初からあるが小さく、瞬間移動は1チャージから。宿儺の指集めは最初から可能。虎杖のレベルアップに宿儺の術式カードは入らない（純粋な虎杖育成）。契闊で表に出た宿儺は自分の術式を知っており、食べた指が多いほど深く使える。</li>
           <li>呪霊を祓うと落ちる呪力ピースを拾ってレベルアップ。3択から強化を選ぶ（引き直し／見送り／封印も各3回まで）。所持済みの強化は出やすく、ビルドを仕上げやすい。</li>
           <li>分ごとの波状攻撃で呪霊の群れ・囲い・群襲が周期的に来る。1級・特級を祓うと<b>宝箱</b>が落ち、歩いて拾うと中身が開く ― 5:00以降の宝箱は、最大まで育った術式を<b>進化</b>させることがある。</li>
+          <li><b>呪霊大量発生</b>が約2分ごとに起き、一方向から呪霊の洪水が20秒弱押し寄せる。さらに約7〜8分ごとに<b>百鬼夜行</b>：30秒前から画面の端が闇に落ちて予告が出て、開幕すると1分間、呪霊が大量に湧き続ける（HUDに殲滅カウンタが出る）。行進中の殲滅数が一定に達すると、群れに混ざって<b>特級呪霊</b>が現れる（通常の特級ローテーションとは別枠。同時に特級が2体出ることはない）。特級を祓うか制限時間が過ぎると夜行は終息し、特級を祓えば宝箱が報酬になる。</li>
           <li>街灯を壊すと<b>呪具</b>が落ちる：『癒しの香』（回復）、『刻止めの懐中時計』（時止め）、『呪霊磁石』（全ピース吸引）、『祓いの数珠』（画面内の雑魚一掃）、『福寄せの鈴』（運気上昇）。稀に復活の呪具<b>『命結びの勾玉』</b>も落ちる。ピースは大量に溜まると赤い大ピースに合体する（消えたりはしない）。</li>
           <li>重い一撃は硬い呪霊でも僅かに押し返し、押し続ければ<b>BREAK!!</b>（体勢崩し）させて大きくよろけさせる。30:00を過ぎると「死」が巡回し始める。</li>
           <li>呪霊の姿は種類ごとに違う：跳ねるカエル、空飛ぶ小物、灰色の人型、マネキン、大口、赤蜘蛛、多眼の柱、魚蟹、毛獣、四角い仮面の煙体と首吊りの呪霊（ペアで現れることも）、合掌して突っ込む青い呪霊（1級）。</li>
@@ -597,6 +603,7 @@
     <div id="screen-game">
       <canvas id="game-canvas"></canvas>
       <div class="vignette"></div>
+      <div id="parade-dark"></div>
       <div id="domain-flash"></div>
       <div id="hud">
         <div id="xpbar-wrap"><div id="xpbar"></div></div>
@@ -631,8 +638,8 @@
           <div id="throat-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>喉ゲージ（呪言）</span><span id="throat-text"></span></p>
             <div class="gauge-wrap" style="margin-top:0;">
-              <div class="bar"><div id="throatbar" style="background:linear-gradient(90deg,#5a4a9e,#cfc6f5); box-shadow:0 0 10px rgba(180,160,255,.7); width:100%;"></div></div>
-              <div class="gauge-tick" id="throat-tick" style="background:#ff9a8a;"></div>
+              <div class="bar" style="background:#262b47; border-color:#565e96;"><div id="throatbar" style="background:linear-gradient(90deg,#4d7cff,#5ff2ff); box-shadow:0 0 12px rgba(95,200,255,.8); width:100%;"></div></div>
+              <div class="gauge-tick" id="throat-tick" style="background:#ff9a8a; width:3px; box-shadow:0 0 6px rgba(255,120,100,.95);"></div>
             </div>
             <p class="bar-label" style="margin-top:5px;"><span id="throat-sub">言葉：なし</span></p>
           </div>
@@ -666,6 +673,7 @@
         <div id="hud-center">
           <div id="timer">00:00</div>
           <div id="kills">祓った呪霊 0</div>
+          <div id="parade-label"></div>
         </div>
         <div id="char-label"></div>
         <div id="finger-label"></div>
@@ -3107,8 +3115,11 @@ function startGame(appr){
       skitZones:[], truckWarn:null, truck:null, wifiFx:null, kbRocks:[], tkb:null, hkDoors:[], hkShatter:null, cutin:null,
       stations:[], domainSwords:[], pendingJunai:null, minions:[], arcs:[], shiki:[],
       waveMin:-1, settings:{ dmg:true, shake:true, flash:true },
+      surge:null, surgeNext:115, parade:null, paradeNext:450,
       finalStage:false, fb:null, yb:null, ybFlash:0, kamuDropped:false, boss:null, enemyDomain:null, pendingPurple:null, domainCollapse:null, stall:null, stallNext:300, stallOffers:null,
       mai:null, maiEpoch:0, nb:null, nbDone:false, naoyaAt:0, frameFx:[], wordFx:[] };
+  const pdReset=document.getElementById("parade-dark"); if(pdReset) pdReset.style.opacity="0";
+  const plReset=document.getElementById("parade-label"); if(plReset) plReset.style.display="none";
   // 術師ステーション（模倣）: 固定位置に立つ味方。術式を借りるのは乙骨の「模倣」のアイデンティティ ― ステーションは乙骨ランでのみ出現する
   if(kit==="yuta") STATION_DEFS.forEach(function(def,i){ G.stations.push({def:def, x:460+((i*613)%300), y:-340-((i*389)%260), cdT:0}); });
   document.getElementById("char-label").innerHTML = kit==="gojo" ? "<b>五条悟</b>無下限呪術" : (kit==="yuji" ? "<b>虎杖悠仁</b>宿儺の器" : (kit==="yuta" ? "<b>乙骨憂太</b>模倣 / 里香" : (kit==="geto" ? "<b>夏油傑</b>呪霊操術" : (kit==="megumi" ? "<b>伏黒恵</b>十種影法術" : (kit==="todo" ? "<b>東堂葵</b>不義遊戯" : (kit==="maki" ? "<b>禪院真希</b>天与呪縛" : (kit==="nobara" ? "<b>釘崎野薔薇</b>芻霊呪法" : (kit==="nanami" ? "<b>七海建人</b>十劃呪法" : (kit==="toji" ? "<b>伏黒甚爾</b>天与呪縛" : "<b>両面宿儺</b>御厨子")))))))));
@@ -3415,7 +3426,10 @@ function killEnemy(e){
   AudioSys.seKill();
   tryCapture(e); // 夏油: 印のある呪霊は倒した瞬間に取り込まれる（XPは通常通り下で入る）
   if(P.kit==="kenjaku") tryExtract(e); // 羂索: 武装中の中ボス／特級撃破で術式を奪う
-  P.kills++; if(P.kit==="maki"){ P.stamina=Math.min(P.staminaMax,P.stamina+0.6); } else if(P.kit==="toji"){ P.swapMeter=Math.min(P.swapMax,P.swapMeter+0.6); } else if(!(P.kit==="hakari"&&P.hkDomain)) { P.gauge=Math.min(200,P.gauge+0.8); } // 真希に呪力はない ― 撃破はスタミナへ。甚爾も呪力なし ― 撃破は呪具切替メーターへ。秤の領域中はゲージが台の燃料 ― 撃破では増えない（燃える一方）
+  P.kills++;
+  // 百鬼夜行中は行進専用の殲滅数も数える
+  if(G.parade && G.parade.phase==="active") G.parade.kills++;
+  if(P.kit==="maki"){ P.stamina=Math.min(P.staminaMax,P.stamina+0.6); } else if(P.kit==="toji"){ P.swapMeter=Math.min(P.swapMax,P.swapMeter+0.6); } else if(!(P.kit==="hakari"&&P.hkDomain)) { P.gauge=Math.min(200,P.gauge+0.8); } // 真希に呪力はない ― 撃破はスタミナへ。甚爾も呪力なし ― 撃破は呪具切替メーターへ。秤の領域中はゲージが台の燃料 ― 撃破では増えない（燃える一方）
   P.gold+= (e.type==="special"?60:(e.type==="grade1"?18:(e.type==="sorcerer"?40:(Math.random()<0.3?1:0))));
   if(P.kit==="gojo"){ P.inf=Math.min(P.infMax,P.inf+0.4); // 撃破で微回復
     if(e.pulledT>0) P.purpleCharge=Math.min(100,P.purpleCharge+3*P.purpleGainMul); }
@@ -7615,7 +7629,7 @@ function updateHUD(force){
     if(thOn){ const thFrac=(P.throat||0)/Math.max(1,P.throatMax);
       const tb=document.getElementById("throatbar");
       tb.style.width=clamp(thFrac*100,0,100)+"%";
-      tb.style.background= P.burnT>0? "linear-gradient(90deg,#9e3a4a,#f58a9a)" : (thFrac<(P.throatThresh||0.5)? "linear-gradient(90deg,#8a5a2e,#ffc98a)" : "");
+      tb.style.background= P.burnT>0? "linear-gradient(90deg,#c21725,#ff8296)" : (thFrac<(P.throatThresh||0.5)? "linear-gradient(90deg,#d43a1e,#ff9a3c)" : "");
       document.getElementById("throat-text").textContent=Math.floor(P.throat||0)+" / "+P.throatMax+(P.burnT>0? " ― 焼き切れ":"");
       const unlockedWords=INUMAKI_WORDS.filter(function(w){ return P.unlocked[w.key]; }).map(function(w){ return w.word; });
       const thSub=document.getElementById("throat-sub");
@@ -7942,6 +7956,132 @@ function updateHUD(force){
   }
 }
 
+/* ---------- 特級の出現（3分ローテーション／百鬼夜行で共用） ---------- */
+function spawnSpecialGrade(fromParade){
+  const pos=pickSpawnPos(90);
+  const sp=spawnEnemy("special",pos.x,pos.y);
+  G.boss=sp;
+  const bw0=document.getElementById("boss-wrap"); bw0.style.display="block";
+  if(sp){
+    if(fromParade) sp.paradeSpecial=true;
+    // 特級ローテーション: 漏瑚→真人→領域持ち→花御→陀艮→汎用→魔虚羅(レア・終盤枠)
+    if(G.specialIdx===undefined){ G.specialIdx=0; G.specialDeck=null; }
+    let sv;
+    if(G.specialIdx%7===6){ sv="mahoraga"; } // 魔虚羅だけは従来通りレアな終盤枠（7体ごとの枠は固定）
+    else { // 名前持ち＋汎用＋領域持ちはランごとにシャッフル ― 誰が最初に来るかは運（抽出の狙いもランで変わる）
+      if(!G.specialDeck || !G.specialDeck.length){ G.specialDeck=["jogo","mahito","domain","hanami","dagon","generic"];
+        for(let i2=G.specialDeck.length-1;i2>0;i2--){ const j2=Math.floor(Math.random()*(i2+1)); const t2=G.specialDeck[i2]; G.specialDeck[i2]=G.specialDeck[j2]; G.specialDeck[j2]=t2; } }
+      sv=G.specialDeck.pop();
+    }
+    G.specialIdx++;
+    sp.variant=sv;
+    if(sv==="jogo"){
+      sp.name="漏瑚"; sp.color="#e8a33c";
+      bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 漏瑚";
+      showBanner("特級呪霊 ― 漏瑚（火山の呪霊）","#ffb03a","rgba(90,30,4,.88)");
+    } else if(sv==="mahito"){
+      sp.name="真人"; sp.color="#a9c6de"; sp.spd=97;
+      bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 真人";
+      showBanner("特級呪霊 ― 真人（無為転変）","#bcd6f2","rgba(24,36,70,.88)");
+    } else if(sv==="hanami"){
+      sp.name="花御"; sp.color="#c8a37e"; sp.hp*=1.25; sp.maxHp=sp.hp; sp.spd=46;
+      bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 花御";
+      showBanner("特級呪霊 ― 花御（自然の呪霊）","#bfe3a8","rgba(26,56,20,.88)");
+    } else if(sv==="dagon"){
+      sp.name="陀艮"; sp.color="#c93a2e"; sp.hp*=1.15; sp.maxHp=sp.hp; sp.spd=48; sp.r=54;
+      sp.isDomainCaster=true;
+      G.enemyDomain={x:sp.x,y:sp.y,r:295,caster:sp,kind:"dagon"};
+      bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 陀艮";
+      showBanner("特級呪霊 ― 陀艮（領域：死魚が必中する）","#7cc4ff","rgba(8,36,70,.88)");
+    } else if(sv==="mahoraga"){
+      sp.name="魔虚羅"; sp.color="#f2f0ea"; sp.hp*=1.7; sp.maxHp=sp.hp; sp.spd=66; sp.r=50; sp.dmg=34;
+      sp.adapt={}; sp.wheelT=0; sp.wheelSpin=0; sp.poiseMul=1.15;
+      bw0.querySelector(".bar-label span").textContent="八握剣異戒神将 ― 魔虚羅";
+      showBanner("魔虚羅 顕現 ― 適応する前に削り切れ","#ffe9a8","rgba(80,64,4,.9)");
+    } else {
+      bw0.querySelector(".bar-label span").textContent="特級呪霊";
+      if(sv==="domain"){ // 領域持ちの特級: 円内では無下限が無効
+        sp.isDomainCaster=true;
+        G.enemyDomain={x:sp.x,y:sp.y,r:300,caster:sp};
+        showBanner("領域展開 ― 敵の領域内では無下限が無効","#ff8296","rgba(80,4,18,.88)");
+      }
+    }
+  }
+  G.shake=Math.max(G.shake,6);
+  if(fromParade) showBanner("特級呪霊が群れに混ざって現れた","#ff8296","rgba(80,4,18,.9)");
+  return sp;
+}
+
+/* ---------- ウェーブイベント: 呪霊大量発生（約2分毎の洪水）＋百鬼夜行（約7〜8分周期の大波） ----------
+   時間ベースの湧き（WAVE_TABLE）はそのまま残し、山はイベント側が作る。
+   ボス戦・最終決戦の間は発生も進行も止める（既存の抑制ルールに合わせる） */
+function endParade(){
+  if(!G.parade) return;
+  G.parade=null;
+  G.paradeNext=G.elapsed+450+Math.random()*60; // 次の夜行は約7.5〜8.5分後
+  const pd=document.getElementById("parade-dark"); if(pd) pd.style.opacity="0";
+  const pl=document.getElementById("parade-label"); if(pl) pl.style.display="none";
+  showBanner("百鬼夜行 終息","#c9b8ff","rgba(30,16,80,.85)");
+}
+function updateWaveEvents(dt, suppressed){
+  /* --- 呪霊大量発生: 約2分に1回、一方向からの洪水が約18秒続く --- */
+  if(!G.surge && !suppressed && G.elapsed>=G.surgeNext){
+    G.surge={ t:18, ang:Math.random()*TAU, spawnT:0 };
+    showBanner("呪霊大量発生","#ffb3bc","rgba(80,4,18,.85)");
+  }
+  if(G.surge){
+    const s=G.surge;
+    if(!suppressed){
+      s.t-=dt; s.spawnT-=dt;
+      const dx=Math.cos(s.ang), dy=Math.sin(s.ang), px=-dy, py=dx, vr=viewRadius()+60;
+      while(s.spawnT<=0){ s.spawnT+=0.16;
+        if(G.enemies.length<320){
+          const off=(Math.random()*560-280), bx=P.x+dx*vr+px*off+(Math.random()*50-25), by=P.y+dy*vr+py*off+(Math.random()*50-25);
+          const ty=pickMobType();
+          if(ty==="swarm"){ for(let k=0;k<4;k++) spawnEnemy("swarm", bx+(Math.random()*60-30), by+(Math.random()*60-30)); }
+          else spawnEnemy(ty,bx,by);
+        }
+      }
+    }
+    if(s.t<=0){ G.surge=null; G.surgeNext=G.elapsed+105+Math.random()*30; }
+  }
+  /* --- 百鬼夜行: 30秒の予告（画面端が徐々に暗くなる）→ 60秒の本番 --- */
+  const pd=document.getElementById("parade-dark");
+  if(!G.parade && !suppressed && G.elapsed>=G.paradeNext-30){
+    G.parade={ phase:"warn", warnT:30, t:60, kills:0, threshold:110+Math.floor(G.elapsed/60)*7, specialSpawned:false, special:null, spawnT:0 };
+    showBanner("百鬼夜行が近づく…","#c9b8ff","rgba(24,8,60,.88)");
+  }
+  const pr=G.parade;
+  if(pr){
+    const pl=document.getElementById("parade-label");
+    if(pr.phase==="warn"){
+      if(!suppressed) pr.warnT-=dt;
+      if(pd) pd.style.opacity=String(0.25+0.6*(1-Math.max(0,pr.warnT)/30)); // 予告の間、帳の端が少しずつ落ちていく
+      if(pl){ pl.style.display="block"; pl.textContent="百鬼夜行が近づく"; }
+      if(pr.warnT<=0 && !suppressed){
+        pr.phase="active";
+        showBanner("百鬼夜行 ― 開幕","#ff8296","rgba(80,4,18,.9)");
+      }
+    } else { /* active: 大量発生＋殲滅カウンタ＋閾値で特級が混ざる */
+      if(pd) pd.style.opacity="0.9";
+      if(pl){ pl.style.display="block"; pl.textContent="百鬼夜行 殲滅 "+pr.kills; }
+      if(!suppressed){
+        pr.t-=dt; pr.spawnT-=dt;
+        while(pr.spawnT<=0){ pr.spawnT+=0.1;
+          if(G.enemies.length<340){ spawnMob(); if(Math.random()<0.5) spawnMob(); }
+        }
+        /* 殲滅数が閾値に達したら特級が群れに混ざって現れる（ローテーションの特級が生きている間は遅らせる ― 特級の同時出現は脚本戦だけ） */
+        if(!pr.specialSpawned && pr.kills>=pr.threshold && !G.boss && !G.specialPending){
+          pr.special=spawnSpecialGrade(true);
+          pr.specialSpawned=true;
+        }
+      }
+      const spGone= pr.specialSpawned && (!pr.special || pr.special.dead || G.enemies.indexOf(pr.special)<0);
+      if(spGone || pr.t<=0) endParade(); // 特級を祓えば宝箱は通常の特級報酬として落ちる
+    }
+  }
+}
+
 /* ---------- main update ---------- */
 function update(dt){
   G.time+=dt; G.elapsed+=dt;
@@ -7958,55 +8098,7 @@ function update(dt){
     G.warnT-=dt;
     if(G.warnT<=0){
       G.specialPending=false; G.nextSpecial+=180;
-      const pos=pickSpawnPos(90);
-      const sp=spawnEnemy("special",pos.x,pos.y);
-      G.boss=sp;
-      const bw0=document.getElementById("boss-wrap"); bw0.style.display="block";
-      if(sp){
-        // 特級ローテーション（約3分毎）: 漏瑚→真人→領域持ち→花御→陀艮→汎用→魔虚羅(レア・終盤枠)
-        if(G.specialIdx===undefined){ G.specialIdx=0; G.specialDeck=null; }
-        let sv;
-        if(G.specialIdx%7===6){ sv="mahoraga"; } // 魔虚羅だけは従来通りレアな終盤枠（7体ごとの枠は固定）
-        else { // 名前持ち＋汎用＋領域持ちはランごとにシャッフル ― 誰が最初に来るかは運（抽出の狙いもランで変わる）
-          if(!G.specialDeck || !G.specialDeck.length){ G.specialDeck=["jogo","mahito","domain","hanami","dagon","generic"];
-            for(let i2=G.specialDeck.length-1;i2>0;i2--){ const j2=Math.floor(Math.random()*(i2+1)); const t2=G.specialDeck[i2]; G.specialDeck[i2]=G.specialDeck[j2]; G.specialDeck[j2]=t2; } }
-          sv=G.specialDeck.pop();
-        }
-        G.specialIdx++;
-        sp.variant=sv;
-        if(sv==="jogo"){
-          sp.name="漏瑚"; sp.color="#e8a33c";
-          bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 漏瑚";
-          showBanner("特級呪霊 ― 漏瑚（火山の呪霊）","#ffb03a","rgba(90,30,4,.88)");
-        } else if(sv==="mahito"){
-          sp.name="真人"; sp.color="#a9c6de"; sp.spd=97;
-          bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 真人";
-          showBanner("特級呪霊 ― 真人（無為転変）","#bcd6f2","rgba(24,36,70,.88)");
-        } else if(sv==="hanami"){
-          sp.name="花御"; sp.color="#c8a37e"; sp.hp*=1.25; sp.maxHp=sp.hp; sp.spd=46;
-          bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 花御";
-          showBanner("特級呪霊 ― 花御（自然の呪霊）","#bfe3a8","rgba(26,56,20,.88)");
-        } else if(sv==="dagon"){
-          sp.name="陀艮"; sp.color="#c93a2e"; sp.hp*=1.15; sp.maxHp=sp.hp; sp.spd=48; sp.r=54;
-          sp.isDomainCaster=true;
-          G.enemyDomain={x:sp.x,y:sp.y,r:295,caster:sp,kind:"dagon"};
-          bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 陀艮";
-          showBanner("特級呪霊 ― 陀艮（領域：死魚が必中する）","#7cc4ff","rgba(8,36,70,.88)");
-        } else if(sv==="mahoraga"){
-          sp.name="魔虚羅"; sp.color="#f2f0ea"; sp.hp*=1.7; sp.maxHp=sp.hp; sp.spd=66; sp.r=50; sp.dmg=34;
-          sp.adapt={}; sp.wheelT=0; sp.wheelSpin=0; sp.poiseMul=1.15;
-          bw0.querySelector(".bar-label span").textContent="八握剣異戒神将 ― 魔虚羅";
-          showBanner("魔虚羅 顕現 ― 適応する前に削り切れ","#ffe9a8","rgba(80,64,4,.9)");
-        } else {
-          bw0.querySelector(".bar-label span").textContent="特級呪霊";
-          if(sv==="domain"){ // 領域持ちの特級: 円内では無下限が無効
-            sp.isDomainCaster=true;
-            G.enemyDomain={x:sp.x,y:sp.y,r:300,caster:sp};
-            showBanner("領域展開 ― 敵の領域内では無下限が無効","#ff8296","rgba(80,4,18,.88)");
-          }
-        }
-      }
-      G.shake=Math.max(G.shake,6);
+      spawnSpecialGrade(false);
     }
   }
   /* --- 1級エリートの散発出現（特級は3分毎） --- */
@@ -8056,6 +8148,8 @@ function update(dt){
       }
     }
   }
+  /* --- ウェーブイベント: 呪霊大量発生／百鬼夜行（時間湧きの上に山を作る。ボス戦・最終決戦中は抑制） --- */
+  try{ updateWaveEvents(dt, !!(G.finalStage || ybActive)); }catch(err){ frameErr("wave-events",err); }
   /* --- 30:00 — Death patrols (VS: the run has a known end; surviving past it is the bonus) --- */
   if(G.elapsed>=1800 && !G.finalStage && !ybActive){
     G.reaperT-=dt;
