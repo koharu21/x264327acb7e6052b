@@ -2435,7 +2435,7 @@ function makiUpgrades(){ return [
   {id:"nagipower", name:"龍骨 ― 威力上昇", max:5, desc:function(){return "龍骨の斬撃ダメージ +30%（黒閃は出ない ― 呪力がない）";}, apply:function(p){ p.naginataDmg*=1.30; }},
   {id:"nagirate", name:"龍骨 ― 振りの速さ", max:4, desc:function(){return "龍骨を振る間隔 -12%";}, apply:function(p){ p.atkInterval*=0.88; }},
   {id:"nagirange", name:"龍骨 ― 間合いの伸び", max:3, desc:function(){return "龍骨の間合い +14%、扇の広さ +6%";}, apply:function(p){ p.naginataRange*=1.14; p.naginataArc*=1.06; }},
-  {id:"nagikb", name:"龍骨 ― 払いの重さ", max:3, desc:function(){return "龍骨のノックバック +30%。硬い呪霊もBREAKさせやすくなる";}, apply:function(p){ p.naginataKB*=1.30; }},
+  {id:"nagikb", name:"龍骨 ― 重撃", max:3, desc:function(){return "龍骨のノックバック +30%。硬い呪霊もBREAKさせやすくなる";}, apply:function(p){ p.naginataKB*=1.30; }},
   {id:"ryugain", name:"龍骨 ― 蓄積効率", max:3, desc:function(){return "龍骨のチャージが溜まる速さ +35%（解放の燃料が早く満ちる）";}, apply:function(p){ p.ryuGainMul*=1.35; }},
   {id:"ryumax", name:"龍骨 ― 最大蓄積", max:3, desc:function(){return "龍骨の最大チャージ +50（解放の飛行時間が伸びる）";}, apply:function(p){ p.ryuMax+=50; }},
   {id:"ryuburst", name:"龍骨解放 ― 飛行威力", max:4, desc:function(){return "飛び回る刀身の斬撃ダメージ +40%";}, apply:function(p){ p.ryuFlyDmgMul*=1.40; }},
