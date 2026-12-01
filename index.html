@@ -124,6 +124,9 @@
         background:radial-gradient(ellipse at center, transparent 38%, rgba(8,0,22,.5) 74%, rgba(2,0,10,.94) 100%); }
       #parade-label{ display:none; font-size:12.5px; font-weight:800; letter-spacing:.1em; color:#ff9aa8;
         text-shadow:0 0 10px rgba(255,60,90,.75), 0 1px 4px #000; margin-top:1px; white-space:nowrap; }
+      /* 五条・鏖殺ランページ中のライブキル数（「鏖殺 N」だけを短く積み上げる） */
+      #rampage-label{ display:none; font-size:19px; font-weight:800; letter-spacing:.14em; color:#ff8296;
+        text-shadow:0 0 14px rgba(255,45,70,.85), 0 1px 4px #000; margin-top:2px; white-space:nowrap; font-variant-numeric:tabular-nums; }
       #hud{ position:absolute; inset:0; pointer-events:none; }
       #xpbar-wrap{ position:absolute; top:0; left:0; right:0; height:12px; background:rgba(10,12,28,.85); border-bottom:1px solid var(--line); }
       #xpbar{ height:100%; width:0%; background:linear-gradient(90deg,#1fd6a2,var(--xp)); box-shadow:0 0 12px rgba(87,255,217,.7); transition:width .15s; }
@@ -518,7 +521,7 @@
         <h3>遊び方</h3>
         <ul>
           <li>移動：<kbd>WASD</kbd> / <kbd>←↑↓→</kbd>（スマホは画面のどこに触れても、そこにスティックが出る ― 左右どちらの手でも可）。攻撃は自動。横画面にすると見渡しが良くなる（縦持ちでもそのまま遊べる）。</li>
-          <li><b>五条・宿儺は拳（打撃）から始まる</b>：術式は最初は使えない。レベルアップで現れる金枠の<b>「術式解放」</b>カードを選ぶと順に開いていく ― 五条：蒼（玉2個）→赫→茈（蒼＋赫の両方が必要）→無量空処（赫が必要）／宿儺：解→捌→開（解が必要）→伏魔御厨子（捌が必要）。各術式の強化カードは、その術式を解放してから初めて出る。序盤は打撃・黒閃・六眼（五条）・HPなどのカードで殴り勝て。五条の無下限は最初からあるが小さく、瞬間移動は1チャージから。<b>五条の本気（覚醒）</b>：ダメージを与える／祓う／無下限が割れることで「本気」ゲージが溜まるが、溜まりは遅い ― 解放が見えてくるのは中盤（6〜8分頃）以降だ。しかも満タンでも、そのランで<b>無量空処を一度も使っていないうちは解放できない</b>（ボタンは通常の領域のまま）。無量空処を一度使った後、満タンのゲージで領域ボタンが「本気解放」に変わる。押すと0.2秒だけ領域が開いたかと思う間もなく操作を奪われ、ステージ中を縦横無尽に駆けて触れた呪霊を血しぶきと共に屠る。そのまま目隠しが外れて<b>覚醒状態</b>（約28秒）：<b>無下限は消え、普通に被弾する</b>代わりに、通常攻撃が大砲級の赫（太い閃光の軌跡＋着弾点の範囲爆裂）になり、ボタンは「蒼（地面をえぐる重力球）」「虚式「茈」（左右から画面級の赫と蒼が融合し、紫の塊が暴れて敵を蒸発させる）」「鏖殺（再び操作を奪われて駆け回る）」に変わる。覚醒中は領域展開を使えない。宿儺の指集めは最初から可能。虎杖のレベルアップに宿儺の術式カードは入らない（純粋な虎杖育成）。契闊で表に出た宿儺は自分の術式を知っており、食べた指が多いほど深く使える。</li>
+          <li><b>五条・宿儺は拳（打撃）から始まる</b>：術式は最初は使えない。レベルアップで現れる金枠の<b>「術式解放」</b>カードを選ぶと順に開いていく ― 五条：蒼（玉2個）→赫→茈（蒼＋赫の両方が必要）→無量空処（赫が必要）／宿儺：解→捌→開（解が必要）→伏魔御厨子（捌が必要）。各術式の強化カードは、その術式を解放してから初めて出る。序盤は打撃・黒閃・六眼（五条）・HPなどのカードで殴り勝て。五条の無下限は最初からあるが小さく、瞬間移動は1チャージから。<b>五条の本気（覚醒）</b>：ダメージを与える／祓う／無下限が割れることで「本気」ゲージが溜まるが、溜まりは遅い ― 解放が見えてくるのは中盤（6〜8分頃）以降だ。しかも満タンでも、そのランで<b>無量空処を一度も使っていないうちは解放できない</b>（ボタンは通常の領域のまま）。無量空処を一度使った後、満タンのゲージで領域ボタンが「本気解放」に変わる。押すと手印のカットインが閃き、0.2秒だけ領域が開いたかと思う間もなく操作を奪われ、<b>約20秒</b>ステージ中を縦横無尽に駆けて触れた呪霊を血しぶきと共に屠る（「299秒で1000体」をぎゅっと凝縮した鏖殺 ― 画面に「鏖殺 N」と数が積み上がり、終わりに合計が出る。ランページ中は無敵で、強敵には通過ごとに大ダメージ）。そのまま<b>覚醒状態</b>（約28秒）：<b>無下限は消え、普通に被弾する</b>代わりに、通常攻撃が大砲級の赫（太い閃光の軌跡＋着弾点の範囲爆裂）になり、ボタンは「蒼（地面をえぐる重力球）」「虚式「茈」（左右から画面級の赫と蒼が融合し、紫の塊が暴れて敵を蒸発させる）」「鏖殺（再び操作を奪われて約20秒駆け回る ― その間、覚醒の残り時間は減らない）」に変わる。覚醒中は領域展開を使えない。宿儺の指集めは最初から可能。虎杖のレベルアップに宿儺の術式カードは入らない（純粋な虎杖育成）。契闊で表に出た宿儺は自分の術式を知っており、食べた指が多いほど深く使える。</li>
           <li>呪霊を祓うと落ちる呪力ピースを拾ってレベルアップ。3択から強化を選ぶ（引き直し／見送り／封印も各3回まで）。所持済みの強化は出やすく、ビルドを仕上げやすい。</li>
           <li>分ごとの波状攻撃で呪霊の群れ・囲い・群襲が周期的に来る。1級・特級を祓うと<b>宝箱</b>が落ち、歩いて拾うと中身が開く ― 5:00以降の宝箱は、最大まで育った術式を<b>進化</b>させることがある。</li>
           <li><b>呪霊大量発生</b>が約2分ごとに起き、一方向から呪霊の洪水が20秒弱押し寄せる。さらに約7〜8分ごとに<b>百鬼夜行</b>：30秒前から画面の端が闇に落ちて予告が出て、開幕すると1分間、呪霊が大量に湧き続ける（HUDに殲滅カウンタが出る）。行進中の殲滅数が一定に達すると、群れに混ざって<b>特級呪霊</b>が現れる（通常の特級ローテーションとは別枠。同時に特級が2体出ることはない）。特級を祓うか制限時間が過ぎると夜行は終息し、特級を祓えば宝箱が報酬になる。</li>
@@ -692,6 +695,7 @@
           <div id="timer">00:00</div>
           <div id="kills">祓った呪霊 0</div>
           <div id="parade-label"></div>
+          <div id="rampage-label"></div>
         </div>
         <div id="char-label"></div>
         <div id="finger-label"></div>
@@ -3218,9 +3222,9 @@ function startGame(appr){
     blueOrbs:2, orbitR:76, orbitSpd:2.6, orbitAng:0,
     redKB:620, dashCharges: kit==="gojo"?1:((kit==="maki"||kit==="toji")?3:2), dashMax: kit==="gojo"?1:((kit==="maki"||kit==="toji")?3:2), dashRecharge: kit==="toji"?2.0:(kit==="maki"?2.2:2.6), dashT:0, counterT:0.3, rctFullHeal:0,
     limitR:82,
-    // gojo 本気／覚醒: ゲージ→0.2秒の領域→操作を奪う鏖殺ランページ→目隠しが外れた覚醒（無下限なし）
+    // gojo 本気／覚醒: ゲージ→手印カットイン＋0.2秒の領域→操作を奪う20秒の鏖殺ランページ→覚醒（無下限なし）
     awakenCharge:0, awakened:false, awakenT:0, awakenSeqT:0, awakenAfterRampage:false, domainCastOnce:false,
-    rampage:null, gravBall:null, gravCd:0, gravAng:0, hollow:null, hollowCd:0, cannonT:0, _infBreakCd:0,
+    rampage:null, eyesRevealed:false, gravBall:null, gravCd:0, gravAng:0, hollow:null, hollowCd:0, cannonT:0, _infBreakCd:0,
     // sukuna: 解=横薙ぎの波（貫通・幅広い斬撃前線） / 捌=接触DoT / 開=直線の炎 / 領域=持続サークル
     // 解の大きさ倍率（強化段階で積む。指倍率は kaiFingerMul() で別途掛かる）と、常備の反転術式の現在値
     kaiSizeMul:1,
@@ -3402,6 +3406,7 @@ function startGame(appr){
   document.getElementById("dash-btn").style.display = (kit==="gojo"||kit==="megumi"||kit==="maki"||kit==="toji"||kit==="kenjaku"||kit==="panda") ? "flex" : "none";
   document.getElementById("gara-btn").style.display="none"; // 瓦落瓦落ボタンは解放後に七海のHUD更新で現れる
   const awkReset=document.getElementById("awaken-wrap"); if(awkReset) awkReset.style.display="none"; // 五条の本気バーは五条のHUD更新だけが開く
+  hideRampageCount(); // 鏖殺カウンタはランページ中だけの表示 ― ラン開始時は必ず消しておく
   const gbReset=document.getElementById("gara-btn"); if(gbReset) gbReset.classList.remove("awk-blue");
   const dbReset=document.getElementById("domain-btn"); if(dbReset) dbReset.classList.remove("awaken-ready","awk-ousatsu");
   const bbReset=document.getElementById("big-btn"); if(bbReset) bbReset.classList.remove("awk-blue","awk-purple","awk-ousatsu");
@@ -3508,7 +3513,10 @@ const GOJO_TUNING={ blueBaseDps:56, blueImplodeBase:86, redBaseDmg:106, redInter
      （旧値は26秒で満タンになった ― 撃破ペースが速いゲームなので、与ダメ÷22・撃破÷37まで落とした。無下限ブレイクの上乗せは意味が残る量に）。
      さらに、そのランで無量空処を一度使っていないうちは満タンでも解放できない（domainCastOnce ゲート） */
   awakenDur:28, awakenGainPerDmg:0.0005, awakenGainPerKill:0.06, awakenGainOnBreak:22,
-  rampageDur:3.4, ousatsuDur:2.8, ousatsuCost:2.5, rampageSpd:1060, rampageToughMul:0.055, rampageToughBase:520,
+  /* 鏖殺ランページ: 「299秒で1000体撃破」をぎゅっと凝縮した20秒（突入／覚醒中の鏖殺コマンド共通）。
+     群れから群れへ最高速で駆け、雑魚は接触で即死、強敵は通過ごとに大ダメージ。ランページ中は無敵で、
+     覚醒タイマーは止まる（突入時は覚醒が始まってすらいない／鏖殺コマンド中は減らない） */
+  rampageDur:20, ousatsuDur:20, rampageSpd:1420, rampageToughMul:0.055, rampageToughBase:520,
   /* 覚醒中の通常攻撃＝大砲級の赫: 太い閃光の軌跡＋着弾点で範囲爆裂（ダメージ本体は爆風） */
   cannonInterval:0.48, cannonDmgMul:2.15, cannonBlastR:126, cannonShellSpd:1560, cannonKB:760,
   /* 覚醒・蒼＝重力球: 地面をえぐりながら巨大な軌跡を描いて暴れる（時間制限あり） */
@@ -4218,7 +4226,7 @@ function firePurple(ang){ // 茈: 長射程・貫通・ノックバックなし�
    五条悟 ― 本気／覚醒
    本気ゲージが満ち、かつ無量空処を一度使った後だと、領域ボタンが「本気解放」に変わる。押すと 0.2 秒だけ領域が開き、
    直後に操作を奪われてステージを駆け回り、触れた呪霊を血しぶきで屠る。
-   そのまま目隠しが外れて覚醒状態: 無下限なし。通常攻撃は大砲級の赫
+   そのまま覚醒状態: 無下限なし。通常攻撃は大砲級の赫
    （太い閃光の軌跡＋着弾点の範囲爆裂）、ボタンは 蒼（重力球）／茈／鏖殺。
    ================================================================ */
 function gojoAwakened(){ return !!(P && P.kit==="gojo" && P.awakened); }
@@ -4247,16 +4255,23 @@ function bloodBurst(x,y,big){
   if(G.scars && G.scars.length<110) G.scars.push({x:x,y:y,r:big?30:20,t:0,dur:3.2,blood:true});
 }
 function gojoTough(e){ return e.type==="special"||e.type==="midboss"||e.type==="grade1"||e.isSorcerer||e.type==="sorcerer"; }
+function showRampageCount(n){ const el=document.getElementById("rampage-label"); if(!el) return;
+  el.style.display="block"; const s="鏖殺 "+n; if(el.textContent!==s) el.textContent=s; }
+function hideRampageCount(){ const el=document.getElementById("rampage-label"); if(el) el.style.display="none"; }
 function startGojoRampage(kind,dur){
-  P.rampage={ kind:kind, t:dur, dur:dur, tx:P.x+Math.cos(P.face)*300, ty:P.y+Math.sin(P.face)*300, retarget:0, trailT:0 };
+  P.rampage={ kind:kind, t:dur, dur:dur, tx:P.x+Math.cos(P.face)*300, ty:P.y+Math.sin(P.face)*300, retarget:0, trailT:0,
+    startKills:P.kills||0, kills:0 };
+  showRampageCount(0);
   P.poseKind="spin"; P.poseT=0.3; P.poseDur=0.3;
   G.shake=Math.max(G.shake,6);
 }
 function startAwakening(){
   P.awakenCharge=0;
+  P.eyesRevealed=true;
   P.domainT=0; G.domainSwords.length=0; // 0.2秒の領域は実体を持たない ― 開いたと思ったら、もう暴走が始まる
   P.awakenSeqT=0.2;
   P.domainPoseT=0.2;
+  startDomainCutin("gojo",0.2); // 0.2秒の拍に合わせた極短の手印カットイン ― 通常の無量空処と同じ印が閃いてから暴走へ
   showBanner("領域展開 ― 0.2秒","#9fd0ff","rgba(20,30,90,.9)");
   G.rings.push({x:P.x,y:P.y,r:16,t:0,dur:0.22,max:340,color:"190,220,255"});
   spawnParticles(P.x,P.y,26,"#9fd0ff",340,4.2,0.4);
@@ -4267,7 +4282,6 @@ function enterAwakened(){
   P.awakened=true; P.awakenT=GOJO_TUNING.awakenDur;
   P.inf=0; P.infT=0; // 覚醒中は無下限なし ― ゲージは戻るまで空のまま
   P.hollowCd=0; P.gravCd=0;
-  showBanner("覚醒 ― 目隠しが外れた","#e9dcff","rgba(64,20,110,.92)");
   spawnText(P.x,P.y-58,"無下限なし ― その代わり、全部撃ち抜く","#ffb3bc",14);
   spawnParticles(P.x,P.y-14,30,"#e9dcff",300,4.4,0.55);
   spawnParticles(P.x,P.y-14,16,"#4db2ff",240,3.6,0.45);
@@ -4277,14 +4291,14 @@ function enterAwakened(){
 function endAwakened(){
   P.awakened=false; P.awakenT=0;
   P.gravBall=null; P.hollow=null;
-  P.inf=Math.max(P.inf||0, Math.round(P.infMax*0.5)); P.infT=0; // 目隠しが戻り、無下限も半分から立て直す
-  showBanner("目隠しを戻した ― 無下限 復活","#9fd0ff","rgba(20,30,90,.88)");
+  P.inf=Math.max(P.inf||0, Math.round(P.infMax*0.5)); P.infT=0; // 無下限は半分から立て直す
+  showBanner("無下限 復活","#9fd0ff","rgba(20,30,90,.88)");
   spawnParticles(P.x,P.y-14,16,"#9fd0ff",200,3.4,0.4);
   updateHUD(true);
 }
 function castOusatsu(){ // 鏖殺: 覚醒中の領域枠。操作を奪われ、再び縦横無尽に駆けて屠る
   if(!gojoAwakened() || P.rampage) return;
-  P.awakenT=Math.max(1.2,(P.awakenT||0)-GOJO_TUNING.ousatsuCost); // 鏖殺は覚醒の残り時間を燃やす
+  // 鏖殺の間、覚醒タイマーは止まる（updateGojoAwaken はランページ中、覚醒側の処理へ進まない）― 残り時間は減らない
   showBanner("鏖殺","#ff8296","rgba(90,4,18,.92)");
   startGojoRampage("ousatsu", GOJO_TUNING.ousatsuDur);
   updateHUD(true);
@@ -4356,10 +4370,10 @@ function updateGojoAwaken(dt){
   /* --- ランページ（突入／鏖殺 共通）: 操作を奪い、敵へ次々に突っ込む --- */
   if(P.rampage){
     const rp=P.rampage; rp.t-=dt; rp.retarget-=dt; rp.trailT-=dt;
-    if(rp.trailT<=0){ rp.trailT=0.045; G.afters.push({x:P.x,y:P.y,t:0,dur:0.3,kit:"gojo",face:P.face}); }
+    if(rp.trailT<=0){ rp.trailT=0.032; G.afters.push({x:P.x,y:P.y,t:0,dur:0.3,kit:"gojo",face:P.face}); }
     // 接触した呪霊を血しぶきと共に屠る（雑魚は即死級、強敵は特大ダメージ＋間隔）
     for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead||e.inactive) continue;
-      if(dist2(e.x,e.y,P.x,P.y) < (P.r+e.r+14)*(P.r+e.r+14)){
+      if(dist2(e.x,e.y,P.x,P.y) < (P.r+e.r+22)*(P.r+e.r+22)){
         if(gojoTough(e)){
           if((e.rampHitT||0)>0) continue;
           e.rampHitT=0.5;
@@ -4371,10 +4385,15 @@ function updateGojoAwaken(dt){
         }
         G.shake=Math.max(G.shake,3.5);
       } }
+    rp.kills=(P.kills||0)-(rp.startKills||0); // ライブカウンタ: 数がその場で積み上がっていく
+    showRampageCount(rp.kills);
     if(rp.t<=0){
       const wasAwakenEntry= !!P.awakenAfterRampage;
+      const totalKills=(P.kills||0)-(rp.startKills||0);
       P.rampage=null; P.awakenAfterRampage=false;
+      hideRampageCount();
       if(wasAwakenEntry) enterAwakened();
+      showBanner("鏖殺 "+totalKills+"体","#ff8296","rgba(90,4,18,.92)");
       updateHUD(true);
     }
     return;
@@ -9173,18 +9192,23 @@ function update(dt){
   if(P.kit==="choso" && P.kanno && G.boss && !G.boss.dead) spdMul*=1.08; // 感応能力: 強大な気配を感じている間は冴える
   if(P.kit==="choso" && P.wingT>0) spdMul*=1.1; // 翅王: 血の翅が運ぶ
   let targetVx=iv.x*P.speed*iv.mag*spdMul, targetVy=iv.y*P.speed*iv.mag*spdMul;
-  if(P.kit==="gojo" && P.rampage){ // 暴走: ユーザーの意思を無視し、最も近い呪霊へ一直線に突っ込む。敵がいなければ大股で戦場を横切る
+  if(P.kit==="gojo" && P.rampage){ // 暴走: ユーザーの意思を無視し、呪霊の群れの芯へ次々に突っ込む ― 群れから群れへ戦場を横切る。敵がいなければ大股で戦場を横切る
     const rp=P.rampage; rp.retarget-=dt;
-    let tgt=null;
-    if(rp.retarget<=0 || !rp.tx){ let bd=1e18;
+    if(rp.retarget<=0){
+      let tgt=null, bestScore=-1e18;
       for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead||e.inactive) continue;
-        const dd=dist2(e.x,e.y,P.x,P.y); if(dd<bd){ bd=dd; tgt=e; } }
+        let pack=0; // 周囲200pxの密度 = 群れの濃さ（濃い群れほど優先して駆け込む）
+        for(let j=0;j<G.enemies.length;j++){ const o=G.enemies[j]; if(o.dead||o.inactive) continue;
+          if(dist2(e.x,e.y,o.x,o.y)<200*200){ pack++; if(pack>=24) break; } }
+        const d=Math.hypot(e.x-P.x,e.y-P.y);
+        const score=pack*900 - d + (gojoTough(e)?260:0);
+        if(score>bestScore){ bestScore=score; tgt=e; } }
       if(tgt){ rp.tx=tgt.x; rp.ty=tgt.y; }
-      else { const wa=Math.random()*TAU; rp.tx=P.x+Math.cos(wa)*620; rp.ty=P.y+Math.sin(wa)*620; }
-      rp.retarget=0.22;
+      else { const wa=Math.random()*TAU; rp.tx=P.x+Math.cos(wa)*900; rp.ty=P.y+Math.sin(wa)*900; }
+      rp.retarget=0.16;
     }
     const rdx=rp.tx-P.x, rdy=rp.ty-P.y, rd=Math.hypot(rdx,rdy)||1;
-    if(rd<46){ rp.retarget=0; }
+    if(rd<52){ rp.retarget=0; }
     targetVx=rdx/rd*GOJO_TUNING.rampageSpd; targetVy=rdy/rd*GOJO_TUNING.rampageSpd;
     P.face=Math.atan2(targetVy,targetVx);
   }
@@ -12406,8 +12430,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       for(let i=0;i<7;i++){ const hx=x+gOffs[i]+hairSway*(1-Math.abs(gOffs[i])*0.05)+1.4; ctx.beginPath(); ctx.moveTo(hx-3.1,hy-4.4); ctx.lineTo(hx+0.8,hy-4.4-gH[i]); ctx.lineTo(hx+3.3,hy-4.4); ctx.closePath(); ctx.fill(); }
       ctx.fillStyle="#f7f9ff";
       for(let i=0;i<7;i++){ const hx=x+gOffs[i]+hairSway*(1-Math.abs(gOffs[i])*0.05); ctx.beginPath(); ctx.moveTo(hx-3,hy-5); ctx.lineTo(hx,hy-5-gH[i]); ctx.lineTo(hx+3.2,hy-5); ctx.closePath(); ctx.fill(); }
-      if(P && P.awakened && !ghost){
-        // 覚醒: 目隠しは額へ押し上げられ、六眼が剥き出しになる
+      if(P && (P.awakened || P.eyesRevealed) && !ghost){
+        // 六眼が剥き出しの顔（額へ押し上げた布＋光る六眼）
         ctx.fillStyle="#06060c"; ctx.fillRect(x-9.6,hy-8.6,19.2,3.4);
         ctx.fillStyle="#181824"; ctx.fillRect(x-9.6,hy-8.6,19.2,1.1);
         const eg=ctx.createRadialGradient(x,hy-0.7,0.5,x,hy-0.7,8);
@@ -15498,10 +15522,11 @@ const DOMAIN_SIGNS={
   naoya:{ name:"時胞月宮殿", col:"#e8e4da", rgb:"232,228,218" },
   yuji:{ name:null, col:"#ffb3a0", rgb:"255,179,160" }
 };
-function startDomainCutin(sign){
+function startDomainCutin(sign, durOverride){
   const def=DOMAIN_SIGNS[sign]; if(!def || !G) return;
   if(G.cutin && G.cutin.t>0) return; // カットインの上書きはしない
-  G.cutin={ sign:sign, t:DOMAIN_CUTIN_DUR, dur:DOMAIN_CUTIN_DUR, name:def.name, col:def.col, rgb:def.rgb };
+  const dur= durOverride||DOMAIN_CUTIN_DUR; // 五条の本気解放だけ、0.2秒の拍に合わせた極短版を渡す
+  G.cutin={ sign:sign, t:dur, dur:dur, name:def.name, col:def.col, rgb:def.rgb };
 }
 const CUTIN_SIL="#17121f";
 function cutinFinger(x1,y1,x2,y2,w,col){ // 縁光つきの太い指（シルエットの芯＋色の縁）
