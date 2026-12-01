@@ -123,7 +123,10 @@
       #lvl-label{ position:absolute; top:16px; left:12px; font-weight:800; font-size:15px; text-shadow:0 1px 4px #000; }
       #hud-left{ position:absolute; top:42px; left:12px; width:min(300px,44vw); }
       .bar-label{ font-size:11px; color:var(--ink-dim); letter-spacing:.1em; margin:0 0 3px; text-shadow:0 1px 3px #000; display:flex; justify-content:space-between;}
-      .bar-label>span:first-child{ flex:none; white-space:nowrap; } /* ラベル側は絶対に割らない（「坐殺博／徒」のような途中改行を防ぐ。値側だけが折り返す） */
+      .bar-label>span:first-child{ flex:none; white-space:nowrap; }
+      #tool-text,#tool-charge{ flex:none; white-space:nowrap; }
+      #tool-sub{ overflow:hidden; text-overflow:ellipsis; }
+      .act-btn small{ white-space:nowrap; } /* ラベル側は絶対に割らない（「坐殺博／徒」のような途中改行を防ぐ。値側だけが折り返す） */
       .bar{ height:13px; background:rgba(8,10,24,.8); border:1px solid var(--line); border-radius:99px; overflow:hidden; }
       .bar > div{ height:100%; transition:width .12s; }
       #hpbar{ background:linear-gradient(90deg,#d92b4a,var(--hp)); box-shadow:0 0 10px rgba(255,90,118,.6); width:100%; }
@@ -264,6 +267,7 @@
       #chest-overlay{ overflow:hidden; }
       #chest-box{ font-size:64px; line-height:1; filter:drop-shadow(0 0 22px rgba(255,215,106,.75)); transition:transform .18s; }
       #chest-box.open{ transform:scale(1.25) rotate(-4deg); }
+      #chest-box canvas{ width:118px; height:93px; display:block; image-rendering:pixelated; }
       #chest-reel{ min-height:30px; font-size:19px; font-weight:800; letter-spacing:.1em; color:var(--gold); text-shadow:0 0 14px rgba(255,215,106,.6); }
       #chest-result{ width:min(430px,100%); display:none; }
       #chest-result.show{ display:block; animation:fadein .45s ease both; }
@@ -286,8 +290,8 @@
       #chest-glow.rainbow{ background:radial-gradient(circle, rgba(255,255,255,.9) 0%, rgba(255,180,220,.42) 30%, rgba(150,220,255,.32) 54%, transparent 72%); }
       .chest-ray.rainbow{ background:repeating-conic-gradient(from 0deg, rgba(255,150,200,.13) 0deg 6deg, rgba(150,220,255,.13) 6deg 12deg, rgba(255,235,150,.13) 12deg 18deg, transparent 18deg 24deg); }
       #chest-particles{ position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
-      .chest-spark{ position:absolute; border-radius:50%; pointer-events:none; will-change:transform,opacity; }
-      .chest-coin{ position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%, #fff3c4, #ffd76a 55%, #c9860a); box-shadow:0 0 8px rgba(255,215,106,.8); pointer-events:none; will-change:transform,opacity; }
+      .chest-spark{ position:absolute; border-radius:0; pointer-events:none; will-change:transform,opacity; }
+      .chest-coin{ position:absolute; border-radius:0; background:#ffd76a; box-shadow:inset 0 0 0 2px #c9860a, inset 0 0 0 4px #ffe9a0, 0 0 8px rgba(255,215,106,.8); pointer-events:none; will-change:transform,opacity; }
       #chest-flash{ position:absolute; inset:0; background:#fff8e0; opacity:0; pointer-events:none; z-index:5; }
       #chest-flash.go{ animation:chestflash .45s ease-out both; }
       @keyframes chestflash{ 0%{ opacity:.85; } 100%{ opacity:0; } }
@@ -437,7 +441,7 @@
         .unlock-badge,.event-badge,.fusion-badge{ font-size:10.5px; padding:2px 10px; margin-bottom:6px; }
         #lv-actions{ margin-top:10px; gap:8px; }
         .lv-act{ padding:8px 14px; font-size:12.5px; min-height:38px; }
-        #chest-box svg{ width:64px; height:auto; }
+        #chest-box canvas{ width:84px; height:66px; }
         #chest-result{ max-height:30dvh; }
       }
       @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } }
@@ -673,7 +677,7 @@
       <div class="overlay" id="chest-overlay">
         <div class="chest-ray" id="chest-ray"></div>
         <div id="chest-glow"></div>
-        <div id="chest-box" aria-hidden="true"><svg width="92" height="76" viewBox="0 0 92 76"><path d="M6 30 Q46 2 86 30 L86 40 L6 40 Z" fill="#8a5a20" stroke="#ffd76a" stroke-width="2.5"/><rect x="6" y="40" width="80" height="30" rx="4" fill="#6e4517" stroke="#ffd76a" stroke-width="2.5"/><rect x="40" y="26" width="12" height="22" rx="3" fill="#ffd76a"/><circle cx="46" cy="38" r="3.4" fill="#6e4517"/></svg></div>
+        <div id="chest-box" aria-hidden="true"><canvas id="chest-box-canvas" width="28" height="22"></canvas></div>
         <h2 class="serif" style="margin-top:10px;">宝箱</h2>
         <p class="sub" id="chest-sub">エリートが遺した宝箱を開ける…</p>
         <div id="chest-reel">―</div>
@@ -4084,12 +4088,12 @@ function updateRescue(dt){
 function castRyuRelease(){
   if(P.bladeState==="fly"){ // 任意帰還: 刀身を手元へ呼び戻す
     P.bladeState="return"; P.ryuFlyT=0;
-    spawnText(P.x,P.y-46,"龍骨 ― 帰還","#ffb03a",13);
+    spawnText(P.x,P.y-46,"帰還","#ffb03a",13);
     updateHUD(true); return;
   }
   if(P.bladeState==="return") return; // 戻ってくる途中は押しても何も起きない
-  if(P.ryuFlyCd>0){ spawnText(P.x,P.y-42,"龍骨解放 ― あと "+P.ryuFlyCd.toFixed(1)+"秒","#ffb03a",12); return; }
-  if(P.ryuCharge<P.ryuMin){ spawnText(P.x,P.y-42,"龍骨解放 ― 蓄積不足（"+Math.floor(P.ryuCharge)+" / "+P.ryuMin+"）当てる・受けるで溜まる","#ffb03a",12); return; }
+  if(P.ryuFlyCd>0){ spawnText(P.x,P.y-42,"あと "+P.ryuFlyCd.toFixed(1)+"秒","#ffb03a",12); return; }
+  if(P.ryuCharge<P.ryuMin){ spawnText(P.x,P.y-42,"蓄積不足","#ffb03a",12); return; }
   const spent=P.ryuCharge; P.ryuCharge=0;
   P.ryuFlyT=Math.min(13, (3.2 + spent*0.05) * (P.ryuFlyDurMul||1)); // 蓄積25→約4.5秒 / 100→約8秒 / 250→上限
   P.ryuFlyDurTotal=P.ryuFlyT;
@@ -4097,7 +4101,7 @@ function castRyuRelease(){
   P.poseKind="swipe"; P.poseT=0.2; P.poseDur=0.2; P.poseAng=P.face;
   G.rings.push({x:P.x,y:P.y,r:10,t:0,dur:0.3,max:90,color:"255,176,58"});
   spawnParticles(P.x,P.y-6,14,"#ffb03a",260,3.8,0.4);
-  spawnText(P.x,P.y-50,"龍骨解放 ― 刀身飛行（蓄積 "+Math.floor(spent)+"）","#ffb03a",15);
+  spawnText(P.x,P.y-50,"龍骨解放","#ffb03a",15);
   AudioSys.seKaiLaunch({evo:false,count:1,pan:0});
   G.shake=Math.max(G.shake,3);
   updateHUD(true);
@@ -4110,7 +4114,7 @@ function updateBlade(dt){
     P.ryuFlyT-=dt;
     P.stamina=Math.max(0, P.stamina - 5.5*dt); // 飛ばし続けるのは体力仕事
     if(P.ryuFlyT<=0 || P.stamina<=0){ P.bladeState="return";
-      spawnText(P.x,P.y-46, P.stamina<=0? "龍骨 ― スタミナ切れ、帰還" : "龍骨 ― 帰還","#ffb03a",12); }
+      spawnText(P.x,P.y-46, P.stamina<=0? "スタミナ切れ" : "帰還","#ffb03a",12); }
   }
   const returning= P.bladeState==="return";
   let tx, ty, spd;
@@ -6098,6 +6102,36 @@ function tryEvolution(){
     if(!P["evo_"+ev.req] && (P.upStacks[ev.req]||0)>=ev.reqMax){ P["evo_"+ev.req]=true; ev.apply(P); return ev; } }
   return null;
 }
+/* ---------- 宝箱ドット絵: キャラと同じ作法（28x22の低解像へ矩形だけで描き、最近傍で拡大して使う）。金（通常）／銀（進化・特級） ---------- */
+const _chestSprites={};
+function chestSprite(variant){
+  if(_chestSprites[variant]) return _chestSprites[variant];
+  const silver= variant==="silver";
+  const cv=document.createElement("canvas"); cv.width=28; cv.height=22;
+  const c=cv.getContext("2d");
+  const K="#221304";
+  const wood= silver? "#77694f" : "#8a5a20";
+  const woodL= silver? "#9a8a68" : "#b57a2e";
+  const woodD= silver? "#4f4433" : "#5f3c14";
+  const metal= silver? "#d7e0ee" : "#ffd76a";
+  const metalD= silver? "#8494ab" : "#c9860a";
+  const metalH= silver? "#ffffff" : "#fff3c4";
+  function R(x,y,w,h,col){ c.fillStyle=col; c.fillRect(x,y,w,h); }
+  R(9,0,10,1,K); R(6,1,16,1,K); R(4,2,20,1,K); R(2,3,24,18,K); R(4,21,20,1,K); // 輪郭シルエット（段差ドーム蓋）
+  R(7,1,14,1,woodL); R(5,2,18,1,woodL); R(3,3,22,1,wood); // 蓋の木部
+  R(3,4,22,4,wood);
+  R(3,10,22,10,wood); // 胴
+  R(3,20,22,1,woodD); // 底の影
+  R(9,10,1,10,woodD); R(18,10,1,10,woodD); R(9,4,1,4,woodD); R(18,4,1,4,woodD); // 板目
+  R(5,2,2,18,metal); R(21,2,2,18,metal); // 縦バンド
+  R(5,2,1,7,metalH); R(21,2,1,7,metalH);
+  R(6,13,1,7,metalD); R(22,13,1,7,metalD);
+  R(3,8,22,1,metal); R(3,9,22,1,metalD); // 蓋と胴の境の横帯
+  R(11,7,6,7,metal); R(16,7,1,7,metalD); R(11,13,6,1,metalD); R(12,8,1,1,metalH); // 錠前板
+  R(13,9,2,2,K); R(13,11,2,2,K); // 鍵穴
+  _chestSprites[variant]=cv;
+  return cv;
+}
 function dropChest(x,y,tier){ G.pickups.push({kind:"chest",x:x,y:y,t:0,tier:tier,noMagnet:true}); }
 /* ---------- chest theatre helpers: overlay DOM sparks / coin shower ---------- */
 function chestSparks(n,big,silver){
@@ -6105,7 +6139,7 @@ function chestSparks(n,big,silver){
   const colors= silver? ["#ffd76a","#ffe9ff","#a8e6ff","#fff3c4","#ffb3e2"] : ["#ffd76a","#ffe9a0","#fff3c4","#ffb03a"];
   for(let i=0;i<n;i++){
     const s=document.createElement("div"); s.className="chest-spark";
-    const sz=(big?5:3.5)+Math.random()*5;
+    const sz=(big?6:4)+(Math.random()<0.5?0:3); // 角ドットの塊サイズ
     s.style.width=sz+"px"; s.style.height=sz+"px";
     s.style.left="50%"; s.style.top="42%";
     const col=colors[Math.floor(Math.random()*colors.length)];
@@ -6128,7 +6162,7 @@ function chestCoins(n){
   const wrap=document.getElementById("chest-particles"); if(!wrap) return;
   for(let i=0;i<n;i++){
     const c=document.createElement("div"); c.className="chest-coin";
-    const sz=9+Math.random()*9;
+    const sz=Math.random()<0.5?9:12; // コインも角ドット（9/12px）
     c.style.width=sz+"px"; c.style.height=sz+"px";
     c.style.left=(38+Math.random()*24)+"%"; c.style.top="40%";
     wrap.appendChild(c);
@@ -6175,6 +6209,8 @@ function openChest(tier){
   const names=got.map(function(g){return g.name;}).concat(["呪力ピース","ゴールド","反転術式"]);
   const reduced=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const big=G.chestData.big, silver=G.chestData.silver;
+  const bcv=document.getElementById("chest-box-canvas");
+  if(bcv){ const bx=bcv.getContext("2d"); bx.imageSmoothingEnabled=false; bx.clearRect(0,0,bcv.width,bcv.height); bx.drawImage(chestSprite(silver?"silver":"gold"),0,0); }
   if(silver){ ray.classList.add("rainbow"); glow.classList.add("rainbow"); }
   /* Phase 1 — anticipation: 箱が光を溜めて脈打ち、リールが回る */
   ov.classList.add("building");
@@ -6833,15 +6869,15 @@ function updateHUD(force){
       document.getElementById("tool-title").textContent="呪具／スタミナ";
       document.getElementById("toolbar").style.width=clamp(P.stamina/P.staminaMax*100,0,100)+"%";
       document.getElementById("toolbar").style.background="";
-      document.getElementById("tool-text").textContent=Math.floor(P.stamina)+" / "+P.staminaMax+(P.bladeState==="fly"?"（飛行中は消費）":"");
+      document.getElementById("tool-text").textContent=Math.floor(P.stamina)+" / "+P.staminaMax;
       const soul=hasUnlock("shakukon");
-      document.getElementById("tool-sub").textContent= P.bladeState==="fly"? ("龍骨 ― 解放中（刀身飛行）／手元は"+(soul?"釈魂刀と拳":"素手"))
-        : P.bladeState==="return"? "龍骨 ― 帰還中"
-        : (soul? "呪具 ― 龍骨＋釈魂刀（二刀）" : "呪具 ― 龍骨");
-      document.getElementById("tool-charge").textContent= P.bladeState==="fly"? ("刀身飛行 ― あと "+Math.max(0,P.ryuFlyT).toFixed(1)+"秒")
-        : P.bladeState==="return"? "龍骨 ― 帰還中"
-        : P.ryuFlyCd>0? ("龍骨 ― 再解放まで "+P.ryuFlyCd.toFixed(1)+"秒")
-        : ("龍骨 蓄積 "+Math.floor(P.ryuCharge)+" / "+P.ryuMax+(P.ryuCharge>=P.ryuMin?" ― 解放できる（J）":" ― 当てる・受けるで溜まる"));
+      document.getElementById("tool-sub").textContent= P.bladeState==="fly"? "龍骨解放中"
+        : P.bladeState==="return"? "帰還中"
+        : (soul? "龍骨＋釈魂刀" : "龍骨");
+      document.getElementById("tool-charge").textContent= P.bladeState==="fly"? ("あと "+Math.max(0,P.ryuFlyT).toFixed(1)+"秒")
+        : P.bladeState==="return"? ""
+        : P.ryuFlyCd>0? ("あと "+P.ryuFlyCd.toFixed(1)+"秒")
+        : ("蓄積 "+Math.floor(P.ryuCharge)+" / "+P.ryuMax);
       document.getElementById("chargebar").style.width= P.bladeState==="fly"? clamp(P.ryuFlyT/Math.max(0.1,P.ryuFlyDurTotal||1)*100,0,100)+"%"
         : clamp(P.ryuCharge/P.ryuMax*100,0,100)+"%";
     } else if(P.kit==="toji"){
@@ -6961,11 +6997,11 @@ function updateHUD(force){
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
     const flyReady= P.bladeState==="hand" && P.ryuFlyCd<=0 && P.ryuCharge>=P.ryuMin;
     bb.classList.toggle("ready", flyReady || P.bladeState==="fly");
-    bb.firstChild.textContent="龍骨解放";
-    document.querySelector("#big-btn small").textContent= P.bladeState==="fly"? ("刀身飛行中 ― あと "+Math.max(0,P.ryuFlyT).toFixed(1)+"秒（Jで帰還）")
-      : P.bladeState==="return"? "刀身 ― 帰還中"
-      : P.ryuFlyCd>0? ("龍骨 ― あと "+P.ryuFlyCd.toFixed(1)+"秒 / J")
-      : ("蓄積 "+Math.floor(P.ryuCharge)+" / "+P.ryuMin+" で解放 / J");
+    bb.firstChild.textContent= P.bladeState==="fly"? "帰還" : "龍骨解放";
+    document.querySelector("#big-btn small").textContent= P.bladeState==="fly"? (Math.max(0,P.ryuFlyT).toFixed(1)+"秒")
+      : P.bladeState==="return"? "帰還中"
+      : P.ryuFlyCd>0? (P.ryuFlyCd.toFixed(1)+"秒")
+      : (flyReady? "J" : "蓄積中");
     db.firstChild.textContent="領域なし";
     document.querySelector("#domain-btn small").textContent="呪力なし ― 領域なし";
     const dbnM=document.getElementById("dash-btn");
@@ -11664,12 +11700,12 @@ function render(){
       ctx.beginPath(); ctx.moveTo(-8,9); ctx.quadraticCurveTo(0,15,8,9); ctx.stroke();
       ctx.fillStyle="#fff3c4"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("神武解",0,26);
     } else if(pk.kind==="chest"){
-      pixDisc(0,0,29,"#ffd76a",0.38); pixDisc(0,0,15,"#ffe9a0",0.35);
-      ctx.fillStyle="#8a5a20"; ctx.strokeStyle="#ffd76a"; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.moveTo(-13,0); ctx.quadraticCurveTo(0,-14,13,0); ctx.lineTo(13,3); ctx.lineTo(-13,3); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillRect(-13,3,26,11); ctx.strokeRect(-13,3,26,11);
-      ctx.fillStyle="#ffd76a"; ctx.fillRect(-3,-2,6,9);
-      ctx.fillStyle="#ffe9b0"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("宝箱",0,27);
+      const cSilver= pk.tier==="silver";
+      pixDisc(0,0,29, cSilver? "#cfe0ff":"#ffd76a",0.38); pixDisc(0,0,15, cSilver? "#eef3fa":"#ffe9a0",0.35);
+      ctx.save(); ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(chestSprite(cSilver?"silver":"gold"), -30,-27, 60,47); // ドット絵宝箱（最近傍拡大）
+      ctx.restore();
+      ctx.fillStyle= cSilver? "#eef3fa":"#ffe9b0"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("宝箱",0,27);
     } else if(pk.kind==="magatama"){
       pixDisc(0,0,26,"#57e6a9",0.42); pixDisc(0,0,14,"#a8ffd8",0.4);
       ctx.fillStyle="#0d3a2a"; ctx.strokeStyle="#57e6a9"; ctx.lineWidth=2;
