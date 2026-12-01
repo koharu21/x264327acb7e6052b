@@ -126,9 +126,13 @@
       #hud-left{ position:absolute; top:42px; left:12px; width:min(300px,44vw); }
       .bar-label{ font-size:11px; color:var(--ink-dim); letter-spacing:.1em; margin:0 0 3px; text-shadow:0 1px 3px #000; display:flex; justify-content:space-between;}
       .bar-label>span:first-child{ flex:none; white-space:nowrap; }
-      #tool-text,#tool-charge{ flex:none; white-space:nowrap; }
-      #tool-sub{ overflow:hidden; text-overflow:ellipsis; }
-      .act-btn small{ white-space:nowrap; } /* ラベル側は絶対に割らない（「坐殺博／徒」のような途中改行を防ぐ。値側だけが折り返す） */
+      #tool-text,#tool-charge,#core-charge{ flex:none; white-space:nowrap; }
+      #tool-sub,#throat-sub,#core-sub{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .bar-label>span{ min-width:0; }
+      .bar-label>span:last-child{ overflow:hidden; text-overflow:ellipsis; }
+      #speech-label{ white-space:nowrap; }
+      .act-btn{ overflow:hidden; }
+      .act-btn small{ white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; } /* ラベル側は絶対に割らない（「坐殺博／徒」のような途中改行を防ぐ。円からはみ出す分は省略記号で切る） */
       .bar{ height:13px; background:rgba(8,10,24,.8); border:1px solid var(--line); border-radius:99px; overflow:hidden; }
       .bar > div{ height:100%; transition:width .12s; }
       #hpbar{ background:linear-gradient(90deg,#d92b4a,var(--hp)); box-shadow:0 0 10px rgba(255,90,118,.6); width:100%; }
@@ -626,8 +630,11 @@
           </div>
           <div id="throat-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>喉ゲージ（呪言）</span><span id="throat-text"></span></p>
-            <div class="bar"><div id="throatbar" style="background:linear-gradient(90deg,#5a4a9e,#cfc6f5); box-shadow:0 0 10px rgba(180,160,255,.7); width:100%;"></div></div>
-            <p class="bar-label" style="margin-top:5px;"><span id="throat-sub">言葉は自動で回る</span><span id="throat-charge"></span></p>
+            <div class="gauge-wrap" style="margin-top:0;">
+              <div class="bar"><div id="throatbar" style="background:linear-gradient(90deg,#5a4a9e,#cfc6f5); box-shadow:0 0 10px rgba(180,160,255,.7); width:100%;"></div></div>
+              <div class="gauge-tick" id="throat-tick" style="background:#ff9a8a;"></div>
+            </div>
+            <p class="bar-label" style="margin-top:5px;"><span id="throat-sub">言葉：なし</span></p>
           </div>
           <div id="core-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>核（呪骸）</span><span id="core-text"></span></p>
@@ -7307,21 +7314,21 @@ function updateHUD(force){
   if(ukeWrap){ const ukeOn= P.kit==="takaba"; ukeWrap.style.display= ukeOn? "block":"none";
     if(ukeOn){ document.getElementById("ukebar").style.width=clamp(P.conf||0,0,100)+"%";
       const cf2=Math.floor(P.conf||0);
-      const mood= cf2>=100? "ウケMAX ― 絶好調" : (cf2>=75? "ノッてる" : (cf2>=50? "上向き" : (cf2>=25? "普通" : "スベり気味")));
-      document.getElementById("uke-text").textContent= cf2+"% ― "+mood+((P.rewriteCd>0)? "（踏みとどまり あと"+Math.ceil(P.rewriteCd)+"秒）":""); } }
+      const mood= cf2>=100? "絶好調" : (cf2>=75? "ノッてる" : (cf2>=50? "上向き" : (cf2>=25? "普通" : "スベり気味")));
+      document.getElementById("uke-text").textContent= cf2+"% "+mood+((P.rewriteCd>0)? " ・ あと"+Math.ceil(P.rewriteCd)+"秒":""); } }
   const pachiWrap=document.getElementById("pachi-wrap");
   if(pachiWrap){ const pachiOn= P.kit==="hakari"; pachiWrap.style.display= pachiOn? "block":"none";
     if(pachiOn){ const pt=document.getElementById("pachi-text"), pb=document.getElementById("pachibar");
       /* 領域中は台パネル（キャンバス）側の1行ステータスに一本化する ― ここの文章ブロックは行ごと消し、バーだけ残す。
          以前は同じ情報が「ここの文章／パネル下段／発射ボタンの小字」の3か所に出て、図柄に被って読めなかった */
       if(pt.parentNode) pt.parentNode.style.display= P.hkDomain? "none" : "";
-      if(P.hkBonusT>0){ pt.textContent= "ボーナス ― 残り "+fmtTime(Math.ceil(P.hkBonusT*2))+"（2倍速）／ 大当たり "+(P.hkJackpots||0)+"回";
+      if(P.hkBonusT>0){ pt.textContent= "残り "+fmtTime(Math.ceil(P.hkBonusT*2))+" ／ 当 "+(P.hkJackpots||0)+"回";
         pb.style.width= clamp(P.hkBonusT/(HAKARI_TECH.bonusReal+(P.hkBonusAdd||0)/2)*100,0,100)+"%"; }
-      else if(P.hkBurnout){ pt.textContent= "術式焼き切り ― 素手のみ ／ 呪力回復中 "+Math.floor(P.gauge)+"/200（MAXで術式復活）";
+      else if(P.hkBurnout){ pt.textContent= "焼き切り "+Math.floor(P.gauge)+"/200";
         pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; }
       else if(P.hkDomain){ pt.textContent= "";
         pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; }
-      else { pt.textContent= (P.hkMode==="kaku"? "確変保持 ― 次は 1/8" : (P.hkMode==="jitan"? "時短保持 ― 次は高速回転" : "大当たり "+(P.hkJackpots||0)+"回"))+" ／ MAXで領域展開";
+      else { pt.textContent= (P.hkMode==="kaku"? "確変 ― 次 1/8" : (P.hkMode==="jitan"? "時短 ― 次 高速" : "当たり "+(P.hkJackpots||0)+"回"));
         pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; } } }
   /* 狗巻: 喉ゲージ（弾薬）。ライン以下では言葉がHPも食うことを色と文で示す */
   const throatWrap=document.getElementById("throat-wrap");
@@ -7330,20 +7337,28 @@ function updateHUD(force){
       const tb=document.getElementById("throatbar");
       tb.style.width=clamp(thFrac*100,0,100)+"%";
       tb.style.background= P.burnT>0? "linear-gradient(90deg,#9e3a4a,#f58a9a)" : (thFrac<(P.throatThresh||0.5)? "linear-gradient(90deg,#8a5a2e,#ffc98a)" : "");
-      document.getElementById("throat-text").textContent=Math.floor(P.throat||0)+" / "+P.throatMax+(P.burnT>0? " ― 焼き切れ中（言葉が弱い）":"");
-      const unlockedWords=INUMAKI_WORDS.filter(function(w){ return P.unlocked[w.key]; }).map(function(w){ return "「"+w.word+"」"; });
-      document.getElementById("throat-sub").textContent= unlockedWords.length? ("解放済みの言葉: "+unlockedWords.join(" ")) : "言葉は未解放 ― 基本の衝撃のみ";
-      document.getElementById("throat-charge").textContent= thFrac<(P.throatThresh||0.5)? ("ライン "+Math.round((P.throatThresh||0.5)*100)+"%以下 ― 言葉がHPも食う") : "ライン以上 ― 喉だけで足りる";
+      document.getElementById("throat-text").textContent=Math.floor(P.throat||0)+" / "+P.throatMax+(P.burnT>0? " ― 焼き切れ":"");
+      const unlockedWords=INUMAKI_WORDS.filter(function(w){ return P.unlocked[w.key]; }).map(function(w){ return w.word; });
+      const thSub=document.getElementById("throat-sub");
+      thSub.textContent= "言葉："+(unlockedWords.length? unlockedWords.join("・") : "なし");
+      thSub.style.color= thFrac<(P.throatThresh||0.5)? "#ffc98a" : ""; // ライン割れ（言葉がHPも食う状態）は色で示す ― 説明文は置かない
+      const thTick=document.getElementById("throat-tick"); // HPが食われ始めるラインはゲージ上の目盛りで示す（鍛錬で下がるたび位置も動く）
+      if(thTick) thTick.style.left=((P.throatThresh||0.5)*100)+"%";
     } }
   /* パンダ: 核の残数・現在核・蓄積（火力変換）と、お姉ちゃん核の待機状態 */
   const coreWrap=document.getElementById("core-wrap");
   if(coreWrap){ const coreOn= P.kit==="panda"; coreWrap.style.display= coreOn? "block":"none";
     if(coreOn){ const lostN=P.coresLost?Object.keys(P.coresLost).length:0;
       document.getElementById("corebar").style.width=clamp((P.coreCharge||0)/Math.max(1,P.coreChargeMax)*100,0,100)+"%";
-      document.getElementById("core-text").textContent="核 "+(3-lostN)+"/3"+(lostN? "（破壊: "+Object.keys(P.coresLost).map(pandaCoreName).join("・")+"）":"");
-      document.getElementById("core-sub").textContent= P.sankakuT>0? "三核解放中" : (pandaCoreName(P.core)+(P.core!=="panda"? " ― あと "+Math.max(0,P.coreT).toFixed(1)+"秒" : (P.coreCd>0? " ― 切替まで "+P.coreCd.toFixed(1)+"秒":"")));
-      const oneeState= (P.coresLost&&P.coresLost.onee)? "お姉ちゃん核は砕けた" : (P.core==="onee"? "お姉ちゃん発動中" : ((P.oneeCd||0)>0? ("お姉ちゃん あと "+Math.ceil(P.oneeCd)+"秒") : "お姉ちゃん 待機（HP25%で発動）"));
-      document.getElementById("core-charge").textContent="蓄積 "+Math.floor(P.coreCharge||0)+"（火力 +"+Math.round((pandaChargeMul()-1)*100)+"%）／ "+oneeState;
+      document.getElementById("core-text").textContent="核 "+(3-lostN)+"/3"+(lostN? "（破壊"+lostN+"）":"");
+      document.getElementById("core-sub").textContent= P.sankakuT>0? "三核解放中" : (pandaCoreName(P.core)+(P.core!=="panda"? " "+Math.max(0,P.coreT).toFixed(0)+"秒" : (P.coreCd>0? " 切替"+P.coreCd.toFixed(0)+"秒":"")));
+      const oneeLost= !!(P.coresLost&&P.coresLost.onee);
+      const oneeShort= oneeLost? "姉 破壊" : (P.core==="onee"? "姉 発動中" : ((P.oneeCd||0)>0? ("姉 "+Math.ceil(P.oneeCd)+"秒") : "姉 待機"));
+      const oneeReady= !oneeLost && (P.core==="onee" || (P.oneeCd||0)<=0); // 待機＝発動可能はピンクの色とバーの光で示す（説明文は置かない）
+      const ccEl=document.getElementById("core-charge");
+      ccEl.textContent="蓄積 "+Math.floor(P.coreCharge||0)+" ／ "+oneeShort;
+      ccEl.style.color= oneeReady? "#ffb3d9" : "";
+      document.getElementById("corebar").style.boxShadow= oneeReady? "0 0 12px rgba(255,150,200,.85)" : "";
     } }
   /* 真希には呪力ゲージが存在しない ― 隠して、代わりに呪具／スタミナと龍骨チャージを見せる。
      甚爾も呪力ゼロ ― 同じ枠に「呪具切替メーター」と装備中の呪具を見せる（真希のスタミナとは別名・別扱い）。
@@ -7370,9 +7385,9 @@ function updateHUD(force){
       document.getElementById("tool-title").textContent="呪具切替メーター";
       document.getElementById("toolbar").style.width=clamp(P.swapMeter/P.swapMax*100,0,100)+"%";
       document.getElementById("toolbar").style.background="linear-gradient(90deg,#8a6f3a,#d6b26a)";
-      document.getElementById("tool-text").textContent="呪具切替 "+Math.floor(P.swapMeter)+" / "+P.swapMax+"（切替 "+P.swapCost+"）";
-      document.getElementById("tool-sub").textContent= "装備中 ― "+(P.activeTool==="chain"?"万里ノ鎖（自動で薙ぐ）":(P.activeTool==="spear"?"天逆鉾（敵弾消去・必中無効）":(P.activeTool==="soul"?"釈魂刀（魂斬り）":"太刀")));
-      document.getElementById("tool-charge").textContent= P.activeTool==="chain"? ("万里ノ鎖 ― 次の薙ぎまで "+Math.max(0,P.chainT).toFixed(1)+"秒") : (P.activeTool==="spear"? ("天逆鉾 ― 消去半径 "+Math.round(P.spearR)) : (P.activeTool==="soul"? "釈魂刀 ― 割合軽減を無視" : "呪具解放で万里ノ鎖が開く"));
+      document.getElementById("tool-text").textContent=Math.floor(P.swapMeter)+" / "+P.swapMax;
+      document.getElementById("tool-sub").textContent= "装備中 ― "+(P.activeTool==="chain"?"万里ノ鎖":(P.activeTool==="spear"?"天逆鉾":(P.activeTool==="soul"?"釈魂刀":"太刀")));
+      document.getElementById("tool-charge").textContent= P.activeTool==="chain"? ("薙ぎ "+Math.max(0,P.chainT).toFixed(1)+"秒") : (P.activeTool==="spear"? ("半径 "+Math.round(P.spearR)) : (P.activeTool==="soul"? "軽減無視" : "解放で鎖が開く"));
       document.getElementById("chargebar").style.width= P.activeTool==="chain"? clamp((1-P.chainT/Math.max(0.01,P.chainCdMax))*100,0,100)+"%" : "100%";
     } }
   renderShikiBtns();
@@ -7383,7 +7398,7 @@ function updateHUD(force){
   const rctEl=document.getElementById("rct-label");
   if(rctEl){ const on= isSukunaForm() && !!P.sukunaRctActive;
     rctEl.style.display= on? "block":"none";
-    if(on) rctEl.textContent="反転術式 発動中 ― 回復 +"+(Math.round((P.sukunaRctHeal||SUKUNA_RCT.healPerSec)*10)/10)+"/秒（呪力を消費）";
+    if(on) rctEl.textContent="反転術式 ― 回復 +"+(Math.round((P.sukunaRctHeal||SUKUNA_RCT.healPerSec)*10)/10)+"/秒";
     const gb=document.getElementById("gaugebar");
     if(gb) gb.style.filter= on? "brightness(1.35)" : "";
   }
@@ -7395,11 +7410,11 @@ function updateHUD(force){
   document.getElementById("kills").textContent="祓った呪霊 "+P.kills+" ・ "+(P.gold||0)+" G";
   const fl=document.getElementById("finger-label");
   if(P.kit==="sukuna"||P.baseKit==="yuji"){ fl.style.display="block";
-    fl.innerHTML= P.trueForm? '宿儺の指 20/20 <span class="full">― 完全権限</span>'+(P.sealT>0?' <span class="full">― 術式没収 あと '+Math.ceil(P.sealT)+'秒</span>':"") : "宿儺の指 "+P.fingers+" / 20"; }
+    fl.innerHTML= P.trueForm? '宿儺の指 20/20 <span class="full">完全権限</span>'+(P.sealT>0?' <span class="full">没収 '+Math.ceil(P.sealT)+'秒</span>':"") : "宿儺の指 "+P.fingers+" / 20"; }
   else fl.style.display="none";
   const ll=document.getElementById("lib-label");
   if(P.baseKit==="yuji" && !P.trueForm && P.kit==="sukuna"){ ll.style.display="block"; // 契闊中だけ、2倍速で減る表示時計を出す
-    ll.innerHTML="契闊 残り "+Math.ceil(P.enmatenT)+'秒 <span class="bound">（2倍速で尽きる）― 縛り：術師には手が出せない</span>';
+    ll.innerHTML="契闊 残り "+Math.ceil(P.enmatenT)+'秒 <span class="bound">術師には手が出せない</span>';
   } else ll.style.display="none";
   const bb=document.getElementById("big-btn"), db=document.getElementById("domain-btn");
   if(P.kit==="hakari") db.style.display="none"; else if(P.kit!=="toji") db.style.display=""; // 秤は領域＝発射ボタン兼用で大技ボタン1つに集約 ― 領域ボタンも出すと「坐殺博徒」が右下に二つ並ぶ。甚爾の非表示は startGame 側の指定をそのまま残す
@@ -7408,14 +7423,14 @@ function updateHUD(force){
     document.getElementById("army-wrap").style.display="block";
     document.getElementById("armybar").style.width=clamp(P.ledger/400*100,0,100)+"%";
     const deployed=(G&&G.minions)?G.minions.length:0;
-    document.getElementById("army-text").textContent= P.uzuDepleteT>0? ("呪力切れ ― あと "+Math.ceil(P.uzuDepleteT)+"秒") : (P.ledger+"（配下 "+deployed+"/"+P.minionCap+" ・ ストック "+P.stock.length+"）");
+    document.getElementById("army-text").textContent= P.uzuDepleteT>0? ("呪力切れ "+Math.ceil(P.uzuDepleteT)+"秒") : (P.ledger+"（配下"+deployed+"/"+P.minionCap+" ・ 庫"+P.stock.length+"）");
     document.getElementById("inf-wrap").style.display="none";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
     bb.classList.remove("ready");
     bb.firstChild.textContent="遊雲";
-    document.querySelector("#big-btn small").textContent="自動攻撃 ― 黒閃なし";
+    document.querySelector("#big-btn small").textContent="自動攻撃";
     db.firstChild.textContent="うずまき";
-    document.querySelector("#domain-btn small").textContent= !hasUnlock("uzumaki")? "未解放 ― 呪霊操術が必要" : (P.uzuDepleteT>0? ("呪力切れ "+Math.ceil(P.uzuDepleteT)+"秒") : ("台帳 "+P.ledger+" を全消費 / K"));
+    document.querySelector("#domain-btn small").textContent= !hasUnlock("uzumaki")? "未解放" : (P.uzuDepleteT>0? ("呪力切れ "+Math.ceil(P.uzuDepleteT)+"秒") : ("台帳 "+P.ledger+" 消費"));
   } else if(P.kit==="megumi"){
     document.getElementById("inf-wrap").style.display="none";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
@@ -7424,19 +7439,19 @@ function updateHUD(force){
       const order=["dog","toad","nue","wellfrog","rabbit","elephant","orochi","deer","ox"];
       for(let i=0;i<order.length;i++){ const c=shikiCount(order[i]); if(c>0) names.push(SHIKI_DEFS[order[i]].name+(order[i]==="dog"&&P.konActive?"「渾」":(c>1?"×"+c:""))); }
       const cds=[];
-      for(const k in P.shikiCd){ if(P.shikiCd[k]>0) cds.push(SHIKI_DEFS[k].name+" 再調伏"+Math.ceil(P.shikiCd[k])+"s"); }
-      if(P.dogRespawnT>0) cds.push("玉犬 再調伏"+Math.ceil(P.dogRespawnT)+"s");
+      for(const k in P.shikiCd){ if(P.shikiCd[k]>0) cds.push(SHIKI_DEFS[k].name+" "+Math.ceil(P.shikiCd[k])+"s"); }
+      if(P.dogRespawnT>0) cds.push("玉犬 "+Math.ceil(P.dogRespawnT)+"s");
       const cap=effShikiCap();
-      document.getElementById("shiki-text").textContent= (names.length?names.join("・"):"式神なし")+" ― 顕現容量 "+shikiUsedSlots()+"/"+cap+(P.inheritBuff>0?(" ・ 継承+"+Math.round(P.inheritBuff*100)+"%"):"")+(cds.length?(" ／ "+cds.join("・")):"");
+      document.getElementById("shiki-text").textContent= (names.length?names.join("・"):"式神なし")+" "+shikiUsedSlots()+"/"+cap+(P.inheritBuff>0?(" 継承+"+Math.round(P.inheritBuff*100)+"%"):"")+(cds.length?(" ／ "+cds.join("・")):"");
       document.getElementById("shikibar").style.width=clamp(shikiUsedSlots()/Math.max(1,cap)*100,0,100)+"%";
     }
     bb.classList.remove("ready");
     bb.firstChild.textContent="式神配備";
-    document.querySelector("#big-btn small").textContent="次の式神を出す / J";
+    document.querySelector("#big-btn small").textContent="次を出す / J";
     db.firstChild.textContent="嵌合暗翳庭";
-    document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : "未解放 ― Lvアップで解放";
+    document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : "未解放";
     const dbn2=document.getElementById("dash-btn");
-    if(dbn2){ dbn2.querySelector("small").textContent= P.shadowDash? (P.shadowDashCd>0? "CD "+Math.ceil(P.shadowDashCd)+"s" : "可 / Shift") : "未解放 ― Lvアップで解放";
+    if(dbn2){ dbn2.querySelector("small").textContent= P.shadowDash? (P.shadowDashCd>0? "CD "+Math.ceil(P.shadowDashCd)+"s" : "可") : "未解放";
       dbn2.classList.toggle("ready", !!P.shadowDash && P.shadowDashCd<=0); }
   } else if(P.kit==="nobara"){
     document.getElementById("inf-wrap").style.display="none";
@@ -7444,39 +7459,39 @@ function updateHUD(force){
     const linked= !!(P.resoTarget && !P.resoTarget.dead);
     bb.classList.toggle("ready",linked);
     bb.firstChild.textContent="共鳴り";
-    document.querySelector("#big-btn small").textContent= !hasUnlock("resonance")? "未解放 ― Lvアップで解放" : (linked? ("リンク中 ― 残り "+Math.ceil(P.resoT)+"秒・反響"+Math.round(P.resoRate*100)+"%") : (P.resoCd>0? ("再リンクまで "+Math.ceil(P.resoCd)+"秒") : "強敵に自動リンク"));
+    document.querySelector("#big-btn small").textContent= !hasUnlock("resonance")? "未解放" : (linked? ("リンク "+Math.ceil(P.resoT)+"秒") : (P.resoCd>0? ("あと "+Math.ceil(P.resoCd)+"秒") : "自動リンク"));
     db.firstChild.textContent="領域なし";
-    document.querySelector("#domain-btn small").textContent="野薔薇は領域を持たない";
+    document.querySelector("#domain-btn small").textContent="領域を持たない";
   } else if(P.kit==="nanami"){
     document.getElementById("inf-wrap").style.display="none";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
     const otOn= P.otT>0;
     bb.classList.toggle("ready",otOn);
     bb.firstChild.textContent="時間外労働";
-    document.querySelector("#big-btn small").textContent= !hasUnlock("overtime")? "未解放 ― Lvアップで解放" : (otOn? ("発動中 ― 残り "+Math.ceil(P.otT)+"秒・攻撃+"+Math.round((P.otAtkMul-1)*100)+"%") : ("縛り解除まで あと "+Math.max(0,Math.ceil(P.otNextAt-G.elapsed))+"秒"));
+    document.querySelector("#big-btn small").textContent= !hasUnlock("overtime")? "未解放" : (otOn? ("残り "+Math.ceil(P.otT)+"秒") : ("あと "+Math.max(0,Math.ceil(P.otNextAt-G.elapsed))+"秒"));
     db.firstChild.textContent="領域なし";
-    document.querySelector("#domain-btn small").textContent="七海は領域を持たない";
+    document.querySelector("#domain-btn small").textContent="領域を持たない";
   } else if(P.kit==="todo"){
     document.getElementById("inf-wrap").style.display="none";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
     const boogieReady= hasUnlock("boogie") && P.boogieCd<=0;
     bb.classList.toggle("ready",boogieReady);
     bb.firstChild.textContent="不義遊戯";
-    document.querySelector("#big-btn small").textContent= !hasUnlock("boogie")? "未解放 ― Lvアップで解放" : (P.boogieCd>0? ("拍手まで "+Math.ceil(P.boogieCd)+"秒 / J") : "拍手で入れ替え / J");
+    document.querySelector("#big-btn small").textContent= !hasUnlock("boogie")? "未解放" : (P.boogieCd>0? ("あと "+Math.ceil(P.boogieCd)+"秒") : "入替 / J");
     db.firstChild.textContent="領域なし";
-    document.querySelector("#domain-btn small").textContent= hasUnlock("brother")? (P.brotherActive? ("ブラザー参戦中 ― 残り "+Math.ceil(P.brotherT)+"秒") : ("ブラザーまで "+Math.ceil(Math.max(0,P.brotherCd))+"秒")) : "東堂は領域を持たない";
+    document.querySelector("#domain-btn small").textContent= hasUnlock("brother")? (P.brotherActive? ("参戦中 "+Math.ceil(P.brotherT)+"秒") : ("あと "+Math.ceil(Math.max(0,P.brotherCd))+"秒")) : "領域なし";
   } else if(P.kit==="yuta"){
     document.getElementById("rika-wrap").style.display="block";
     document.getElementById("rikabar").style.width= P.rikaActive? "100%" : clamp(P.rikaGauge/P.rikaGaugeMax*100,0,100)+"%";
-    document.getElementById("rika-text").textContent= !hasUnlock("rika")? "未解放" : (P.rikaActive? ("顕現中 ― 残り "+Math.ceil(P.rikaT)+"秒") : (Math.floor(P.rikaGauge)+" / "+P.rikaGaugeMax+" ― 満ちると自動顕現"));
+    document.getElementById("rika-text").textContent= !hasUnlock("rika")? "未解放" : (P.rikaActive? ("顕現中 "+Math.ceil(P.rikaT)+"秒") : (Math.floor(P.rikaGauge)+" / "+P.rikaGaugeMax));
     const sl=document.getElementById("speech-label");
     if(P.speechCharges>0){ sl.style.display="block"; sl.textContent="呪言「動くな」× "+P.speechCharges+"（借り物）"; } else sl.style.display="none";
     const junaiReady= hasUnlock("junai") && P.rikaActive && P.rikaT>P.junaiCost+0.5;
     bb.classList.toggle("ready", junaiReady || P.speechCharges>0);
     bb.firstChild.textContent= P.rikaActive? "純愛砲" : (P.speechCharges>0? "呪言" : "純愛砲");
-    document.querySelector("#big-btn small").textContent= P.rikaActive? (hasUnlock("junai")? ("顕現 -"+P.junaiCost+"秒 / J") : "未解放 ― Lvアップで解放") : (P.speechCharges>0? "呪言 ×"+P.speechCharges+" / J" : (hasUnlock("junai")? "リカ顕現中のみ" : "未解放 ― リカが必要"));
+    document.querySelector("#big-btn small").textContent= P.rikaActive? (hasUnlock("junai")? ("顕現 -"+P.junaiCost+"秒 / J") : "未解放") : (P.speechCharges>0? "呪言 ×"+P.speechCharges+" / J" : (hasUnlock("junai")? "リカ顕現中のみ" : "未解放"));
     db.firstChild.textContent="真贋相愛";
-    document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : "未解放 ― Lvアップで解放";
+    document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : "未解放";
     document.getElementById("inf-wrap").style.display="none";
   } else if(P.kit==="maki"){
     document.getElementById("inf-wrap").style.display="none";
@@ -7489,9 +7504,9 @@ function updateHUD(force){
       : P.ryuFlyCd>0? (P.ryuFlyCd.toFixed(1)+"秒")
       : (flyReady? "J" : "蓄積中");
     db.firstChild.textContent="領域なし";
-    document.querySelector("#domain-btn small").textContent="呪力なし ― 領域なし";
+    document.querySelector("#domain-btn small").textContent="呪力なし";
     const dbnM=document.getElementById("dash-btn");
-    if(dbnM){ dbnM.querySelector("small").textContent="残り "+P.dashCharges+" / Shift";
+    if(dbnM){ dbnM.querySelector("small").textContent="残り "+P.dashCharges;
       dbnM.classList.toggle("ready",P.dashCharges>0); }
   } else if(P.kit==="choso"){
     document.getElementById("inf-wrap").style.display="none";
@@ -7500,23 +7515,23 @@ function updateHUD(force){
     bb.firstChild.textContent="超新星";
     bb.classList.toggle("ready", hasUnlock("supernova") && power>=4);
     bb.classList.toggle("ready-domain", hasUnlock("supernova") && power>=9); // 大量に貯めた超新星は金色に燃える
-    const sekiNote= P.sekiranT>0? ("｜"+(P.sekiSai?"赫鱗・載":"赤鱗躍動")+" 残り"+Math.ceil(P.sekiranT)+"秒") : "";
-    const broNote= P.rescueActive? ("｜虎杖 救援中 ― 残り"+Math.ceil(P.brotherT)+"秒") : (P.fireT>0? ("｜兄弟の力 ― 残り"+Math.ceil(P.fireT)+"秒") : (P.rescueCdT>0? ("｜救援まで "+Math.ceil(P.rescueCdT)+"秒") : ""));
-    document.querySelector("#big-btn small").textContent= !hasUnlock("supernova")? ("未解放 ― 百斂が必要｜ストック "+orbStockLabel()+broNote) : ("ストック "+P.orbStock.length+"/"+P.orbStockMax+"（"+orbStockLabel()+"）圧縮"+power+" ― Jで起爆"+sekiNote+broNote);
+    const sekiNote= P.sekiranT>0? ("｜鱗 "+Math.ceil(P.sekiranT)+"秒") : "";
+    const broNote= P.rescueActive? ("｜救援中 "+Math.ceil(P.brotherT)+"秒") : (P.fireT>0? ("｜兄弟 "+Math.ceil(P.fireT)+"秒") : (P.rescueCdT>0? ("｜救援 "+Math.ceil(P.rescueCdT)+"秒") : ""));
+    document.querySelector("#big-btn small").textContent= !hasUnlock("supernova")? ("未解放｜"+orbStockLabel()+broNote) : ("庫 "+P.orbStock.length+"/"+P.orbStockMax+" 圧縮"+power+sekiNote+broNote);
     bb.classList.toggle("ready-domain", (hasUnlock("supernova") && power>=9) || P.fireT>0); // 兄弟の力でも大技ボタンが燃える
     db.firstChild.textContent="翅王";
     db.classList.toggle("ready-domain", hasUnlock("shio") && P.wingT<=0 && P.wingCd<=0);
     db.classList.toggle("ready", hasUnlock("shio") && P.wingT>0);
-    document.querySelector("#domain-btn small").textContent= !hasUnlock("shio")? "奥義 ― 未解放（最終解放）" : (P.wingT>0? ("発動中 ― 残り "+Math.ceil(P.wingT)+"秒") : (P.wingCd>0? ("再構築まで "+Math.ceil(P.wingCd)+"秒") : "極ノ番 ― Kで発動"));
+    document.querySelector("#domain-btn small").textContent= !hasUnlock("shio")? "未解放" : (P.wingT>0? ("残り "+Math.ceil(P.wingT)+"秒") : (P.wingCd>0? ("あと "+Math.ceil(P.wingCd)+"秒") : "Kで発動"));
   } else if(P.kit==="toji"){
     document.getElementById("inf-wrap").style.display="none";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
     bb.classList.toggle("ready", P.swapMeter>=P.swapCost);
     bb.firstChild.textContent="呪具切替";
-    document.querySelector("#big-btn small").textContent= "装備中 "+tojiToolName(P.activeTool)+" ／ メーター "+Math.floor(P.swapMeter)+"/"+P.swapCost+" ・ J";
+    document.querySelector("#big-btn small").textContent= Math.floor(P.swapMeter)+"/"+P.swapCost+" ・ J";
     db.style.display="none"; // 甚爾に領域ボタンは付けない
     const dbnT=document.getElementById("dash-btn");
-    if(dbnT){ dbnT.querySelector("small").textContent="残り "+P.dashCharges+" / Shift";
+    if(dbnT){ dbnT.querySelector("small").textContent="残り "+P.dashCharges;
       dbnT.classList.toggle("ready",P.dashCharges>0); }
   } else if(P.kit==="kenjaku"){
     document.getElementById("inf-wrap").style.display="none";
@@ -7524,18 +7539,18 @@ function updateHUD(force){
     if(kenjakuWrap) kenjakuWrap.style.display="block";
     const held=P.techHeld;
     document.getElementById("kenjakubar").style.width= held? "100%" : (P.extractArmed? "62%" : (hasUnlock("uzumakiK")? clamp(100-P.uzuKT/P.uzuKCdMax*100,0,100)+"%" : "0%"));
-    document.getElementById("kenjaku-text").textContent= held? ("保持中："+held.name) : (P.extractArmed? "武装中 ― 次の中ボス／特級を倒せ" : (hasUnlock("uzumakiK")? "うずまきまで "+Math.max(0,P.uzuKT).toFixed(1)+"秒" : "うずまき未解放"));
+    document.getElementById("kenjaku-text").textContent= held? ("保持："+(held.name.split(" ― ")[1]||held.name)) : (P.extractArmed? "武装中 ― ボスを倒せ" : (hasUnlock("uzumakiK")? "うずまきまで "+Math.max(0,P.uzuKT).toFixed(1)+"秒" : "うずまき未解放"));
     bb.classList.toggle("ready", hasUnlock("uzumakiK") && P.uzuKT<=0.5);
     bb.firstChild.textContent= "うずまき";
-    document.querySelector("#big-btn small").textContent= !hasUnlock("uzumakiK")? "未解放 ― Lvアップで解放" : (P.uzuKT>0.5? ("あと "+P.uzuKT.toFixed(1)+"秒 / J") : (P.extractArmed? "武装中 ― 撃てば再武装 / J" : "撃てば術式抽出が武装 / J"));
+    document.querySelector("#big-btn small").textContent= !hasUnlock("uzumakiK")? "未解放" : (P.uzuKT>0.5? ("あと "+P.uzuKT.toFixed(1)+"秒 / J") : (P.extractArmed? "武装中 / J" : "抽出武装 / J"));
     if(extractBtn){ extractBtn.classList.toggle("ready", !!held);
       extractBtn.firstChild.textContent= held? held.name.split(" ― ")[1]||"抽出術式" : "抽出術式";
-      extractBtn.querySelector("small").textContent= held? (held.name+" ／ 1回切り ・ U") : (P.extractArmed? "武装中 ― ボスを倒せ" : "空 ― うずまき→ボス撃破で奪う"); }
+      extractBtn.querySelector("small").textContent= held? "1回切り ・ U" : (P.extractArmed? "ボスを倒せ" : "うずまき→撃破"); }
     db.firstChild.textContent="胎蔵遍野";
-    document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K（開放型）" : "未解放 ― Lvアップで解放";
+    document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : "未解放";
     const dbnK=document.getElementById("dash-btn");
     if(dbnK){ dbnK.firstChild.textContent= (P.unlocked && P.unlocked.ei)? "エイ騎乗" : "ダッシュ";
-      dbnK.querySelector("small").textContent="残り "+P.dashCharges+" / Shift";
+      dbnK.querySelector("small").textContent="残り "+P.dashCharges;
       dbnK.classList.toggle("ready",P.dashCharges>0); }
   } else if(P.kit==="hakari"){
     document.getElementById("inf-wrap").style.display="none";
@@ -7543,9 +7558,9 @@ function updateHUD(force){
     if(P.hkBurnout){
       bb.classList.toggle("ready",false);
       bb.firstChild.textContent="焼き切り中";
-      document.querySelector("#big-btn small").textContent= "術式なし ― 素手で戦え（呪力 "+Math.floor(P.gauge)+"/200 で復活）";
+      document.querySelector("#big-btn small").textContent= "呪力 "+Math.floor(P.gauge)+"/200";
       db.firstChild.textContent="焼き切り中";
-      document.querySelector("#domain-btn small").textContent= "呪力MAXで術式復活";
+      document.querySelector("#domain-btn small").textContent= "MAXで復活";
     } else if(P.hkDomain){
       bb.classList.toggle("ready",true);
       bb.firstChild.textContent="発射";
@@ -7555,20 +7570,20 @@ function updateHUD(force){
       for(let hdi=0;hdi<P.hkHoldMax;hdi++){ hkDots+= hdi<P.hkStock.length? '<span style="color:'+HK_TIER_COL[P.hkStock[hdi].tier]+';text-shadow:0 0 5px '+HK_TIER_COL[P.hkStock[hdi].tier]+'">●</span>' : '<span style="color:rgba(205,210,235,.32)">●</span>'; }
       document.querySelector("#big-btn small").innerHTML= hkDots;
       db.firstChild.textContent="回転中";
-      document.querySelector("#domain-btn small").textContent= P.hkSpin? (P.hkSpin.reach==="beni"? "便意我慢 ― 連打しろ！！" : HK_TIER_JP[P.hkSpin.tier]+"演出中…") : "押して回転";
+      document.querySelector("#domain-btn small").textContent= P.hkSpin? (P.hkSpin.reach==="beni"? "連打しろ！！" : HK_TIER_JP[P.hkSpin.tier]+"演出中…") : "押して回転";
     } else if(P.hkBonusT>0){
       bb.classList.toggle("ready",true);
       bb.firstChild.textContent="ボーナス中";
-      document.querySelector("#big-btn small").textContent= "残り "+fmtTime(Math.ceil(P.hkBonusT*2))+"（2倍速）― 不死・虹の拳";
+      document.querySelector("#big-btn small").textContent= "残り "+fmtTime(Math.ceil(P.hkBonusT*2));
       db.firstChild.textContent="坐殺博徒";
-      document.querySelector("#domain-btn small").textContent= "終了後、呪力全回復で即再展開";
+      document.querySelector("#domain-btn small").textContent= "終了後 即再展開";
     } else {
       const hkReady= P.gauge>=200;
       bb.classList.toggle("ready",hkReady);
       bb.firstChild.textContent="坐殺博徒";
-      document.querySelector("#big-btn small").textContent= hkReady? "呪力MAX ― 領域展開 / J" : ("呪力MAXで点灯 ― 今 "+Math.floor(P.gauge)+"/200");
+      document.querySelector("#big-btn small").textContent= hkReady? "展開 / J" : ("今 "+Math.floor(P.gauge)+"/200");
       db.firstChild.textContent="坐殺博徒";
-      document.querySelector("#domain-btn small").textContent= hkReady? "呪力MAX ― 展開 / K" : ("呪力MAXで点灯 ― 今 "+Math.floor(P.gauge)+"/200");
+      document.querySelector("#domain-btn small").textContent= hkReady? "展開 / K" : ("今 "+Math.floor(P.gauge)+"/200");
     }
   } else if(P.kit==="takaba"){
     document.getElementById("inf-wrap").style.display="none";
@@ -7576,14 +7591,14 @@ function updateHUD(force){
     const cf=Math.floor(P.conf||0);
     bb.classList.toggle("ready", hasUnlock("ouke") && cf>=70 && P.oukeT<=0);
     bb.firstChild.textContent="大ウケ";
-    document.querySelector("#big-btn small").textContent= P.oukeT>0? ("フィーバー中 ― 残り "+Math.ceil(P.oukeT)+"秒") : (!hasUnlock("ouke")? "未解放 ― Lvアップで解放" : (cf>=70? "自信を燃やして舞台総ざらい / J" : ("自信70%で解放 ― 今 "+cf+"%")));
+    document.querySelector("#big-btn small").textContent= P.oukeT>0? ("残り "+Math.ceil(P.oukeT)+"秒") : (!hasUnlock("ouke")? "未解放" : (cf>=70? "総ざらい / J" : ("今 "+cf+"%")));
     db.firstChild.textContent="領域なし";
-    document.querySelector("#domain-btn small").textContent="高羽に領域はない";
+    document.querySelector("#domain-btn small").textContent="領域なし";
   } else if(P.kit==="gojo"){
     bb.classList.toggle("ready",hasUnlock("purple")&&P.purpleCharge>=100);
-    document.querySelector("#big-btn small").textContent= hasUnlock("purple")? ("茈 "+Math.floor(P.purpleCharge)+"% / J") : ((hasUnlock("blue")&&hasUnlock("red"))? "未解放 ― Lvアップで解放" : "未解放 ― 蒼＋赫が必要");
+    document.querySelector("#big-btn small").textContent= hasUnlock("purple")? ("茈 "+Math.floor(P.purpleCharge)+"% / J") : ((hasUnlock("blue")&&hasUnlock("red"))? "未解放" : "蒼＋赫が必要");
     const dbn=document.getElementById("dash-btn");
-    dbn.querySelector("small").textContent="残り "+P.dashCharges+" / Shift";
+    dbn.querySelector("small").textContent="残り "+P.dashCharges;
     dbn.classList.toggle("ready",P.dashCharges>0);
     document.getElementById("inf-wrap").style.display="block";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
@@ -7594,19 +7609,19 @@ function updateHUD(force){
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
     bb.classList.toggle("ready",(P.throat||0)>=INUMAKI_TUNE.shineNeed && !(P.burnT>0));
     bb.firstChild.textContent="死ね";
-    document.querySelector("#big-btn small").textContent= P.burnT>0? ("焼き切れ ― あと "+P.burnT.toFixed(1)+"秒") : ((P.throat||0)>=INUMAKI_TUNE.shineNeed? "喉 "+Math.floor(P.throat)+" ― 撃てる / J" : "喉 "+INUMAKI_TUNE.shineNeed+"以上で撃てる / J");
+    document.querySelector("#big-btn small").textContent= P.burnT>0? ("焼き切れ "+Math.ceil(P.burnT)+"秒") : ("喉"+Math.floor(P.throat||0));
     db.firstChild.textContent="領域なし";
-    document.querySelector("#domain-btn small").textContent="狗巻に領域はない";
+    document.querySelector("#domain-btn small").textContent="領域なし";
   } else if(P.kit==="panda"){
     document.getElementById("inf-wrap").style.display="none";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
     bb.classList.toggle("ready", P.core==="gorilla" || (P.core==="panda" && P.coreCd<=0 && !(P.coresLost&&P.coresLost.gorilla)));
-    bb.firstChild.textContent= P.core==="onee"? "お姉ちゃん核" : (P.core==="gorilla"? "パンダ核へ" : "ゴリラ核");
-    document.querySelector("#big-btn small").textContent= P.sankakuT>0? "三核解放中" : (P.core==="onee"? ("あと "+Math.max(0,P.coreT).toFixed(1)+"秒") : (P.core==="gorilla"? ("あと "+Math.max(0,P.coreT).toFixed(1)+"秒 ― 蓄積を燃やして反撃") : (P.coresLost&&P.coresLost.gorilla? "ゴリラ核は砕けた" : (P.coreCd>0? ("切替まで "+P.coreCd.toFixed(1)+"秒") : "核切替 / J"))));
+    bb.firstChild.textContent= P.core==="onee"? "お姉ちゃん核" : (P.core==="gorilla"? "パンダ核" : "ゴリラ核");
+    document.querySelector("#big-btn small").textContent= P.sankakuT>0? "三核解放中" : (P.core==="onee"? ("あと "+Math.ceil(Math.max(0,P.coreT))+"秒") : (P.core==="gorilla"? ("あと "+Math.ceil(Math.max(0,P.coreT))+"秒") : (P.coresLost&&P.coresLost.gorilla? "核 破壊" : (P.coreCd>0? ("あと "+Math.ceil(P.coreCd)+"秒") : "切替 / J"))));
     db.firstChild.textContent="三核解放";
-    document.querySelector("#domain-btn small").textContent= !hasUnlock("sankaku")? "未解放 ― Lvアップで解放" : (P.sankakuT>0? ("解放中 ― あと "+Math.ceil(P.sankakuT)+"秒") : (P.sankakuCd>0? ("あと "+Math.ceil(P.sankakuCd)+"秒") : "解放可 / K"));
+    document.querySelector("#domain-btn small").textContent= !hasUnlock("sankaku")? "未解放" : (P.sankakuT>0? ("あと "+Math.ceil(P.sankakuT)+"秒") : (P.sankakuCd>0? ("あと "+Math.ceil(P.sankakuCd)+"秒") : "解放可"));
     const dbn3=document.getElementById("dash-btn");
-    if(dbn3){ dbn3.querySelector("small").textContent="残り "+P.dashCharges+" / Shift"; dbn3.classList.toggle("ready",P.dashCharges>0); }
+    if(dbn3){ dbn3.querySelector("small").textContent="残り "+P.dashCharges; dbn3.classList.toggle("ready",P.dashCharges>0); }
   } else {
     bb.classList.toggle("ready",P.kit==="sukuna"&&hasUnlock("fuga")&&P.gauge>=100);
     document.getElementById("inf-wrap").style.display="none";
@@ -7614,11 +7629,11 @@ function updateHUD(force){
     bb.firstChild.textContent= P.kit==="sukuna" ? "開（フーガ）" : "契闊";
     const dInfo= P.kit==="sukuna"? dustInfo() : {count:0,max:0};
     bb.classList.toggle("dust", P.kit==="sukuna" && hasUnlock("fuga") && dInfo.count>0);
-    document.querySelector("#big-btn small").textContent= P.kit==="sukuna" ? (hasUnlock("fuga")? (dInfo.count>0? ("粉塵 ×"+dInfo.max+" ― 開で点火 / J") : "ゲージ100 / J") : (hasUnlock("kai")? "未解放 ― Lvアップで解放" : "未解放 ― 解が必要")) : "レベルアップで出現";
+    document.querySelector("#big-btn small").textContent= P.kit==="sukuna" ? (hasUnlock("fuga")? (dInfo.count>0? ("粉塵×"+dInfo.max+" 点火") : "ゲージ100 / J") : (hasUnlock("kai")? "未解放" : "解が必要")) : "Lvで出現";
     db.firstChild.textContent= P.kit==="sukuna" ? "伏魔御厨子" : "領域なし";
-    if(P.kit==="sukuna") document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("cleave")? "未解放 ― Lvアップで解放" : "未解放 ― 捌が必要");
+    if(P.kit==="sukuna") document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("cleave")? "未解放" : "捌が必要");
   }
-  if(P.kit==="gojo") document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("red")? "未解放 ― Lvアップで解放" : "未解放 ― 赫が必要");
+  if(P.kit==="gojo") document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("red")? "未解放" : "赫が必要");
   if(P.kit!=="geto") document.getElementById("army-wrap").style.display="none";
   const canDomain= P.kit==="geto" ? (hasUnlock("uzumaki") && P.ledger>=10 && P.uzuDepleteT<=0) : (P.kit==="choso" ? (hasUnlock("shio") && P.wingT<=0 && P.wingCd<=0) : (P.kit==="hakari" ? (P.gauge>=200 && !P.hkDomain && !P.hkBurnout && P.hkBonusT<=0) : (P.kit==="panda" ? (hasUnlock("sankaku") && (P.sankakuCd||0)<=0 && (P.sankakuT||0)<=0) : (P.kit!=="yuji" && P.kit!=="inumaki" && hasUnlock("domain") && P.gauge>=200))));
   db.classList.toggle("ready-domain",canDomain);
@@ -10266,19 +10281,21 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   ctx.beginPath(); ctx.ellipse(x,by+0.1,12.3,14.9,0,0,TAU); ctx.fill(); ctx.stroke(); // 胴: 肩線を少し上げて幅を足し、頭が肩にめり込んで座る形に（細身の縦長は維持）
   if(!ghost && kit==="panda"){ // パンダ: 核ごとに輪郭が変わる ― 腕はここで描く（待機の腕ブロックは使わない）
     const core=P?P.core:"panda";
-    if(core==="gorilla"){ // ゴリラ核: 暗く巨大な上半身＋岩のような胸板
-      ctx.fillStyle="#35312b"; ctx.strokeStyle="#191713"; ctx.lineWidth=1.8;
-      ctx.beginPath(); ctx.ellipse(x,by+0.5,16.5,16.8,0,0,TAU); ctx.fill(); ctx.stroke();
-      ctx.fillStyle="#57493c"; ctx.beginPath(); ctx.ellipse(x,by-2,10.5,8.5,0,0,TAU); ctx.fill();
-      ctx.strokeStyle="#26221e"; ctx.lineCap="round";
-      if(P && P.poundT>0){ // 地面叩きの構え: 両拳を頭上へ振り上げる
-        ctx.lineWidth=7.5;
-        ctx.beginPath(); ctx.moveTo(x-14,by-5); ctx.lineTo(x-10,by-19); ctx.moveTo(x+14,by-5); ctx.lineTo(x+10,by-19); ctx.stroke();
-        ctx.fillStyle="#26221e"; ctx.beginPath(); ctx.arc(x-10,by-20,4.6,0,TAU); ctx.arc(x+10,by-20,4.6,0,TAU); ctx.fill();
+    if(core==="gorilla"){ // ゴリラ核: 配色はパンダのまま（白い胸腹＋黒い腕）― 変わるのは筋骨隆々の輪郭だけ。前屈みの構え＋極太の腕＋大きな拳
+      ctx.fillStyle="#26262e"; ctx.strokeStyle="#141419"; ctx.lineWidth=1.8; // 黒い毛の土台（肩・脇・背面）
+      ctx.beginPath(); ctx.ellipse(x,by+1,17,17.2,0,0,TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#f6f3ec"; ctx.beginPath(); ctx.ellipse(x,by+2.5,11.5,12.5,0,0,TAU); ctx.fill(); // 白い胸・腹（パンダと同じ配分）
+      ctx.strokeStyle="rgba(38,38,46,.35)"; ctx.lineWidth=1; // 胸筋の割れ目
+      ctx.beginPath(); ctx.moveTo(x,by-6); ctx.lineTo(x,by+3); ctx.moveTo(x-7,by-2); ctx.quadraticCurveTo(x,by+0.5,x+7,by-2); ctx.stroke();
+      ctx.strokeStyle="#26262e"; ctx.lineCap="round";
+      if(P && P.poundT>0){ // 地面叩きの構え: 極太の黒腕を頭上へ振り上げる
+        ctx.lineWidth=9;
+        ctx.beginPath(); ctx.moveTo(x-15,by-5); ctx.lineTo(x-11,by-20); ctx.moveTo(x+15,by-5); ctx.lineTo(x+11,by-20); ctx.stroke();
+        ctx.fillStyle="#26262e"; ctx.beginPath(); ctx.arc(x-11,by-21,5.4,0,TAU); ctx.arc(x+11,by-21,5.4,0,TAU); ctx.fill();
       } else {
-        ctx.lineWidth=7.5;
-        ctx.beginPath(); ctx.moveTo(x-14,by-5); ctx.quadraticCurveTo(x-19,by+3,x-16.5,by+11); ctx.moveTo(x+14,by-5); ctx.quadraticCurveTo(x+19,by+3,x+16.5,by+11); ctx.stroke();
-        ctx.fillStyle="#26221e"; ctx.beginPath(); ctx.arc(x-16.5,by+12,4.4,0,TAU); ctx.arc(x+16.5,by+12,4.4,0,TAU); ctx.fill();
+        ctx.lineWidth=9;
+        ctx.beginPath(); ctx.moveTo(x-15,by-5); ctx.quadraticCurveTo(x-21,by+3,x-18,by+12); ctx.moveTo(x+15,by-5); ctx.quadraticCurveTo(x+21,by+3,x+18,by+12); ctx.stroke();
+        ctx.fillStyle="#26262e"; ctx.beginPath(); ctx.arc(x-18,by+13,5.2,0,TAU); ctx.arc(x+18,by+13,5.2,0,TAU); ctx.fill(); // 大きな拳
       }
     } else if(core==="onee"){ // お姉ちゃん核: 細く軽い体躯 ― 図太い他2核と輪郭で対比させる
       ctx.fillStyle="#4a3f3a"; ctx.strokeStyle="#2c2422"; ctx.lineWidth=1.5;
@@ -11180,16 +11197,21 @@ function drawFigureBody(kit,x,y,alpha,ghost){
         ctx.strokeStyle="#241a20"; ctx.lineWidth=0.9; ctx.lineCap="round";
         ctx.beginPath(); ctx.moveTo(x-4.6,hy-2.2); ctx.lineTo(x-5.4,hy-3); ctx.moveTo(x+4.6,hy-2.2); ctx.lineTo(x+5.4,hy-3); ctx.stroke(); // 睫毛
         if(P && P.shyT>0){ ctx.fillStyle="rgba(255,140,170,.5)"; ctx.beginPath(); ctx.arc(x-5.4,hy+2.2,1.7,0,TAU); ctx.arc(x+5.4,hy+2.2,1.7,0,TAU); ctx.fill(); } // 照れの赤み
-      } else if(core==="gorilla"){ // ゴリラ核: 暗い顔＋重い眉骨＋牙
-        ctx.fillStyle="#3a352f"; ctx.beginPath(); ctx.arc(x,hy,8.9,0,TAU); ctx.fill();
-        ctx.fillStyle="#57493c"; ctx.beginPath(); ctx.ellipse(x,hy+4.6,5.2,3.8,0,0,TAU); ctx.fill(); // 口元
-        ctx.fillStyle="#26221e"; ctx.fillRect(x-8.6,hy-4.6,17.2,3.4); // 重い眉骨
-        ctx.fillStyle="#ffb03a"; ctx.beginPath(); ctx.arc(x-3.4,hy+0.2,1.15,0,TAU); ctx.arc(x+3.4,hy+0.2,1.15,0,TAU); ctx.fill(); // 目
-        ctx.fillStyle="#14100c"; ctx.beginPath(); ctx.arc(x-3.4,hy+0.2,0.55,0,TAU); ctx.arc(x+3.4,hy+0.2,0.55,0,TAU); ctx.fill();
-        ctx.fillStyle="#241d16"; ctx.beginPath(); ctx.arc(x-1.6,hy+3.8,0.75,0,TAU); ctx.arc(x+1.6,hy+3.8,0.75,0,TAU); ctx.fill(); // 鼻孔
-        ctx.fillStyle="#f6f3ec"; // 牙
-        ctx.beginPath(); ctx.moveTo(x-4.4,hy+5.6); ctx.lineTo(x-3.2,hy+5.6); ctx.lineTo(x-3.8,hy+7.4); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(x+4.4,hy+5.6); ctx.lineTo(x+3.2,hy+5.6); ctx.lineTo(x+3.8,hy+7.4); ctx.closePath(); ctx.fill();
+      } else if(core==="gorilla"){ // ゴリラ核: 顔も配色はパンダ（白い顔＋黒い丸耳と隈取り）― 差は獰猛な表情・牙・紫に光る目だけ
+        ctx.fillStyle="#f6f3ec"; ctx.beginPath(); ctx.ellipse(x,hy,9.6,9.2,0,0,TAU); ctx.fill(); // 白く大きな顔
+        ctx.fillStyle="#26262e"; ctx.beginPath(); ctx.arc(x-8,hy-7.4,3.2,0,TAU); ctx.arc(x+8,hy-7.4,3.2,0,TAU); ctx.fill(); // 黒い丸耳
+        ctx.beginPath(); ctx.ellipse(x-3.7,hy-0.6,2.6,3.1,0.4,0,TAU); ctx.ellipse(x+3.7,hy-0.6,2.6,3.1,-0.4,0,TAU); ctx.fill(); // 隈取り
+        ctx.strokeStyle="#26262e"; ctx.lineWidth=2; ctx.lineCap="round"; // 重く吊り上がる眉
+        ctx.beginPath(); ctx.moveTo(x-6.4,hy-3.8); ctx.lineTo(x-1.8,hy-2.6); ctx.moveTo(x+6.4,hy-3.8); ctx.lineTo(x+1.8,hy-2.6); ctx.stroke();
+        ctx.save(); ctx.shadowColor="#b06bff"; ctx.shadowBlur=6; // 紫に光る目
+        ctx.fillStyle="#c07dff"; ctx.beginPath(); ctx.arc(x-3.5,hy-0.5,1.35,0,TAU); ctx.arc(x+3.5,hy-0.5,1.35,0,TAU); ctx.fill(); ctx.restore();
+        ctx.fillStyle="#1c1030"; ctx.beginPath(); ctx.arc(x-3.5,hy-0.5,0.62,0,TAU); ctx.arc(x+3.5,hy-0.5,0.62,0,TAU); ctx.fill();
+        ctx.fillStyle="#4a4038"; ctx.beginPath(); ctx.ellipse(x,hy+2.6,1.9,1.25,0,0,TAU); ctx.fill(); // 鼻
+        // 牙を剥く笑み: 開いた口＋上の歯列＋両端の牙
+        ctx.fillStyle="#5c1710"; ctx.beginPath(); ctx.ellipse(x,hy+5.6,4.6,2.3,0,0,TAU); ctx.fill();
+        ctx.fillStyle="#fff6e8"; ctx.fillRect(x-4.3,hy+4.1,8.6,1.5); // 上の歯列
+        ctx.beginPath(); ctx.moveTo(x-4.3,hy+5.6); ctx.lineTo(x-3.1,hy+5.6); ctx.lineTo(x-3.7,hy+7.6); ctx.closePath(); ctx.fill(); // 左の牙
+        ctx.beginPath(); ctx.moveTo(x+4.3,hy+5.6); ctx.lineTo(x+3.1,hy+5.6); ctx.lineTo(x+3.7,hy+7.6); ctx.closePath(); ctx.fill(); // 右の牙
       } else { // パンダ核: 白い顔＋黒い丸耳＋目の隈取り＋険しい眉
         ctx.fillStyle="#ece9e2"; ctx.beginPath(); ctx.arc(x,hy,8.9,0,TAU); ctx.fill();
         ctx.fillStyle="#26262e"; ctx.beginPath(); ctx.arc(x-7.2,hy-6.9,3,0,TAU); ctx.arc(x+7.2,hy-6.9,3,0,TAU); ctx.fill(); // 黒い丸耳
