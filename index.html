@@ -134,7 +134,7 @@
       #tool-text,#tool-charge,#core-charge{ flex:none; white-space:nowrap; }
       #tool-sub,#throat-sub,#core-sub{ flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .bar-label>span{ min-width:0; }
-      .bar-label>span:last-child{ overflow:hidden; text-overflow:ellipsis; }
+      .bar-label>span:last-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       #speech-label{ white-space:nowrap; }
       .act-btn{ overflow:hidden; }
       .act-btn small{ white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; } /* ラベル側は絶対に割らない（「坐殺博／徒」のような途中改行を防ぐ。円からはみ出す分は省略記号で切る） */
@@ -171,11 +171,11 @@
       /* action buttons */
       #actions{ position:absolute; right:14px; bottom:calc(18px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:12px; pointer-events:auto; }
       .act-btn{ width:76px; height:76px; border-radius:50%; border:2px solid var(--line); color:#fff; font-weight:800; font-size:14px;
-        background:rgba(18,21,42,.88); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.25; }
+        background:rgba(18,21,42,.88); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.25; white-space:nowrap; }
       .act-btn small{ font-size:10px; font-weight:400; color:var(--ink-dim); }
       .act-btn.ready{ border-color:var(--gauge); box-shadow:0 0 18px rgba(199,146,255,.65); background:rgba(70,35,140,.9); }
       .act-btn.ready-domain{ border-color:var(--gold); box-shadow:0 0 22px rgba(255,215,106,.8); background:rgba(120,85,10,.9); }
-      /* 五条・本気: 領域ボタンが色づいた合図（白紫に脈打つ） */
+      /* 五条・本気: 解放可の合図（白紫に脈打つ） */
       .act-btn.awaken-ready{ border-color:#e9dcff; background:linear-gradient(160deg,rgba(64,110,220,.95),rgba(122,63,209,.95) 55%,rgba(190,40,70,.95)); box-shadow:0 0 26px rgba(176,107,255,.95),0 0 12px rgba(255,255,255,.6);
         animation:awakenpulse 0.9s ease-in-out infinite; }
       .act-btn.awaken-ready small{ color:#ffe9f2; font-weight:700; }
@@ -518,7 +518,7 @@
         <h3>遊び方</h3>
         <ul>
           <li>移動：<kbd>WASD</kbd> / <kbd>←↑↓→</kbd>（スマホは画面のどこに触れても、そこにスティックが出る ― 左右どちらの手でも可）。攻撃は自動。横画面にすると見渡しが良くなる（縦持ちでもそのまま遊べる）。</li>
-          <li><b>五条・宿儺は拳（打撃）から始まる</b>：術式は最初は使えない。レベルアップで現れる金枠の<b>「術式解放」</b>カードを選ぶと順に開いていく ― 五条：蒼（玉2個）→赫→茈（蒼＋赫の両方が必要）→無量空処（赫が必要）／宿儺：解→捌→開（解が必要）→伏魔御厨子（捌が必要）。各術式の強化カードは、その術式を解放してから初めて出る。序盤は打撃・黒閃・六眼（五条）・HPなどのカードで殴り勝て。五条の無下限は最初からあるが小さく、瞬間移動は1チャージから。<b>五条の本気（覚醒）</b>：ダメージを与える／祓う／無下限が割れることで「本気」ゲージが溜まり、満タンになると領域ボタンが白紫に色づく。押すと0.2秒だけ領域が開いたかと思う間もなく操作を奪われ、ステージ中を縦横無尽に駆けて触れた呪霊を血しぶきと共に屠る。そのまま目隠しが外れて<b>覚醒状態</b>（約28秒）：<b>無下限は消え、普通に被弾する</b>代わりに、通常攻撃が大砲級の赫（太い閃光の軌跡＋着弾点の範囲爆裂）になり、ボタンは「蒼（地面をえぐる重力球）」「虚式「茈」（左右から画面級の赫と蒼が融合し、紫の塊が暴れて敵を蒸発させる）」「鏖殺（再び操作を奪われて駆け回る）」に変わる。覚醒中は領域展開を使えない。宿儺の指集めは最初から可能。虎杖のレベルアップに宿儺の術式カードは入らない（純粋な虎杖育成）。契闊で表に出た宿儺は自分の術式を知っており、食べた指が多いほど深く使える。</li>
+          <li><b>五条・宿儺は拳（打撃）から始まる</b>：術式は最初は使えない。レベルアップで現れる金枠の<b>「術式解放」</b>カードを選ぶと順に開いていく ― 五条：蒼（玉2個）→赫→茈（蒼＋赫の両方が必要）→無量空処（赫が必要）／宿儺：解→捌→開（解が必要）→伏魔御厨子（捌が必要）。各術式の強化カードは、その術式を解放してから初めて出る。序盤は打撃・黒閃・六眼（五条）・HPなどのカードで殴り勝て。五条の無下限は最初からあるが小さく、瞬間移動は1チャージから。<b>五条の本気（覚醒）</b>：ダメージを与える／祓う／無下限が割れることで「本気」ゲージが溜まるが、溜まりは遅い ― 解放が見えてくるのは中盤（6〜8分頃）以降だ。しかも満タンでも、そのランで<b>無量空処を一度も使っていないうちは解放できない</b>（ボタンは通常の領域のまま）。無量空処を一度使った後、満タンのゲージで領域ボタンが「本気解放」に変わる。押すと0.2秒だけ領域が開いたかと思う間もなく操作を奪われ、ステージ中を縦横無尽に駆けて触れた呪霊を血しぶきと共に屠る。そのまま目隠しが外れて<b>覚醒状態</b>（約28秒）：<b>無下限は消え、普通に被弾する</b>代わりに、通常攻撃が大砲級の赫（太い閃光の軌跡＋着弾点の範囲爆裂）になり、ボタンは「蒼（地面をえぐる重力球）」「虚式「茈」（左右から画面級の赫と蒼が融合し、紫の塊が暴れて敵を蒸発させる）」「鏖殺（再び操作を奪われて駆け回る）」に変わる。覚醒中は領域展開を使えない。宿儺の指集めは最初から可能。虎杖のレベルアップに宿儺の術式カードは入らない（純粋な虎杖育成）。契闊で表に出た宿儺は自分の術式を知っており、食べた指が多いほど深く使える。</li>
           <li>呪霊を祓うと落ちる呪力ピースを拾ってレベルアップ。3択から強化を選ぶ（引き直し／見送り／封印も各3回まで）。所持済みの強化は出やすく、ビルドを仕上げやすい。</li>
           <li>分ごとの波状攻撃で呪霊の群れ・囲い・群襲が周期的に来る。1級・特級を祓うと<b>宝箱</b>が落ち、歩いて拾うと中身が開く ― 5:00以降の宝箱は、最大まで育った術式を<b>進化</b>させることがある。</li>
           <li><b>呪霊大量発生</b>が約2分ごとに起き、一方向から呪霊の洪水が20秒弱押し寄せる。さらに約7〜8分ごとに<b>百鬼夜行</b>：30秒前から画面の端が闇に落ちて予告が出て、開幕すると1分間、呪霊が大量に湧き続ける（HUDに殲滅カウンタが出る）。行進中の殲滅数が一定に達すると、群れに混ざって<b>特級呪霊</b>が現れる（通常の特級ローテーションとは別枠。同時に特級が2体出ることはない）。特級を祓うか制限時間が過ぎると夜行は終息し、特級を祓えば宝箱が報酬になる。</li>
@@ -563,7 +563,7 @@
           <li><b>禪院真希は実装済み</b>（覚醒後・天与呪縛。見た目は覚醒後準拠：短髪＋顔と腕の火傷痕＋縁なし丸眼鏡。龍骨スタート／呪力ゲージなし・呪具／スタミナ制／「龍骨解放」で刀身が自律で飛び回り、その間は素手の連打で殴り倒す／中盤に真衣が構築術式で援護に来る（固定位置・HPあり・敵も真衣を狙う）― 構築が満ちると釈魂刀を遺し、二振りの二刀流に。釈魂刀の斬撃は体勢・耐性・適応の割合軽減を無視／釈魂刀入手後、最終ボスは呪霊直哉（芋虫→サナギ→人形態＋領域「時胞月宮殿」）／全キャラ最速＋ダッシュ3回／黒閃・反転術式・領域は原作通り全てなし）。</li>
           <li><b>七海建人は実装済み</b>（鈍刀スタート／打撃は三段抽選＝黒閃×2.25（記録保持者補正＋連発バフ）・会心×1.5（7:3演出）・通常／縛り85%→定時8分で時間外労働115%、早期解除は101%止まりで残業なし／瓦落瓦落は手動ボタンの広域瓦礫／岩の壁で被ダメ-10%／黒閃は鈍刀の打撃のみ／領域は原作通りなし／髪は7:3分け、残業と解除後はネクタイを右手に巻く）。</li>
           <li><b>脹相は実装済み</b>（血刃スタート ― 血で輪郭を定めた二本の小刀の近接連斬／百斂は倒した敵の場所に小／中／大の球として残り、歩いて拾ってストックする。拾うと周囲に血溜まり（毒・呪霊のみ）が落ちる／穿血はストック最大の球を自動で撃つ直線ビームで、強化段階2は一方向に伸ばしたビームを自分を軸に360°回す廻し斬り（線が触れた敵だけを斬る）、段階3で付着血の起爆（超新星の応用）／超新星は大技ボタンの手動起爆 ― 自動起爆はせず、周囲に浮かぶストック球がそれぞれその場で爆発し、貯めた数と大きさで爆発の輪が伸びる／兄弟の救援（固有）＝HP30%以下で虎杖が約10秒駆けつけ、退場直後に「兄弟の力」約12秒（攻・速・百斂増、再発動120秒）／血の機動は廃止 ― 機動は赤鱗躍動が担い、ダッシュボタンも出ない／赤鱗躍動は約8秒の時間制ドーピング（攻速・移動・威力＋止血、終了後はクールダウン。最大段階は赫鱗躍動・載で紋様に矢じりが付く）／苅祓・血星磊・血の矢も解放で追加／奥義「翅王」は最終解放で領域枠に載る極ノ番の再現（バナー＋フラッシュ付き。血の翅と追尾弾幕、発動中はストック球を敵の至近へ運んで起爆）／感応能力のカードで特級警告が早まり、ボス戦中は足が速くなる／黒閃は原作通り全攻撃でなし／領域は原作通りなし／反転術式は原作通り使用可 ― 呪力を血に変換できるため安く回せる控えめな回復として実装）。</li>
-          <li><b>伏黒甚爾は実装済み</b>（天与呪縛・呪力ゼロ。格闘スタート／最初の呪霊が格納呪霊を必ず落とし、拾えば武器切替が解放（切替クールダウン2秒・左上にローテーション表示）／武器は開始時にフィールド配置 ― 銃・万里ノ鎖・天逆鉾・釈魂刀・遊雲（画面端アイコンで誘導）。万里ノ鎖＋天逆鉾は両方所持で合体武器に変化／武器ごとに自動攻撃とボタン攻撃が変わる（鎖と鎖鉾は8の字旋回、鎖鉾の軌道は敵弾を消し続ける）／天逆鉾系は術式キラー（詠唱解除＋敵弾消去）／釈魂刀は真希と同じく割合軽減を無視／遊雲は長押しで研いで狙い、離して突進し一時強化／敵の感知遅延と遠距離アグロ低下／領域の必中効果は呪力のない体を自動では捉えられない（原作準拠のパッシブ ― 天逆鉾の有無によらない。敵領域の干渉・鈍足は半減）／全キャラ最速級＋高HP＋高火力だが、盾・軽減なしで被弾しやすい／ダッシュ3回／黒閃・反転術式・領域は原作通り全てなし）。</li>
+          <li><b>伏黒甚爾は実装済み</b>（天与呪縛・呪力ゼロ。格闘スタート／最初の呪霊が格納呪霊を必ず落とし、拾えば武器切替が解放（切替クールダウン2秒・左上にローテーション表示）／武器は開始時にフィールド配置 ― 銃・万里ノ鎖・天逆鉾・釈魂刀・遊雲（画面端アイコンで誘導）。万里ノ鎖＋天逆鉾は両方所持で合体武器に変化（鎖が際限なく伸び、単体より遥かに遠く・広く届く）／武器ごとに自動攻撃とボタン攻撃が変わる（鎖と鎖鉾は体を回さず鎖だけを振るう薙ぎと8の字旋回、鎖鉾の軌道は敵弾を消し続ける）／天逆鉾系は術式キラー（詠唱解除＋敵弾消去）／釈魂刀は真希と同じく割合軽減を無視／遊雲は長押しで研いで狙い、離して突進し一時強化／敵の感知遅延と遠距離アグロ低下／領域の必中効果は呪力のない体を自動では捉えられない（原作準拠のパッシブ ― 天逆鉾の有無によらない。敵領域の干渉・鈍足は半減）／全キャラ最速級＋高HP＋高火力だが、盾・軽減なしで被弾しやすい／ダッシュ3回／黒閃・反転術式・領域は原作通り全てなし）。</li>
           <li><b>伏黒恵は実装済み</b>（玉犬／蝦蟇／鵺／脱兎／満象／大蛇の固定ロスター、顕現容量＝玉犬ペア1・満象2、破壊→継承と玉犬「渾」、嵌合暗翳庭、影移動、そして未調伏の一回切りカード＝貫牛／円鹿／ネタ枠の魔虚羅）。<b>混合（融合）戦術も実装済み</b> ― 拡張カード「不知井底」（鵺＋蝦蟇、枠1つで両者の強化を引き継ぐ）と、玉犬の融合形態「渾」。融合獣「顎吐」は宿儺が伏黒の体で使った融合なので、伏黒の手札には入れていない。大蛇は調伏済みとして実装 ― ただし原作通り<b>破壊された式神は二度と召喚できない</b>ため、大蛇が破壊されたらそのランでは永久喪失し、力は玉犬へ継承される。虎葬は未描写のため不在、円鹿・貫牛は伏黒本人の調伏描写がないため正式ロスター外 ― ロスターは原作準拠。</li>
           <li>虎杖の囲み対策は実装済み（拳の薙ぎ払い／逕庭拳の範囲衝撃／卍蹴り）。全部「物理」のまま ― 契闊の面白さはそのままに、本人の足りなさだけを埋めた。</li>
           <li><b>狗巻棘は実装済み</b>（呪言。解放した言葉がランダムにローテーション発動（連続同一なし）、漢字が放射状に弾ける／言葉は原作＋ファンパレ ― ローテーション15種＋ボタンの言葉2種 ― 動くな・止まれ・吹っ飛べ・眠れ・逃げろ・捻れろ・爆ぜろ・潰れろ・戻れ・防げ・砕けろ・崩れろ・朽ちろ・弾けろ・裂けろ・堕ちろ＋護りの「止まれ」／資源は喉ゲージ＝スタミナ式で自動回復、「散れ」は無料、ライン割れ分はHPでも払い「喉の鍛錬」で軽減／ボタンは領域枠の手動「吹っ飛べ」デラックス・手動「防げ」・大技「死ね」の3つ／黒閃・領域・反転術式は原作通り全てなし）。</li>
@@ -630,7 +630,7 @@
             <div class="bar"><div id="infbar"></div></div>
           </div>
           <div id="awaken-wrap" style="display:none; margin-top:8px;">
-            <p class="bar-label"><span>本気（覚醒）</span><span id="awaken-text"></span></p>
+            <p class="bar-label"><span id="awaken-label">本気</span><span id="awaken-text"></span></p>
             <div class="bar"><div id="awakenbar" style="background:linear-gradient(90deg,#4db2ff,#b06bff 55%,#ff4d5e); box-shadow:0 0 10px rgba(176,107,255,.75); width:0%;"></div></div>
           </div>
           <div id="rika-wrap" style="display:none; margin-top:8px;">
@@ -850,6 +850,77 @@ function pixRingDash(cx,cy,r,w,color,alpha,phase){ // 破線の輪もドット�
   ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.fillStyle=color;
   for(let i=0;i<n;i++){ if(((i+off)%3+3)%3===2) continue; const a=i/n*TAU; pixSq(cx+Math.cos(a)*r,cy+Math.sin(a)*r,w); }
   ctx.restore();
+}
+/* ---------- 甚爾・万里ノ鎖の幾何と描画（ダメージ判定と描画で共有） ----------
+   鎖は「円盤の範囲」ではなく、しなる一本の鎖として扱う: 振り方向へ大きな弧を描いて伸び、
+   先端ほど遅れて付いてきて むち のようにカールし、振り切ると手元へ戻る。
+   甚爾の体は一切回らない ― 動くのは鎖と腕だけ（ポーズは "lash" の2コマ振り）。 */
+function chainLashPt(L,f,prOv){ // L: {x,y,R,ang,dir,cs,t,dur} f: 手元0→先端1
+  const pr=clamp(prOv!==undefined? prOv : L.t/Math.max(0.01,L.dur),0,1);
+  const S= L.cs? 3.05 : 2.75; // 振りの総角度（合体形はより大きく振る）
+  const e= 1-Math.pow(1-pr,3); // 速く放たれ、先端が弾けるように進む
+  const A= L.ang + L.dir*(-S/2 + S*e);
+  const curl= (0.5+0.85*Math.sin(Math.min(1,pr*1.12)*Math.PI)) * Math.pow(f,1.55); // 先端ほど遅れるカール
+  const a= A - L.dir*curl;
+  let ext= pr<0.16? (0.3+0.7*(pr/0.16)) : 1; // 放たれた鎖が伸び切るまで
+  if(pr>0.8) ext*= 1-(pr-0.8)/0.2*0.28; // 振り切った後は手元へ巻き戻る
+  const r= L.R * f * ext;
+  return [L.x+Math.cos(a)*r, L.y+Math.sin(a)*r*0.86];
+}
+function drawChainTip(tx,ty,ta,cs,fade){ // 先端: 単体=分銅＋フック／合体=天逆鉾の刃（大きく青白く光る）
+  if(cs){
+    ctx.save(); ctx.translate(tx,ty); ctx.rotate(ta); ctx.globalAlpha=fade;
+    const gg=ctx.createRadialGradient(0,0,1,0,0,27);
+    gg.addColorStop(0,"rgba(160,215,255,.55)"); gg.addColorStop(1,"rgba(160,215,255,0)");
+    ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(0,0,27,0,TAU); ctx.fill();
+    ctx.fillStyle="#eaf6ff"; ctx.beginPath(); ctx.moveTo(17,0); ctx.lineTo(-4,-6.5); ctx.lineTo(-9.5,0); ctx.lineTo(-4,6.5); ctx.closePath(); ctx.fill(); // 鉾の刃
+    ctx.fillStyle="#9fd0ff"; ctx.beginPath(); ctx.moveTo(2,-1.8); ctx.lineTo(13.5,0); ctx.lineTo(2,1.8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  } else {
+    pixDisc(tx,ty,7.5,"#3a3f4a",0.9*fade); pixDisc(tx,ty,5,"#c9ccd4",fade); // 分銅の鉄球
+    ctx.save(); ctx.translate(tx,ty); ctx.rotate(ta); ctx.globalAlpha=fade;
+    ctx.strokeStyle="#d7dce8"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(7.5,0,4.5,-0.6,1.9); ctx.stroke(); ctx.restore(); // フック
+  }
+}
+function drawChainLashFx(L,camX,camY){ // 自動攻撃の鎖: 節リンク＋残像の速度筋＋先端
+  const pr=clamp(L.t/Math.max(0.01,L.dur),0,1), fade= pr<0.7? 1 : Math.max(0,1-(pr-0.7)/0.3);
+  const N=Math.max(10,Math.floor(L.R/12));
+  for(let bi=0;bi<2;bi++){ const back= bi? 0.08 : 0.16; // 少し前の鎖の姿＝残像（速度の筋）
+    if(pr-back<=0.02) continue;
+    ctx.save(); ctx.globalAlpha=(bi? 0.30 : 0.15)*fade; ctx.fillStyle= L.cs? "#9fd0ff" : "#e8cf96";
+    for(let i=2;i<=N;i+=2){ const p=chainLashPt(L,i/N,pr-back); pixSq(p[0]-camX,p[1]-camY, bi? 4.5 : 6); }
+    ctx.restore();
+  }
+  const pts=[]; for(let i=0;i<=N;i++) pts.push(chainLashPt(L,i/N,pr));
+  for(let pass=0;pass<2;pass++){ // 暗い縁 → 金属リンク（明暗交互）の順に重ねる
+    ctx.save();
+    for(let i=1;i<=N;i++){ const p=pts[i];
+      if(pass===0){ ctx.globalAlpha=0.55*fade; ctx.fillStyle="#20242e"; pixSq(p[0]-camX,p[1]-camY,7.6); }
+      else { ctx.globalAlpha=0.98*fade; ctx.fillStyle= (L.cs && i%5===0)? "#bfe3ff" : (i%2? "#d7dce8" : "#828b9c"); pixSq(p[0]-camX,p[1]-camY, i%2? 5.6 : 4.4); } }
+    ctx.restore();
+  }
+  const tip=pts[N], prv=pts[Math.max(0,N-2)];
+  const ta=Math.atan2(tip[1]-prv[1], tip[0]-prv[0]), tx=tip[0]-camX, ty=tip[1]-camY;
+  for(let sl=-1;sl<=1;sl++){ // 先端の速度線（接線方向へ3本）
+    pixChain(tx-Math.cos(ta)*5, ty-Math.sin(ta)*5+sl*5, tx-Math.cos(ta)*(30+Math.abs(sl)*6), ty-Math.sin(ta)*(30+Math.abs(sl)*6)+sl*7, 2.2, L.cs? "#cfeaff" : "#ffe9b0", 0.45*fade); }
+  drawChainTip(tx,ty,ta,L.cs,fade);
+}
+function drawFig8ChainFx(F,cx,cy,camX,camY){ // 8の字旋回: 先端の後ろに鎖の節が連なって付いていく
+  const ph=(F.t/F.dur)*TAU, ca=Math.cos(F.baseAng), sa=Math.sin(F.baseAng);
+  function pt(p){ const lx=Math.cos(p)*F.R, ly=Math.sin(p)*Math.cos(p)*F.R*0.82;
+    return [cx+lx*ca-ly*sa, cy+(lx*sa+ly*ca)*0.8]; }
+  const M=17, fade= F.t>F.dur-0.18? Math.max(0,(F.dur-F.t)/0.18) : 1;
+  for(let pass=0;pass<2;pass++){
+    ctx.save();
+    for(let i=0;i<=M;i++){ const p=pt(ph-1.02*(1-i/M));
+      const sx=p[0]-camX, sy=p[1]-camY, head= i/M;
+      if(pass===0){ ctx.globalAlpha=0.5*fade*head; ctx.fillStyle="#20242e"; pixSq(sx,sy,7.6); }
+      else { ctx.globalAlpha=0.98*fade*head; ctx.fillStyle= (F.techKiller && i%5===0)? "#bfe3ff" : (i%2? "#d7dce8" : "#828b9c"); pixSq(sx,sy, i%2? 5.6 : 4.4); } }
+    ctx.restore();
+  }
+  const tip=pt(ph), prv=pt(ph-0.07);
+  drawChainTip(tip[0]-camX, tip[1]-camY, Math.atan2(tip[1]-prv[1],tip[0]-prv[0]), F.techKiller, fade);
 }
 function pixDisc(cx,cy,r,color,alpha){ // 円盤: 横帯の積み重ねで描き、輪郭が階段状（ドット円）になる
   if(r<=0||alpha<=0) return; const st=Math.max(3.4,EFFECT_PIXEL*1.35);
@@ -1582,7 +1653,7 @@ const CHARACTERS=[
   { kit:"toji", name:"伏黒甚爾", grade:"天与呪縛 ― 術師殺し", tech:"格闘と呪具 ― 武器切替", domain:"なし", rct:"使用不可（呪力なし）",
     style:"格闘で開始 ― 最初の呪霊が落とす格納呪霊を拾えば武器の切り替えが解放。フィールドに落ちる武器を拾うほど戦い方が増える、最速級・高HP・高火力のフィジカル型",
     flavor:"術師殺し。呪力ゼロの体に、格納呪霊と武器庫と殺しの技術だけが残った。",
-    kitText:"<b>伏黒甚爾 ― 天与呪縛（フィジカルギフテッド）</b><br /><b>素手の格闘で開始</b>する。速く重い拳の連打 ― フィジカルギフテッドの膂力は素手でも本物だが、武器の方が明確に強い。甚爾に<b>呪力は一切ない</b> ― だから<b>呪力ゲージも、黒閃も、反転術式も、領域展開も存在しない</b>。鍵は<b>格納呪霊</b>：<b>最初に寄ってくる呪霊を倒すと必ず落とす</b>。拾うまでは手に持った1本しか持てず（新しい武器を拾うと今の武器をその場に落とす）、拾えば<b>武器の切り替えが解放</b>され、所持武器を自由に持ち替えられる。武器は<b>開始時にフィールドへ配置</b>される（5種、各ランで位置はランダム）。光の柱と名前で示され、画面外にいる間は<b>画面端のアイコン</b>が方向と武器名を教えるから見逃さない。<b>切替は右下のボタン（K）で即時、クールダウン2秒</b>。左上には狗巻の言葉キューと同じ形式で<b>切替ローテーション</b>が並ぶ（現在武器が先頭）。武器ごとに自動攻撃と<b>ボタン攻撃（J、武器によっては追加ボタンも）</b>が変わる：<b>銃</b>（速射／集中射撃）、<b>万里ノ鎖</b>（周囲を薙ぐ旋回／8の字旋回 ― 鎖が左右の大きな輪を描いて一帯を薙ぐ）、<b>天逆鉾</b>（術式キラー ― 命中で敵の詠唱・構えを解除し、触れた敵弾を消す／突きダッシュ）、<b>万里ノ鎖＋天逆鉾</b>（両方を拾うと<b>合体して1本の武器に変わる</b> ― 先端に鉾を付けた鎖。リーチも威力も単体を超え、術式キラーも継ぐ。薙ぎ払いが触れた敵弾は鎖越しに消え続ける／8の字大旋回 ― より大きく長く、軌道全体が消去帯）、<b>釈魂刀</b>（魂斬り ― 割合軽減を無視／居合ダッシュ）、<b>遊雲</b>（三節棍の乱打と桁違いの吹き飛ばし／研ぎ突進 ― ボタン長押しで両端を研ぎ、スティックで狙って離すとチャージ段階に応じた貫通ダッシュ。研いだ直後は威力上昇）。そして<b>領域の必中効果は呪力のない体を自動では捉えられない</b> ― 敵領域の必中攻撃は無効化され、干渉・鈍足も半分しか効かない。<b>全キャラ最速級の脚</b>、<b>高いHPと全武器の高火力</b>。ただし<b>被弾しやすい</b>：盾も軽減も一切なく、当たり判定も僅かに大きい。回復はアイテムと闇市だけが頼りだ。強化カードは武器を所持してから、その武器の分だけ池に入る。" },
+    kitText:"<b>伏黒甚爾 ― 天与呪縛（フィジカルギフテッド）</b><br /><b>素手の格闘で開始</b>する。速く重い拳の連打 ― フィジカルギフテッドの膂力は素手でも本物だが、武器の方が明確に強い。甚爾に<b>呪力は一切ない</b> ― だから<b>呪力ゲージも、黒閃も、反転術式も、領域展開も存在しない</b>。鍵は<b>格納呪霊</b>：<b>最初に寄ってくる呪霊を倒すと必ず落とす</b>。拾うまでは手に持った1本しか持てず（新しい武器を拾うと今の武器をその場に落とす）、拾えば<b>武器の切り替えが解放</b>され、所持武器を自由に持ち替えられる。武器は<b>開始時にフィールドへ配置</b>される（5種、各ランで位置はランダム）。光の柱と名前で示され、画面外にいる間は<b>画面端のアイコン</b>が方向と武器名を教えるから見逃さない。<b>切替は右下のボタン（K）で即時、クールダウン2秒</b>。左上には狗巻の言葉キューと同じ形式で<b>切替ローテーション</b>が並ぶ（現在武器が先頭）。武器ごとに自動攻撃と<b>ボタン攻撃（J、武器によっては追加ボタンも）</b>が変わる：<b>銃</b>（速射／集中射撃）、<b>万里ノ鎖</b>（体は据えたまま鎖だけを大きく振るう薙ぎ払い ― しなる鎖が弧を描いて伸び、先端の分銅が遠くまで届く／8の字旋回 ― 鎖が左右の大きな輪を描いて一帯を薙ぐ）、<b>天逆鉾</b>（術式キラー ― 命中で敵の詠唱・構えを解除し、触れた敵弾を消す／突きダッシュ）、<b>万里ノ鎖＋天逆鉾</b>（両方を拾うと<b>合体して1本の武器に変わる</b> ― 先端に鉾を付けた鎖。末端が観測されない鎖は際限なく伸び、リーチは単体の約1.4倍まで広がって威力も単体を超え、術式キラーも継ぐ。薙ぎ払いが触れた敵弾は鎖越しに消え続ける／8の字大旋回 ― より大きく長く、軌道全体が消去帯）、<b>釈魂刀</b>（魂斬り ― 割合軽減を無視／居合ダッシュ）、<b>遊雲</b>（三節棍の乱打と桁違いの吹き飛ばし／研ぎ突進 ― ボタン長押しで両端を研ぎ、スティックで狙って離すとチャージ段階に応じた貫通ダッシュ。研いだ直後は威力上昇）。そして<b>領域の必中効果は呪力のない体を自動では捉えられない</b> ― 敵領域の必中攻撃は無効化され、干渉・鈍足も半分しか効かない。<b>全キャラ最速級の脚</b>、<b>高いHPと全武器の高火力</b>。ただし<b>被弾しやすい</b>：盾も軽減も一切なく、当たり判定も僅かに大きい。回復はアイテムと闇市だけが頼りだ。強化カードは武器を所持してから、その武器の分だけ池に入る。" },
   { kit:"inumaki", name:"狗巻棘", grade:"準1級術師", tech:"呪言", domain:"なし ― 大技は「死ね」", rct:"使用不可（回復は喉薬と呪具）",
     style:"言葉が武器 ― 解放した呪言が自動で回り、喉ゲージとHPを削りながら戦う。ノドナオールを拾って喉を守れ",
     flavor:"「しゃけ」― 言葉そのものが呪いになる、呪言師の末裔。",
@@ -2852,7 +2923,7 @@ function tojiUpgrades(){ return [
   {id:"gunpower", name:"銃 ― 威力上昇", max:5, desc:function(){return "銃のダメージ +30%（集中射撃・扇射ちも連動）";}, apply:function(p){ p.gunDmg*=1.30; }},
   {id:"gunrate", name:"銃 ― 速射", max:4, desc:function(){return "銃の発射間隔 -12%";}, apply:function(p){ p.gunRateMul*=0.88; }},
   {id:"chainpower", name:"万里ノ鎖 ― 威力上昇", max:5, desc:function(){return "万里ノ鎖の旋回ダメージ +32%（8の字旋回も連動）";}, apply:function(p){ p.chnDmg*=1.32; }},
-  {id:"chainrange", name:"万里ノ鎖 ― 長さ", max:3, desc:function(){return "万里ノ鎖の旋回半径 +16%";}, apply:function(p){ p.chnRange*=1.16; }},
+  {id:"chainrange", name:"万里ノ鎖 ― 長さ", max:3, desc:function(){return "万里ノ鎖の鎖の届く長さ +16%";}, apply:function(p){ p.chnRange*=1.16; }},
   {id:"spearpower", name:"天逆鉾 ― 鉾の威力", max:4, desc:function(){return "天逆鉾の刺突ダメージ +32%（術式キラーはそのまま）";}, apply:function(p){ p.sprDmg*=1.32; }},
   {id:"spearfield", name:"天逆鉾 ― 解除の間合い", max:3, desc:function(){return "天逆鉾系が敵弾を消す半径 +25%";}, apply:function(p){ p.spearR*=1.25; }},
   {id:"cspower", name:"鎖＋鉾 ― 合体の威力", max:5, desc:function(){return "万里ノ鎖＋天逆鉾のダメージ +32%（8の字大旋回も連動）";}, apply:function(p){ p.csDmg*=1.32; }},
@@ -3148,7 +3219,7 @@ function startGame(appr){
     redKB:620, dashCharges: kit==="gojo"?1:((kit==="maki"||kit==="toji")?3:2), dashMax: kit==="gojo"?1:((kit==="maki"||kit==="toji")?3:2), dashRecharge: kit==="toji"?2.0:(kit==="maki"?2.2:2.6), dashT:0, counterT:0.3, rctFullHeal:0,
     limitR:82,
     // gojo 本気／覚醒: ゲージ→0.2秒の領域→操作を奪う鏖殺ランページ→目隠しが外れた覚醒（無下限なし）
-    awakenCharge:0, awakened:false, awakenT:0, awakenSeqT:0, awakenAfterRampage:false,
+    awakenCharge:0, awakened:false, awakenT:0, awakenSeqT:0, awakenAfterRampage:false, domainCastOnce:false,
     rampage:null, gravBall:null, gravCd:0, gravAng:0, hollow:null, hollowCd:0, cannonT:0, _infBreakCd:0,
     // sukuna: 解=横薙ぎの波（貫通・幅広い斬撃前線） / 捌=接触DoT / 開=直線の炎 / 領域=持続サークル
     // 解の大きさ倍率（強化段階で積む。指倍率は kaiFingerMul() で別途掛かる）と、常備の反転術式の現在値
@@ -3234,10 +3305,10 @@ function startGame(appr){
     switchCd:0, switchCdMax:2.0, btnCdMul:1, wepBtnCd:0, wepBtn2Cd:0,
     fistDmg:54, fistRange:98, fistArc:0.92, fistKB:430, fistRateMul:1, fistAlt:1, rushT:0,
     gunDmg:36, gunRateMul:1, gunBurstN:0, gunBurstT:0, gunBurstTarget:null,
-    chnDmg:60, chnRange:215, csDmg:100, csRange:258,
+    chnDmg:60, chnRange:215, csDmg:100, csRange:302, // 合体形: 観測されない末端から鎖が際限なく伸びる ― 半径は単体（215）の約1.4倍。合体が弱体化に見えないための明確な格上げ
     sprDmg:84, spearR:120, spearNoteT:0,
     solDmg:112, yunDmg:66, yunKB:760, sharpT:0, grindT:0,
-    fig8:null, yuunCharging:false, yuunCharge:0, yuunAimAng:0, yuunSuppressClick:0,
+    fig8:null, chainLash:null, yuunCharging:false, yuunCharge:0, yuunChargeT:0, yuunAimAng:0, yuunSuppressClick:0,
     tojiAlt:1,
     // 旧・呪具切替メーター時代の互換フィールド（他所の汎用処理が参照しても壊れないよう残す。甚爾の現行システムでは使わない）
     tojiDmg:63, tojiRange:138, tojiArc:1.24, tojiKB:390, swapMeter:0, swapMax:100, chainDmg:60, chainT:0,
@@ -3433,8 +3504,10 @@ const GOJO_TUNING={ blueBaseDps:56, blueImplodeBase:86, redBaseDmg:106, redInter
   meleePullR:92, meleePullStep:18,
   uvRedInterval:0.30, uvPurpleFill:30, uvPurpleDelay:0.18,
   sixFullCdMul:0.80,
-  /* 本気／覚醒: 本気ゲージは与ダメージと撃破で溜まり、無下限が割れると一気に溜まる。満タンで領域ボタンが色づく */
-  awakenDur:28, awakenGainPerDmg:0.011, awakenGainPerKill:2.2, awakenGainOnBreak:34,
+  /* 本気／覚醒: 本気ゲージは与ダメージと撃破で溜まり、無下限が割れると大きく溜まる。溜まりは遅く、初回解放は6〜8分頃が目安
+     （旧値は26秒で満タンになった ― 撃破ペースが速いゲームなので、与ダメ÷22・撃破÷37まで落とした。無下限ブレイクの上乗せは意味が残る量に）。
+     さらに、そのランで無量空処を一度使っていないうちは満タンでも解放できない（domainCastOnce ゲート） */
+  awakenDur:28, awakenGainPerDmg:0.0005, awakenGainPerKill:0.06, awakenGainOnBreak:22,
   rampageDur:3.4, ousatsuDur:2.8, ousatsuCost:2.5, rampageSpd:1060, rampageToughMul:0.055, rampageToughBase:520,
   /* 覚醒中の通常攻撃＝大砲級の赫: 太い閃光の軌跡＋着弾点で範囲爆裂（ダメージ本体は爆風） */
   cannonInterval:0.48, cannonDmgMul:2.15, cannonBlastR:126, cannonShellSpd:1560, cannonKB:760,
@@ -4143,20 +4216,26 @@ function firePurple(ang){ // 茈: 長射程・貫通・ノックバックなし�
 }
 /* ================================================================
    五条悟 ― 本気／覚醒
-   本気ゲージが満ちると領域ボタンが色づく。押すと 0.2 秒だけ領域が開き、
+   本気ゲージが満ち、かつ無量空処を一度使った後だと、領域ボタンが「本気解放」に変わる。押すと 0.2 秒だけ領域が開き、
    直後に操作を奪われてステージを駆け回り、触れた呪霊を血しぶきで屠る。
    そのまま目隠しが外れて覚醒状態: 無下限なし。通常攻撃は大砲級の赫
    （太い閃光の軌跡＋着弾点の範囲爆裂）、ボタンは 蒼（重力球）／茈／鏖殺。
    ================================================================ */
 function gojoAwakened(){ return !!(P && P.kit==="gojo" && P.awakened); }
-function gojoAwakenReady(){ return !!(P && P.kit==="gojo" && !P.awakened && !P.rampage && !(P.awakenSeqT>0) && hasUnlock("domain") && (P.awakenCharge||0)>=100); }
+function gojoAwakenReady(){ return !!(P && P.kit==="gojo" && !P.awakened && !P.rampage && !(P.awakenSeqT>0) && hasUnlock("domain") && P.domainCastOnce && (P.awakenCharge||0)>=100); }
+function gojoAwakenFullNoDomain(){ return !!(P && P.kit==="gojo" && !P.awakened && !P.rampage && !(P.awakenSeqT>0) && hasUnlock("domain") && !P.domainCastOnce && (P.awakenCharge||0)>=100); }
 function gainAwaken(v){
   if(!P || P.kit!=="gojo" || P.awakened || P.rampage || P.awakenSeqT>0) return;
   const before=P.awakenCharge||0;
   P.awakenCharge=Math.min(100, before+v);
   if(before<100 && P.awakenCharge>=100 && hasUnlock("domain")){
-    showBanner("本気 ― 領域ボタンが色づいた","#e9dcff","rgba(52,26,110,.92)");
-    spawnText(P.x,P.y-58,"本気解放 ― 領域ボタン（K）","#e9dcff",15);
+    if(P.domainCastOnce){
+      showBanner("本気 ― 解放可","#e9dcff","rgba(52,26,110,.92)");
+      spawnText(P.x,P.y-58,"本気解放 ― 領域ボタン（K）","#e9dcff",15);
+    } else {
+      showBanner("本気 ― まず無量空処を","#e9dcff","rgba(52,26,110,.92)");
+      spawnText(P.x,P.y-58,"本気：領域を先に","#e9dcff",15);
+    }
     AudioSys.seUnlock();
   }
 }
@@ -4710,7 +4789,7 @@ function castTojiWeaponBtn(){
     const cs= w==="chainspear";
     P.fig8={ t:0, dur: cs?1.3:0.95, R:(cs? P.csRange : P.chnRange)*1.5, dmg:(cs? P.csDmg : P.chnDmg)*1.6,
       techKiller:cs, hitSet:new Set(), px:P.x, py:P.y, baseAng:P.face };
-    P.poseKind="spin"; P.poseT=0.4; P.poseDur=0.4; P.poseAng=P.face;
+    P.poseKind="lash"; P.poseT=0.35; P.poseDur=0.35; P.poseAng=P.face; // 体は据えたまま ― 回るのは鎖だけ
     spawnText(P.x,P.y-52, cs? "8の字大旋回 ― 鎖鉾" : "8の字旋回", cs? "#bfe3ff" : "#e8cf96", 16);
     G.shake=Math.max(G.shake,4);
     AudioSys.seKaiWhiff();
@@ -4753,12 +4832,14 @@ function castTojiWeaponBtn2(){ // 追加ボタン（格闘の回し蹴り／銃�
 function yuunChargeStage(){ return P.yuunCharge>=0.99?3:(P.yuunCharge>=0.55?2:(P.yuunCharge>=0.2?1:0)); }
 function startYuunCharge(){
   if(!P || P.kit!=="toji" || P.activeWeapon!=="yuun" || P.wepBtnCd>0 || P.yuunCharging) return;
-  P.yuunCharging=true; P.yuunCharge=0; P.yuunAimAng=P.face;
+  P.yuunCharging=true; P.yuunCharge=0; P.yuunChargeT=0; P.yuunAimAng=P.face;
   P.poseKind="grind"; P.poseT=0.3; P.poseDur=0.3; P.poseAng=P.face;
 }
 function releaseYuunCharge(){
   if(!P || !P.yuunCharging) return;
   P.yuunCharging=false;
+  P.yuunChargeT=0;
+  P.atkT=0; // チャージ解除と同時に自動攻撃を即再開する（研ぎ中に atkT が残っていても攻撃が止まり続けない）
   const stage=yuunChargeStage();
   const ang=P.yuunAimAng||P.face;
   P.yuunSuppressClick=0.35;
@@ -5741,7 +5822,7 @@ function castDomain(){
   if(state!=="playing") return;
   if(P && P.kit==="gojo" && (P.rampage || P.awakenSeqT>0)) return; // 暴走中は操作を受け付けない
   if(P && P.kit==="gojo" && P.awakened){ castOusatsu(); return; } // 覚醒中は領域展開を使えない ― 領域枠は「鏖殺」
-  if(P && P.kit==="gojo" && gojoAwakenReady()){ startAwakening(); return; } // 本気: 色づいた領域ボタンは、もう無量空処ではない
+  if(P && P.kit==="gojo" && gojoAwakenReady()){ startAwakening(); return; } // 本気解放可の間だけ、領域ボタンは無量空処ではなくなる（ゲート未達なら通常の領域として落ちる）
   if(P.sealT>0){ spawnText(P.x,P.y-42,"術式没収中 ― あと "+Math.ceil(P.sealT)+"秒","#c9d2ff",13); return; } // 誅伏賜死の判決
   if(P.kit==="geto"){ castUzumaki(); return; } // 夏油に領域はない ― 領域枠は極の番「うずまき」
   if(P.kit==="todo"){ castBoogie(); return; } // 東堂に領域はない ― 領域枠は「不義遊戯」
@@ -5762,7 +5843,7 @@ function castDomain(){
   P.domainX=P.x; P.domainY=P.y; P.domainRActive=P.domainR; P.domainDust=false;
   P.domainPoseT=0.7; G.zoomPulse=0.3;
   G.rings.push({x:P.x,y:P.y,r:20,t:0,dur:0.55,max:P.domainR,color:P.kit==="gojo"?"190,220,255":(P.kit==="yuta"?"200,150,255":(P.kit==="megumi"?"90,120,255":"255,110,80"))});
-  if(P.kit==="gojo"){ P.domainT=P.domainDur; startDomainCutin("gojo"); showBanner("領域展開 ― 無量空処","#9fd0ff","rgba(20,30,90,.82)"); }
+  if(P.kit==="gojo"){ P.domainT=P.domainDur; const firstDomain=!P.domainCastOnce; P.domainCastOnce=true; startDomainCutin("gojo"); showBanner("領域展開 ― 無量空処","#9fd0ff","rgba(20,30,90,.82)"); if(firstDomain && (P.awakenCharge||0)>=100) spawnText(P.x,P.y-66,"本気解放 ― 領域ボタン（K）","#e9dcff",15); }
   else if(P.kit==="megumi"){ P.domainT=P.domainDur; P.domainTick=0.3; startDomainCutin("megumi"); showBanner("領域展開 ― 嵌合暗翳庭","#9fc0ff","rgba(8,14,44,.88)"); }
   else if(P.kit==="yuta"){ P.domainT=P.domainDur; P.swordT=0.4; startDomainCutin("yuta"); showBanner("領域展開 ― 真贋相愛","#d9b8ff","rgba(52,16,90,.85)"); }
   else if(P.kit==="kenjaku"){ P.domainT=P.domainDur; P.domainTick=0.4; startDomainCutin("kenjaku"); showBanner("領域展開 ― 胎蔵遍野（開放）","#d9a8ff","rgba(40,8,66,.88)"); spawnText(P.x,P.y-66,"千年の計画に、淀みなし","#d9a8ff",13); }
@@ -8738,7 +8819,8 @@ function updateHUD(force){
       document.getElementById("inf-wrap").style.display="none";
       if(awk){ awk.style.display="block";
         document.getElementById("awakenbar").style.width=clamp(P.awakenT/GOJO_TUNING.awakenDur*100,0,100)+"%";
-        document.getElementById("awaken-text").textContent="覚醒 あと "+Math.ceil(P.awakenT)+"秒 ― 無下限なし"; }
+        document.getElementById("awaken-label").textContent="覚醒";
+        document.getElementById("awaken-text").textContent="あと "+Math.ceil(P.awakenT)+"秒 ― 無下限なし"; }
       bb.classList.remove("awk-blue","awk-ousatsu"); bb.classList.add("awk-purple");
       bb.classList.toggle("ready", hasUnlock("purple") && !P.hollow && P.hollowCd<=0 && !P.rampage);
       bb.firstChild.textContent="虚式「茈」";
@@ -8755,14 +8837,15 @@ function updateHUD(force){
       document.getElementById("inf-text").textContent=Math.ceil(P.inf)+" / "+P.infMax;
       if(awk){ awk.style.display="block";
         document.getElementById("awakenbar").style.width=clamp((P.awakenCharge||0),0,100)+"%";
-        document.getElementById("awaken-text").textContent= P.awakenSeqT>0? "0.2秒 ― 開いた" : (P.rampage? "暴走中 ― 屠っている" : (gojoAwakenReady()? "解放可 ― 領域ボタン" : (hasUnlock("domain")? ("本気 "+Math.floor(P.awakenCharge||0)+"%") : "領域解放で開く"))); }
+        document.getElementById("awaken-label").textContent="本気";
+        document.getElementById("awaken-text").textContent= P.awakenSeqT>0? "開いた" : (P.rampage? "暴走中" : (gojoAwakenReady()? "：解放可" : (gojoAwakenFullNoDomain()? "：領域を先に" : (hasUnlock("domain")? (Math.floor(P.awakenCharge||0)+"%") : "領域解放で開く")))); }
       bb.classList.remove("awk-blue","awk-purple","awk-ousatsu");
       bb.classList.toggle("ready",hasUnlock("purple")&&P.purpleCharge>=100);
       bb.firstChild.textContent="虚式「茈」";
       document.querySelector("#big-btn small").textContent= hasUnlock("purple")? ("茈 "+Math.floor(P.purpleCharge)+"% / J") : ((hasUnlock("blue")&&hasUnlock("red"))? "未解放" : "蒼＋赫が必要");
       db.classList.remove("awk-ousatsu");
       db.classList.toggle("awaken-ready", gojoAwakenReady());
-      db.firstChild.textContent= gojoAwakenReady()? "本気 ― 0.2秒" : "無量空処";
+      db.firstChild.textContent= gojoAwakenReady()? "本気解放" : "無量空処";
       if(gbG){ gbG.style.display="none"; gbG.classList.remove("awk-blue"); }
     }
   } else if(P.kit==="inumaki"){
@@ -8805,7 +8888,7 @@ function updateHUD(force){
     if(P.kit==="sukuna") document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("cleave")? "未解放" : "捌が必要");
     else document.querySelector("#domain-btn small").textContent= P.subCd>0? ("あと "+Math.ceil(P.subCd)+"秒") : "副武器 / K";
   }
-  if(P.kit==="gojo" && !P.awakened) document.querySelector("#domain-btn small").textContent= gojoAwakenReady()? "色づいた ― 押せ / K" : (P.rampage? "暴走中" : (hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("red")? "未解放" : "赫が必要")));
+  if(P.kit==="gojo" && !P.awakened) document.querySelector("#domain-btn small").textContent= gojoAwakenReady()? "押せ / K" : (P.rampage? "暴走中" : (gojoAwakenFullNoDomain()? "領域を先に" : (hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("red")? "未解放" : "赫が必要"))));
   if(P.kit!=="geto") document.getElementById("army-wrap").style.display="none";
   const canDomain= P.kit==="geto" ? (hasUnlock("uzumaki") && P.ledger>=10 && P.uzuDepleteT<=0) : (P.kit==="choso" ? (hasUnlock("shio") && P.wingT<=0 && P.wingCd<=0) : (P.kit==="hakari" ? (P.gauge>=200 && !P.hkDomain && !P.hkBurnout && P.hkBonusT<=0) : (P.kit==="panda" ? (hasUnlock("sankaku") && (P.sankakuCd||0)<=0 && (P.sankakuT||0)<=0) : (P.kit==="todo" ? (hasUnlock("boogie") && P.boogieCd<=0) : (P.kit==="maki" ? (P.bladeState==="fly" || (P.bladeState==="hand" && P.ryuFlyCd<=0 && P.ryuCharge>=P.ryuMin)) : (P.kit==="nanami" ? (P.otStage==="bound") : (P.kit==="takaba" ? (hasUnlock("ouke") && (P.conf||0)>=70 && P.oukeT<=0) : (P.kit==="inumaki" ? (!!P.unlocked.blow && P.fukiCd<=0) : (P.kit==="toji" ? (P.hasStorage && P.switchCd<=0 && tojiRotation().length>1) : ((P.kit==="nobara"||P.kit==="yuji") ? (P.subCd<=0) : (hasUnlock("domain") && P.gauge>=200)))))))))));
   db.classList.toggle("ready-domain",canDomain);
@@ -9916,6 +9999,24 @@ function update(dt){
         } else P.gunBurstN=0;
       }
     }
+    // 万里ノ鎖の薙ぎ（自動攻撃）: 判定は鎖の軌跡そのものに沿って行う。甚爾の体は回らない ― 鎖だけがしなって伸び、先端が遠くまで届いて戻る
+    if(P.chainLash){ const L=P.chainLash; L.t+=dt; L.x=P.x; L.y=P.y;
+      const NS=14;
+      for(let s2=2;s2<=NS;s2++){ const cp=chainLashPt(L,s2/NS);
+        for(let j=0;j<G.enemies.length;j++){ const e=G.enemies[j]; if(e.dead||L.hitSet.has(e)) continue;
+          if(dist2(e.x,e.y,cp[0],cp[1])<(34+e.r)*(34+e.r)){ L.hitSet.add(e);
+            hitEnemy(e,L.dmg,{cat:"slash",kb:560,srcX:P.x,srcY:P.y,heavy:true});
+            if(L.tech) tojiTechniqueKill(e);
+            spawnSlashFx(e.x,e.y,false, L.cs?"rgba(191,227,255,.95)":"rgba(232,205,150,.9)"); } }
+        if(L.cs){ // 合体形: 鎖の軌道全体が消去帯 ― 触れた敵弾は術式ごと消え続ける
+          for(let i=G.eprojs.length-1;i>=0;i--){ const prj=G.eprojs[i];
+            if(dist2(prj.x,prj.y,cp[0],cp[1])<58*58){ spawnParticles(prj.x,prj.y,3,"#e8f4ff",90,2.2,0.22); G.eprojs.splice(i,1); } } }
+      }
+      const tip=chainLashPt(L,1);
+      if(Math.random()<0.85) spawnParticles(tip[0],tip[1],2, L.cs?"#bfe3ff":"#ffd76a",190,2.6,0.26); // 先端の火花
+      if(Math.random()<0.4) G.parts.push({x:tip[0],y:tip[1]+14,vx:(Math.random()-0.5)*50,vy:-16-Math.random()*26,t:0,dur:0.4,color:"rgba(160,150,130,.5)",size:4.6}); // 土煙
+      if(L.t>=L.dur) P.chainLash=null;
+    }
     // 8の字旋回（鎖／鎖鉾のボタン攻撃）: 先端が左右の大きな輪を描いて一帯を薙ぐ。合体形は軌道全体が術式キラーの消去帯
     if(P.fig8){ const F=P.fig8; F.t+=dt;
       const ph=(F.t/F.dur)*TAU; // レムニスケート: x=cos, y=sin·cos で8の字
@@ -9949,6 +10050,10 @@ function update(dt){
       if(Math.random()<0.3) spawnParticles(P.x+(Math.random()-0.5)*fr*1.4, P.y+(Math.random()-0.5)*fr*1.4, 1, "#bfe3ff", 30, 1.8, 0.5);
     }
     // 遊雲の研ぎチャージ: 溜めるほど段階が上がり、狙いの矢印はスティック方向（無入力なら今の向き）に追従する
+    if(P.yuunCharging){ // 安全弁: 離す操作を取りこぼしても研ぎ状態が残り続けないよう、武器が遊雲でない／長押しが上限（満充電1.2秒＋照準の余裕）を超えたら強制解除して発動させる
+      P.yuunChargeT=(P.yuunChargeT||0)+dt;
+      if(P.activeWeapon!=="yuun" || P.yuunChargeT>4) releaseYuunCharge();
+    }
     if(P.yuunCharging){
       P.yuunCharge=Math.min(1, P.yuunCharge + dt/1.2);
       const iv2=inputVec();
@@ -10078,7 +10183,7 @@ function update(dt){
       effAtkInterval= tw==="fist"? 0.24*(P.fistRateMul||1)*(P.rushT>0?0.62:1)
         : tw==="gun"? 0.21*(P.gunRateMul||1)
         : tw==="chain"? 0.52 : tw==="spear"? 0.34 : tw==="chainspear"? 0.44 : tw==="soul"? 0.46 : 0.36;
-      if(P.yuunCharging) effAtkInterval=9; // 研ぎ中は振らない
+      // 研ぎ中は振らない ― ただし間隔を伸ばして atkT を毒さない（伸ばすと離した後も数秒攻撃が止まる）。振り自体は甚爾の攻撃分岐側で止める
     }
     if(P.kit==="nanami" && P.otStage!=="bound") effAtkInterval*=NANAMI_TIERS.comboSpd; // 縛りを解いた七海: 鈍刀と拳の連撃で振りが速くなる
     P.atkT=Math.max(0.12,effAtkInterval);
@@ -10493,9 +10598,10 @@ function update(dt){
       if(!struck) P.atkT=0.12;
     } else if(P.kit==="toji"){
       // 甚爾の自動攻撃は装備武器でまるごと変わる。呪力ゼロなので黒閃は絶対に乗らない（physical を付けない）。
-      // 格闘＝速い拳の扇／銃＝最寄りへ連射／鎖＝全周スピン／鉾＝刺突＋術式キラー／鎖鉾＝長リーチ貫通薙ぎ＋術式キラー／釈魂刀＝魂斬り／遊雲＝広い扇＋大吹き飛ばし
+      // 格闘＝速い拳の扇／銃＝最寄りへ連射／鎖＝しなる鎖の薙ぎ（体は回らない）／鉾＝刺突＋術式キラー／鎖鉾＝際限なく伸びる鎖の長大な薙ぎ＋術式キラー／釈魂刀＝魂斬り／遊雲＝広い扇＋大吹き飛ばし
       const w=P.activeWeapon||"fist";
-      if(w==="gun"){ // 銃: 最寄りの敵へ速射（呪力で感知されない通常兵器 ― 奇襲の味）
+      if(P.yuunCharging){ /* 遊雲の研ぎ中は振らない ― atkT は通常間隔で回し続け、離した瞬間から振りを再開できる */ }
+      else if(w==="gun"){ // 銃: 最寄りの敵へ速射（呪力で感知されない通常兵器 ― 奇襲の味）
         const ts=nearestEnemies(1,780);
         if(ts.length){ const e=ts[0];
           const aim=Math.atan2(e.y-P.y,e.x-P.x);
@@ -10503,22 +10609,20 @@ function update(dt){
           G.projs.push({kind:"gunshot", x:P.x+Math.cos(aim)*22, y:P.y-8+Math.sin(aim)*22, vx:Math.cos(aim)*1020, vy:Math.sin(aim)*1020, r:6, dmg:P.gunDmg, kb:130, t:0, life:0.62, hitSet:new Set()});
           spawnParticles(P.x+Math.cos(aim)*30,P.y-8+Math.sin(aim)*30,3,"#ffd76a",130,2.2,0.2);
         } else P.atkT=0.1;
-      } else if(w==="chain"){ // 万里ノ鎖: 全周スピン ― 近づいた敵は全方位で薙がれる
-        let any=false;
-        for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
-          if(dist2(en.x,en.y,P.x,P.y)<(P.chnRange+en.r)*(P.chnRange+en.r)){ any=true; break; } }
-        if(any){ P.tojiAlt=-(P.tojiAlt||1);
-          P.poseKind="spin"; P.poseT=0.2; P.poseDur=0.2; P.poseAng=P.face;
-          G.arcs.push({x:P.x,y:P.y,ang:0,half:Math.PI,r:P.chnRange,t:0,dur:0.22,color:"214,178,106",spin:true});
-          for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
-            if(dist2(en.x,en.y,P.x,P.y)<(P.chnRange+en.r)*(P.chnRange+en.r)){
-              hitEnemy(en,P.chnDmg,{cat:"slash",kb:520,srcX:P.x,srcY:P.y,heavy:true});
-              spawnSlashFx(en.x,en.y,false,"rgba(232,205,150,.9)"); } }
-          spawnParticles(P.x,P.y,8,"#d6b26a",200,3,0.28);
+      } else if(w==="chain" || w==="chainspear"){ // 万里ノ鎖／鎖鉾: 鎖を大きく振るう薙ぎ ― 甚爾の体は回らず、鎖だけがしなって弧を描く（判定と描画は chainLash が担う）
+        // 合体形は末端が観測されない鎖が際限なく伸びる: 単体より遥かに遠く（半径 約1.4倍）・大きく振り、術式キラーと敵弾消去を鎖の軌跡が維持する
+        const cs2= w==="chainspear";
+        const R2= cs2? P.csRange : P.chnRange;
+        const ts=nearestEnemies(1,R2+70);
+        if(ts.length){ const e=ts[0];
+          const ang=Math.atan2(e.y-P.y,e.x-P.x);
+          P.face=ang; P.tojiAlt=-(P.tojiAlt||1); // 振る向きは毎回反転 ― 鎖の弧が左右へ大きく開く
+          P.poseKind="lash"; P.poseT=0.22; P.poseDur=0.22; P.poseAng=ang;
+          P.chainLash={ t:0, dur: cs2?0.46:0.36, R:R2, ang:ang, dir:P.tojiAlt, cs:cs2, dmg: cs2? P.csDmg : P.chnDmg, hitSet:new Set(), tech:cs2, x:P.x, y:P.y };
+          AudioSys.seKaiWhiff();
         } else P.atkT=0.1;
-      } else { // 近接武器（格闘／鉾／鎖鉾／釈魂刀／遊雲）: 前方扇。パラメータは武器ごとに切り替える
+      } else { // 近接武器（格闘／鉾／釈魂刀／遊雲）: 前方扇。パラメータは武器ごとに切り替える
         const cfg= w==="spear"? {range:132, arc:0.8, dmg:P.sprDmg, kb:420, col:"191,227,255", tech:true}
-          : w==="chainspear"? {range:P.csRange, arc:1.0, dmg:P.csDmg, kb:520, col:"191,227,255", tech:true}
           : w==="soul"? {range:142, arc:1.05, dmg:P.solDmg, kb:430, col:"232,244,255", soul:true}
           : w==="yuun"? {range:158, arc:1.3, dmg:P.yunDmg*(P.sharpT>0?1.5:1), kb:P.yunKB, col:"255,120,80"}
           : {range:P.fistRange, arc:P.fistArc, dmg:P.fistDmg*(P.rushT>0?1.35:1), kb:P.fistKB, col:"240,200,160", fist:true};
@@ -11968,7 +12072,9 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.save(); ctx.translate(x,by);
     if(P.poseT>0 && P.poseKind==="swipe"){ const pr2=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
       ctx.rotate(P.poseAng + (P.tojiAlt||1)*(pr2<0.38?1.55:-1.35)); } // 2コマ作法
-    else if(P.poseT>0 && P.poseKind==="spin") ctx.rotate(G.time*16); // 鎖の旋回・回し蹴り: 高速回転
+    else if(P.poseT>0 && P.poseKind==="lash"){ const prL=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
+      ctx.rotate(P.poseAng + (P.tojiAlt||1)*(prL<0.45?-1.15:0.8)); } // 鎖の振り: 体は据えたまま、腕だけを2コマで振り抜く
+    else if(P.poseT>0 && P.poseKind==="spin") ctx.rotate(G.time*16); // 回し蹴り: 体ごと回る（鎖の攻撃では使わない）
     else if(P.poseT>0 && P.poseKind==="punch") ctx.rotate(P.poseAng+0.12); // 拳の突き
     else if(P.poseT>0 && (P.poseKind==="flick"||P.poseKind==="grind")) ctx.rotate(P.poseAng+0.35);
     else ctx.rotate(0.55); // 待機は固定の構え
@@ -12034,7 +12140,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     // 8の字旋回中: 鎖の軌跡を薄く残す（合体形は青白く ― 消去帯の気配）
     if(P.fig8){ const F=P.fig8;
       ctx.save(); ctx.translate(x,by); ctx.rotate(F.baseAng);
-      ctx.strokeStyle= F.techKiller? "rgba(140,200,255,.30)" : "rgba(214,178,106,.30)"; ctx.lineWidth=5;
+      ctx.strokeStyle= F.techKiller? "rgba(140,200,255,.15)" : "rgba(214,178,106,.15)"; ctx.lineWidth=3;
       ctx.beginPath();
       for(let s=0;s<=40;s++){ const ph2=s/40*TAU; const lx2=Math.cos(ph2)*F.R, ly2=Math.sin(ph2)*Math.cos(ph2)*F.R*0.82*0.8;
         if(s===0) ctx.moveTo(lx2,ly2); else ctx.lineTo(lx2,ly2); }
@@ -15291,6 +15397,11 @@ function render(){
     pixArc(x,y,a.r*0.97, sweepA-a.half, sweepA+a.half, a.spin?6:5, "rgb("+a.color+")", fade*0.95);
     pixArc(x,y,a.r*1.03, sweepA-a.half*0.92, sweepA+a.half*0.92, 3, "#ffffff", fade*0.8);
   }
+  // 甚爾の万里ノ鎖: 節リンクの鎖そのものを描く（円盤の範囲表示ではない ― しなる鎖と、先端の分銅／天逆鉾）
+  if(P && P.kit==="toji"){
+    if(P.chainLash) drawChainLashFx(P.chainLash,camX,camY);
+    if(P.fig8) drawFig8ChainFx(P.fig8,P.x,P.y,camX,camY);
+  }
   // black flash bolts / lightning
   for(let i=0;i<G.bolts.length;i++){ const b=G.bolts[i]; const fade=1-b.t/b.dur;
     ctx.lineCap="round"; ctx.lineJoin="round";
@@ -15865,7 +15976,9 @@ document.getElementById("gara-btn").addEventListener("click",function(){ if(P &&
   bb.addEventListener("pointerdown",function(){ if(state==="playing" && P && P.kit==="toji" && P.activeWeapon==="yuun") startYuunCharge(); });
   const rel=function(){ if(P && P.kit==="toji" && P.yuunCharging) releaseYuunCharge(); };
   bb.addEventListener("pointerup",rel); bb.addEventListener("pointercancel",rel); bb.addEventListener("pointerleave",rel);
-  window.addEventListener("keyup",function(e){ if(e.code==="KeyJ" && P && P.kit==="toji" && P.yuunCharging) releaseYuunCharge(); });
+  window.addEventListener("pointerup",function(e){ if(e.pointerType==="mouse") rel(); }); // マウスは暗黙のポインタキャプチャがなく、割り込み表示にボタンが覆われると pointerup を取りこぼす ― 窓側でも受ける
+  window.addEventListener("blur",rel); // フォーカスを失ったら研ぎを強制解除（離し損ねによる固着防止）
+  window.addEventListener("keyup",function(e){ if((e.code==="KeyJ"||e.code==="Space") && P && P.kit==="toji" && P.yuunCharging) releaseYuunCharge(); }); // Space の keydown でもチャージは始まるため、離し側も両対応にする（片方だけだと研ぎ状態が固着する）
 })();
 document.getElementById("fusege-btn").addEventListener("click",castFusege);
 document.getElementById("charge-btn").addEventListener("click",castOneeCharge);
