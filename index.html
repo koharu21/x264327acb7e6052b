@@ -2769,7 +2769,7 @@ function chosoUpgrades(){ return [
    開始は呪具の太刀の大振りのみ。金枠の呪具解放は 万里ノ鎖 → 天逆鉾 → 釈魂刀 の順。
    特殊効果は「装備中の呪具」だけが発揮する ― 大技ボタンの呪具切替（メーター消費＋旋回バースト）で切り替える。
    釈魂刀の魂斬りは真希と同じ系統：体勢・耐性・適応の割合軽減を無視する（hitEnemy の soulCut） ---------- */
-const TOJI_TECH={ chainCd:2.6, chainDmg:58, chainRange:305, spearR:150, swapCost:50, swapBurstR:185, swapBurstMul:2.6 };
+const TOJI_TECH={ chainCd:2.35, chainDmg:72, chainRange:305, spearR:150, swapCost:50, swapBurstR:185, swapBurstMul:3.0 };
 function tojiToolOrder(){ const o=["katana"]; if(hasUnlock("chain")) o.push("chain"); if(hasUnlock("spear")) o.push("spear"); if(hasUnlock("soul")) o.push("soul"); return o; }
 function tojiToolName(k){ return k==="chain"?"万里ノ鎖":(k==="spear"?"天逆鉾":(k==="soul"?"釈魂刀":"太刀")); }
 function tojiUnlocks(){ return [
@@ -2977,7 +2977,7 @@ function gojoUpgrades(){ return [
   {id:"hp", name:"最大HP上昇", max:5, desc:function(){return "最大HP +20、その場で20回復";}, apply:function(p){ p.maxHp+=20; p.hp=Math.min(p.maxHp,p.hp+20); }}
 ];}
 function sukunaUpgrades(){ return [
-  {id:"kaidmg", name:"解 ― 威力上昇", max:5, desc:function(){return "横薙ぎ・解のダメージ +30%、大きさ +10%（領域の斬撃も連動）";}, apply:function(p){ p.kaiDmg*=1.30; p.domainDps*=1.30; p.kaiSizeMul=(p.kaiSizeMul||1)*1.10; }},
+  {id:"kaidmg", name:"解 ― 威力上昇", max:5, desc:function(){ const last=(P.upStacks["kaidmg"]||0)>=4; return "横薙ぎ・解のダメージ "+(last?"+12%（最終段階は伸びが緩やかになる）":"+30%")+"、大きさ +10%（領域の斬撃も連動）";}, apply:function(p){ const m=((p.upStacks["kaidmg"]||0)>=4)?1.12:1.30; p.kaiDmg*=m; p.domainDps*=m; p.kaiSizeMul=(p.kaiSizeMul||1)*1.10; }},
   {id:"kairate", name:"解 ― 連射", max:5, desc:function(){return "解の発射間隔 -13%、大きさ +5%";}, apply:function(p){ p.atkInterval*=0.87; p.kaiSizeMul=(p.kaiSizeMul||1)*1.05; }},
   {id:"kaicount", name:"解 ― 波の追加", max:4, desc:function(){return "解の横薙ぎの波 +1重、大きさ +10%（少しずらして並行に放つ）";}, apply:function(p){ p.targets+=1; p.kaiSizeMul=(p.kaiSizeMul||1)*1.10; }},
   {id:"hachi", name:"捌 ― 斬り刻み強化", max:5, desc:function(){return "接触DoT・捌のダメージ +35%、付着の持続時間 +0.5秒";}, apply:function(p){ p.cleaveDps*=1.35; p.cleaveDur+=0.5; p.cleaveR+=4; }},
@@ -3053,7 +3053,7 @@ function startGame(appr){
     level:1, xp:0, xpNext:5,
     gauge:0, kills:0,
     speed: kit==="gojo"?272:(kit==="yuji"?308:((kit==="geto"||kit==="kenjaku")?272:(kit==="megumi"?250:(kit==="todo"?282:(kit==="maki"?348:(kit==="nobara"?292:(kit==="nanami"?280:(kit==="choso"?288:(kit==="toji"?356:(kit==="takaba"?294:(kit==="hakari"?298:(kit==="inumaki"?286:(kit==="panda"?262:268))))))))))))),
-    atkInterval: kit==="gojo"?GOJO_TUNING.redInterval:(kit==="yuji"?0.33:(kit==="geto"?0.52:(kit==="kenjaku"?0.34:(kit==="megumi"?0.55:(kit==="todo"?0.52:(kit==="maki"?0.42:(kit==="nobara"?0.46:(kit==="nanami"?0.48:(kit==="choso"?0.30:(kit==="toji"?0.44:(kit==="takaba"?0.42:(kit==="hakari"?0.62:0.5)))))))))))), atkT:0.4, turn:0, targets:1,
+    atkInterval: kit==="gojo"?GOJO_TUNING.redInterval:(kit==="yuji"?0.33:(kit==="geto"?0.52:(kit==="kenjaku"?0.34:(kit==="megumi"?0.55:(kit==="todo"?0.52:(kit==="maki"?0.42:(kit==="nobara"?0.46:(kit==="nanami"?0.48:(kit==="choso"?0.30:(kit==="toji"?0.40:(kit==="takaba"?0.42:(kit==="hakari"?0.62:0.5)))))))))))), atkT:0.4, turn:0, targets:1,
     critCh: (kit==="geto"||kit==="kenjaku"||kit==="megumi"||kit==="maki"||kit==="choso"||kit==="toji"||kit==="takaba"||kit==="hakari"||kit==="inumaki"||kit==="panda")?0:(kit==="gojo"?0.05:(kit==="yuji"?0.12:(kit==="todo"?0.10:(kit==="nobara"?0.10:(kit==="nanami"?0.10:0.08))))),
     // 打撃（物理）: 黒閃が乗るのはここだけ。虎杖の拳／宿儺の素殴り／五条の近接反撃
     punchDmg:47, divergentMul:0.65, divergentDelay:0.26, divergentRadius:54, zoneT:0, zoneDur:3, zoneUnlocked:false,
@@ -3068,8 +3068,8 @@ function startGame(appr){
     // gojo
     blueDps:GOJO_TUNING.blueBaseDps, blueImplode:GOJO_TUNING.blueImplodeBase, blueR:104, crushFxT:0,
     redDmg:GOJO_TUNING.redBaseDmg, redR:74,
-    purpleDmg:340, purpleCharge:0, purpleGainMul:GOJO_TUNING.purpleBaseGain, purpleW:GOJO_TUNING.purpleBaseW,
-    inf: kit==="gojo"?55:100, infMax: kit==="gojo"?55:100, infT:99, infRegen: kit==="gojo"?8:13, infDrainMul:1,
+    purpleDmg:400, purpleCharge:0, purpleGainMul:GOJO_TUNING.purpleBaseGain, purpleW:GOJO_TUNING.purpleBaseW,
+    inf: kit==="gojo"?55:100, infMax: kit==="gojo"?55:100, infT:99, infRegen: kit==="gojo"?GOJO_TUNING.infRegenBase:13, infDrainMul:1,
     blueOrbs:2, orbitR:76, orbitSpd:2.6, orbitAng:0,
     redKB:620, dashCharges: kit==="gojo"?1:((kit==="maki"||kit==="toji")?3:2), dashMax: kit==="gojo"?1:((kit==="maki"||kit==="toji")?3:2), dashRecharge: kit==="toji"?2.0:(kit==="maki"?2.2:2.6), dashT:0, counterT:0.3, rctFullHeal:0,
     limitR:82,
@@ -3153,10 +3153,10 @@ function startGame(appr){
     wingT:0, wingCd:0, wingDur:CHOSO_TECH.wingDur, wingDmg:CHOSO_TECH.wingDmg, wingShotT:0, wingDeliverT:0, kanno:false,
     rescueActive:false, rescueCdT:0, fireT:0, rescuePrevFrac:1,
     // toji: 天与呪縛（フィジカルギフテッド）。呪力ゼロ ― ゲージの代わりに呪具切替メーター。特殊効果は装備中の呪具だけが発揮する
-    tojiDmg:50, tojiRange:138, tojiArc:1.24, tojiKB:390, tojiAlt:1,
+    tojiDmg:63, tojiRange:138, tojiArc:1.24, tojiKB:390, tojiAlt:1,
     activeTool:"katana", swapMeter:40, swapMax:100, swapCost:TOJI_TECH.swapCost, swapRegenMul:1, swapHitGain:2.4, swapBurstMul:TOJI_TECH.swapBurstMul, swapBurstR:TOJI_TECH.swapBurstR,
     chainDmg:TOJI_TECH.chainDmg, chainCdMax:TOJI_TECH.chainCd, chainT:0, chainRange:TOJI_TECH.chainRange, chainCount:1,
-    spearDmgMul:1, spearR:TOJI_TECH.spearR, spearNoteT:0,
+    spearDmgMul:1.25, soulDmgMul:1.3, spearR:TOJI_TECH.spearR, spearNoteT:0,
     // takaba: 超人（コメディアン）。自信（ウケ）が全ての源 ― ギャグを放つたび大きく跳ね、現実の亀裂で大きく崩れる
     hariDmg:TAKABA_TECH.hariDmg, hariRange:TAKABA_TECH.hariRange, hariArc:TAKABA_TECH.hariArc, hariKB:TAKABA_TECH.hariKB, hariAlt:1, swingCount:0,
     dkDmg:TAKABA_TECH.dkDmg, dkEvery:0, dkT:0, dkVx:0, dkVy:0, dkSet:null,
@@ -3210,7 +3210,7 @@ function startGame(appr){
       skitZones:[], truckWarn:null, truck:null, wifiFx:null, kbRocks:[], tkb:null, hkDoors:[], hkShatter:null, cutin:null,
       stations:[], domainSwords:[], pendingJunai:null, minions:[], arcs:[], shiki:[],
       waveMin:-1, settings:{ dmg:true, shake:true, flash:true },
-      surge:null, surgeNext:115, parade:null, paradeNext:450,
+      surge:null, surgeNext:85, parade:null, paradeNext:450,
       finalStage:false, fb:null, yb:null, ybFlash:0, kamuDropped:false, boss:null, enemyDomain:null, pendingPurple:null, domainCollapse:null, stall:null, stallNext:300, stallOffers:null,
       mai:null, maiEpoch:0, nb:null, nbDone:false, naoyaAt:0, frameFx:[], wordFx:[] };
   const pdReset=document.getElementById("parade-dark"); if(pdReset) pdReset.style.opacity="0";
@@ -3308,15 +3308,15 @@ function canGatherFingers(){ return !!(P && (P.kit==="sukuna" || P.baseKit==="yu
    で決まる。指20本＋解を最大強化＋進化で画面の大部分を横切る。
    反転術式は宿儺の常備: HPが onFrac 以下で自動発動し、呪力ゲージを消費して回復。
    offFrac まで戻ると停止（ヒステリシス）。ゲージが尽きれば回復も止まる ― 開／領域と取り合い。 */
-const SUKUNA_KAI={ baseHalfW:106, baseLife:0.95, baseSpd:580, evoHalfW:132, evoLife:1.22, fingerPer:0.07 };
+const SUKUNA_KAI={ baseHalfW:106, baseLife:0.95, baseSpd:580, evoHalfW:132, evoLife:1.22, fingerPer:0.07, maxTravel:1180, maxHalfW:560 };
 const SUKUNA_RCT={ onFrac:0.50, offFrac:0.65, healPerSec:6, gaugePerHp:0.55, upHeal:1.6, upOnFrac:0.05, maxOnFrac:0.60, maxOffFrac:0.75, upEff:0.85 };
 /* ---------- 五条悟: テコ入れの中央定数（調整はここ一箇所） ----------
    五条の素の数値は旧値からの倍率で決まる: 蒼ダメージ +60%（30→48）、赫ダメージ +80%（50→90）＋間隔短縮、
    茈チャージ生成 +40%（gain 1→1.4）＋幅 +18%、拳ダメージ +15%（34→39）。
    新システムの数値も全部ここ: 引力崩壊（蒼が圧縮した塊そのものが武器になる）、赫の塊起爆、
    拳の引き寄せ、無量空処中の自由行動（クールダウン実質撤廃＋茈急速収束）、六眼最大段階の「余裕」。 */
-const GOJO_TUNING={ blueBaseDps:48, blueImplodeBase:74, redBaseDmg:90, redInterval:1.32,
-  purpleBaseGain:1.4, purpleBaseW:1.18, meleeBaseDmg:39,
+const GOJO_TUNING={ blueBaseDps:56, blueImplodeBase:86, redBaseDmg:106, redInterval:1.32,
+  purpleBaseGain:1.4, purpleBaseW:1.18, meleeBaseDmg:46, infRegenBase:10.5,
   crushRadius:56, crushMinPack:3, crushPerPacked:0.28, crushMaxExtra:9,
   redDetonateR:118, redDetonateMin:3, redDetonateMul:0.85,
   meleePullR:92, meleePullStep:18,
@@ -3369,8 +3369,8 @@ function refreshLvButtons(){
 }
 function kaiFingerMul(){ return 1 + SUKUNA_KAI.fingerPer * (P ? (P.fingers||1) : 1); }
 function kaiTotalMul(){ return kaiFingerMul() * (P ? (P.kaiSizeMul||1) : 1); }
-function kaiHalfW(evo){ return (evo?SUKUNA_KAI.evoHalfW:SUKUNA_KAI.baseHalfW) * kaiTotalMul(); }
-function kaiLife(evo){ return Math.min(4.0, (evo?SUKUNA_KAI.evoLife:SUKUNA_KAI.baseLife) * kaiTotalMul()); } // 射程も同じ倍率で伸びる（上限でも射程2300超＝画面を横切る）
+function kaiHalfW(evo){ return Math.min(SUKUNA_KAI.maxHalfW, (evo?SUKUNA_KAI.evoHalfW:SUKUNA_KAI.baseHalfW) * kaiTotalMul()); } // 幅は上限で頭打ち ― 画面端の敵が初撃で画面外死しない
+function kaiLife(evo){ const raw=(evo?SUKUNA_KAI.evoLife:SUKUNA_KAI.baseLife) * kaiTotalMul(); return Math.min(raw, SUKUNA_KAI.maxTravel/SUKUNA_KAI.baseSpd); } // 射程（life×速度）も上限で頭打ち ― 最大強化でも画面の縁（約1.6画面幅相当）で止まる
 function isSukunaForm(){ return !!(P && P.kit==="sukuna"); } // 単独／解放後／契闊顕現中 ― いずれも宿儺本人
 function blockedByBinding(e){ // 契闊の縛り: 宿儺は術師を傷つけられない（呪霊は対象外）
   if(e.isSorcerer && isBoundSukuna()){
@@ -3767,14 +3767,14 @@ function pickMobType(){
 /* Scripted per-minute wave table (VS): composition floor + interval per minute,
    alternating spike / breather minutes — not a smooth ramp. */
 const WAVE_TABLE=[
-  {min:15,it:1.0},{min:30,it:0.9},{min:50,it:0.5},{min:40,it:0.45},{min:20,it:0.85},
-  {min:10,it:0.7},{min:70,it:0.4},{min:80,it:0.35},{min:100,it:0.3},{min:60,it:0.5},
-  {min:10,it:0.7},{min:150,it:0.12},{min:120,it:0.25},{min:150,it:0.2},{min:90,it:0.35},
-  {min:180,it:0.15}
+  {min:26,it:0.75},{min:52,it:0.7},{min:85,it:0.42},{min:68,it:0.38},{min:32,it:0.75},
+  {min:16,it:0.6},{min:95,it:0.34},{min:106,it:0.3},{min:132,it:0.26},{min:78,it:0.42},
+  {min:13,it:0.6},{min:195,it:0.11},{min:156,it:0.22},{min:195,it:0.17},{min:117,it:0.3},
+  {min:230,it:0.13}
 ];
 function waveForMinute(m){
   if(m<WAVE_TABLE.length) return WAVE_TABLE[m];
-  return { min:Math.min(300,180+(m-15)*14), it:0.12 };
+  return { min:Math.min(380,230+(m-15)*16), it:0.11 };
 }
 function spawnMob(){
   const type=pickMobType();
@@ -6367,7 +6367,8 @@ const FB_TUNE={
   higDomainAt:0.62, higFallAt:0.25, sealDur:12,
   joinDelay:14, yutaDomainDelay:5, yutaDomainDur:18, yutaOutAt:0.2,
   todoPhaseDur:22, clashAt:0.55, clashDur:20, clashEndAt:0.25,
-  fugaFallAt:0.3
+  fugaFallAt:0.3,
+  trickleIt:2.8, trickleCap:14
 };
 const FINAL_ROSTER={
   gojo:    {name:"五条悟", pattern:"limitless", color:"#9fd0ff", hair:"#f5f7ff", hp:9200, spd:92, dmg:16},
@@ -6393,9 +6394,9 @@ function spawnFinalSorcerer(key){
   const pos=pickSpawnPos(140);
   const e=spawnEnemy("sorcerer",pos.x,pos.y);
   if(!e) return null;
-  const scale=1+G.elapsed/900; // 一度きりの決戦 ― HPは経過時間分だけ。周回倍率は存在しない
+  const scale=(1+G.elapsed/900)*(1+Math.max(0,G.elapsed-900)/1400); // 一度きりの決戦 ― HPは経過時間で伸び、後半に参戦する術師ほどさらに硬い。周回倍率は存在しない
   e.isSorcerer=true; e.fbKey=key; e.name=def.name; e.pattern=def.pattern; e.color=def.color; e.hair=def.hair;
-  e.hp=Math.floor(def.hp*scale); e.maxHp=e.hp; e.xpVal=40; e.spd=def.spd; e.dmg=def.dmg;
+  e.hp=Math.floor(def.hp*scale); e.maxHp=e.hp; e.xpVal=40; e.spd=Math.round(def.spd*(1+Math.min(0.12,G.elapsed/10000))); e.dmg=Math.round(def.dmg*(1+Math.min(0.6,G.elapsed/2000)));
   if(key==="yuji") e.plotArmor=true; // 虎杖は終幕まで死なない ― 倒れても、まだ立ち上がる
   spawnParticles(e.x,e.y,24,def.color,240,4,0.5);
   showBanner("対戦者 ― "+def.name,"#ffd9d0","rgba(60,10,6,.85)");
@@ -6512,6 +6513,17 @@ function updateFinalBattle(dt){
   tickEnemyDomain(dt);
   if(state!=="playing") return;
   fbRefreshBoss();
+  /* 最終決戦の圧: フェーズが進むほど術師の手数が速くなり、戦場には呪霊が細く湧き続ける ― 完全ビルドでも気を抜けない */
+  if(fb.step>=0 && fb.step<13 && !fb.finale){
+    const cad= fb.step>=11?0.35 : (fb.step>=6?0.22 : 0.10);
+    for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.isSorcerer && e.fbKey && !e.dead && !e.inactive){ if(e.patT>0) e.patT-=dt*cad; if(e.sumT>0) e.sumT-=dt*cad; } }
+    if(G.enemyDomain) G.enemyDomain.tickT-=dt*(fb.step>=10?0.3:0.12);
+    fb.trickleT=(fb.trickleT===undefined?1.5:fb.trickleT)-dt;
+    if(fb.trickleT<=0){ fb.trickleT=FB_TUNE.trickleIt;
+      let curses=0; for(let i=0;i<G.enemies.length;i++){ if(!G.enemies[i].isSorcerer && !G.enemies[i].dead) curses++; }
+      if(curses<FB_TUNE.trickleCap && G.enemies.length<90) spawnMob();
+    }
+  }
   const F=fb.flags;
   switch(fb.step){
     case -1: // 顕現直後の一拍
@@ -8328,7 +8340,7 @@ function updateWaveEvents(dt, suppressed){
       s.t-=dt; s.spawnT-=dt;
       const dx=Math.cos(s.ang), dy=Math.sin(s.ang), px=-dy, py=dx, vr=viewRadius()+60;
       while(s.spawnT<=0){ s.spawnT+=0.16;
-        if(G.enemies.length<320){
+        if(G.enemies.length<440){
           const off=(Math.random()*560-280), bx=P.x+dx*vr+px*off+(Math.random()*50-25), by=P.y+dy*vr+py*off+(Math.random()*50-25);
           const ty=pickMobType();
           if(ty==="swarm"){ for(let k=0;k<4;k++) spawnEnemy("swarm", bx+(Math.random()*60-30), by+(Math.random()*60-30)); }
@@ -8336,7 +8348,7 @@ function updateWaveEvents(dt, suppressed){
         }
       }
     }
-    if(s.t<=0){ G.surge=null; G.surgeNext=G.elapsed+105+Math.random()*30; }
+    if(s.t<=0){ G.surge=null; G.surgeNext=G.elapsed+90+Math.random()*25; }
   }
   /* --- 百鬼夜行: 30秒の予告（画面端が徐々に暗くなる）→ 60秒の本番 --- */
   const pd=document.getElementById("parade-dark");
@@ -8361,7 +8373,7 @@ function updateWaveEvents(dt, suppressed){
       if(!suppressed){
         pr.t-=dt; pr.spawnT-=dt;
         while(pr.spawnT<=0){ pr.spawnT+=0.1;
-          if(G.enemies.length<340){ spawnMob(); if(Math.random()<0.5) spawnMob(); }
+          if(G.enemies.length<460){ spawnMob(); if(Math.random()<0.5) spawnMob(); }
         }
         /* 殲滅数が閾値に達したら特級が群れに混ざって現れる（ローテーションの特級が生きている間は遅らせる ― 特級の同時出現は脚本戦だけ） */
         if(!pr.specialSpawned && pr.kills>=pr.threshold && !G.boss && !G.specialPending){
@@ -8463,13 +8475,13 @@ function update(dt){
   G.spawnT-=dt;
   // 序盤の拳のみ期間（五条・宿儺がまだ何も解放していない間）は湧きを少しだけ緩める
   const earlyPunchOnly= G.elapsed<75 && (P.baseKit==="gojo"||P.baseKit==="sukuna") && !anyUnlock();
-  const effMin= earlyPunchOnly? Math.min(wave.min,8) : wave.min;
+  const effMin= earlyPunchOnly? Math.min(wave.min,18) : wave.min;
   const belowFloor=G.enemies.length<effMin;
-  const interval=((G.finalStage||ybActive)? wave.it*2.4 : wave.it)*(belowFloor?0.45:1)*(earlyPunchOnly?1.3:1);
+  const interval=((G.finalStage||ybActive)? wave.it*2.4 : wave.it)*(belowFloor?0.45:1)*(earlyPunchOnly?1.1:1);
   if(G.spawnT<=0){
     G.spawnT=Math.max(0.05,interval);
-    const batch= (G.finalStage||ybActive)? (Math.random()<0.5?1:0) : (belowFloor?3:1)+Math.min(4,Math.floor(G.elapsed/80));
-    if(G.enemies.length<300) for(let i=0;i<batch;i++) spawnMob();
+    const batch= (G.finalStage||ybActive)? (Math.random()<0.5?1:0) : (belowFloor?4:1)+Math.min(5,Math.floor(G.elapsed/80));
+    if(G.enemies.length<420) for(let i=0;i<batch;i++) spawnMob();
   }
   /* --- light sources (destructibles): street lamps that drop pickups --- */
   G.lightT-=dt;
@@ -10718,7 +10730,8 @@ function update(dt){
     }
     e.kbx*=Math.exp(-6*dt); e.kby*=Math.exp(-6*dt);
     // contact damage（捌で斬り刻んでいる相手からは被ダメージ軽減／特級の接触は無下限ゲージを重く削る）
-    if(pd < e.r+P.r && e.frozenT<=0 && !(e.sleepT>0) && !e.inactive && !(e.airT>0) && !(e.blobT>0) && !(e.pitT>0)) // 空中・変形中・沈み中・棺の中の呪霊は触れても攻撃してこない damagePlayer(e.dmg*dt*((P.kit==="sukuna"&&e.cleaveT>0)?0.6:1)*((P.kit==="gojo"&&e.type==="special")?3:1), e);
+    if(pd < e.r+P.r && e.frozenT<=0 && !(e.sleepT>0) && !e.inactive && !(e.airT>0) && !(e.blobT>0) && !(e.pitT>0)) // 空中・変形中・沈み中・棺の中の呪霊は触れても攻撃してこない
+      damagePlayer(e.dmg*dt*((P.kit==="sukuna"&&e.cleaveT>0)?0.6:1)*((P.kit==="gojo"&&e.type==="special")?3:1), e);
     /* 真衣への接触ダメージ: 真衣に張り付いた個体は、真希ではなく真衣を殴り続ける */
     if(G.mai && G.mai.phase==="active" && e.maiAggro && e.frozenT<=0 && !(e.sleepT>0) && !e.inactive && !(e.airT>0) && !(e.blobT>0) && !(e.pitT>0)){
       if(Math.hypot(G.mai.x-e.x, G.mai.y-e.y) < e.r+16) damageMai(e.dmg*dt);
