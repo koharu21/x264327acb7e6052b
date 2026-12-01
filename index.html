@@ -83,6 +83,8 @@
       .kit-toji{ background:rgba(120,110,80,.13); border:1px solid rgba(214,178,106,.55); }
       .kit-takaba{ background:rgba(160,110,10,.14); border:1px solid rgba(255,205,60,.6); }
       .kit-hakari{ background:rgba(150,110,10,.16); border:1px solid rgba(255,205,60,.75); }
+      .kit-inumaki{ background:rgba(120,110,180,.12); border:1px solid rgba(190,180,240,.55); }
+      .kit-panda{ background:rgba(210,205,190,.1); border:1px solid rgba(235,230,215,.55); }
       @keyframes fadein{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
       .appr-row{ display:flex; justify-content:space-between; gap:12px; padding:8px 2px; border-bottom:1px solid rgba(42,47,82,.55); font-size:15px; }
       .appr-row:last-of-type{ border-bottom:none; }
@@ -540,6 +542,8 @@
           <li><b>伏黒甚爾は実装済み</b>（天与呪縛・呪力ゼロ。太刀の大振りスタート／呪力ゲージなし・呪具切替メーター制で大技ボタンは装備呪具の切替＋旋回バースト／呪具解放は万里ノ鎖→天逆鉾→釈魂刀の順で、特殊効果は装備中の呪具だけが発揮する／釈魂刀は真希と同じく割合軽減を無視／敵の感知遅延と遠距離アグロ低下／領域の必中効果は呪力のない体を自動では捉えられない（原作準拠のパッシブ ― 天逆鉾の有無によらない）／全キャラ最速級＋ダッシュ3回／黒閃・反転術式・領域は原作通り全てなし）。</li>
           <li><b>伏黒恵は実装済み</b>（玉犬／蝦蟇／鵺／脱兎／満象／大蛇の固定ロスター、顕現容量＝玉犬ペア1・満象2、破壊→継承と玉犬「渾」、嵌合暗翳庭、影移動、そして未調伏の一回切りカード＝貫牛／円鹿／ネタ枠の魔虚羅）。<b>混合（融合）戦術も実装済み</b> ― 拡張カード「不知井底」（鵺＋蝦蟇、枠1つで両者の強化を引き継ぐ）と、玉犬の融合形態「渾」。融合獣「顎吐」は宿儺が伏黒の体で使った融合なので、伏黒の手札には入れていない。大蛇は調伏済みとして実装 ― ただし原作通り<b>破壊された式神は二度と召喚できない</b>ため、大蛇が破壊されたらそのランでは永久喪失し、力は玉犬へ継承される。虎葬は未描写のため不在、円鹿・貫牛は伏黒本人の調伏描写がないため正式ロスター外 ― ロスターは原作準拠。</li>
           <li>虎杖の囲み対策は実装済み（拳の薙ぎ払い／逕庭拳の範囲衝撃／卍蹴り）。全部「物理」のまま ― 契闊の面白さはそのままに、本人の足りなさだけを埋めた。</li>
+          <li><b>狗巻棘は実装済み</b>（呪言。言葉が武器そのもの ― 解放した言葉が自動でローテーション発動し、発した言葉の漢字が狗巻を中心に放射状に弾ける文字エフェクトで表示される／資源は喉ゲージ。半分を切ると言葉のコストがHPにも食い込み、レベルアップの「喉の鍛錬」でそのライン自体が下がっていく／回復の主軸は頻繁に落ちる呪具『ノドナオール』／大技ボタンは「死ね」― 画面内の通常敵は全滅、特級・ボス級には特大ダメージ、代わりに喉ゲージは0になり焼き切れが残る／黒閃・領域・反転術式は原作通り全てなし）。</li>
+          <li><b>パンダは実装済み</b>（呪骸 ― パンダではない。受けたダメージを「蓄積」に変えて火力に転じるタンク型／手動の核切替はパンダ核↔ゴリラ核のみ（時間制限つき）― パンダ核で殴られながら蓄積を貯め、ゴリラ核で燃やして反撃する／ゴリラ核は打撃範囲が大きく広がり、激震掌（ドラミングビート）の防御無効の震撃と両拳の地面叩き（震動波）で大暴れ／お姉ちゃん核（トリケラトプス）は手動では出ない奥の手 ― HP25%以下で自動発動し、最も短い持続と最も長いクールダウンの代わりに3核最強。再生成し続けるツノの貫通射撃と高速の角突進が本体で、現れた直後は照れて一拍置く細く女性的な体つき。終わればHPが4割まで戻る／致命傷は核が身代わりになって防ぐ ― 破壊された核はそのランでは二度と使えず、最後の核が砕ければ終わる。勾玉より先に核が受ける／領域枠は「三核解放」― 核が自動で高速回転するフィーバー／黒閃・反転術式・領域は原作通り全てなし）。</li>
         </ul>
       </div>
     </div>
@@ -619,6 +623,16 @@
           <div id="pachi-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>坐殺博徒</span><span id="pachi-text"></span></p>
             <div class="bar"><div id="pachibar" style="background:linear-gradient(90deg,#c9860a,#ffd76a,#ff9de2); box-shadow:0 0 10px rgba(255,200,60,.7); width:0%;"></div></div>
+          </div>
+          <div id="throat-wrap" style="display:none; margin-top:8px;">
+            <p class="bar-label"><span>喉ゲージ（呪言）</span><span id="throat-text"></span></p>
+            <div class="bar"><div id="throatbar" style="background:linear-gradient(90deg,#5a4a9e,#cfc6f5); box-shadow:0 0 10px rgba(180,160,255,.7); width:100%;"></div></div>
+            <p class="bar-label" style="margin-top:5px;"><span id="throat-sub">言葉は自動で回る</span><span id="throat-charge"></span></p>
+          </div>
+          <div id="core-wrap" style="display:none; margin-top:8px;">
+            <p class="bar-label"><span>核（呪骸）</span><span id="core-text"></span></p>
+            <div class="bar"><div id="corebar" style="background:linear-gradient(90deg,#8a8578,#efe9da); box-shadow:0 0 10px rgba(230,225,205,.6); width:100%;"></div></div>
+            <p class="bar-label" style="margin-top:5px;"><span id="core-sub">パンダ核</span><span id="core-charge"></span></p>
           </div>
           <div id="shiki-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>式神（十種影法術）</span><span id="shiki-text"></span></p>
@@ -1428,7 +1442,15 @@ const CHARACTERS=[
   { kit:"toji", name:"伏黒甚爾", grade:"天与呪縛 ― 術師殺し", tech:"呪具 ― 太刀", domain:"なし", rct:"使用不可（呪力なし）",
     style:"呪具の太刀で開始 ― 大振りの斬撃で戦い、呪具解放で万里ノ鎖→天逆鉾→釈魂刀と順に開く。最速級の脚と低いアグロを持つフィジカル型",
     flavor:"術師殺し。呪力ゼロの体に、呪具と殺しの技術だけが残った。",
-    kitText:"<b>伏黒甚爾 ― 天与呪縛（フィジカルギフテッド）</b><br /><b>呪具の太刀の大振りの斬撃だけで開始</b>する。広い横薙ぎの純物理の一撃だ。甚爾に<b>呪力は一切ない</b> ― だから<b>呪力ゲージも、黒閃も、反転術式も、領域展開も存在しない</b>。全攻撃で黒閃は絶対に発生しない。代わりの資源は<b>呪具切替メーター</b> ― 太刀を当て、時間とともに溜まり、大技ボタンで<b>呪具切替</b>（装備中の呪具を順に切り替え、その場で旋回バーストを放つ）に使う。レベルアップの金枠カード<b>「呪具解放」</b>で順に開く：<b>万里ノ鎖</b>（装備中、長い鎖が自動で周囲を薙ぎ払う広範囲の物理攻撃）、<b>天逆鉾</b>（装備中、周囲の敵弾を消し去り、領域の必中効果を無効化する対領域の鉾。甚爾自身は領域を持たない）、<b>釈魂刀</b>（装備中、斬撃が魂を直接斬り、敵の体勢・耐性・適応の割合軽減を無視する ― 真希の釈魂刀と同じ系統）。装備中の呪具だけがその真価を発揮する ― 切り替えが甚爾の戦術そのものだ。各呪具の強化カードは、その呪具を解放してから初めて池に入る。そして甚爾は<b>敵に気づかれにくい</b>：呪力を持たない体は索敵に引っかかりにくく、呪霊の感知は遅れ、遠距離の狙いも鈍る。さらに領域の<b>必中効果は呪力のない体を自動では捉えられない</b> ― 必中の死魚や波は甚爾には当たらず、脅威は通常攻撃と地形だけになる。<b>全キャラ最速級の脚</b>と最初から<b>3回分のダッシュ</b>で、気づかれる前に斬り込む。池は甚爾自身のキットと共通ステータスだけ ― 他人の術式は混ざらない。" }
+    kitText:"<b>伏黒甚爾 ― 天与呪縛（フィジカルギフテッド）</b><br /><b>呪具の太刀の大振りの斬撃だけで開始</b>する。広い横薙ぎの純物理の一撃だ。甚爾に<b>呪力は一切ない</b> ― だから<b>呪力ゲージも、黒閃も、反転術式も、領域展開も存在しない</b>。全攻撃で黒閃は絶対に発生しない。代わりの資源は<b>呪具切替メーター</b> ― 太刀を当て、時間とともに溜まり、大技ボタンで<b>呪具切替</b>（装備中の呪具を順に切り替え、その場で旋回バーストを放つ）に使う。レベルアップの金枠カード<b>「呪具解放」</b>で順に開く：<b>万里ノ鎖</b>（装備中、長い鎖が自動で周囲を薙ぎ払う広範囲の物理攻撃）、<b>天逆鉾</b>（装備中、周囲の敵弾を消し去り、領域の必中効果を無効化する対領域の鉾。甚爾自身は領域を持たない）、<b>釈魂刀</b>（装備中、斬撃が魂を直接斬り、敵の体勢・耐性・適応の割合軽減を無視する ― 真希の釈魂刀と同じ系統）。装備中の呪具だけがその真価を発揮する ― 切り替えが甚爾の戦術そのものだ。各呪具の強化カードは、その呪具を解放してから初めて池に入る。そして甚爾は<b>敵に気づかれにくい</b>：呪力を持たない体は索敵に引っかかりにくく、呪霊の感知は遅れ、遠距離の狙いも鈍る。さらに領域の<b>必中効果は呪力のない体を自動では捉えられない</b> ― 必中の死魚や波は甚爾には当たらず、脅威は通常攻撃と地形だけになる。<b>全キャラ最速級の脚</b>と最初から<b>3回分のダッシュ</b>で、気づかれる前に斬り込む。池は甚爾自身のキットと共通ステータスだけ ― 他人の術式は混ざらない。" },
+  { kit:"inumaki", name:"狗巻棘", grade:"準1級術師", tech:"呪言", domain:"なし ― 大技は「死ね」", rct:"使用不可（回復は喉薬と呪具）",
+    style:"言葉が武器 ― 解放した呪言が自動で回り、喉ゲージとHPを削りながら戦う。ノドナオールを拾って喉を守れ",
+    flavor:"「しゃけ」― 言葉そのものが呪いになる、呪言師の末裔。",
+    kitText:"<b>狗巻棘 ― 呪言</b><br />五条の空間支配とは正反対 ― <b>身を削って命じる</b>近接の命令戦士だ。喉ゲージは身を守る盾ではなく<b>弾薬</b>であり、全ての言葉は狗巻自身を中心に放射される。群れの中へ踏み込んでこそ、言葉は届く。狗巻の武器は<b>言葉そのもの</b>だ。解放した呪言は自動でローテーション発動し、発した言葉の漢字が狗巻を中心に<b>放射状に弾ける文字の衝撃波</b>になって戦場へ広がる。解放は <b>「動くな」</b>（周囲を凍らせる）→<b>「吹っ飛べ」</b>（桁違いのノックバック）→<b>「潰れろ」</b>（強敵への圧殺）→<b>「爆ぜろ」</b>（印をつけた敵が遅れて爆ぜる）→<b>「眠れ」</b>（長い眠り）の順。資源は<b>喉ゲージ</b> ― 言葉を撃つたび削れ、自然回復は遅い。ゲージが<b>半分を切ると、言葉のコストはHPにも食い込む</b>。だが強化カード<b>「喉の鍛錬」</b>を重ねれば、そのライン自体が50%→40%→30%→20%と下がり、HPの消耗も軽くなっていく。喉の回復の主軸は、頻繁に落ちる呪具<b>『ノドナオール』</b> ― 拾えば喉ゲージが大きく戻る。そして大技ボタンは<b>「死ね」</b>：画面内の通常の敵は全て死ぬ。特級・ボスクラスだけは即死せず特大ダメージに留まる（高羽のトラックと同じ線引き）。代わりに<b>喉ゲージは0</b>になり、しばらく言葉は弱く焼き切れる ― 喉が低い状態で撃てば、その分は血で払う。カード名にはおにぎりの具の語彙が混ざる（しゃけ、ツナマヨ、明太子…）。<b>黒閃は出ない。領域も反転術式もない</b> ― 回復は喉薬と呪具だけだ。" },
+  { kit:"panda", name:"パンダ", grade:"準2級（呪骸）", tech:"三つの核", domain:"なし ― 代わりに「三核解放」", rct:"使用不可（呪骸）",
+    style:"核を切り替えて戦う呪骸 ― パンダ核で殴られながら蓄積を貯め、ゴリラ核で燃やして反撃。瀕死では最強のお姉ちゃん核が自動発動。致命傷は核が身代わりになる",
+    flavor:"パンダじゃない、呪骸だ ― 中に3つの核を持つ、突然変異呪骸。",
+    kitText:"<b>パンダ ― 三つの核（突然変異呪骸）</b><br />まず言っておくが、<b>パンダではない。呪骸だ</b>。戦い方は<b>蓄積</b>が核になる ― 受けたダメージは「蓄積」として体に貯まり、攻撃力を押し上げる（戦闘を離れると少しずつ抜ける）。普段は<b>パンダ核</b> ― 速い連打と中程度の吹き飛ばしのバランス型で、群れの中で殴られながら蓄積を貯める。大技ボタンで切り替えられるのは<b>ゴリラ核だけ</b>（パンダ核との往復）。切り替えた核には<b>時間制限</b>があり、切れればパンダ核へ戻ってクールダウンに入る。<b>ゴリラ核</b>：打撃範囲が大きく広がり、文字通り大暴れする。蓄積はこの姿で燃え、火力と震撃を押し上げながら減っていく。打撃には<b>激震掌（ドラミングビート）</b> ― 防御・体勢・耐性の割合軽減を無視して内部へ響く震撃が乗り、さらに数秒おきに両拳で地面を叩き、<b>震動波の輪</b>を広げて周囲をよろめかせる。<b>お姉ちゃん核（トリケラトプス）</b>：手動では出せない<b>奥の手</b> ― HPが25%以下になった瞬間、自動で発動する。持続は短く、再発動までの間隔は長い ― その代わり<b>3つの核で最も強い</b>。体は細く女性的になり、斑点模様の大きなフリルと3本のツノを持つ。ツノは<b>撃ち放っても再生成され</b>、強力な貫通射撃として放ち続け、移動そのものが<b>高速の角突進</b>になって敵の列を貫く。照れ屋なので、現れた直後は顔を覆って一拍だけ照れる。大暴れが終わればパンダ核に戻り、<b>HPが4割まで戻る</b>（第二の風）。そしてパンダ最大の特性 ― <b>核は3つある</b>。致命傷を受けても、核が1つ身代わりになって砕けることで生き延びる（HPは3割まで戻る）。砕けた核は<b>そのランでは二度と使えない</b>。最後の核が砕けた時が、本当の終わりだ。この身代わりは<b>命結びの勾玉より先に</b>発動する ― 自分の体が先だ。領域枠の解放カード<b>「三核解放」</b>を取れば、一定時間、パンダ核とゴリラ核が自動で高速回転し、激震掌とツノの支援が常時乗り、蓄積も減らないフィーバーになる。呪骸ゆえ<b>呪力ゲージはない</b> ― あるのは核と蓄積と体の丈夫さだけ。<b>黒閃・反転術式・領域は原作通り全てなし</b>。" }
 ];
 let selectedChar=null;
 function charByKit(kit){ for(let i=0;i<CHARACTERS.length;i++){ if(CHARACTERS[i].kit===kit) return CHARACTERS[i]; } return null; }
@@ -1627,6 +1649,26 @@ function drawPortrait(kit,target){
     c.strokeStyle="rgba(0,0,0,.55)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(X,BY-12); c.lineTo(X,BY+16); c.stroke(); // 前立て
     c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2;
     c.beginPath(); c.arc(X+8,BY-4,3.2,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(X+8,BY-4,1.7,0.4,4.4); c.stroke(); // 金のボタン
+  } else if(kit==="inumaki"){
+    // 狗巻: 口元まで覆う高い襟の濃紺制服＋金の渦ボタン。襟が顔の下半分を隠すのが彼の輪郭
+    c.fillStyle="#1f2432"; c.strokeStyle="#4b5872"; c.lineWidth=2;
+    c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle="#1f2432"; c.fillRect(X-15,HY+8,30,20); c.strokeRect(X-15,HY+8,30,20); // 口元まで届く襟
+    c.strokeStyle="rgba(140,160,200,.5)"; c.lineWidth=1.3; c.beginPath(); c.moveTo(X-15,HY+14); c.lineTo(X+15,HY+14); c.stroke(); // 襟の縫い目
+    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2;
+    c.beginPath(); c.arc(X+10,BY+2,3.2,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(X+10,BY+2,1.7,0.4,4.4); c.stroke();
+  } else if(kit==="panda"){
+    // パンダ: がっしりした直立体型 ― 白い顔と大きな白い腹、黒い腕と脚。拳には水色のナックルガード（髑髏マーク）
+    c.fillStyle="#2a2a33"; // 太い黒い腕（両肩から）
+    c.beginPath(); c.ellipse(X-33,BY-2,9.5,17,-0.2,0,Math.PI*2); c.ellipse(X+33,BY-2,9.5,17,0.2,0,Math.PI*2); c.fill();
+    c.fillStyle="#ece9e2"; c.strokeStyle="#4a4a55"; c.lineWidth=2; // 白い胴（幅広い大きな腹）
+    c.beginPath(); c.moveTo(X-40,112); c.quadraticCurveTo(X-38,BY-18,X-19,BY-13); c.lineTo(X+19,BY-13); c.quadraticCurveTo(X+38,BY-18,X+40,112); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle="#f6f3ec"; c.beginPath(); c.ellipse(X,BY+16,17,20,0,0,Math.PI*2); c.fill(); // 腹のハイライト
+    c.strokeStyle="rgba(120,115,105,.5)"; c.lineWidth=1.2; c.beginPath(); c.arc(X,BY+20,3,0.3*Math.PI,0.7*Math.PI); c.stroke(); // へそ
+    // 水色のナックルガード＋小さな髑髏マーク
+    [-30,30].forEach(function(fx){ c.fillStyle="#79cfe6"; c.strokeStyle="#3f8aa5"; c.lineWidth=1.4; c.beginPath(); c.arc(X+fx,BY+10,6.4,0,Math.PI*2); c.fill(); c.stroke();
+      c.fillStyle="#f6f3ec"; c.beginPath(); c.arc(X+fx,BY+9,2.6,0,Math.PI*2); c.fill();
+      c.fillStyle="#26262e"; c.beginPath(); c.arc(X+fx-1,BY+8.6,0.75,0,Math.PI*2); c.arc(X+fx+1,BY+8.6,0.75,0,Math.PI*2); c.fill(); c.fillRect(X+fx-1.1,BY+10.6,2.2,1.1); });
   } else {
     c.fillStyle="#e9e2d4"; c.strokeStyle="#9a8d76"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
@@ -1868,6 +1910,40 @@ function drawPortrait(kit,target){
     c.fillStyle="#fff6e8"; c.beginPath(); c.moveTo(X-5.6,HY+7); c.lineTo(X-4.2,HY+7); c.lineTo(X-4.9,HY+8.9); c.closePath(); c.fill(); // 犬歯
     c.strokeStyle="#8a4a34"; c.lineWidth=1.5; c.beginPath(); c.arc(X,HY+4.8,7.2,0.1*Math.PI,0.9*Math.PI); c.stroke();
     c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=0.8; c.beginPath(); c.arc(X-17.8,HY+3.4,1.8,0,Math.PI*2); c.fill(); c.stroke(); // 小さなピアス
+  } else if(kit==="inumaki"){
+    // 狗巻: 灰色のマッシュルームカット（前髪は下ろして耳まで覆う ― 五条の純白の逆毛とは正反対の輪郭）＋紫の目。口元は高い襟に隠れ、両頬に蛇の目と牙の刻印
+    c.fillStyle="#868c96"; c.strokeStyle="#5b6068"; c.lineWidth=1.6;
+    c.beginPath(); c.moveTo(X-19,HY+7); c.lineTo(X-19,HY-3); c.quadraticCurveTo(X-19,HY-19.5,X,HY-20); c.quadraticCurveTo(X+19,HY-19.5,X+19,HY-3); c.lineTo(X+19,HY+7); c.lineTo(X+13.5,HY+7); c.lineTo(X+13.5,HY-5.6); c.lineTo(X-13.5,HY-5.6); c.lineTo(X-13.5,HY+7); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle="rgba(66,70,78,.6)"; c.lineWidth=1.1;
+    c.beginPath(); c.moveTo(X-8,HY-5.6); c.lineTo(X-8,HY-11); c.moveTo(X,HY-5.6); c.lineTo(X,HY-12); c.moveTo(X+8,HY-5.6); c.lineTo(X+8,HY-11); c.stroke(); // 前髪の毛流れ
+    c.strokeStyle="#3a2c22"; c.lineWidth=2; c.lineCap="round";
+    c.beginPath(); c.moveTo(X-10.5,HY-6); c.lineTo(X-3.5,HY-6.8); c.moveTo(X+10.5,HY-6); c.lineTo(X+3.5,HY-6.8); c.stroke(); // 眉
+    c.fillStyle="#5b3a9e"; c.beginPath(); c.arc(X-6.8,HY-1,3.2,0,Math.PI*2); c.arc(X+6.8,HY-1,3.2,0,Math.PI*2); c.fill(); // 紫の目
+    c.fillStyle="#1c1030"; c.beginPath(); c.arc(X-6.8,HY-1,1.6,0,Math.PI*2); c.arc(X+6.8,HY-1,1.6,0,Math.PI*2); c.fill();
+    c.fillStyle="#fff6e8"; c.beginPath(); c.arc(X-7.8,HY-2.2,1,0,Math.PI*2); c.arc(X+5.8,HY-2.2,1,0,Math.PI*2); c.fill();
+    // 頬の刻印: 蛇の目（丸＋縦線）と牙の印 ― 両頬に小さく
+    c.strokeStyle="#2c2438"; c.lineWidth=1.7;
+    c.beginPath(); c.arc(X-12.6,HY+2.6,2.3,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.moveTo(X-12.6,HY+0.6); c.lineTo(X-12.6,HY+4.6); c.stroke();
+    c.beginPath(); c.moveTo(X+10.6,HY+4.4); c.lineTo(X+11.8,HY+7.6); c.lineTo(X+13.4,HY+4.6); c.stroke(); // 牙の印
+    c.fillStyle="#1f2432"; c.fillRect(X-15.5,HY+8.6,31,10); // 口元を覆う襟（顔の下半分）
+    c.strokeStyle="#4b5872"; c.lineWidth=1.6; c.beginPath(); c.moveTo(X-15.5,HY+8.6); c.lineTo(X+15.5,HY+8.6); c.stroke();
+  } else if(kit==="panda"){
+    // パンダ: 白い顔＋黒い耳＋目の周りの黒い隈取り＋黒い鼻。呪骸の縫い目が頬に残る
+    c.fillStyle="#ece9e2"; c.beginPath(); c.arc(X,HY,17.8,0,Math.PI*2); c.fill(); // 白い顔（少し大きめ）
+    c.fillStyle="#26262e"; c.beginPath(); c.arc(X-14.5,HY-13.5,6,0,Math.PI*2); c.arc(X+14.5,HY-13.5,6,0,Math.PI*2); c.fill(); // 黒い丸耳
+    c.fillStyle="#ece9e2"; c.beginPath(); c.arc(X-14.5,HY-13.5,2.6,0,Math.PI*2); c.arc(X+14.5,HY-13.5,2.6,0,Math.PI*2); c.fill(); // 耳の内側
+    c.fillStyle="#26262e"; // 目の隈取り（斜めの黒い斑）
+    c.beginPath(); c.ellipse(X-7.4,HY-1.4,4.6,5.6,0.35,0,Math.PI*2); c.ellipse(X+7.4,HY-1.4,4.6,5.6,-0.35,0,Math.PI*2); c.fill();
+    c.strokeStyle="#26262e"; c.lineWidth=2; c.lineCap="round";
+    c.beginPath(); c.moveTo(X-11.5,HY-8.6); c.lineTo(X-3.8,HY-6.4); c.moveTo(X+11.5,HY-8.6); c.lineTo(X+3.8,HY-6.4); c.stroke(); // 険しい眉（戦闘顔）
+    c.fillStyle="#f6f3ec"; c.beginPath(); c.arc(X-6.9,HY-1.6,1.9,0,Math.PI*2); c.arc(X+6.9,HY-1.6,1.9,0,Math.PI*2); c.fill(); // 白目
+    c.fillStyle="#14100e"; c.beginPath(); c.arc(X-6.9,HY-1.4,1.05,0,Math.PI*2); c.arc(X+6.9,HY-1.4,1.05,0,Math.PI*2); c.fill(); // 瞳
+    c.fillStyle="#1c1c22"; c.beginPath(); c.ellipse(X,HY+3.6,3.6,2.4,0,0,Math.PI*2); c.fill(); // 黒い鼻
+    c.strokeStyle="#4a4038"; c.lineWidth=1.8; c.lineCap="round";
+    c.beginPath(); c.moveTo(X,HY+6); c.lineTo(X,HY+7.8); c.moveTo(X,HY+7.8); c.quadraticCurveTo(X-3.4,HY+10.4,X-6,HY+8.8); c.moveTo(X,HY+7.8); c.quadraticCurveTo(X+3.4,HY+10.4,X+6,HY+8.8); c.stroke(); // 口
+    c.strokeStyle="rgba(90,80,70,.6)"; c.lineWidth=1.2; c.setLineDash([2.6,2]);
+    c.beginPath(); c.moveTo(X+11,HY+8); c.quadraticCurveTo(X+14,HY+11,X+13,HY+15); c.stroke(); c.setLineDash([]); // 頬の縫い目（呪骸）
   } else {
     spikes([-17,-10,-3.5,3,10,17],[26,33,36,34,30,23],9,"#d96f5f","#f09a82",4.5);
     c.strokeStyle="#180a0e"; c.lineWidth=2.4; c.lineCap="round"; c.lineJoin="round";
@@ -1910,7 +1986,7 @@ function drawPortrait(kit,target){
     document.getElementById("ap-domain").textContent=ch.domain;
     document.getElementById("ap-rct").textContent=ch.rct;
     const banner=document.getElementById("ap-kit");
-    banner.className="kit-banner "+(ch.kit==="gojo"?"kit-gojo":(ch.kit==="yuji"?"kit-yuji":(ch.kit==="yuta"?"kit-yuta":(ch.kit==="geto"?"kit-geto":(ch.kit==="kenjaku"?"kit-kenjaku":(ch.kit==="megumi"?"kit-megumi":(ch.kit==="todo"?"kit-todo":(ch.kit==="maki"?"kit-maki":(ch.kit==="nobara"?"kit-nobara":(ch.kit==="nanami"?"kit-nanami":(ch.kit==="choso"?"kit-choso":(ch.kit==="toji"?"kit-toji":(ch.kit==="takaba"?"kit-takaba":(ch.kit==="hakari"?"kit-hakari":"kit-sukuna"))))))))))))));
+    banner.className="kit-banner "+(ch.kit==="gojo"?"kit-gojo":(ch.kit==="yuji"?"kit-yuji":(ch.kit==="yuta"?"kit-yuta":(ch.kit==="geto"?"kit-geto":(ch.kit==="kenjaku"?"kit-kenjaku":(ch.kit==="megumi"?"kit-megumi":(ch.kit==="todo"?"kit-todo":(ch.kit==="maki"?"kit-maki":(ch.kit==="nobara"?"kit-nobara":(ch.kit==="nanami"?"kit-nanami":(ch.kit==="choso"?"kit-choso":(ch.kit==="toji"?"kit-toji":(ch.kit==="takaba"?"kit-takaba":(ch.kit==="hakari"?"kit-hakari":(ch.kit==="inumaki"?"kit-inumaki":(ch.kit==="panda"?"kit-panda":"kit-sukuna"))))))))))))))));
     banner.innerHTML=ch.kitText;
     drawPortrait(ch.kit);
     const detail=document.getElementById("char-detail");
@@ -2601,6 +2677,73 @@ function tojiUpgrades(){ return [
   {id:"hp", name:"最大HP上昇", max:5, desc:function(){return "最大HP +20、その場で20回復（反転術式はない ― 体の丈夫さだ）";}, apply:function(p){ p.maxHp+=20; p.hp=Math.min(p.maxHp,p.hp+20); }},
   {id:"tough", name:"天与の肉体", max:4, desc:function(){return "最大HP +12、毎秒HP回復 +0.5（術式ではない、鍛え抜かれた肉体の回復力）";}, apply:function(p){ p.maxHp+=12; p.hp=Math.min(p.maxHp,p.hp+12); p.regen+=0.5; }}
 ];}
+/* ---------- 狗巻棘: 呪言。言葉が自動でローテーション発動する ― 資源は喉ゲージ。
+   ゲージ半分未満では言葉のコストがHPにも食い込む。「喉の鍛錬」でそのライン自体が下がっていく。
+   大技ボタン「死ね」は最初から使える（喉ゲージ50以上が必要）。黒閃・領域・反転術式は一切なし ---------- */
+const INUMAKI_TUNE={ cadence:1.15, regen:1.1, basicDmg:26, basicR:130, basicCost:5, basicCd:0.9,
+  shineDmg:1500, shineNeed:50, burnDur:7, burnMul:0.45, nodoPotency:30, nodoDrop:0.10 };
+const INUMAKI_WORDS=[
+  {key:"stop",  word:"動くな",   cost:14, cd:7,  col:"#a8c8ff"},
+  {key:"blow",  word:"吹っ飛べ", cost:16, cd:8,  col:"#ffd9a0"},
+  {key:"crush", word:"潰れろ",   cost:20, cd:9,  col:"#ff9a8a"},
+  {key:"burst", word:"爆ぜろ",   cost:18, cd:10, col:"#ffb03a"},
+  {key:"sleep", word:"眠れ",     cost:22, cd:12, col:"#b8a8ff"}
+];
+function inumakiUnlocks(){ return [
+  {id:"unlock_stop", unlock:true, unlockKey:"stop", techName:"動くな", name:"呪言解放 ― 「動くな」", max:1, desc:function(){return "呪言「動くな」を解放。狗巻を中心に言葉が弾け、周囲の呪霊を凍りつかせる（強敵は短い停止）";}, apply:function(p){ p.unlocked.stop=true; }},
+  {id:"unlock_blow", unlock:true, unlockKey:"blow", techName:"吹っ飛べ", name:"呪言解放 ― 「吹っ飛べ」", max:1, req:"stop", desc:function(){return "呪言「吹っ飛べ」を解放（要：「動くな」）。周囲の全てを桁違いの力で吹き飛ばす言葉の衝撃波";}, apply:function(p){ p.unlocked.blow=true; }},
+  {id:"unlock_crush", unlock:true, unlockKey:"crush", techName:"潰れろ", name:"呪言解放 ― 「潰れろ」", max:1, req:"blow", desc:function(){return "呪言「潰れろ」を解放（要：「吹っ飛べ」）。近くの強敵を狙って圧殺する ― 体勢も大きく削る";}, apply:function(p){ p.unlocked.crush=true; }},
+  {id:"unlock_burst", unlock:true, unlockKey:"burst", techName:"爆ぜろ", name:"呪言解放 ― 「爆ぜろ」", max:1, req:"crush", desc:function(){return "呪言「爆ぜろ」を解放（要：「潰れろ」）。周囲の敵に印をつけ、少し遅れて次々と爆ぜさせる";}, apply:function(p){ p.unlocked.burst=true; }},
+  {id:"unlock_sleep", unlock:true, unlockKey:"sleep", techName:"眠れ", name:"呪言解放 ― 「眠れ」", max:1, req:"burst", desc:function(){return "呪言「眠れ」を解放（要：「爆ぜろ」）。周囲を長い眠りに落とす ― 強敵にも比較的長く効く";}, apply:function(p){ p.unlocked.sleep=true; }}
+];}
+function inumakiUpgrades(){ return [
+  {id:"wordpow", name:"呪言 ― 言葉の重み（ツナマヨ）", max:5, desc:function(){return "全ての言葉のダメージ +28%（基本の衝撃・潰れろ・爆ぜろ・死ね）";}, apply:function(p){ p.wordPowMul*=1.28; }},
+  {id:"wordcd", name:"呪言 ― 発声の間隔（しゃけ）", max:4, desc:function(){return "言葉のローテーション間隔 -12%、各言葉の再使用も -8%";}, apply:function(p){ p.wordCdMul*=0.88; p.wordEachCdMul*=0.92; }},
+  {id:"stoppow", name:"「動くな」― 拘束の深化", max:3, desc:function(){return "「動くな」の範囲 +18%、停止時間 +35%";}, apply:function(p){ p.stopR*=1.18; p.stopDurMul*=1.35; }},
+  {id:"blowpow", name:"「吹っ飛べ」― 吹き飛ばし強化", max:3, desc:function(){return "「吹っ飛べ」のダメージ +35%、ノックバック +30%、範囲 +12%";}, apply:function(p){ p.blowDmg*=1.35; p.blowKB*=1.30; p.blowR*=1.12; }},
+  {id:"crushpow", name:"「潰れろ」― 圧殺強化", max:4, desc:function(){return "「潰れろ」のダメージ +38%、狙う対象 +1体（最大4体）";}, apply:function(p){ p.crushDmg*=1.38; p.crushTargets=Math.min(4,p.crushTargets+1); }},
+  {id:"burstpow", name:"「爆ぜろ」― 起爆強化", max:4, desc:function(){return "「爆ぜろ」の爆発ダメージ +38%、爆発範囲 +15%";}, apply:function(p){ p.burstDmg*=1.38; p.burstR*=1.15; }},
+  {id:"sleeppow", name:"「眠れ」― 眠りの深化", max:3, desc:function(){return "「眠れ」の範囲 +18%、眠りの持続 +40%";}, apply:function(p){ p.sleepR*=1.18; p.sleepDurMul*=1.40; }},
+  {id:"throatdrill", name:"喉の鍛錬（明太子）", max:3, desc:function(){ const th=Math.round((P.throatThresh||0.5)*100); return "HPが食われ始める喉のラインが下がる："+th+"% → "+(th-10)+"%。さらに言葉のHP消耗 -30%（喉を鍛えれば、血で払う分は減る）";}, apply:function(p){ p.throatThresh=Math.max(0.2,p.throatThresh-0.10); p.throatHpMul*=0.70; }},
+  {id:"throatmax", name:"喉ゲージ ― 上限拡張（こんぶ）", max:3, desc:function(){return "喉ゲージの上限 +25、その場で25回復";}, apply:function(p){ p.throatMax+=25; p.throat=Math.min(p.throatMax,p.throat+25); }},
+  {id:"throatregen", name:"喉の養生（おかか）", max:3, desc:function(){return "喉ゲージの自然回復 +60%";}, apply:function(p){ p.throatRegenMul*=1.60; }},
+  {id:"nodopotency", name:"ノドナオール ― 効き目増強", max:3, desc:function(){return "ノドナオールの喉回復 +15（今 "+Math.round(p.nodoPotency)+" → "+Math.round(p.nodoPotency+15)+"）";}, apply:function(p){ p.nodoPotency+=15; }},
+  {id:"nodofreq", name:"ノドナオール ― 落ちやすさ", max:3, desc:function(){return "ノドナオールのドロップ率 +60%（喉薬は切らさない）";}, apply:function(p){ p.nodoDropMul*=1.60; }},
+  {id:"shinepow", name:"「死ね」― 言霊の極み", max:3, desc:function(){return "「死ね」の特大ダメージ +45%（特級・ボス級への効きが深くなる。通常の敵は変わらず全滅）";}, apply:function(p){ p.shineDmg*=1.45; }},
+  {id:"speed", name:"疾走", max:5, desc:function(){return "移動速度 +9%";}, apply:function(p){ p.speed*=1.09; }},
+  {id:"tough", name:"丈夫な喉と体", max:4, desc:function(){return "最大HP +12、毎秒HP回復 +0.5（反転術式ではない ― 体そのものの丈夫さ）";}, apply:function(p){ p.maxHp+=12; p.hp=Math.min(p.maxHp,p.hp+12); p.regen+=0.5; }},
+  {id:"hp", name:"最大HP上昇", max:5, desc:function(){return "最大HP +20、その場で20回復";}, apply:function(p){ p.maxHp+=20; p.hp=Math.min(p.maxHp,p.hp+20); }}
+];}
+/* ---------- パンダ: 突然変異呪骸 ― 3つの核。手動切替はパンダ核↔ゴリラ核だけ（時間制限つき）。
+   戦闘ループ: パンダ核で殴られながら「蓄積」を貯め、ゴリラ核に切り替えて蓄積を燃やしながら反撃する。
+   お姉ちゃん核（トリケラトプス）は手動では出ない ― 瀕死（HP25%以下）で自動発動する奥の手。
+   終わればパンダ核に戻り、HPが4割まで戻る（第二の風）。致命傷は核が身代わりになる（最大2回、勾玉より先） ---------- */
+const PANDA_TUNE={ gorillaDur:12, switchCd:6, oneeDur:10, oneeCd:45, oneeThresh:0.25, oneeHealFrac:0.40,
+  chargeCap:120, chargeConv:4, gorillaDrain:8, decayDelay:5, decayRate:4,
+  drumCd:3.5, drumR:195, drumDmg:64, sankakuDur:10, sankakuCd:40 };
+function pandaCoreName(k){ return k==="gorilla"?"ゴリラ核":(k==="onee"?"お姉ちゃん核":"パンダ核"); }
+function pandaChargeMul(){ if(!P) return 1; return 1 + Math.min(P.coreCharge||0, P.coreChargeMax||PANDA_TUNE.chargeCap)/(P.chargeConv||PANDA_TUNE.chargeConv)/100; }
+function pandaUpgrades(){ return [
+  {id:"pandapow", name:"パンダ核 ― 連打の威力", max:5, desc:function(){return "パンダ核の拳ダメージ +30%（呪骸の打撃 ― 黒閃は発生しない）";}, apply:function(p){ p.pandaDmg*=1.30; }},
+  {id:"pandarate", name:"パンダ核 ― 連打速度", max:4, desc:function(){return "パンダ核の拳の間隔 -12%";}, apply:function(p){ p.pandaRateMul*=0.88; }},
+  {id:"gorillapow", name:"ゴリラ核 ― 剛腕", max:5, desc:function(){return "ゴリラ核の打撃ダメージ +32%、激震掌の震撃も連動して重くなる";}, apply:function(p){ p.gorillaDmg*=1.32; }},
+  {id:"gorillarange", name:"ゴリラ核 ― 打撃範囲", max:3, desc:function(){return "ゴリラ核の間合い +16%、薙ぎの扇も広がる ― 大暴れの届く範囲が伸びる";}, apply:function(p){ p.gorillaRange*=1.16; p.gorillaArc*=1.10; }},
+  {id:"drumpow", name:"激震掌 ― 震撃の深化", max:4, desc:function(){return "激震掌（ドラミングビート）の震撃ダメージ +40%（防御・体勢・耐性を無視して内部へ響く分）";}, apply:function(p){ p.drumMul*=1.40; }},
+  {id:"drumwave", name:"激震掌 ― 地面叩き", max:3, desc:function(){return "ゴリラ核の地面叩き（震動波）の間隔 -18%、範囲 +15%、威力 +30%";}, apply:function(p){ p.drumWaveCdMax*=0.82; p.drumWaveR*=1.15; p.drumWaveDmg*=1.30; }},
+  {id:"chargecap", name:"蓄積 ― 容量と変換", max:3, desc:function(){return "蓄積の上限 +40、火力への変換効率 +20%（殴られるほど強くなる体の上限が上がる）";}, apply:function(p){ p.coreChargeMax+=40; p.chargeConv*=0.80; }},
+  {id:"oneepow", name:"お姉ちゃん核 ― ツノの威力", max:4, desc:function(){return "お姉ちゃん核のツノ発射のダメージ +35%、突進のダメージ +30%（奥の手はさらに鋭く）";}, apply:function(p){ p.hornDmg*=1.35; p.chargeDmg*=1.30; }},
+  {id:"oneerate", name:"お姉ちゃん核 ― ツノの連射", max:3, desc:function(){return "ツノ発射の間隔 -16%、同時に放つツノ +1本（ツノは再生成される ― 撃ち尽くすことはない）";}, apply:function(p){ p.hornCdMax*=0.84; p.hornCount+=1; }},
+  {id:"coredur", name:"核 ― 持続時間", max:3, desc:function(){return "ゴリラ核とお姉ちゃん核の持続 +25%";}, apply:function(p){ p.coreDurMul*=1.25; }},
+  {id:"switchcd", name:"核切替 ― 間隔短縮", max:3, desc:function(){return "核切替のクールダウン -20%、お姉ちゃん核の再発動間隔も -12%";}, apply:function(p){ p.switchCdMul*=0.80; p.oneeCdMul*=0.88; }},
+  {id:"sankakuup", name:"三核解放 ― 持続", max:2, desc:function(){return "三核解放の持続 +3秒";}, apply:function(p){ p.sankakuDur+=3; }},
+  {id:"dash", name:"ダッシュ ― 追加チャージ", max:2, desc:function(){return "ダッシュのチャージ +1、再充填 -12%";}, apply:function(p){ p.dashMax+=1; p.dashCharges+=1; p.dashRecharge*=0.88; }},
+  {id:"speed", name:"疾走", max:5, desc:function(){return "移動速度 +9%（呪骸の脚）";}, apply:function(p){ p.speed*=1.09; }},
+  {id:"tough", name:"呪骸の耐久", max:5, desc:function(){return "最大HP +16、毎秒HP回復 +0.4（呪骸の体の丈夫さ ― 反転術式ではない）";}, apply:function(p){ p.maxHp+=16; p.hp=Math.min(p.maxHp,p.hp+16); p.regen+=0.4; }},
+  {id:"hp", name:"最大HP上昇", max:5, desc:function(){return "最大HP +20、その場で20回復";}, apply:function(p){ p.maxHp+=20; p.hp=Math.min(p.maxHp,p.hp+20); }}
+];}
+function pandaUnlocks(){ return [
+  {id:"unlock_sankaku", unlock:true, unlockKey:"sankaku", techName:"三核解放", name:"解放 ― 三核解放", max:1, desc:function(){return "「三核解放」を解放（領域枠／K）。"+PANDA_TUNE.sankakuDur+"秒間、パンダ核とゴリラ核が自動で高速回転し、激震掌とツノの支援が常時乗り、蓄積は減らない ― パンダのフィーバー";}, apply:function(p){ p.unlocked.sankaku=true; p.sankakuCd=0; }}
+];}
 const GOJO_GATE={orbs:"blue", orbit:"blue", aka:"red", akarate:"red", murasaki:"purple", converge:"purple"};
 const SUKUNA_GATE={kaidmg:"kai", kairate:"kai", kaicount:"kai", hachi:"cleave", fuga:"fuga", shrine:"domain", shrine_radius:"domain"};
 const YUTA_GATE={blastpower:"blast", blastradius:"blast", blastcd:"blast", rikadur:"rika", rikapower:"rika", rikafill:"rika", junaiup:"junai"};
@@ -2612,8 +2755,10 @@ const NOBARA_GATE={nailpower:"nails", nailcount:"nails", nailspd:"nails", hairpi
 const NANAMI_GATE={ratiocrit:"ratio", ratiodur:"ratio", ratiotarget:"ratio", otdur:"overtime", otpow:"overtime", otcycle:"overtime"};
 const CHOSO_GATE={senpower:"senketsu", senwidth:"senketsu", sencd:"senketsu", senstage:"senketsu", byakuup:"byakuren", novapower:"supernova", novashards:"supernova", kariup:"karibarai", karicount:"karibarai", sekiup:"sekiran", sekisai:"sekiran", meteorup:"meteor", arrowup:"bloodarrow", wingup:"shio", rctup:"chosorct"};
 const TOJI_GATE={chainpower:"chain", chaincd:"chain", chaincount:"chain", chainrange:"chain", speardmg:"spear", spearradius:"spear", souldmg:"soul", soulreach:"soul"};
+const INUMAKI_GATE={stoppow:"stop", blowpow:"blow", crushpow:"crush", burstpow:"burst", sleeppow:"sleep"};
+const PANDA_GATE={sankakuup:"sankaku"};
 function poolAllowed(u,effKit){
-  const gate= effKit==="gojo"?GOJO_GATE:(effKit==="sukuna"?SUKUNA_GATE:(effKit==="yuta"?YUTA_GATE:(effKit==="geto"?GETO_GATE:(effKit==="megumi"?MEGUMI_GATE:(effKit==="todo"?TODO_GATE:(effKit==="maki"?MAKI_GATE:(effKit==="nobara"?NOBARA_GATE:(effKit==="nanami"?NANAMI_GATE:(effKit==="choso"?CHOSO_GATE:(effKit==="toji"?TOJI_GATE:(effKit==="kenjaku"?KENJAKU_GATE:(effKit==="takaba"?TAKABA_GATE:(effKit==="hakari"?HAKARI_GATE:null)))))))))))));
+  const gate= effKit==="gojo"?GOJO_GATE:(effKit==="sukuna"?SUKUNA_GATE:(effKit==="yuta"?YUTA_GATE:(effKit==="geto"?GETO_GATE:(effKit==="megumi"?MEGUMI_GATE:(effKit==="todo"?TODO_GATE:(effKit==="maki"?MAKI_GATE:(effKit==="nobara"?NOBARA_GATE:(effKit==="nanami"?NANAMI_GATE:(effKit==="choso"?CHOSO_GATE:(effKit==="toji"?TOJI_GATE:(effKit==="kenjaku"?KENJAKU_GATE:(effKit==="takaba"?TAKABA_GATE:(effKit==="hakari"?HAKARI_GATE:(effKit==="inumaki"?INUMAKI_GATE:(effKit==="panda"?PANDA_GATE:null)))))))))))))));
   if(!gate) return true;
   const need=gate[u.id]; if(!need) return true;
   return hasUnlock(need);
@@ -2653,11 +2798,11 @@ function unlockAvailable(u){
 /* 現在のプール（解放カード含む/含まないを選べる）。effKit は器ルートの形態で決まる */
 function buildPool(includeUnlocks){
   const effKit=(P.baseKit==="yuji"&&!P.liberated)?"yuji":P.kit;
-  const base=(effKit==="gojo"?gojoUpgrades():(effKit==="yuji"?yujiUpgrades():(effKit==="yuta"?yutaUpgrades():(effKit==="geto"?getoUpgrades():(effKit==="megumi"?megumiUpgrades():(effKit==="todo"?todoUpgrades():(effKit==="maki"?makiUpgrades():(effKit==="nobara"?nobaraUpgrades():(effKit==="nanami"?nanamiUpgrades():(effKit==="choso"?chosoUpgrades():(effKit==="toji"?tojiUpgrades():(effKit==="kenjaku"?kenjakuUpgrades():(effKit==="takaba"?takabaUpgrades():(effKit==="hakari"?hakariUpgrades():sukunaUpgrades()))))))))))))));
+  const base=(effKit==="gojo"?gojoUpgrades():(effKit==="yuji"?yujiUpgrades():(effKit==="yuta"?yutaUpgrades():(effKit==="geto"?getoUpgrades():(effKit==="megumi"?megumiUpgrades():(effKit==="todo"?todoUpgrades():(effKit==="maki"?makiUpgrades():(effKit==="nobara"?nobaraUpgrades():(effKit==="nanami"?nanamiUpgrades():(effKit==="choso"?chosoUpgrades():(effKit==="toji"?tojiUpgrades():(effKit==="kenjaku"?kenjakuUpgrades():(effKit==="takaba"?takabaUpgrades():(effKit==="hakari"?hakariUpgrades():(effKit==="inumaki"?inumakiUpgrades():(effKit==="panda"?pandaUpgrades():sukunaUpgrades()))))))))))))))));
   const pool=base.filter(function(u){ return (P.upStacks[u.id]||0)<u.max && !P.banished[u.id] && poolAllowed(u,effKit) && !(u.late && (!G || G.elapsed<540)) && !(u.needFingers && (P.fingers||0)<u.needFingers) && fusionReady(u) && stackReqReady(u); });
   let unlocks=[];
   if(includeUnlocks){
-    unlocks= effKit==="gojo"?gojoUnlocks():(effKit==="sukuna"?sukunaUnlocks():(effKit==="yuta"?yutaUnlocks():(effKit==="geto"?getoUnlocks():(effKit==="megumi"?megumiUnlocks():(effKit==="todo"?todoUnlocks():(effKit==="maki"?makiUnlocks():(effKit==="nobara"?nobaraUnlocks():(effKit==="nanami"?nanamiUnlocks():(effKit==="choso"?chosoUnlocks():(effKit==="toji"?tojiUnlocks():(effKit==="kenjaku"?kenjakuUnlocks():(effKit==="takaba"?takabaUnlocks():[])))))))))))); // 虎杖形態の池に宿儺の術式は絶対に入らない（純・虎杖育成）。解放後の宿儺形態は effKit=sukuna 側で通常通り開く。秤に解放カードはない ― 坐殺博徒は呪力MAXが条件の固有システム
+    unlocks= effKit==="gojo"?gojoUnlocks():(effKit==="sukuna"?sukunaUnlocks():(effKit==="yuta"?yutaUnlocks():(effKit==="geto"?getoUnlocks():(effKit==="megumi"?megumiUnlocks():(effKit==="todo"?todoUnlocks():(effKit==="maki"?makiUnlocks():(effKit==="nobara"?nobaraUnlocks():(effKit==="nanami"?nanamiUnlocks():(effKit==="choso"?chosoUnlocks():(effKit==="toji"?tojiUnlocks():(effKit==="kenjaku"?kenjakuUnlocks():(effKit==="takaba"?takabaUnlocks():(effKit==="inumaki"?inumakiUnlocks():(effKit==="panda"?pandaUnlocks():[])))))))))))))); // 虎杖形態の池に宿儺の術式は絶対に入らない（純・虎杖育成）。解放後の宿儺形態は effKit=sukuna 側で通常通り開く。秤に解放カードはない ― 坐殺博徒は呪力MAXが条件の固有システム
     unlocks.forEach(function(u){ if(unlockAvailable(u) && !P.banished[u.id] && (P.upStacks[u.id]||0)<u.max) pool.push(u); });
   }
   if(P.kit==="sukuna"&&P.kamutoke){ for(let i=0;i<KAMUTOKE_UPGRADES.length;i++){ const ku=KAMUTOKE_UPGRADES[i]; if((P.upStacks[ku.id]||0)<ku.max&&!P.banished[ku.id]) pool.push(ku); } }
@@ -2752,12 +2897,12 @@ function startGame(appr){
   P={
     kit:kit, baseKit:kit, apprName:appr.name,
     x:0,y:0, vx:0,vy:0, r:15, face:0,
-    hp: kit==="yuji"?155:((kit==="geto"||kit==="kenjaku")?115:(kit==="megumi"?92:(kit==="todo"?135:(kit==="maki"?125:(kit==="nobara"?118:(kit==="nanami"?128:(kit==="choso"?122:(kit==="toji"?140:(kit==="takaba"?124:(kit==="hakari"?132:100)))))))))), maxHp: kit==="yuji"?155:((kit==="geto"||kit==="kenjaku")?115:(kit==="megumi"?92:(kit==="todo"?135:(kit==="maki"?125:(kit==="nobara"?118:(kit==="nanami"?128:(kit==="choso"?122:(kit==="toji"?140:(kit==="takaba"?124:(kit==="hakari"?132:100)))))))))), regen:0,
+    hp: kit==="yuji"?155:((kit==="geto"||kit==="kenjaku")?115:(kit==="megumi"?92:(kit==="todo"?135:(kit==="maki"?125:(kit==="nobara"?118:(kit==="nanami"?128:(kit==="choso"?122:(kit==="toji"?140:(kit==="takaba"?124:(kit==="hakari"?132:(kit==="inumaki"?108:(kit==="panda"?150:100)))))))))))), maxHp: kit==="yuji"?155:((kit==="geto"||kit==="kenjaku")?115:(kit==="megumi"?92:(kit==="todo"?135:(kit==="maki"?125:(kit==="nobara"?118:(kit==="nanami"?128:(kit==="choso"?122:(kit==="toji"?140:(kit==="takaba"?124:(kit==="hakari"?132:(kit==="inumaki"?108:(kit==="panda"?150:100)))))))))))), regen:0,
     level:1, xp:0, xpNext:5,
     gauge:0, kills:0,
-    speed: kit==="gojo"?272:(kit==="yuji"?308:((kit==="geto"||kit==="kenjaku")?272:(kit==="megumi"?250:(kit==="todo"?282:(kit==="maki"?348:(kit==="nobara"?292:(kit==="nanami"?280:(kit==="choso"?288:(kit==="toji"?356:(kit==="takaba"?294:(kit==="hakari"?298:268))))))))))),
+    speed: kit==="gojo"?272:(kit==="yuji"?308:((kit==="geto"||kit==="kenjaku")?272:(kit==="megumi"?250:(kit==="todo"?282:(kit==="maki"?348:(kit==="nobara"?292:(kit==="nanami"?280:(kit==="choso"?288:(kit==="toji"?356:(kit==="takaba"?294:(kit==="hakari"?298:(kit==="inumaki"?286:(kit==="panda"?262:268))))))))))))),
     atkInterval: kit==="gojo"?GOJO_TUNING.redInterval:(kit==="yuji"?0.33:(kit==="geto"?0.52:(kit==="kenjaku"?0.34:(kit==="megumi"?0.55:(kit==="todo"?0.52:(kit==="maki"?0.42:(kit==="nobara"?0.46:(kit==="nanami"?0.48:(kit==="choso"?0.30:(kit==="toji"?0.44:(kit==="takaba"?0.42:(kit==="hakari"?0.62:0.5)))))))))))), atkT:0.4, turn:0, targets:1,
-    critCh: (kit==="geto"||kit==="kenjaku"||kit==="megumi"||kit==="maki"||kit==="choso"||kit==="toji"||kit==="takaba"||kit==="hakari")?0:(kit==="gojo"?0.05:(kit==="yuji"?0.12:(kit==="todo"?0.10:(kit==="nobara"?0.10:(kit==="nanami"?0.10:0.08))))),
+    critCh: (kit==="geto"||kit==="kenjaku"||kit==="megumi"||kit==="maki"||kit==="choso"||kit==="toji"||kit==="takaba"||kit==="hakari"||kit==="inumaki"||kit==="panda")?0:(kit==="gojo"?0.05:(kit==="yuji"?0.12:(kit==="todo"?0.10:(kit==="nobara"?0.10:(kit==="nanami"?0.10:0.08))))),
     // 打撃（物理）: 黒閃が乗るのはここだけ。虎杖の拳／宿儺の素殴り／五条の近接反撃
     punchDmg:47, divergentMul:0.65, divergentDelay:0.26, divergentRadius:54, zoneT:0, zoneDur:3, zoneUnlocked:false,
     // 虎杖の囲み対策（全部「物理」）: 拳の薙ぎ払い（弧・巻き込み）／卍蹴り（数発ごとの360°）
@@ -2876,6 +3021,19 @@ function startGame(appr){
     hkOddsMul:1, hkKakuMul:1, hkSpinSpdMul:1, hkGoldRate:0, hkRewindBonus:0, hkRewind:0, hkInvulnT:0, hkHpAtDomainOpen:0,
     hkBonusT:0, hkBonusAdd:0, hkJackpots:0, hkCelebT:0, hkCelebFigs:null, hkCelebOdd:false, hkCelebSenpuku:false,
     hkBurnout:false, hkSenpuku:false, hkJitanSpins:30,
+    // inumaki: 呪言。喉ゲージが弾薬 ― 半分を切ると言葉のコストがHPにも食い込む。言葉は全て狗巻中心の放射型
+    throat:100, throatMax:100, throatThresh:0.5, throatHpMul:1, throatRegenMul:1,
+    wordT:0.8, wordCds:{}, wordRot:0, wordPowMul:1, wordCdMul:1, wordEachCdMul:1, wordBasicT:0, speakT:0,
+    stopR:240, stopDurMul:1, blowDmg:64, blowKB:900, blowR:300, crushDmg:270, crushTargets:2, burstDmg:155, burstR:120, sleepR:280, sleepDurMul:1,
+    shineDmg:INUMAKI_TUNE.shineDmg, burnT:0, nodoPotency:INUMAKI_TUNE.nodoPotency, nodoDropMul:1,
+    // panda: 三つの核。手動切替はパンダ核↔ゴリラ核。お姉ちゃん核は瀕死で自動発動する奥の手。蓄積＝受けたダメージの変換
+    core:"panda", coreT:0, coreCd:0, coresLost:{}, coreCharge:0, coreChargeMax:PANDA_TUNE.chargeCap, chargeConv:PANDA_TUNE.chargeConv, chargeDecayT:0,
+    pandaDmg:44, pandaRateMul:1, pandaRange:102, pandaArc:1.05, pandaKB:320, pandaAlt:1,
+    gorillaDmg:82, gorillaRange:152, gorillaArc:1.55, gorillaKB:540, drumMul:0.38,
+    drumWaveT:2.2, drumWaveCdMax:PANDA_TUNE.drumCd, drumWaveR:PANDA_TUNE.drumR, drumWaveDmg:PANDA_TUNE.drumDmg, drumWave2T:0, poundT:0,
+    hornDmg:125, hornCdMax:0.9, hornT:0, hornCount:1, chargeDmg:95,
+    coreDurMul:1, switchCdMul:1, oneeCd:0, oneeCdMul:1, shyT:0,
+    sankakuT:0, sankakuCd:0, sankakuDur:PANDA_TUNE.sankakuDur, sankakuSwapT:0,
     domainT:0, domainTick:0, hurtFlash:0,
     // 領域は展開した場所（ワールド座標）に固定される。中心と半径は発動時に確定し、二度と動かない
     domainX:0, domainY:0, domainRActive:330, domainDust:false, openDomain:false,
@@ -2894,13 +3052,13 @@ function startGame(appr){
       stations:[], domainSwords:[], pendingJunai:null, minions:[], arcs:[], shiki:[],
       waveMin:-1, settings:{ dmg:true, shake:true, flash:true },
       finalStage:false, fb:null, yb:null, ybFlash:0, kamuDropped:false, boss:null, enemyDomain:null, pendingPurple:null, domainCollapse:null, stall:null, stallNext:300, stallOffers:null,
-      mai:null, maiEpoch:0, nb:null, nbDone:false, naoyaAt:0, frameFx:[] };
-  // 術師ステーション（模倣）: 固定位置に立つ味方。乙骨ランでは狗巻棘が呪言を貸す
-  STATION_DEFS.forEach(function(def,i){ G.stations.push({def:def, x:460+((i*613)%300), y:-340-((i*389)%260), cdT:0}); });
+      mai:null, maiEpoch:0, nb:null, nbDone:false, naoyaAt:0, frameFx:[], wordFx:[] };
+  // 術師ステーション（模倣）: 固定位置に立つ味方。術式を借りるのは乙骨の「模倣」のアイデンティティ ― ステーションは乙骨ランでのみ出現する
+  if(kit==="yuta") STATION_DEFS.forEach(function(def,i){ G.stations.push({def:def, x:460+((i*613)%300), y:-340-((i*389)%260), cdT:0}); });
   document.getElementById("char-label").innerHTML = kit==="gojo" ? "<b>五条悟</b>無下限呪術" : (kit==="yuji" ? "<b>虎杖悠仁</b>宿儺の器" : (kit==="yuta" ? "<b>乙骨憂太</b>模倣 / 里香" : (kit==="geto" ? "<b>夏油傑</b>呪霊操術" : (kit==="megumi" ? "<b>伏黒恵</b>十種影法術" : (kit==="todo" ? "<b>東堂葵</b>不義遊戯" : (kit==="maki" ? "<b>禪院真希</b>天与呪縛" : (kit==="nobara" ? "<b>釘崎野薔薇</b>芻霊呪法" : (kit==="nanami" ? "<b>七海建人</b>十劃呪法" : (kit==="toji" ? "<b>伏黒甚爾</b>天与呪縛" : "<b>両面宿儺</b>御厨子")))))))));
   [["set-dmg","dmg"],["set-shake","shake"],["set-flash","flash"]].forEach(function(pair){ document.getElementById(pair[0]).classList.toggle("on",G.settings[pair[1]]); });
-  document.getElementById("dash-btn").style.display = (kit==="gojo"||kit==="megumi"||kit==="maki"||kit==="toji"||kit==="kenjaku") ? "flex" : "none";
-  document.getElementById("dash-btn").firstChild.textContent = kit==="megumi" ? "影移動" : ((kit==="maki"||kit==="toji"||kit==="kenjaku") ? "ダッシュ" : "瞬間移動");
+  document.getElementById("dash-btn").style.display = (kit==="gojo"||kit==="megumi"||kit==="maki"||kit==="toji"||kit==="kenjaku"||kit==="panda") ? "flex" : "none";
+  document.getElementById("dash-btn").firstChild.textContent = kit==="megumi" ? "影移動" : ((kit==="maki"||kit==="toji"||kit==="kenjaku"||kit==="panda") ? "ダッシュ" : "瞬間移動");
   document.getElementById("big-btn").firstChild.textContent = kit==="gojo" ? "虚式「茈」" : (kit==="yuji" ? "契闊" : (kit==="yuta" ? "純愛砲" : (kit==="geto" ? "遊雲" : (kit==="megumi" ? "式神" : (kit==="todo" ? "不義遊戯" : (kit==="maki" ? "龍骨解放" : (kit==="nobara" ? "共鳴り" : (kit==="nanami" ? "時間外労働" : (kit==="toji" ? "呪具切替" : "開（フーガ）")))))))));
   if(kit==="choso"){ document.getElementById("char-label").innerHTML="<b>脹相</b>赤血操術"; }
   document.getElementById("domain-btn").firstChild.textContent = kit==="gojo" ? "無量空処" : (kit==="yuji" ? "領域なし" : (kit==="yuta" ? "真贋相愛" : (kit==="geto" ? "うずまき" : (kit==="megumi" ? "嵌合暗翳庭" : (kit==="todo" ? "領域なし" : (kit==="maki" ? "領域なし" : (kit==="nobara" ? "領域なし" : (kit==="nanami" ? "領域なし" : "伏魔御厨子"))))))));
@@ -2910,6 +3068,8 @@ function startGame(appr){
   if(kit==="kenjaku"){ document.getElementById("char-label").innerHTML="<b>羂索</b>呪霊操術／術式抽出"; document.getElementById("big-btn").firstChild.textContent="うずまき"; document.getElementById("domain-btn").firstChild.textContent="胎蔵遍野"; }
   if(kit==="takaba"){ document.getElementById("char-label").innerHTML="<b>高羽史彦</b>超人（コメディアン）"; document.getElementById("big-btn").firstChild.textContent="大ウケ"; document.getElementById("domain-btn").firstChild.textContent="領域なし"; }
   if(kit==="hakari"){ document.getElementById("char-label").innerHTML="<b>秤金次</b>坐殺博徒"; document.getElementById("big-btn").firstChild.textContent="坐殺博徒"; document.getElementById("domain-btn").firstChild.textContent="坐殺博徒"; }
+  if(kit==="inumaki"){ document.getElementById("char-label").innerHTML="<b>狗巻棘</b>呪言"; document.getElementById("big-btn").firstChild.textContent="死ね"; document.getElementById("domain-btn").firstChild.textContent="領域なし"; }
+  if(kit==="panda"){ document.getElementById("char-label").innerHTML="<b>パンダ</b>三つの核（呪骸）"; document.getElementById("big-btn").firstChild.textContent="核切替"; document.getElementById("domain-btn").firstChild.textContent="三核解放"; }
   state="playing";
   resetInput();
   updateHUD(true);
@@ -3081,7 +3241,7 @@ function hitEnemy(e, base, opts){
   /* 黒閃は【打撃（物理）でのみ】迸る。術式・飛び道具・DoT・領域・落雷は opts.physical を付けないので絶対に乗らない。
      さらに夏油傑は原作で黒閃未経験 ― 遊雲の打撃でも絶対に迸らない（編成ルール：黒閃は経験したキャラだけ） */
   /* 真希は呪力がない ― 拳が物理でも黒閃は絶対に迸らない（夏油・伏黒と同じ編成ルールで封じる） */
-  if(opts.physical && (opts.guest || (P.kit!=="geto" && P.kit!=="kenjaku" && P.kit!=="megumi" && P.kit!=="maki" && P.kit!=="choso" && P.kit!=="toji" && P.kit!=="takaba" && P.kit!=="hakari"))){ // 甚爾は呪力ゼロ ― 全攻撃で黒閃ロールを行わない。高羽も原作で黒閃未使用 ― ハリセンが物理でも絶対に迸らない。秤も黒閃は使わない（虹の拳でも迸らない）。ただしゲストの虎杖の拳は虎杖自身の打撃 ― 脹相ランでも黒閃が乗る
+  if(opts.physical && (opts.guest || (P.kit!=="geto" && P.kit!=="kenjaku" && P.kit!=="megumi" && P.kit!=="maki" && P.kit!=="choso" && P.kit!=="toji" && P.kit!=="takaba" && P.kit!=="hakari" && P.kit!=="inumaki" && P.kit!=="panda"))){ // 甚爾は呪力ゼロ ― 全攻撃で黒閃ロールを行わない。高羽も原作で黒閃未使用 ― ハリセンが物理でも絶対に迸らない。秤も黒閃は使わない（虹の拳でも迸らない）。狗巻（呪言は術式）とパンダ（呪骸）も原作で黒閃未経験 ― 決して迸らない。ただしゲストの虎杖の拳は虎杖自身の打撃 ― 脹相ランでも黒閃が乗る
     if(P.bfT>0) dmg*= 1 + 0.08*P.bfChain; // 黒閃連鎖バフも打撃の威力・速度だけを押し上げる
     if(P.zoneT>0) dmg*=1.25; // ゾーン中は打撃が冴える
     const ch= opts.critCh!==undefined ? opts.critCh : (P.critCh + (P.bfT>0 ? 0.04*P.bfChain : 0)); // ブラザー等のゲスト打撃は専用確率を指定できる
@@ -3213,6 +3373,11 @@ function killEnemy(e){
       G.bloodOrbs.push({x:e.x+(Math.random()*26-13), y:e.y+(Math.random()*20-10), size:size, t:Math.random()*TAU, r:size===3?13:(size===2?9:6)});
       spawnParticles(e.x,e.y,5,"#e0313f",110,2.6,0.35);
     }
+  }
+  /* 狗巻・ノドナオール: 喉薬は頻繁に落ちる（フィールド上限つき）。喉ゲージの主回復はこれ */
+  if(P.kit==="inumaki" && Math.random()<INUMAKI_TUNE.nodoDrop*(P.nodoDropMul||1)){
+    let nNodo=0; for(let i2=0;i2<G.pickups.length;i2++){ if(G.pickups[i2].kind==="nodo") nNodo++; }
+    if(nNodo<6) G.pickups.push({kind:"nodo", x:e.x+(Math.random()*20-10), y:e.y+(Math.random()*16-8), t:0});
   }
   spawnParticles(e.x,e.y, e.type==="elite"?26:8, e.type==="elite"?"#ff5a76":"#9d7bff", 190, 3.4, 0.5);
   // death dissolve: a swelling, fading curse-silhouette instead of vanishing
@@ -3561,15 +3726,18 @@ function damagePlayer(d,src){
       return;
     }
   }
+  if(P.kit==="panda"){ P.coreCharge=Math.min(P.coreChargeMax||PANDA_TUNE.chargeCap,(P.coreCharge||0)+d); P.chargeDecayT=0; } // パンダ: 受けたダメージは「蓄積」に変換される（タンクの正体）
   P.hp-=d; P.hurtFlash=0.18; P.flinchT=Math.max(P.flinchT, P.kit==="kenjaku" ? (P.hp>P.maxHp*0.5?0.04:0.11) : 0.2); // 羂索: 千年の術師は傷では揺るがない（HPが高いほど無反応）
   AudioSys.seHurt();
+  /* パンダ: 瀕死（HP25%以下）でお姉ちゃん核が自動発動する ― 致命傷の処理より前に判定する */
+  if(P.kit==="panda" && P.hp>0 && P.core!=="onee" && (P.oneeCd||0)<=0 && !(P.coresLost&&P.coresLost.onee) && P.hp<=P.maxHp*PANDA_TUNE.oneeThresh) triggerOnee();
   if(P.hp<=0 && P.kit==="hakari" && P.hkBonusT>0){ // 大当たり中の致命傷は、溢れる呪力への反射の自動反転が踏み越える ― 4:11の間は死なない
     P.hp=Math.max(1, Math.round(P.maxHp*0.35));
     spawnText(P.x,P.y-56,"反転術式 ― 自動再生（不死）","#7dff9a",14);
     spawnParticles(P.x,P.y-8,18,"#7dff9a",260,3.8,0.5);
     spawnParticles(P.x,P.y-8,10,"#ffd76a",220,3.2,0.45);
   }
-  else if(P.hp<=0){ if(!tryMagatamaRevive()){ P.hp=0; gameOver(); } }
+  else if(P.hp<=0){ if(!(P.kit==="panda" && tryCoreSacrifice()) && !tryMagatamaRevive()){ P.hp=0; gameOver(); } } // パンダは核の身代わりが勾玉より先（自分の体が先）
 }
 
 /* ---------- casts ---------- */
@@ -3815,6 +3983,21 @@ function tryDash(){
     P.x+=dxT/dT*166; P.y+=dyT/dT*166;
     P.invulnT=Math.max(P.invulnT||0,0.22);
     spawnParticles(P.x,P.y,8,"#d6b26a",170,3,0.3);
+    updateHUD(true);
+    return;
+  }
+  if(P.kit==="panda"){ // 呪骸のダッシュ: チャージ制。お姉ちゃん核の間は再充填が速く、突進そのものが武器になる
+    if(P.dashCharges<=0) return;
+    P.dashCharges--;
+    const ivP=inputVec();
+    let dxP=ivP.x, dyP=ivP.y;
+    if(ivP.mag===0){ dxP=Math.cos(P.face); dyP=Math.sin(P.face); }
+    const dP=Math.hypot(dxP,dyP)||1; dxP/=dP; dyP/=dP;
+    for(let i=0;i<4;i++) G.afters.push({x:P.x+dxP*i*36, y:P.y+dyP*i*36, t:0,dur:0.24,kit:"panda",face:P.face});
+    P.x+=dxP*150; P.y+=dyP*150;
+    P.invulnT=Math.max(P.invulnT||0,0.22);
+    AudioSys.seDash();
+    spawnParticles(P.x,P.y,8,"#ece9e2",170,3,0.3);
     updateHUD(true);
     return;
   }
@@ -4196,6 +4379,272 @@ function castOuke(){ // 大ウケ: 自信を燃やし尽くす舞台総ざらい
   AudioSys.seDomain();
   updateHUD(true);
 }
+/* ---------- 狗巻棘: 呪言 ----------
+   喉ゲージは「弾薬」。全ての言葉は狗巻自身を中心に放射され、発した言葉の漢字そのものが
+   文字の衝撃波として弾ける（wordFx）。ゲージがライン（初期50%）を割った状態での発声はHPでも払う。
+   防御システムは一切ない ― 制圧だけが身を守る。回復はノドナオールのドロップのみ */
+function spawnWordFx(word, col, power){ // power 1=基本 / 2=通常の言葉 / 3=「死ね」
+  if(!G.wordFx) G.wordFx=[];
+  const n= power>=3?10:(power>=2?8:6);
+  for(let i=0;i<n;i++){ const a=(i/n)*TAU + (Math.random()*0.35-0.17);
+    G.wordFx.push({x:P.x, y:P.y-8, word:word, col:col, ang:a, t:0, dur: power>=3?1.15:0.85, size: power>=3?34:(power>=2?25:17), r1:(power>=3?300:(power>=2?205:120))}); }
+  G.rings.push({x:P.x,y:P.y,r:16,t:0,dur:0.42,max: power>=3?330:(power>=2?215:125), color:"148,138,235"});
+  if(power>=2) G.rings.push({x:P.x,y:P.y,r:8,t:0,dur:0.3,max:(power>=3?330:215)*0.55,color:"230,228,255"});
+}
+function throatPay(cost){ // 喉で払う。ラインを割った状態での発声は、コストに比例してHPも食う（最低1は残る ― 言葉で自滅はしない）
+  const line=P.throatMax*(P.throatThresh||0.5);
+  const below= P.throat<line;
+  P.throat=Math.max(0,P.throat-cost);
+  if(below){
+    const drain=cost*0.55*(P.throatHpMul||1);
+    if(drain>=1 && P.hp>1){ P.hp=Math.max(1,P.hp-drain); P.hurtFlash=Math.max(P.hurtFlash,0.12);
+      spawnText(P.x,P.y-56,"喉の反動 ― 血で払った","#ff8a9a",12);
+      spawnParticles(P.x,P.y-16,5,"#c21725",120,2.6,0.35); }
+  }
+}
+function wordBurnMul(){ return (P.burnT>0)? INUMAKI_TUNE.burnMul : 1; } // 「死ね」の後の焼き切れ: 言葉が弱くなる
+function isToughEnemy(e){ return e.type==="special"||e.type==="midboss"||e.type==="grade1"||e.type==="sorcerer"||!!e.isSorcerer; }
+function fireWord(w){
+  const pow=P.wordPowMul*wordBurnMul();
+  P.speakT=0.45; // 発声ポーズ: 襟が下がり、頬と舌の刻印が覗く
+  spawnWordFx(w.word, w.col, 2);
+  AudioSys.seHit(false);
+  if(w.key==="stop"){
+    const R=P.stopR;
+    for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+      if(dist2(e.x,e.y,P.x,P.y)<(R+e.r)*(R+e.r)){ const tough=isToughEnemy(e);
+        e.frozenT=Math.max(e.frozenT||0,(tough?1.15:3.1)*P.stopDurMul); if(tough) e.poise=(e.poise||0)+36; } }
+    G.shake=Math.max(G.shake,2.5);
+  } else if(w.key==="blow"){
+    const R=P.blowR;
+    for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+      if(dist2(e.x,e.y,P.x,P.y)<(R+e.r)*(R+e.r)) hitEnemy(e,P.blowDmg*pow,{kb:P.blowKB,srcX:P.x,srcY:P.y,heavy:true}); }
+    G.shake=Math.max(G.shake,5);
+    spawnParticles(P.x,P.y,16,"#ffd9a0",300,3.6,0.4);
+  } else if(w.key==="crush"){
+    const ts=nearestEnemies(24,620).filter(function(e){ return isToughEnemy(e); }).slice(0,P.crushTargets);
+    const targets= ts.length? ts : nearestEnemies(1,620);
+    for(let i=0;i<targets.length;i++){ const e=targets[i];
+      hitEnemy(e,P.crushDmg*pow,{kb:120,srcX:e.x,srcY:e.y-40,heavy:true});
+      e.poise=(e.poise||0)+90; e.frozenT=Math.max(e.frozenT||0,0.3);
+      G.rings.push({x:e.x,y:e.y,r:8,t:0,dur:0.3,max:e.r+44,color:"255,120,100"});
+      spawnParticles(e.x,e.y-10,10,"#ff9a8a",220,3.6,0.4); }
+    if(targets.length) G.shake=Math.max(G.shake,4);
+  } else if(w.key==="burst"){
+    let marked=0;
+    for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+      if(dist2(e.x,e.y,P.x,P.y)<(350+e.r)*(350+e.r)){ e.wordBoomT=0.9; e.wordBoomDmg=P.burstDmg*pow; marked++; } }
+    spawnText(P.x,P.y-58,"印を付けた ×"+marked,"#ffb03a",12);
+  } else if(w.key==="sleep"){
+    const R=P.sleepR;
+    for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+      if(dist2(e.x,e.y,P.x,P.y)<(R+e.r)*(R+e.r)){ const tough=isToughEnemy(e);
+        e.frozenT=Math.max(e.frozenT||0,(tough?2.3:5.6)*P.sleepDurMul);
+        if(Math.random()<0.4) spawnText(e.x,e.y-e.r-16,"Zzz","#b8a8ff",12); } }
+  }
+}
+function fireBasicWord(){ // 解放した言葉が何も撃てない時の、弱い衝撃の言葉
+  const pow=P.wordPowMul*wordBurnMul();
+  P.speakT=0.3;
+  spawnWordFx("散れ","#cfd4ff",1);
+  const R=INUMAKI_TUNE.basicR;
+  for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+    if(dist2(e.x,e.y,P.x,P.y)<(R+e.r)*(R+e.r)) hitEnemy(e,INUMAKI_TUNE.basicDmg*pow,{kb:260,srcX:P.x,srcY:P.y}); }
+}
+function castShine(){ // 大技「死ね」: 画面内の通常敵は全滅、特級・ボス級は特大ダメージ。代償に喉ゲージは0＋焼き切れ
+  if((P.throat||0)<INUMAKI_TUNE.shineNeed){ spawnText(P.x,P.y-42,"「死ね」― 喉ゲージが足りない（"+INUMAKI_TUNE.shineNeed+"以上必要）","#b8a8ff",13); return; }
+  throatPay(P.throat); // 全ゲージをコストとして払う ― ライン以下なら、その分は血でも払う
+  P.throat=0; P.burnT=INUMAKI_TUNE.burnDur; P.speakT=0.8;
+  spawnWordFx("死ね","#ff5a6a",3);
+  showBanner("呪言 ― 「死ね」","#ffb3c0","rgba(80,6,20,.9)");
+  const vr=viewRadius()+90;
+  let kills=0;
+  for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+    if(Math.hypot(e.x-P.x,e.y-P.y)>vr+e.r) continue;
+    if(isToughEnemy(e)||e===G.boss){ hitEnemy(e,P.shineDmg*P.wordPowMul,{kb:300,srcX:P.x,srcY:P.y,heavy:true}); }
+    else { killEnemy(e); kills++; } }
+  spawnText(P.x,P.y-64,"喉は焼き切れた ― しばらく言葉が弱くなる","#ff8a9a",13);
+  G.shake=Math.max(G.shake,10);
+  AudioSys.seUnlock();
+  updateHUD(true);
+}
+function updateInumaki(dt){
+  // 喉の自然回復は遅い ― 主回復はノドナオールのドロップ
+  P.throat=Math.min(P.throatMax,(P.throat||0)+INUMAKI_TUNE.regen*(P.throatRegenMul||1)*dt);
+  if(P.burnT>0) P.burnT-=dt;
+  if(P.speakT>0) P.speakT-=dt;
+  for(let k in P.wordCds){ if(P.wordCds[k]>0) P.wordCds[k]-=dt; }
+  if(P.wordBasicT>0) P.wordBasicT-=dt;
+  // 「爆ぜろ」の印: 遅れて爆ぜる
+  for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead||!(e.wordBoomT>0)) continue;
+    e.wordBoomT-=dt;
+    if(e.wordBoomT<=0){ const bd=e.wordBoomDmg||P.burstDmg, bx=e.x, by=e.y;
+      G.rings.push({x:bx,y:by,r:10,t:0,dur:0.32,max:P.burstR,color:"255,150,50"});
+      spawnParticles(bx,by,12,"#ffb03a",260,3.8,0.42);
+      for(let j=0;j<G.enemies.length;j++){ const o=G.enemies[j]; if(o.dead) continue;
+        if(dist2(o.x,o.y,bx,by)<(P.burstR+o.r)*(P.burstR+o.r)) hitEnemy(o, o===e?bd:bd*0.6, {kb:300,srcX:bx,srcY:by,heavy:o===e}); }
+      G.shake=Math.max(G.shake,2.5);
+    } }
+  // 言葉のローテーション: 敵が届く範囲にいなければ喉は温存する（放射型 ― 群れへ踏み込んでこそ）
+  P.wordT-=dt;
+  if(P.wordT<=0){
+    let near=false; for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(!e.dead && dist2(e.x,e.y,P.x,P.y)<660*660){ near=true; break; } }
+    if(!near){ P.wordT=0.3; return; }
+    const ready=INUMAKI_WORDS.filter(function(w){ return P.unlocked[w.key] && (P.wordCds[w.key]||0)<=0; });
+    if(ready.length){
+      const w=ready[P.wordRot%ready.length]; P.wordRot++;
+      throatPay(w.cost*(P.burnT>0?0.6:1));
+      P.wordCds[w.key]=w.cd*(P.wordEachCdMul||1);
+      fireWord(w);
+      P.wordT=INUMAKI_TUNE.cadence*(P.wordCdMul||1)*(P.burnT>0?1.5:1);
+    } else if((P.wordBasicT||0)<=0){
+      throatPay(INUMAKI_TUNE.basicCost);
+      fireBasicWord();
+      P.wordBasicT=INUMAKI_TUNE.basicCd;
+      P.wordT=0.45;
+    } else P.wordT=0.25;
+  }
+}
+/* ---------- パンダ: 三つの核 ----------
+   手動切替はパンダ核↔ゴリラ核のみ。ループは「パンダ核で殴られて蓄積を貯め、ゴリラ核で燃やして反撃」。
+   お姉ちゃん核は手動では出ない ― 瀕死で自動発動する最強の奥の手で、終わればHPが4割まで戻る */
+function setCore(k, silent){
+  P.core=k;
+  if(!silent){ G.rings.push({x:P.x,y:P.y,r:14,t:0,dur:0.35,max:74,color: k==="gorilla"?"255,170,90":(k==="onee"?"255,190,220":"240,238,230")});
+    spawnParticles(P.x,P.y,12, k==="gorilla"?"#ffb066":(k==="onee"?"#ffc2da":"#ece9e2"), 220,3.4,0.4);
+    spawnText(P.x,P.y-52,pandaCoreName(k),"#ffe9a8",14); }
+}
+function castCoreSwitch(){ // 大技ボタン: パンダ核 ↔ ゴリラ核（お姉ちゃん核は対象外）
+  if(P.sankakuT>0){ spawnText(P.x,P.y-42,"三核解放中 ― 核は自動で回っている","#ffe9a8",12); return; }
+  if(P.core==="onee"){ spawnText(P.x,P.y-42,"お姉ちゃん核 ― 終わるまで任せろ","#ffc2da",12); return; }
+  if(P.core==="gorilla"){ if(P.coresLost && P.coresLost.panda){ spawnText(P.x,P.y-42,"パンダ核は砕けた ― 戻る核がない","#ff9a8a",12); return; }
+    setCore("panda"); P.coreT=0; P.coreCd=PANDA_TUNE.switchCd*(P.switchCdMul||1); updateHUD(true); return; } // 任意で戻れる
+  if(P.coresLost && P.coresLost.gorilla){ spawnText(P.x,P.y-42,"ゴリラ核は砕けた ― このランでは使えない","#ff9a8a",13); return; }
+  if(P.coreCd>0){ spawnText(P.x,P.y-42,"核切替 ― あと "+P.coreCd.toFixed(1)+"秒","#ffe9a8",12); return; }
+  setCore("gorilla");
+  P.coreT=PANDA_TUNE.gorillaDur*(P.coreDurMul||1);
+  P.drumWaveT=Math.min(P.drumWaveT||1.2,1.2);
+  G.shake=Math.max(G.shake,3);
+  AudioSys.seHit(true);
+  updateHUD(true);
+}
+function triggerOnee(){ // 瀕死の自動発動 ― 最強の奥の手。照れ屋なので最初の一拍は顔を覆う
+  setCore("onee");
+  P.coreT=PANDA_TUNE.oneeDur*(P.coreDurMul||1);
+  P.shyT=0.8; P.hornT=0.5;
+  showBanner("お姉ちゃん核 ― 発動","#ffc2da","rgba(90,20,50,.88)");
+  spawnText(P.x,P.y-64,"はずかしい…","#ffc2da",14);
+  G.shake=Math.max(G.shake,5);
+  AudioSys.seUnlock();
+  updateHUD(true);
+}
+function pandaHomeCore(){ return !(P.coresLost&&P.coresLost.panda)?"panda":(!(P.coresLost&&P.coresLost.gorilla)?"gorilla":"onee"); } // 帰るべき核（パンダ核が砕けていれば次の生存核）
+function endOnee(){ // 大暴れの終わり: パンダ核（生存している核）へ戻り、HPが4割まで戻る ― 第二の風
+  const target= pandaHomeCore();
+  setCore(target,true);
+  if(target==="gorilla") P.coreT=PANDA_TUNE.gorillaDur*(P.coreDurMul||1);
+  if(target==="onee") P.coreT=99999; // 他の核が全て砕けている ― 最後の核は時間切れで消えたりしない
+  P.oneeCd=PANDA_TUNE.oneeCd*(P.oneeCdMul||1);
+  const healTo=Math.round(P.maxHp*PANDA_TUNE.oneeHealFrac);
+  if(P.hp<healTo){ P.hp=healTo; spawnText(P.x,P.y-58,"第二の風 ― HPが4割まで戻った","#ffc2da",14); }
+  spawnParticles(P.x,P.y,16,"#ffc2da",220,3.6,0.45);
+  updateHUD(true);
+}
+function tryCoreSacrifice(){ // 致命傷: 核が1つ身代わりになって砕ける（最大2回）。勾玉より先に発動する
+  if(!P.coresLost) P.coresLost={};
+  const lostN=Object.keys(P.coresLost).length;
+  if(lostN>=2) return false;
+  const order=["gorilla","onee","panda"];
+  let victim=null;
+  for(let i=0;i<order.length;i++){ const k=order[i]; if(!P.coresLost[k] && k!==P.core){ victim=k; break; } }
+  if(!victim) return false;
+  P.coresLost[victim]=true;
+  P.hp=Math.max(P.hp,Math.round(P.maxHp*0.30));
+  P.invulnT=Math.max(P.invulnT||0,1.5);
+  showBanner("核が身代わりになった ― "+pandaCoreName(victim)+" 破壊","#ffe9a8","rgba(80,50,4,.9)");
+  spawnText(P.x,P.y-58,"核はあと "+(2-lostN)+"つ","#ffe9a8",13);
+  spawnParticles(P.x,P.y,22,"#ffe9a8",300,4.2,0.5);
+  G.shake=Math.max(G.shake,7);
+  AudioSys.seBreak();
+  updateHUD(true);
+  return true;
+}
+function gorillaDrumWave(second){ // 激震掌（ドラミングビート）: 両拳で地面を叩き、震動波の輪を広げる。二打目は少し弱い
+  const mul=(second?0.7:1)*(P.drumMul||0.38)/0.38; // drumMul は拳の震撃比率 ― 波の威力は drumWaveDmg 側が本体
+  const dmg=P.drumWaveDmg*mul*pandaChargeMul()*(P.core==="gorilla"? (P.gorillaDmg/82) : 1);
+  G.rings.push({x:P.x,y:P.y,r:18,t:0,dur:0.5,max:P.drumWaveR,color:"255,176,102"});
+  G.rings.push({x:P.x,y:P.y,r:10,t:0,dur:0.38,max:P.drumWaveR*0.6,color:"255,220,170"});
+  for(let i=0;i<10;i++){ const a=Math.random()*TAU, rr=30+Math.random()*(P.drumWaveR-40);
+    G.parts.push({x:P.x+Math.cos(a)*rr, y:P.y+Math.sin(a)*rr*0.7+8, vx:Math.cos(a)*40, vy:-40-Math.random()*60, t:0, dur:0.5, color:"#8a7358", size:3}); } // 地面の破片と亀裂の気配
+  for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+    if(dist2(e.x,e.y,P.x,P.y)<(P.drumWaveR+e.r)*(P.drumWaveR+e.r)){
+      hitEnemy(e,dmg,{soulCut:true,kb:390,srcX:P.x,srcY:P.y,heavy:true}); // 震撃は防御・体勢・耐性を無視して内部へ響く
+      e.frozenT=Math.max(e.frozenT||0,0.35); // よろめき
+    } }
+  P.poundT=0.34;
+  G.shake=Math.max(G.shake,second?3.5:5.5);
+  AudioSys.seHit(true);
+}
+function fireHorns(){ // お姉ちゃん核: ツノ発射 ― 再生成されるツノを貫通射撃として放つ
+  const ts=nearestEnemies(Math.max(3,P.hornCount+2),900);
+  for(let i=0;i<P.hornCount;i++){
+    const tgt=ts[i%Math.max(1,ts.length)];
+    const ang= tgt? Math.atan2(tgt.y-P.y,tgt.x-P.x) : P.face+(i-(P.hornCount-1)/2)*0.4;
+    G.projs.push({kind:"horn", x:P.x+Math.cos(ang)*20, y:P.y-14+Math.sin(ang)*20, vx:Math.cos(ang)*640, vy:Math.sin(ang)*640, r:9, dmg:P.hornDmg*pandaChargeMul(), t:0, life:0.85, hitSet:new Set(), pierce:true});
+  }
+  spawnParticles(P.x,P.y-16,6,"#ffd9e8",180,3,0.3);
+}
+function castSankaku(){ // 領域枠「三核解放」: パンダ核とゴリラ核が自動で高速回転し、激震掌とツノの支援が常時乗る
+  if(!hasUnlock("sankaku")){ spawnText(P.x,P.y-42,"三核解放 ― 未解放（レベルアップで解放せよ）","#ffe9a8",13); return; }
+  if(P.sankakuT>0) return;
+  if(P.sankakuCd>0){ spawnText(P.x,P.y-42,"三核解放 ― あと "+Math.ceil(P.sankakuCd)+"秒","#ffe9a8",12); return; }
+  P.sankakuT=P.sankakuDur; P.sankakuSwapT=0; P.drumWaveT=Math.min(P.drumWaveT||1,0.8); P.hornT=0.4;
+  showBanner("三核解放","#ffe9a8","rgba(80,50,4,.9)");
+  G.shake=Math.max(G.shake,5);
+  AudioSys.seUnlock();
+  updateHUD(true);
+}
+function updatePanda(dt){
+  if(P.dashCharges<P.dashMax){ P.dashT+=dt*(P.core==="onee"?1.7:1); if(P.dashT>=P.dashRecharge){ P.dashT=0; P.dashCharges++; } } // お姉ちゃん核はダッシュの戻りも速い
+  if(P.coreCd>0) P.coreCd-=dt;
+  if(P.oneeCd>0) P.oneeCd-=dt;
+  if(P.sankakuCd>0) P.sankakuCd-=dt;
+  if(P.shyT>0) P.shyT-=dt;
+  if(P.poundT>0) P.poundT-=dt;
+  if(P.hornT>0) P.hornT-=dt;
+  if(P.drumWave2T>0){ P.drumWave2T-=dt; if(P.drumWave2T<=0 && (P.core==="gorilla"||P.sankakuT>0)) gorillaDrumWave(true); } // バンッバンッの二打目
+  P.chargeDecayT=(P.chargeDecayT||0)+dt;
+  const fever=P.sankakuT>0;
+  if(fever){ // 三核解放: 1.6秒ごとに核が入れ替わり、蓄積は減らない
+    P.sankakuT-=dt;
+    P.sankakuSwapT-=dt;
+    if(P.sankakuSwapT<=0){ P.sankakuSwapT=1.6; if(P.core!=="onee") setCore(P.core==="gorilla"?"panda":"gorilla",true); spawnParticles(P.x,P.y,8,"#ffe9a8",200,3.2,0.35); }
+    if(P.drumWaveT>0){ P.drumWaveT-=dt; if(P.drumWaveT<=0){ gorillaDrumWave(false); P.drumWaveT=P.drumWaveCdMax; P.drumWave2T=0.28; } }
+    if(P.hornT<=0 && P.core!=="onee"){ fireHorns(); P.hornT=1.4; } // ツノの支援射撃
+    if(P.sankakuT<=0){ P.sankakuCd=PANDA_TUNE.sankakuCd; if(P.core==="gorilla" && pandaHomeCore()==="panda"){ setCore("panda",true); P.coreCd=PANDA_TUNE.switchCd*(P.switchCdMul||1); } updateHUD(true); }
+  } else if(P.core==="gorilla"){
+    P.coreT-=dt;
+    P.coreCharge=Math.max(0,(P.coreCharge||0)-PANDA_TUNE.gorillaDrain*dt); // 反撃は蓄積を燃やして行う
+    if(P.drumWaveT>0){ P.drumWaveT-=dt; if(P.drumWaveT<=0){ gorillaDrumWave(false); P.drumWaveT=P.drumWaveCdMax; P.drumWave2T=0.28; } }
+    if(P.coreT<=0 && !(P.coresLost&&P.coresLost.panda)){ setCore("panda"); P.coreCd=PANDA_TUNE.switchCd*(P.switchCdMul||1); updateHUD(true); } // パンダ核が砕けていれば、ゴリラが最後の居場所になる
+  } else if(P.core==="onee"){
+    P.coreT-=dt;
+    if(P.hornT<=0 && P.shyT<=0){ fireHorns(); P.hornT=P.hornCdMax; }
+    // 高速の角突進: 移動そのものが貫通攻撃になる（同じ敵への連続ヒットは間隔を空ける）
+    const moving= Math.abs(P.vx||0)+Math.abs(P.vy||0)>40;
+    for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+      if(e.chargeHitT>0) e.chargeHitT-=dt;
+      if(moving && e.chargeHitT<=0 && dist2(e.x,e.y,P.x,P.y)<(52+e.r)*(52+e.r)){
+        e.chargeHitT=0.55;
+        hitEnemy(e,P.chargeDmg*pandaChargeMul(),{kb:430,srcX:P.x-P.vx*0.1,srcY:P.y-P.vy*0.1,heavy:true});
+        spawnParticles(e.x,e.y,5,"#ffd9e8",200,3.2,0.3);
+      } }
+    if(P.coreT<=0) endOnee();
+  }
+  // 蓄積の自然減衰: 戦闘を離れてしばらくすると少しずつ抜ける（ゴリラの燃焼と三核解放中は除く）
+  if(!fever && P.core!=="gorilla" && P.chargeDecayT>PANDA_TUNE.decayDelay)
+    P.coreCharge=Math.max(0,(P.coreCharge||0)-PANDA_TUNE.decayRate*dt);
+}
 function castBig(){
   if(state!=="playing") return;
   if(P.sealT>0){ spawnText(P.x,P.y-42,"術式没収中 ― あと "+Math.ceil(P.sealT)+"秒","#c9d2ff",13); return; } // 誅伏賜死の判決
@@ -4209,6 +4658,8 @@ function castBig(){
     else if(P.hkBonusT>0){ spawnText(P.x,P.y-42,"ボーナス中 ― 虹の拳で殴り続けろ","#ffd76a",13); }
     else castHakariDomain();
     return; }
+  if(P.kit==="inumaki"){ castShine(); return; } // 狗巻: 大技は「死ね」― 喉ゲージ50以上で撃てる（ゲージは0になる）
+  if(P.kit==="panda"){ castCoreSwitch(); return; } // パンダ: 大技は核切替（パンダ核↔ゴリラ核のみ手動）
   if(P.kit==="todo"){ castBoogie(); return; }
   if(P.kit==="megumi"){ deployNextShiki(); return; }
   if(P.kit==="nobara"){ // 共鳴りは自動発動のリンク術式 ― ボタンで撃つものではない
@@ -4368,6 +4819,8 @@ function castDomain(){
   if(P.kit==="takaba"){ spawnText(P.x,P.y-42,"高羽に領域はない ― 舞台は最初から世界だ","#ffd76a",13); return; }
   if(P.kit==="hakari"){ if(P.hkDomain){ hkFeed(); return; } castHakariDomain(); return; } // 秤の領域は最初から固有システム（呪力MAX条件・解放カードなし）
   if(P.kit==="toji"){ spawnText(P.x,P.y-42,"甚爾に領域はない ― 呪力ゼロ。答えは呪具と肉体だ","#d6b26a",13); return; }
+  if(P.kit==="inumaki"){ spawnText(P.x,P.y-42,"狗巻に領域はない ― 答えは言葉と喉だ","#b8a8ff",13); return; }
+  if(P.kit==="panda"){ castSankaku(); return; } // パンダに領域はない ― 領域枠は「三核解放」
   if(P.kit==="yuji"){ spawnText(P.x,P.y-42,"虎杖に領域はない","#ffd9d0",13); return; }
   if(!hasUnlock("domain")){ spawnText(P.x,P.y-42,"領域 ― 未解放（レベルアップで解放せよ）","#ffd9a0",13); return; }
   if(P.gauge<200) return;
@@ -6285,6 +6738,7 @@ function applyPickup(pk){
   if(pk.kind==="magatama"){ if(P.hasMagatama){ P.gold+=50; spawnText(P.x,P.y-40,"勾玉は既に所持 ― +50 G","#ffd76a",13); return; }
     P.hasMagatama=true; AudioSys.seItem(); showBanner("呪具『命結びの勾玉』― 命を繋ぐ","#a8ffd8","rgba(6,52,38,.88)"); spawnParticles(pk.x,pk.y,20,"#57e6a9",240,3.8,0.5); updateHUD(true); return; }
   if(pk.kind==="heal"){ P.hp=Math.min(P.maxHp,P.hp+30); AudioSys.seHeal(); spawnText(P.x,P.y-40,"呪具『癒しの香』― 回復 +30","#7dff9a",15); spawnParticles(pk.x,pk.y,10,"#7dff9a",160,3.4,0.4); return; }
+  if(pk.kind==="nodo"){ const amt=Math.round(P.nodoPotency||INUMAKI_TUNE.nodoPotency); P.throat=Math.min(P.throatMax,(P.throat||0)+amt); AudioSys.seHeal(); spawnText(P.x,P.y-40,"呪具『ノドナオール』― 喉 +"+amt,"#b8c8ff",15); spawnParticles(pk.x,pk.y,10,"#a8c8ff",160,3.4,0.4); return; }
   if(pk.kind==="gold"){ P.gold+=25; if(P.kit==="maki"){ P.stamina=Math.min(P.staminaMax,P.stamina+12); } else if(P.kit==="toji"){ P.swapMeter=Math.min(P.swapMax,P.swapMeter+12); } else { P.gauge=Math.min(200,P.gauge+12); } spawnText(P.x,P.y-40,"+25 G","#ffd76a",14); return; }
   if(pk.kind==="freeze"){ G.freezeT=10; AudioSys.seItem(); showBanner("呪具『刻止めの懐中時計』― 時止め 10秒","#bfe6ff","rgba(10,40,80,.85)"); return; }
   if(pk.kind==="vacuum"){ let sum=0; for(let i=0;i<G.gems.length;i++) sum+=G.gems[i].val; G.gems.length=0;
@@ -6302,6 +6756,7 @@ function breakLight(L){
   spawnParticles(L.x,L.y,12,"#ffd76a",200,3.6,0.45);
   const r=Math.random();
   let kind= r<0.34?"heal":(r<0.58?"gold":(r<0.70?"freeze":(r<0.82?"vacuum":(r<0.91?"rosary":"clover"))));
+  if(P.kit==="inumaki" && Math.random()<0.25) kind="nodo"; // 狗巻ランでは街灯からもノドナオールがよく出る（喉が生命線）
   if(!P.hasMagatama && Math.random()<0.03) kind="magatama"; // 命結びの勾玉: 街灯からのレアドロップ（所持中は出ない）
   G.pickups.push({kind:kind,x:L.x,y:L.y,t:0,noMagnet:true});
 }
@@ -6327,6 +6782,10 @@ function genStallOffers(){
     offers.push({kind:"stamina", name:"スタミナ全快", desc:"呪具／スタミナを上限まで満たす（真希に呪力はない）", price:stallPrice(GOLD_ECON.stallItem)});
   } else if(P.kit==="toji") {
     offers.push({kind:"swap", name:"切替メーター全快", desc:"呪具切替メーターを上限まで満たす（甚爾に呪力はない）", price:stallPrice(GOLD_ECON.stallItem)});
+  } else if(P.kit==="inumaki") {
+    offers.push({kind:"throat", name:"喉全快", desc:"喉ゲージを上限まで満たす（狗巻の資源は呪力ではなく喉）", price:stallPrice(GOLD_ECON.stallItem)});
+  } else if(P.kit==="panda") {
+    offers.push({kind:"core", name:"核リフレッシュ", desc:"核切替とお姉ちゃん核のクールダウンを解消し、蓄積 +30（呪骸に呪力はない）", price:stallPrice(GOLD_ECON.stallItem)});
   } else {
     offers.push({kind:"gauge", name:"呪力全快", desc:"呪力ゲージを200まで満たす", price:stallPrice(GOLD_ECON.stallItem)});
   }
@@ -6385,6 +6844,8 @@ function buyStallOffer(idx){
   else if(o.kind==="gauge"){ P.gauge=200; spawnText(P.x,P.y-44,"呪力全快","#c792ff",15); }
   else if(o.kind==="stamina"){ P.stamina=P.staminaMax; spawnText(P.x,P.y-44,"スタミナ全快","#8affc9",15); }
   else if(o.kind==="swap"){ P.swapMeter=P.swapMax; spawnText(P.x,P.y-44,"呪具切替メーター全快","#d6b26a",15); }
+  else if(o.kind==="throat"){ P.throat=P.throatMax; spawnText(P.x,P.y-44,"喉全快","#b8c8ff",15); }
+  else if(o.kind==="core"){ P.coreCd=0; P.oneeCd=0; P.sankakuCd=0; P.coreCharge=Math.min(P.coreChargeMax,(P.coreCharge||0)+30); spawnText(P.x,P.y-44,"核リフレッシュ ― 蓄積 +30","#ffe9a8",15); }
   spawnParticles(P.x,P.y-10,14,"#ffd76a",200,3.6,0.4);
   renderStallOffers();
   updateHUD(true);
@@ -6405,7 +6866,7 @@ function limitBreakCards(){
   const effKit=(P.baseKit==="yuji"&&!P.liberated)?"yuji":P.kit;
   const mk=function(name,fn){ return {id:"lb_"+name, name:"限界突破 ― "+name, max:Infinity, desc:function(){return "ビルドは完成した。ここからは上限を超えて伸び続ける";}, apply:fn}; };
   const all=[
-    mk("威力 +6%",function(p){ p.kaiDmg*=1.06; p.redDmg*=1.06; p.punchDmg*=1.06; p.meleeDmg*=1.06; p.blueDps*=1.06; p.fireDmg*=1.06; p.todoDmg*=1.06; p.boogieDmg*=1.06; p.naginataDmg*=1.06; if(p.edgeDmg) p.edgeDmg*=1.06; if(p.senDmgMul) p.senDmgMul*=1.06; if(p.tojiDmg) p.tojiDmg*=1.06; if(p.chainDmg) p.chainDmg*=1.06; }),
+    mk("威力 +6%",function(p){ p.kaiDmg*=1.06; p.redDmg*=1.06; p.punchDmg*=1.06; p.meleeDmg*=1.06; p.blueDps*=1.06; p.fireDmg*=1.06; p.todoDmg*=1.06; p.boogieDmg*=1.06; p.naginataDmg*=1.06; if(p.edgeDmg) p.edgeDmg*=1.06; if(p.senDmgMul) p.senDmgMul*=1.06; if(p.tojiDmg) p.tojiDmg*=1.06; if(p.chainDmg) p.chainDmg*=1.06; if(p.wordPowMul) p.wordPowMul*=1.06; if(p.pandaDmg) p.pandaDmg*=1.06; if(p.gorillaDmg) p.gorillaDmg*=1.06; if(p.hornDmg) p.hornDmg*=1.06; }),
     mk("速度 +4%",function(p){ p.speed*=1.04; }),
     mk("最大HP +15",function(p){ p.maxHp+=15; p.hp=Math.min(p.maxHp,p.hp+15); })
   ];
@@ -6807,6 +7268,8 @@ function gameOver(){
   if(P.kit==="toji") document.getElementById("go-char").textContent="伏黒甚爾 ― 天与呪縛（呪力ゼロ・術師殺し）";
   if(P.kit==="kenjaku") document.getElementById("go-char").textContent="羂索 ― 呪霊操術／術式抽出（奪った術式を切り札に）";
   if(P.kit==="takaba") document.getElementById("go-char").textContent="高羽史彦 ― 超人（コメディアン）";
+  if(P.kit==="inumaki") document.getElementById("go-char").textContent="狗巻棘 ― 呪言（喉ゲージは弾薬）";
+  if(P.kit==="panda") document.getElementById("go-char").textContent="パンダ ― 三つの核（呪骸）";
   if(P.kit==="hakari") document.getElementById("go-char").textContent="秤金次 ― 坐殺博徒";
   if(P.kit==="takaba" && G && G.tkb && !G.tkb.done){ document.getElementById("go-sub").textContent="お笑い対決は羂索に軍配が上がった。だが千年の術師は、確かに何度か笑った ― 高羽の舞台は、届いていた。"; document.querySelector("#gameover-overlay h2").textContent="終演 ― お笑い対決に敗れた"; }
   if(mgDefeat){ // 伏黒宿儺 ― 虎杖は負けるしかなかった
@@ -6860,10 +7323,33 @@ function updateHUD(force){
         pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; }
       else { pt.textContent= (P.hkMode==="kaku"? "確変保持 ― 次は 1/8" : (P.hkMode==="jitan"? "時短保持 ― 次は高速回転" : "大当たり "+(P.hkJackpots||0)+"回"))+" ／ MAXで領域展開";
         pb.style.width= clamp(P.gauge/200*100,0,100)+"%"; } } }
+  /* 狗巻: 喉ゲージ（弾薬）。ライン以下では言葉がHPも食うことを色と文で示す */
+  const throatWrap=document.getElementById("throat-wrap");
+  if(throatWrap){ const thOn= P.kit==="inumaki"; throatWrap.style.display= thOn? "block":"none";
+    if(thOn){ const thFrac=(P.throat||0)/Math.max(1,P.throatMax);
+      const tb=document.getElementById("throatbar");
+      tb.style.width=clamp(thFrac*100,0,100)+"%";
+      tb.style.background= P.burnT>0? "linear-gradient(90deg,#9e3a4a,#f58a9a)" : (thFrac<(P.throatThresh||0.5)? "linear-gradient(90deg,#8a5a2e,#ffc98a)" : "");
+      document.getElementById("throat-text").textContent=Math.floor(P.throat||0)+" / "+P.throatMax+(P.burnT>0? " ― 焼き切れ中（言葉が弱い）":"");
+      const unlockedWords=INUMAKI_WORDS.filter(function(w){ return P.unlocked[w.key]; }).map(function(w){ return "「"+w.word+"」"; });
+      document.getElementById("throat-sub").textContent= unlockedWords.length? ("解放済みの言葉: "+unlockedWords.join(" ")) : "言葉は未解放 ― 基本の衝撃のみ";
+      document.getElementById("throat-charge").textContent= thFrac<(P.throatThresh||0.5)? ("ライン "+Math.round((P.throatThresh||0.5)*100)+"%以下 ― 言葉がHPも食う") : "ライン以上 ― 喉だけで足りる";
+    } }
+  /* パンダ: 核の残数・現在核・蓄積（火力変換）と、お姉ちゃん核の待機状態 */
+  const coreWrap=document.getElementById("core-wrap");
+  if(coreWrap){ const coreOn= P.kit==="panda"; coreWrap.style.display= coreOn? "block":"none";
+    if(coreOn){ const lostN=P.coresLost?Object.keys(P.coresLost).length:0;
+      document.getElementById("corebar").style.width=clamp((P.coreCharge||0)/Math.max(1,P.coreChargeMax)*100,0,100)+"%";
+      document.getElementById("core-text").textContent="核 "+(3-lostN)+"/3"+(lostN? "（破壊: "+Object.keys(P.coresLost).map(pandaCoreName).join("・")+"）":"");
+      document.getElementById("core-sub").textContent= P.sankakuT>0? "三核解放中" : (pandaCoreName(P.core)+(P.core!=="panda"? " ― あと "+Math.max(0,P.coreT).toFixed(1)+"秒" : (P.coreCd>0? " ― 切替まで "+P.coreCd.toFixed(1)+"秒":"")));
+      const oneeState= (P.coresLost&&P.coresLost.onee)? "お姉ちゃん核は砕けた" : (P.core==="onee"? "お姉ちゃん発動中" : ((P.oneeCd||0)>0? ("お姉ちゃん あと "+Math.ceil(P.oneeCd)+"秒") : "お姉ちゃん 待機（HP25%で発動）"));
+      document.getElementById("core-charge").textContent="蓄積 "+Math.floor(P.coreCharge||0)+"（火力 +"+Math.round((pandaChargeMul()-1)*100)+"%）／ "+oneeState;
+    } }
   /* 真希には呪力ゲージが存在しない ― 隠して、代わりに呪具／スタミナと龍骨チャージを見せる。
-     甚爾も呪力ゼロ ― 同じ枠に「呪具切替メーター」と装備中の呪具を見せる（真希のスタミナとは別名・別扱い） */
+     甚爾も呪力ゼロ ― 同じ枠に「呪具切替メーター」と装備中の呪具を見せる（真希のスタミナとは別名・別扱い）。
+     狗巻の資源は喉、パンダは呪骸 ― どちらも呪力ゲージは隠す */
   const gw=document.getElementById("gauge-wrap"), tw=document.getElementById("tool-wrap");
-  if(gw) gw.style.display= (P.kit==="maki"||P.kit==="toji") ? "none" : "";
+  if(gw) gw.style.display= (P.kit==="maki"||P.kit==="toji"||P.kit==="inumaki"||P.kit==="panda") ? "none" : "";
   if(tw){ tw.style.display= (P.kit==="maki"||P.kit==="toji") ? "block" : "none";
     if(P.kit==="maki"){
       document.getElementById("tool-title").textContent="呪具／スタミナ";
@@ -7103,6 +7589,24 @@ function updateHUD(force){
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
     document.getElementById("infbar").style.width=clamp(P.inf/P.infMax*100,0,100)+"%";
     document.getElementById("inf-text").textContent=Math.ceil(P.inf)+" / "+P.infMax;
+  } else if(P.kit==="inumaki"){
+    document.getElementById("inf-wrap").style.display="none";
+    document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
+    bb.classList.toggle("ready",(P.throat||0)>=INUMAKI_TUNE.shineNeed && !(P.burnT>0));
+    bb.firstChild.textContent="死ね";
+    document.querySelector("#big-btn small").textContent= P.burnT>0? ("焼き切れ ― あと "+P.burnT.toFixed(1)+"秒") : ((P.throat||0)>=INUMAKI_TUNE.shineNeed? "喉 "+Math.floor(P.throat)+" ― 撃てる / J" : "喉 "+INUMAKI_TUNE.shineNeed+"以上で撃てる / J");
+    db.firstChild.textContent="領域なし";
+    document.querySelector("#domain-btn small").textContent="狗巻に領域はない";
+  } else if(P.kit==="panda"){
+    document.getElementById("inf-wrap").style.display="none";
+    document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
+    bb.classList.toggle("ready", P.core==="gorilla" || (P.core==="panda" && P.coreCd<=0 && !(P.coresLost&&P.coresLost.gorilla)));
+    bb.firstChild.textContent= P.core==="onee"? "お姉ちゃん核" : (P.core==="gorilla"? "パンダ核へ" : "ゴリラ核");
+    document.querySelector("#big-btn small").textContent= P.sankakuT>0? "三核解放中" : (P.core==="onee"? ("あと "+Math.max(0,P.coreT).toFixed(1)+"秒") : (P.core==="gorilla"? ("あと "+Math.max(0,P.coreT).toFixed(1)+"秒 ― 蓄積を燃やして反撃") : (P.coresLost&&P.coresLost.gorilla? "ゴリラ核は砕けた" : (P.coreCd>0? ("切替まで "+P.coreCd.toFixed(1)+"秒") : "核切替 / J"))));
+    db.firstChild.textContent="三核解放";
+    document.querySelector("#domain-btn small").textContent= !hasUnlock("sankaku")? "未解放 ― Lvアップで解放" : (P.sankakuT>0? ("解放中 ― あと "+Math.ceil(P.sankakuT)+"秒") : (P.sankakuCd>0? ("あと "+Math.ceil(P.sankakuCd)+"秒") : "解放可 / K"));
+    const dbn3=document.getElementById("dash-btn");
+    if(dbn3){ dbn3.querySelector("small").textContent="残り "+P.dashCharges+" / Shift"; dbn3.classList.toggle("ready",P.dashCharges>0); }
   } else {
     bb.classList.toggle("ready",P.kit==="sukuna"&&hasUnlock("fuga")&&P.gauge>=100);
     document.getElementById("inf-wrap").style.display="none";
@@ -7116,7 +7620,7 @@ function updateHUD(force){
   }
   if(P.kit==="gojo") document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("red")? "未解放 ― Lvアップで解放" : "未解放 ― 赫が必要");
   if(P.kit!=="geto") document.getElementById("army-wrap").style.display="none";
-  const canDomain= P.kit==="geto" ? (hasUnlock("uzumaki") && P.ledger>=10 && P.uzuDepleteT<=0) : (P.kit==="choso" ? (hasUnlock("shio") && P.wingT<=0 && P.wingCd<=0) : (P.kit==="hakari" ? (P.gauge>=200 && !P.hkDomain && !P.hkBurnout && P.hkBonusT<=0) : (P.kit!=="yuji" && hasUnlock("domain") && P.gauge>=200)));
+  const canDomain= P.kit==="geto" ? (hasUnlock("uzumaki") && P.ledger>=10 && P.uzuDepleteT<=0) : (P.kit==="choso" ? (hasUnlock("shio") && P.wingT<=0 && P.wingCd<=0) : (P.kit==="hakari" ? (P.gauge>=200 && !P.hkDomain && !P.hkBurnout && P.hkBonusT<=0) : (P.kit==="panda" ? (hasUnlock("sankaku") && (P.sankakuCd||0)<=0 && (P.sankakuT||0)<=0) : (P.kit!=="yuji" && P.kit!=="inumaki" && hasUnlock("domain") && P.gauge>=200))));
   db.classList.toggle("ready-domain",canDomain);
   db.classList.toggle("ready",canDomain);
   if(G&&G.boss&&!G.boss.dead){
@@ -7213,6 +7717,8 @@ function update(dt){
   /* --- 真希専用: 龍骨の刀身／真衣の構築イベント／ラスボス呪霊直哉 ---
      直哉は釈魂刀の取得後に来る（原作で真希があの刀で直哉を斬った流れ）。取れずに長引いた場合の保険で25:00到達でも出現する */
   if(P.kit==="maki" && state==="playing"){ try{ updateBlade(dt); updateMaiEvent(dt); }catch(err){ frameErr("maki-events",err); } }
+  if(P.kit==="inumaki" && state==="playing"){ try{ updateInumaki(dt); }catch(err){ frameErr("inumaki",err); } }
+  if(P.kit==="panda" && state==="playing"){ try{ updatePanda(dt); }catch(err){ frameErr("panda",err); } }
   if(P.kit==="maki" && !G.nb && !G.nbDone && state==="playing" && ((P.unlocked.shakukon && G.elapsed>=(G.naoyaAt||0)) || G.elapsed>=1500)) startNaoyaBoss();
   if(G.nb){ try{ updateNaoyaBoss(dt); }catch(err){ frameErr("naoya",err); } }
   const ybActive= !!(G.yb && !G.yb.done) || !!(G.tkb && !G.tkb.done) || !!(G.mg && !G.mg.done) || !!(G.nb && !G.nb.done); // ボス戦の間、背景の湧きは最終決戦並みに細る
@@ -7305,6 +7811,8 @@ function update(dt){
   if(P.kit==="choso" && P.sekiranT>0) spdMul*= (P.sekiSai? CHOSO_TECH.saiSpdMul : CHOSO_TECH.sekiSpdMul); // 赤鱗躍動／載: 血流加速で足が速い（時間制）
   if(P.kit==="takaba" && (P.truckFlatT||0)>0) spdMul*=0.08; // 自分のトラックに轢かれてぺちゃんこ ― その一拍はほぼ動けない（が、無傷）
   if(P.kit==="hakari" && P.hkBonusT>0) spdMul*=1.35; // 大当たり中: 溢れる呪力で足も速い
+  if(P.kit==="panda" && P.core==="onee") spdMul*=1.3; // お姉ちゃん核: 高速の角突進が本体 ― 足が速い
+  if(P.kit==="panda" && P.sankakuT>0) spdMul*=1.08; // 三核解放中: 核の回転に体が乗る
   if(P.kit==="hakari" && P.hkDomain) spdMul*=1.05; // 領域の中では「熱」で僅かに乗る
   if(P.kit==="choso" && P.fireT>0) spdMul*= CHOSO_TECH.fireSpdMul; // 兄弟の力: 弟たちの力を借りて足も速い（時間制）
   if(P.kit==="choso" && P.kanno && G.boss && !G.boss.dead) spdMul*=1.08; // 感応能力: 強大な気配を感じている間は冴える
@@ -8226,9 +8734,45 @@ function update(dt){
     if(P.kit==="choso" && P.fireT>0) effAtkInterval*= CHOSO_TECH.fireAtkMul; // 兄弟の力: 連斬も速くなる
     if(P.kit==="hakari" && P.hkBonusT>0) effAtkInterval=0.17; // 大当たり中: 虹の拳は別次元の速さで回る
     if(P.kit==="hakari" && P.hkBurnout) effAtkInterval=0.34; // 焼き切り中: 素手の拳はドアより速く、だが軽い
+    if(P.kit==="inumaki") effAtkInterval=0.5; // 狗巻の攻撃は updateInumaki の言葉ローテーションが担う（ここでは振らない）
+    if(P.kit==="panda") effAtkInterval= P.core==="gorilla"?0.62:(P.core==="onee"?0.40:0.34*(P.pandaRateMul||1)); // 核ごとに拳の回転が違う
     P.atkT=Math.max(0.12,effAtkInterval);
     if(P.kit==="gojo"){
       castRed(); // 赫: 頻繁に放ち、包囲を割る
+    } else if(P.kit==="inumaki"){
+      /* 言葉は updateInumaki が喉ゲージと相談しながら回す ― 通常攻撃枠では何もしない */
+    } else if(P.kit==="panda"){
+      // パンダの拳（呪骸の打撃 ― 黒閃は絶対に乗らない）。核で間合い・扇・威力が変わる
+      if(P.shyT>0){ P.atkT=0.1; } // お姉ちゃんは照れて顔を覆っている ― その一拍は殴らない
+      else {
+        const isG=P.core==="gorilla", isO=P.core==="onee";
+        const pRange= isG?P.gorillaRange:(isO?118:P.pandaRange), pArc= isG?P.gorillaArc:(isO?1.2:P.pandaArc);
+        const pDmg= (isG?P.gorillaDmg:(isO?P.chargeDmg*0.8:P.pandaDmg))*pandaChargeMul(), pKB= isG?P.gorillaKB:(isO?430:P.pandaKB);
+        const ts=nearestEnemies(1,pRange+70);
+        let struck=false;
+        if(ts.length){ const e=ts[0];
+          if(Math.hypot(e.x-P.x,e.y-P.y) < pRange + e.r){ struck=true;
+            const aim=Math.atan2(e.y-P.y,e.x-P.x);
+            P.face=aim;
+            P.pandaAlt=-(P.pandaAlt||1);
+            P.poseKind="swipe"; P.poseT=isG?0.24:0.15; P.poseDur=P.poseT; P.poseAng=aim;
+            P.x+=Math.cos(aim)*(isG?4:6); P.y+=Math.sin(aim)*(isG?4:6);
+            G.arcs.push({x:P.x,y:P.y,ang:aim,half:pArc*0.62,r:pRange+14,t:0,dur:isG?0.2:0.13,color: isG?"255,176,102":(isO?"255,194,218":"240,238,230")});
+            for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
+              const dd=Math.hypot(en.x-P.x,en.y-P.y);
+              if(dd > pRange + en.r) continue;
+              let da=Math.atan2(en.y-P.y,en.x-P.x)-aim;
+              while(da>Math.PI) da-=TAU; while(da<-Math.PI) da+=TAU;
+              if(Math.abs(da) < pArc + Math.atan2(en.r,Math.max(30,dd))){
+                hitEnemy(en,pDmg,{kb:pKB,dirX:Math.cos(aim),dirY:Math.sin(aim),heavy:isG});
+                if(isG) hitEnemy(en,pDmg*(P.drumMul||0.38),{soulCut:true,noText:true}); // 激震掌（ドラミングビート）: 防御無視の震撃が内部へ
+                spawnSlashFx(en.x,en.y,false, isG?"rgba(255,190,120,.9)":"rgba(245,243,238,.9)");
+              } }
+            spawnParticles(P.x+Math.cos(aim)*46,P.y+Math.sin(aim)*46,isG?9:5, isG?"#ffb066":"#ece9e2",190,3.2,0.3);
+            if(isG) G.shake=Math.max(G.shake,2);
+          } }
+        if(!struck) P.atkT=0.12;
+      }
     } else if(P.kit==="yuta"){
       // 乙骨の刀（打撃）: 間合いの広い扇状の斬撃。振るたび少し踏み込み、振り方向は交互。黒閃が乗るのはこの刀だけ
       const ts=nearestEnemies(1,P.katanaRange+70);
@@ -8839,16 +9383,17 @@ function update(dt){
       if(pr.t>pr.life){ G.projs.splice(i,1); continue; }
       continue;
     }
-    if(pr.kind==="shuriken" || pr.kind==="barrow" || pr.kind==="homing"){
+    if(pr.kind==="shuriken" || pr.kind==="barrow" || pr.kind==="homing" || pr.kind==="horn"){
       // 脹相の飛び道具（苅祓の手裏剣／血の矢／翅王の追尾弾）: 血液の術式ダメージ ― 黒閃は乗らない。手裏剣と矢は少し貫通する
+      // パンダ・お姉ちゃん核のツノ発射（horn）: 再生成されるツノ ― 敵の列をどこまでも貫く
       if(!pr.hitSet) pr.hitSet=new Set();
       let hitB=null;
       for(let j=0;j<G.enemies.length;j++){ const e=G.enemies[j]; if(e.dead||pr.hitSet.has(e)) continue;
         if(dist2(pr.x,pr.y,e.x,e.y)<(pr.r+e.r)*(pr.r+e.r)){ hitB=e; break; } }
       if(hitB){ pr.hitSet.add(hitB);
-        hitEnemy(hitB,pr.dmg,{kb:80,dirX:pr.vx,dirY:pr.vy});
-        spawnParticles(pr.x,pr.y,4,"#e0313f",150,2.6,0.26);
-        const pierceMax= pr.kind==="shuriken"?3:(pr.kind==="barrow"?2:1);
+        hitEnemy(hitB,pr.dmg,{kb: pr.kind==="horn"?150:80,dirX:pr.vx,dirY:pr.vy});
+        spawnParticles(pr.x,pr.y,4, pr.kind==="horn"?"#ffd9e8":"#e0313f",150,2.6,0.26);
+        const pierceMax= pr.kind==="horn"?9999:(pr.kind==="shuriken"?3:(pr.kind==="barrow"?2:1));
         if(pr.hitSet.size>=pierceMax){ G.projs.splice(i,1); continue; }
       }
       if(pr.t>pr.life){ G.projs.splice(i,1); continue; }
@@ -9580,6 +10125,7 @@ function update(dt){
   if(G.arcs) sweepFx(G.arcs,dt);
   sweepFx(G.corpses,dt); sweepFx(G.rings,dt);
   if(G.frameFx) sweepFx(G.frameFx,dt); // 直哉のフレーム固定エフェクト
+  if(G.wordFx) sweepFx(G.wordFx,dt); // 狗巻の言葉エフェクト（漢字が放射される）
   if(G.domainCollapse){ G.domainCollapse.t+=dt; if(G.domainCollapse.t>=G.domainCollapse.dur) G.domainCollapse=null; }
   if(G.shake>0) G.shake=Math.max(0,G.shake-30*dt);
 
@@ -9630,6 +10176,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     else if(kit==="choso"){ if(P && P.fireT>0){ const fl=0.5+Math.sin(G.time*11)*0.1; grd.addColorStop(0,"rgba(255,36,54,"+fl+")"); grd.addColorStop(0.55,"rgba(200,16,36,.28)"); grd.addColorStop(1,"rgba(160,8,25,0)"); } else { grd.addColorStop(0,"rgba(200,30,50,.32)"); grd.addColorStop(1,"rgba(200,30,50,0)"); } } // 兄弟の力: 血色のオーラが燃え上がる
     else if(kit==="takaba"){ const ta=(!ghost&&P&&(P.conf||0)>=100)?0.55:0.34; grd.addColorStop(0,"rgba(255,205,60,"+ta+")"); grd.addColorStop(1,"rgba(255,170,20,0)"); } // 舞台の明かりのような金 ― ウケMAXでは一段と明るい
     else if(kit==="hakari"){ if(P && P.hkBonusT>0){ const hcols=["255,90,90","255,170,60","255,240,110","120,255,140","110,200,255","200,130,255"]; const hc=hcols[Math.floor(G.time*4)%hcols.length]; grd.addColorStop(0,"rgba("+hc+",.5)"); grd.addColorStop(1,"rgba("+hc+",0)"); } else if(P && P.hkDomain){ grd.addColorStop(0,"rgba(255,205,80,.46)"); grd.addColorStop(1,"rgba(255,170,20,0)"); } else { grd.addColorStop(0,"rgba(255,215,120,.28)"); grd.addColorStop(1,"rgba(255,215,120,0)"); } } // 秤: 普段は淡い金、領域では濃く、大当たり中は虹色に回る
+    else if(kit==="inumaki"){ grd.addColorStop(0,"rgba(110,95,220,.32)"); grd.addColorStop(1,"rgba(60,45,160,0)"); } // 狗巻: 深い藍紫 ― 五条の青い球とは別の色
+    else if(kit==="panda"){ const pc=(!ghost&&P&&P.core==="gorilla")?"255,150,70":((!ghost&&P&&P.core==="onee")?"255,150,190":"235,230,215"); grd.addColorStop(0,"rgba("+pc+",.30)"); grd.addColorStop(1,"rgba("+pc+",0)"); } // パンダ: 核で色が変わる
     else if(kit==="toji"){ grd.addColorStop(0,"rgba(214,178,106,.30)"); grd.addColorStop(1,"rgba(214,178,106,0)"); } // 呪力のオーラではない ― 体の圧だけが滲む
     else { grd.addColorStop(0,"rgba(255,80,50,.30)"); grd.addColorStop(1,"rgba(255,80,50,0)"); }
     ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,auraR,0,TAU); ctx.fill();
@@ -9684,8 +10232,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.fillStyle="#b81f2d"; ctx.beginPath(); ctx.ellipse(x,by-7.5,13.5,7.6,0,0,TAU); ctx.fill();
     ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.ellipse(x,by-8.6,11.5,5.8,0,0,TAU); ctx.fill();
   }
-  ctx.fillStyle= ghost? (kit==="gojo"?"rgba(120,190,255,.5)":(kit==="yuta"?"rgba(190,150,255,.5)":((kit==="geto"||kit==="kenjaku")?"rgba(170,110,255,.5)":(kit==="megumi"?"rgba(110,140,230,.5)":(kit==="todo"?"rgba(255,190,100,.5)":(kit==="maki"?"rgba(140,230,180,.5)":(kit==="nobara"?"rgba(255,180,120,.5)":(kit==="nanami"?"rgba(225,200,140,.5)":(kit==="choso"?"rgba(255,120,130,.5)":(kit==="toji"?"rgba(220,190,130,.5)":"rgba(255,110,80,.5)")))))))))) : (kit==="gojo"?"#23264a":(hoodForm?"#1d2438":(kit==="sukuna"?"#e9e2d4":(kit==="yuta"?"#e9e9f0":((kit==="geto"||kit==="kenjaku")?"#252a4a":(kit==="megumi"?"#1d2440":(kit==="todo"?"#232a38":(kit==="maki"?"#22262f":(kit==="nobara"?"#262038":(kit==="nanami"?"#b3a284":(kit==="choso"?"#ece4d0":(kit==="toji"?"#2b2e35":(kit==="takaba"?"#2456c8":(kit==="hakari"?((P&&(P.hkDomain||P.hkBonusT>0))?"#101014":"#17171f"):"#221118"))))))))))))));
-  ctx.strokeStyle= ghost? "transparent" : (kit==="gojo"?"#4d5590":(hoodForm?"#39466a":(kit==="sukuna"?"#9a8d76":(kit==="yuta"?"#9a9ab0":((kit==="geto"||kit==="kenjaku")?"#46538c":(kit==="megumi"?"#46538c":(kit==="todo"?"#4a5a75":(kit==="maki"?"#55606e":(kit==="nobara"?"#574e7a":(kit==="nanami"?"#6e6250":(kit==="choso"?"#9a8d76":(kit==="toji"?"#565d68":(kit==="takaba"?"#16367c":(kit==="hakari"?"#45455c":"#7a3030"))))))))))))));
+  ctx.fillStyle= ghost? (kit==="gojo"?"rgba(120,190,255,.5)":(kit==="yuta"?"rgba(190,150,255,.5)":((kit==="geto"||kit==="kenjaku")?"rgba(170,110,255,.5)":(kit==="megumi"?"rgba(110,140,230,.5)":(kit==="todo"?"rgba(255,190,100,.5)":(kit==="maki"?"rgba(140,230,180,.5)":(kit==="nobara"?"rgba(255,180,120,.5)":(kit==="nanami"?"rgba(225,200,140,.5)":(kit==="choso"?"rgba(255,120,130,.5)":(kit==="toji"?"rgba(220,190,130,.5)":(kit==="inumaki"?"rgba(170,160,230,.5)":(kit==="panda"?"rgba(240,238,230,.5)":"rgba(255,110,80,.5)")))))))))))) : (kit==="gojo"?"#23264a":(hoodForm?"#1d2438":(kit==="sukuna"?"#e9e2d4":(kit==="yuta"?"#e9e9f0":((kit==="geto"||kit==="kenjaku")?"#252a4a":(kit==="megumi"?"#1d2440":(kit==="todo"?"#232a38":(kit==="maki"?"#22262f":(kit==="nobara"?"#262038":(kit==="nanami"?"#b3a284":(kit==="choso"?"#ece4d0":(kit==="toji"?"#2b2e35":(kit==="takaba"?"#2456c8":(kit==="hakari"?((P&&(P.hkDomain||P.hkBonusT>0))?"#101014":"#17171f"):(kit==="inumaki"?"#1f2432":(kit==="panda"?"#ece9e2":"#221118"))))))))))))))));
+  ctx.strokeStyle= ghost? "transparent" : (kit==="gojo"?"#4d5590":(hoodForm?"#39466a":(kit==="sukuna"?"#9a8d76":(kit==="yuta"?"#9a9ab0":((kit==="geto"||kit==="kenjaku")?"#46538c":(kit==="megumi"?"#46538c":(kit==="todo"?"#4a5a75":(kit==="maki"?"#55606e":(kit==="nobara"?"#574e7a":(kit==="nanami"?"#6e6250":(kit==="choso"?"#9a8d76":(kit==="toji"?"#565d68":(kit==="takaba"?"#16367c":(kit==="hakari"?"#45455c":(kit==="inumaki"?"#4b5872":(kit==="panda"?"#4a4a55":"#7a3030"))))))))))))))));
   ctx.lineWidth=1.6;
   const legCol= ghost? "rgba(120,120,160,.5)" : (kit==="nanami" ? "#8a7c62" : (kit==="choso" ? "#17171d" : (kit==="hakari" ? "#26262f" : ((kit==="sukuna" && P && P.trueForm) ? "#a9bccb" : ((kit==="sukuna" && !vesselSukuna) ? "#cfc4ae" : "#141a2c")))));
   { // 脚: コントラポスト ― 左脚に体重を預けて真っ直ぐ着地、右脚は膝で小さく折れて足が僅かに浮く。歩行時は従来の僅かな交互（基本は滑走）
@@ -9716,6 +10264,47 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.beginPath(); ctx.ellipse(x-5,by+23-Math.max(0,stepA2),3.8,2.2,0,0,TAU); ctx.ellipse(walking2?x+4.8:x+5.2, walking2? by+23-Math.max(0,-stepA2) : by+21.6,3.8,2.2,0,0,TAU); ctx.fill();
   }
   ctx.beginPath(); ctx.ellipse(x,by+0.1,12.3,14.9,0,0,TAU); ctx.fill(); ctx.stroke(); // 胴: 肩線を少し上げて幅を足し、頭が肩にめり込んで座る形に（細身の縦長は維持）
+  if(!ghost && kit==="panda"){ // パンダ: 核ごとに輪郭が変わる ― 腕はここで描く（待機の腕ブロックは使わない）
+    const core=P?P.core:"panda";
+    if(core==="gorilla"){ // ゴリラ核: 暗く巨大な上半身＋岩のような胸板
+      ctx.fillStyle="#35312b"; ctx.strokeStyle="#191713"; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.ellipse(x,by+0.5,16.5,16.8,0,0,TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#57493c"; ctx.beginPath(); ctx.ellipse(x,by-2,10.5,8.5,0,0,TAU); ctx.fill();
+      ctx.strokeStyle="#26221e"; ctx.lineCap="round";
+      if(P && P.poundT>0){ // 地面叩きの構え: 両拳を頭上へ振り上げる
+        ctx.lineWidth=7.5;
+        ctx.beginPath(); ctx.moveTo(x-14,by-5); ctx.lineTo(x-10,by-19); ctx.moveTo(x+14,by-5); ctx.lineTo(x+10,by-19); ctx.stroke();
+        ctx.fillStyle="#26221e"; ctx.beginPath(); ctx.arc(x-10,by-20,4.6,0,TAU); ctx.arc(x+10,by-20,4.6,0,TAU); ctx.fill();
+      } else {
+        ctx.lineWidth=7.5;
+        ctx.beginPath(); ctx.moveTo(x-14,by-5); ctx.quadraticCurveTo(x-19,by+3,x-16.5,by+11); ctx.moveTo(x+14,by-5); ctx.quadraticCurveTo(x+19,by+3,x+16.5,by+11); ctx.stroke();
+        ctx.fillStyle="#26221e"; ctx.beginPath(); ctx.arc(x-16.5,by+12,4.4,0,TAU); ctx.arc(x+16.5,by+12,4.4,0,TAU); ctx.fill();
+      }
+    } else if(core==="onee"){ // お姉ちゃん核: 細く軽い体躯 ― 図太い他2核と輪郭で対比させる
+      ctx.fillStyle="#4a3f3a"; ctx.strokeStyle="#2c2422"; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.ellipse(x,by+0.5,8.6,14.5,0,0,TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#6b584c"; ctx.beginPath(); ctx.ellipse(x,by-3,5.6,7.5,0,0,TAU); ctx.fill();
+      ctx.strokeStyle="#d9c4ae"; ctx.lineWidth=3.4; ctx.lineCap="round";
+      if(P && P.shyT>0){ ctx.beginPath(); ctx.moveTo(x-7,by-4); ctx.lineTo(x-2,by-13); ctx.moveTo(x+7,by-4); ctx.lineTo(x+2,by-13); ctx.stroke(); } // 照れて顔を覆う
+      else { ctx.beginPath(); ctx.moveTo(x-7.6,by-4); ctx.quadraticCurveTo(x-10.5,by+3,x-8.8,by+9.6); ctx.moveTo(x+7.6,by-4); ctx.quadraticCurveTo(x+10.5,by+3,x+8.8,by+9.6); ctx.stroke(); }
+    } else { // パンダ核: 大きな白い腹＋黒い腕＋水色のナックルガード（髑髏マーク）
+      ctx.fillStyle="#f6f3ec"; ctx.strokeStyle="#4a4a55"; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.ellipse(x,by+1.5,14.8,15.8,0,0,TAU); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle="#26262e"; ctx.lineWidth=6.4; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(x-12.5,by-5); ctx.quadraticCurveTo(x-16.5,by+2,x-14.5,by+9.5); ctx.moveTo(x+12.5,by-5); ctx.quadraticCurveTo(x+16.5,by+2,x+14.5,by+9.5); ctx.stroke();
+      [-14.5,14.5].forEach(function(fx){
+        ctx.fillStyle="#79cfe6"; ctx.strokeStyle="#3f8aa5"; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.arc(x+fx,by+10.6,4.1,0,TAU); ctx.fill(); ctx.stroke();
+        ctx.fillStyle="#f6f3ec"; ctx.beginPath(); ctx.arc(x+fx,by+10,1.7,0,TAU); ctx.fill();
+        ctx.fillStyle="#26262e"; ctx.beginPath(); ctx.arc(x+fx-0.65,by+9.7,0.5,0,TAU); ctx.arc(x+fx+0.65,by+9.7,0.5,0,TAU); ctx.fill(); });
+    }
+  }
+  if(!ghost && kit==="inumaki"){ // 狗巻: 制服の前立て＋金の渦ボタン（襟の筒は頭側で描く）
+    ctx.strokeStyle="rgba(140,160,200,.5)"; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.moveTo(x,by-12); ctx.lineTo(x,by+11); ctx.stroke();
+    ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(x+4.6,by-4,1.9,0,TAU); ctx.fill(); ctx.stroke();
+  }
   if(!ghost && kit==="hakari"){ // 秤: 通常は黒のハイネックジャケット＋金ボタン。領域／ボーナス中はジャケットを脱ぎ、黒のノースリーブ＋剥き出しの太い腕（原作の戦闘形態）
     const hkOpen= P && (P.hkDomain || P.hkBonusT>0);
     if(hkOpen){
@@ -9765,9 +10354,9 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.fillStyle="#c22e3e"; // 赤い手袋
     ctx.beginPath(); ctx.arc(x-11.5,by+7.2,2.9,0,TAU); ctx.arc(x+11.5,by+7.9,2.9,0,TAU); ctx.fill();
   }
-  if(!ghost && P && !(P.poseT>0) && !(P.domainPoseT>0) && !(kit==="sukuna"&&P.trueForm) && kit!=="maki" && kit!=="toji" && kit!=="choso" && kit!=="takaba"){
+  if(!ghost && P && !(P.poseT>0) && !(P.domainPoseT>0) && !(kit==="sukuna"&&P.trueForm) && kit!=="maki" && kit!=="toji" && kit!=="choso" && kit!=="takaba" && kit!=="panda"){
     // 待機の腕: 攻撃していない時は、肩から自然に垂らして肘で僅かに折り、手を体から離す固定ポーズ。左肩だけ1px高い非対称つき（武器持ちは構え側の絵が別にある）
-    const armCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? "#e9e2d4" : (kit==="yuta" ? "#e9e9f0" : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="hakari" ? ((P&&(P.hkDomain||P.hkBonusT>0))?"#f0c8a0":"#17171f") : "#f0c8a0")))))))));
+    const armCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? "#e9e2d4" : (kit==="yuta" ? "#e9e9f0" : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="hakari" ? ((P&&(P.hkDomain||P.hkBonusT>0))?"#f0c8a0":"#17171f") : (kit==="inumaki" ? "#1f2432" : "#f0c8a0"))))))))));
     const shX= kit==="todo"? 13.4 : 10.6;
     ctx.strokeStyle=armCol; ctx.lineWidth=4.6; ctx.lineCap="round";
     ctx.beginPath();
@@ -10168,7 +10757,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   }
   // attack / domain poses: arm extends with anticipation & follow-through (sin curve)
   if(!ghost && P){
-    const sleeveCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? ((P && P.trueForm) ? "#eec39c" : "#e9e2d4") : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="maki" ? "#f0c8a0" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="choso" ? "#ece4d0" : (kit==="toji" ? "#2b2e35" : "#f0c8a0"))))))))));
+    const sleeveCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? ((P && P.trueForm) ? "#eec39c" : "#e9e2d4") : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="maki" ? "#f0c8a0" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="choso" ? "#ece4d0" : (kit==="toji" ? "#2b2e35" : (kit==="inumaki" ? "#1f2432" : (kit==="panda" ? ((P&&P.core==="onee")?"#d9c4ae":"#26262e") : "#f0c8a0"))))))))))));
     ctx.lineCap="round";
     if(P.domainPoseT>0){
       if(kit==="sukuna" && !P.trueForm){
@@ -10538,6 +11127,81 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.05;
       ctx.beginPath(); ctx.arc(x,hy+3.3,3.5,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
       ctx.fillStyle="#ffd76a"; ctx.beginPath(); ctx.arc(x-8.6,hy+3.6,1.1,0,TAU); ctx.fill(); // 金のピアス
+    } else if(kit==="inumaki"){
+      // 狗巻: 灰色のマッシュルームカット ― 前髪は真っ直ぐ下ろし、耳まで覆う（五条の純白の逆毛とは正反対）。
+      // 普段は高い襟の筒が口元を覆う。言葉を発つ瞬間だけ襟が下がり、頬と舌の刻印が覗く
+      const speaking= P && (P.speakT||0)>0;
+      ctx.fillStyle="#868c96"; ctx.strokeStyle="#5b6068"; ctx.lineWidth=1.1;
+      ctx.beginPath(); ctx.moveTo(x-9.2,hy+4.6); ctx.lineTo(x-9.2,hy-1.5); ctx.quadraticCurveTo(x-9.2,hy-9.6,x,hy-9.8); ctx.quadraticCurveTo(x+9.2,hy-9.6,x+9.2,hy-1.5); ctx.lineTo(x+9.2,hy+4.6); ctx.lineTo(x+6.6,hy+4.6); ctx.lineTo(x+6.6,hy-2.7); ctx.lineTo(x-6.6,hy-2.7); ctx.lineTo(x-6.6,hy+4.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle="rgba(66,70,78,.6)"; ctx.lineWidth=0.8;
+      ctx.beginPath(); ctx.moveTo(x-3.3,hy-2.7); ctx.lineTo(x-3.3,hy-6); ctx.moveTo(x,hy-2.7); ctx.lineTo(x,hy-6.4); ctx.moveTo(x+3.3,hy-2.7); ctx.lineTo(x+3.3,hy-6); ctx.stroke(); // 前髪の毛流れ
+      ctx.strokeStyle="#3a2c22"; ctx.lineWidth=1.05; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(x-5.2,hy-2.2); ctx.lineTo(x-1.8,hy-2.6); ctx.moveTo(x+5.2,hy-2.2); ctx.lineTo(x+1.8,hy-2.6); ctx.stroke(); // 眉
+      ctx.fillStyle="#5b3a9e"; ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,1.6,0,TAU); ctx.arc(x+3.4,hy-0.5,1.6,0,TAU); ctx.fill(); // 紫の目
+      ctx.fillStyle="#1c1030"; ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,0.8,0,TAU); ctx.arc(x+3.4,hy-0.5,0.8,0,TAU); ctx.fill();
+      ctx.fillStyle="#fff6e8"; ctx.beginPath(); ctx.arc(x-3.9,hy-1.1,0.5,0,TAU); ctx.arc(x+2.9,hy-1.1,0.5,0,TAU); ctx.fill();
+      // 頬の刻印: 蛇の目（丸＋縦線）と牙の印 ― 襟の上端から覗く位置に
+      ctx.strokeStyle="#2c2438"; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(x-6.3,hy+1.6,1.15,0,TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x-6.3,hy+0.6); ctx.lineTo(x-6.3,hy+2.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x+5.4,hy+2.2); ctx.lineTo(x+6.1,hy+3.6); ctx.lineTo(x+6.9,hy+2.3); ctx.stroke();
+      if(speaking){ // 発声: 襟が下がり、開いた口と舌の刻印が見える
+        ctx.fillStyle="#7a2418"; ctx.beginPath(); ctx.ellipse(x,hy+4.3,2.2,1.5,0,0,TAU); ctx.fill();
+        ctx.fillStyle="#d98a94"; ctx.beginPath(); ctx.ellipse(x,hy+4.9,1.4,0.8,0,0,TAU); ctx.fill(); // 舌
+        ctx.strokeStyle="#2c2438"; ctx.lineWidth=0.8; ctx.beginPath(); ctx.arc(x,hy+4.9,0.62,0,TAU); ctx.stroke(); // 舌の刻印
+        ctx.fillStyle="#1f2432"; ctx.fillRect(x-7.6,hy+6.2,15.2,3.6); // 下がった襟
+        ctx.strokeStyle="#4b5872"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x-7.6,hy+6.2); ctx.lineTo(x+7.6,hy+6.2); ctx.stroke();
+      } else { // 普段: 口元まで覆う襟の筒
+        ctx.fillStyle="#1f2432"; ctx.fillRect(x-7.8,hy+3.3,15.6,6.4);
+        ctx.strokeStyle="#4b5872"; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(x-7.8,hy+3.3); ctx.lineTo(x+7.8,hy+3.3); ctx.stroke();
+        ctx.strokeStyle="rgba(140,160,200,.45)"; ctx.lineWidth=0.8; ctx.beginPath(); ctx.moveTo(x-7.8,hy+6.2); ctx.lineTo(x+7.8,hy+6.2); ctx.stroke();
+      }
+    } else if(kit==="panda"){
+      const core=P?P.core:"panda";
+      if(core==="onee"){ // お姉ちゃん核: 頭の後ろに大きなフリル（斑点模様＋側面に目の紋）、3本のツノ、細い顔
+        ctx.fillStyle="#cbb59a"; ctx.strokeStyle="#8a6f52"; ctx.lineWidth=1.3;
+        ctx.beginPath(); ctx.ellipse(x,hy-1.5,15.5,12.8,0,0,TAU); ctx.fill(); ctx.stroke(); // フリル
+        ctx.fillStyle="#8a6f52"; // 斑点・鱗模様
+        const spots=[[-10,-7],[-4,-10],[5,-9],[11,-5],[-12,1],[12,3],[-7,4],[8,6]];
+        for(let si=0;si<spots.length;si++){ ctx.beginPath(); ctx.arc(x+spots[si][0],hy-1.5+spots[si][1],1.15,0,TAU); ctx.fill(); }
+        // フリル側面の目の紋（原作画の意匠）
+        ctx.fillStyle="#f6f3ec"; ctx.beginPath(); ctx.ellipse(x+11.8,hy-3.4,2.5,1.8,0.3,0,TAU); ctx.fill();
+        ctx.fillStyle="#26262e"; ctx.beginPath(); ctx.arc(x+11.8,hy-3.4,1,0,TAU); ctx.fill();
+        // 3本のツノ: 中央は額から、左右はフリルの縁から
+        ctx.fillStyle="#f2ede2"; ctx.strokeStyle="#b8ad96"; ctx.lineWidth=0.9;
+        ctx.beginPath(); ctx.moveTo(x-1.8,hy-8.6); ctx.lineTo(x,hy-14.6); ctx.lineTo(x+1.8,hy-8.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x-12.6,hy-6.4); ctx.lineTo(x-15.8,hy-11.4); ctx.lineTo(x-9.8,hy-8.8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x+12.6,hy-6.4); ctx.lineTo(x+15.8,hy-11.4); ctx.lineTo(x+9.8,hy-8.8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 細い顔＋鼻先
+        ctx.fillStyle="#e8d8c8"; ctx.beginPath(); ctx.arc(x,hy,7.6,0,TAU); ctx.fill();
+        ctx.fillStyle="#d9c2ab"; ctx.beginPath(); ctx.ellipse(x,hy+4.4,3.9,2.9,0,0,TAU); ctx.fill(); // 鼻先（細い）
+        ctx.fillStyle="#4a3428"; ctx.beginPath(); ctx.ellipse(x,hy+3.4,1.5,1,0,0,TAU); ctx.fill(); // 鼻
+        ctx.fillStyle="#241a20"; ctx.beginPath(); ctx.arc(x-3,hy-0.8,1.35,0,TAU); ctx.arc(x+3,hy-0.8,1.35,0,TAU); ctx.fill(); // 目
+        ctx.strokeStyle="#241a20"; ctx.lineWidth=0.9; ctx.lineCap="round";
+        ctx.beginPath(); ctx.moveTo(x-4.6,hy-2.2); ctx.lineTo(x-5.4,hy-3); ctx.moveTo(x+4.6,hy-2.2); ctx.lineTo(x+5.4,hy-3); ctx.stroke(); // 睫毛
+        if(P && P.shyT>0){ ctx.fillStyle="rgba(255,140,170,.5)"; ctx.beginPath(); ctx.arc(x-5.4,hy+2.2,1.7,0,TAU); ctx.arc(x+5.4,hy+2.2,1.7,0,TAU); ctx.fill(); } // 照れの赤み
+      } else if(core==="gorilla"){ // ゴリラ核: 暗い顔＋重い眉骨＋牙
+        ctx.fillStyle="#3a352f"; ctx.beginPath(); ctx.arc(x,hy,8.9,0,TAU); ctx.fill();
+        ctx.fillStyle="#57493c"; ctx.beginPath(); ctx.ellipse(x,hy+4.6,5.2,3.8,0,0,TAU); ctx.fill(); // 口元
+        ctx.fillStyle="#26221e"; ctx.fillRect(x-8.6,hy-4.6,17.2,3.4); // 重い眉骨
+        ctx.fillStyle="#ffb03a"; ctx.beginPath(); ctx.arc(x-3.4,hy+0.2,1.15,0,TAU); ctx.arc(x+3.4,hy+0.2,1.15,0,TAU); ctx.fill(); // 目
+        ctx.fillStyle="#14100c"; ctx.beginPath(); ctx.arc(x-3.4,hy+0.2,0.55,0,TAU); ctx.arc(x+3.4,hy+0.2,0.55,0,TAU); ctx.fill();
+        ctx.fillStyle="#241d16"; ctx.beginPath(); ctx.arc(x-1.6,hy+3.8,0.75,0,TAU); ctx.arc(x+1.6,hy+3.8,0.75,0,TAU); ctx.fill(); // 鼻孔
+        ctx.fillStyle="#f6f3ec"; // 牙
+        ctx.beginPath(); ctx.moveTo(x-4.4,hy+5.6); ctx.lineTo(x-3.2,hy+5.6); ctx.lineTo(x-3.8,hy+7.4); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x+4.4,hy+5.6); ctx.lineTo(x+3.2,hy+5.6); ctx.lineTo(x+3.8,hy+7.4); ctx.closePath(); ctx.fill();
+      } else { // パンダ核: 白い顔＋黒い丸耳＋目の隈取り＋険しい眉
+        ctx.fillStyle="#ece9e2"; ctx.beginPath(); ctx.arc(x,hy,8.9,0,TAU); ctx.fill();
+        ctx.fillStyle="#26262e"; ctx.beginPath(); ctx.arc(x-7.2,hy-6.9,3,0,TAU); ctx.arc(x+7.2,hy-6.9,3,0,TAU); ctx.fill(); // 黒い丸耳
+        ctx.beginPath(); ctx.ellipse(x-3.6,hy-0.7,2.3,2.8,0.35,0,TAU); ctx.ellipse(x+3.6,hy-0.7,2.3,2.8,-0.35,0,TAU); ctx.fill(); // 隈取り
+        ctx.fillStyle="#f6f3ec"; ctx.beginPath(); ctx.arc(x-3.4,hy-0.8,0.95,0,TAU); ctx.arc(x+3.4,hy-0.8,0.95,0,TAU); ctx.fill();
+        ctx.fillStyle="#14100e"; ctx.beginPath(); ctx.arc(x-3.4,hy-0.7,0.5,0,TAU); ctx.arc(x+3.4,hy-0.7,0.5,0,TAU); ctx.fill();
+        ctx.strokeStyle="#26262e"; ctx.lineWidth=1.2; ctx.lineCap="round";
+        ctx.beginPath(); ctx.moveTo(x-5.8,hy-4.4); ctx.lineTo(x-1.9,hy-3.3); ctx.moveTo(x+5.8,hy-4.4); ctx.lineTo(x+1.9,hy-3.3); ctx.stroke(); // 険しい眉
+        ctx.fillStyle="#1c1c22"; ctx.beginPath(); ctx.ellipse(x,hy+2,1.8,1.2,0,0,TAU); ctx.fill(); // 鼻
+        ctx.strokeStyle="#4a4038"; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(x,hy+3.2); ctx.lineTo(x,hy+4.2); ctx.moveTo(x,hy+4.2); ctx.quadraticCurveTo(x-1.7,hy+5.2,x-3,hy+4.4); ctx.moveTo(x,hy+4.2); ctx.quadraticCurveTo(x+1.7,hy+5.2,x+3,hy+4.4); ctx.stroke(); // 口
+      }
     } else {
       // Sukuna: same salmon hair but sharper / messier, tips swept back（完全体はより大きく逆立つ紅髪）
       const sOffs=[-8.6,-5,-1.6,1.6,5,8.6], sH= (P && P.trueForm)? [16,21,23,21.5,19,15] : [14,18,19.5,18.5,16.5,13];
@@ -11692,6 +12356,15 @@ function render(){
       ctx.beginPath(); ctx.moveTo(0,12); ctx.lineTo(0,19); ctx.stroke(); // 柄
       ctx.restore();
       ctx.fillStyle="#d8ffe9"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("釈魂刀",0,32);
+    } else if(pk.kind==="nodo"){
+      // ノドナオール: 小さな薬瓶（白い瓶＋青いラベル＋キャップ）。喉の回復薬として一目で読める形
+      pixDisc(0,0,24,"#a8c8ff",0.4); pixDisc(0,0,13,"#dbe6ff",0.38);
+      ctx.fillStyle="#5a4632"; ctx.fillRect(-3.4,-13,6.8,4.4); // キャップ
+      ctx.fillStyle="#f4f6fb"; ctx.strokeStyle="#8a94ad"; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(-3,-8.6); ctx.lineTo(3,-8.6); ctx.lineTo(5.6,-3); ctx.lineTo(5.6,8.6); ctx.quadraticCurveTo(5.6,11.6,2.6,11.6); ctx.lineTo(-2.6,11.6); ctx.quadraticCurveTo(-5.6,11.6,-5.6,8.6); ctx.lineTo(-5.6,-3); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle="#3f7fd0"; ctx.fillRect(-5.6,-1.4,11.2,7.4); // 青いラベル
+      ctx.fillStyle="#ffffff"; ctx.font="bold 6.5px sans-serif"; ctx.textAlign="center"; ctx.fillText("喉",0,4.4);
+      ctx.fillStyle="#b8c8ff"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("ノドナオール",0,27);
     } else if(pk.kind==="kamutoke"){
       pixDisc(0,0,25,"#ffe066",0.4); pixDisc(0,0,13,"#fff0b0",0.4);
       ctx.strokeStyle="#ffd76a"; ctx.lineWidth=3; ctx.lineCap="round";
@@ -12295,6 +12968,16 @@ function render(){
       ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.ellipse(0,0,6.4,4.4,0,0,TAU); ctx.fill();
       ctx.fillStyle="#ffb3ba"; ctx.fillRect(0.4,-2.6,3,3); // ハイライトは塊で
       pixChain(-6,0,-11,0,3,"#e0313f",0.5); // 血の尾
+      ctx.restore();
+      continue;
+    }
+    if(pr.kind==="horn"){
+      // お姉ちゃん核のツノ: 白く長い角が進行方向を向いて飛ぶ（根元にピンクの帯）
+      const ha=Math.atan2(pr.vy,pr.vx);
+      ctx.save(); ctx.translate(x,y); ctx.rotate(ha);
+      ctx.fillStyle="#f2ede2"; ctx.beginPath(); ctx.moveTo(-11,-4.4); ctx.lineTo(13,0); ctx.lineTo(-11,4.4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#d9d2c2"; ctx.beginPath(); ctx.moveTo(-11,-4.4); ctx.lineTo(2,0); ctx.lineTo(-11,4.4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#e88aa5"; ctx.fillRect(-12.6,-4.8,3,9.6);
       ctx.restore();
       continue;
     }
@@ -12904,6 +13587,17 @@ function render(){
     ctx.fillText(t.str,x,y); ctx.shadowBlur=0;
   }
   ctx.globalAlpha=1;
+  // 狗巻の言葉エフェクト: 発した言葉の漢字が、狗巻を中心に放射状へ弾けて広がる（深い藍紫の波紋＋白い文字）
+  if(G.wordFx){ ctx.textAlign="center";
+    for(let i=0;i<G.wordFx.length;i++){ const wf=G.wordFx[i]; const pr=wf.t/wf.dur;
+      const rr=26+(wf.r1-26)*(1-Math.pow(1-pr,2.2));
+      const x=wf.x-camX+Math.cos(wf.ang)*rr, y=wf.y-camY+Math.sin(wf.ang)*rr*0.82;
+      ctx.globalAlpha=Math.pow(1-pr,1.4);
+      ctx.font="800 "+Math.round(wf.size*(0.7+pr*0.6))+"px 'Hiragino Mincho ProN','Yu Mincho',serif";
+      ctx.lineWidth=4; ctx.strokeStyle="rgba(38,32,96,.85)"; ctx.strokeText(wf.word,x,y);
+      ctx.fillStyle="#f4f2ff"; ctx.fillText(wf.word,x,y);
+    }
+    ctx.globalAlpha=1; }
   // low HP warning
   if(P.hp/P.maxHp<0.28 && state==="playing"){
     ctx.strokeStyle="rgba(255,40,60,"+(0.35+Math.sin(G.time*6)*0.2)+")"; ctx.lineWidth=5; ctx.strokeRect(2,2,VW-4,VH-4);
