@@ -144,6 +144,10 @@
       #infbar{ background:linear-gradient(90deg,#2b7fd4,#7cc4ff); box-shadow:0 0 10px rgba(124,196,255,.7); width:100%; }
       .act-btn.dash{ width:64px; height:64px; font-size:12px; align-self:flex-end; }
       #gaugebar{ background:linear-gradient(90deg,#7a3fd1,var(--gauge)); box-shadow:0 0 10px rgba(199,146,255,.6); width:0%; }
+      /* 喉ゲージ: 塗りはCSS側にも持たせる（JSが background を触っても透明に戻らない）。通常時は暗い地に映える明るい水色 */
+      #throatbar{ background:linear-gradient(90deg,#6fd8ff,#a8ecff); box-shadow:0 0 14px rgba(111,216,255,.9); width:100%; }
+      /* 真希のスタミナバーも同じ作り（インラインのみ）なので、定型の緑をCSS側にも持たせる */
+      #toolbar{ background:linear-gradient(90deg,#2e9e6b,#8affc9); box-shadow:0 0 10px rgba(110,255,190,.6); width:0%; }
       .gauge-wrap{ position:relative; margin-top:8px; }
       .gauge-tick{ position:absolute; top:-2px; bottom:-2px; left:50%; width:2px; background:rgba(255,255,255,.55); }
       #hud-center{ position:absolute; top:7px; left:50%; transform:translateX(-50%); text-align:center; }
@@ -638,10 +642,10 @@
           <div id="throat-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>喉ゲージ（呪言）</span><span id="throat-text"></span></p>
             <div class="gauge-wrap" style="margin-top:0;">
-              <div class="bar" style="background:#262b47; border-color:#565e96;"><div id="throatbar" style="background:linear-gradient(90deg,#4d7cff,#5ff2ff); box-shadow:0 0 12px rgba(95,200,255,.8); width:100%;"></div></div>
+              <div class="bar" style="background:#14172b; border-color:#565e96;"><div id="throatbar" style="background:linear-gradient(90deg,#6fd8ff,#a8ecff); box-shadow:0 0 14px rgba(111,216,255,.9); width:100%;"></div></div>
               <div class="gauge-tick" id="throat-tick" style="background:#ff9a8a; width:3px; box-shadow:0 0 6px rgba(255,120,100,.95);"></div>
             </div>
-            <p class="bar-label" style="margin-top:5px;"><span id="throat-sub">言葉：なし</span></p>
+            <p class="bar-label" style="margin-top:5px;"><span id="throat-sub">次：なし</span></p>
           </div>
           <div id="core-wrap" style="display:none; margin-top:8px;">
             <p class="bar-label"><span>核（呪骸）</span><span id="core-text"></span></p>
@@ -3080,7 +3084,7 @@ function startGame(appr){
     hkBonusT:0, hkBonusAdd:0, hkJackpots:0, hkCelebT:0, hkCelebFigs:null, hkCelebOdd:false, hkCelebSenpuku:false,
     hkBurnout:false, hkSenpuku:false, hkJitanSpins:30,
     // inumaki: 呪言。喉ゲージが弾薬 ― 半分を切ると言葉のコストがHPにも食い込む。言葉は全て狗巻中心の放射型
-    throat:100, throatMax:100, throatThresh:0.5, throatHpMul:1, throatRegenMul:1,
+    throat:100, throatMax:100, throatThresh:0.5, throatHpMul:1, throatRegenMul:1, wordQueue:[],
     wordT:0.8, wordCds:{}, wordRot:0, wordPowMul:1, wordCdMul:1, wordEachCdMul:1, wordBasicT:0, speakT:0,
     stopR:240, stopDurMul:1, blowDmg:64, blowKB:900, blowR:300, crushDmg:270, crushTargets:2, burstDmg:155, burstR:120, sleepR:280, sleepDurMul:1,
     tomareR:250, tomareDurMul:1, nigeroR:300, nigeroDur:2.6, nejireDmg:420, modoreDmg:340, modoreR:320, ochiroDmg:650, ochiroR:170,
@@ -4708,6 +4712,31 @@ function castShine(){ // 大技「死ね」: 画面内の通常敵は全滅、�
   AudioSys.seUnlock();
   updateHUD(true);
 }
+/* 言葉キュー: 次に発する言葉を3つ先まで事前に抽選しておく（HUDの「次：」表示と一致させる）。
+   抽選は「直前の言葉と連続しない」を守り、キュー内の重複とクールダウン中の言葉を避ける。
+   解放された言葉が3つ未満なら、キューもその分だけ短くなる */
+function drawWordKey(excludeKey){
+  const pool=INUMAKI_WORDS.filter(function(w){ return P.unlocked[w.key]; });
+  if(!pool.length) return null;
+  const inQ=function(k){ return (P.wordQueue||[]).indexOf(k)>=0; };
+  const tiers=[
+    pool.filter(function(w){ return w.key!==excludeKey && !inQ(w.key) && (P.wordCds[w.key]||0)<=0; }),
+    pool.filter(function(w){ return w.key!==excludeKey && !inQ(w.key); }),
+    pool.filter(function(w){ return w.key!==excludeKey; }),
+    pool
+  ];
+  for(let i=0;i<tiers.length;i++){ if(tiers[i].length) return tiers[i][Math.floor(Math.random()*tiers[i].length)].key; }
+  return null;
+}
+function refillWordQueue(){
+  if(!P.wordQueue) P.wordQueue=[];
+  while(P.wordQueue.length<3){
+    const prev= P.wordQueue.length? P.wordQueue[P.wordQueue.length-1] : P.lastWordKey;
+    const k=drawWordKey(prev);
+    if(!k) break;
+    P.wordQueue.push(k);
+  }
+}
 function updateInumaki(dt){
   // 喉ゲージはスタミナ式: 使えば減り、時間で自動回復する（ノドナオールは即時の全回復寄りの上乗せ）
   P.throat=Math.min(P.throatMax,(P.throat||0)+INUMAKI_TUNE.regen*(P.throatRegenMul||1)*dt);
@@ -4735,14 +4764,16 @@ function updateInumaki(dt){
   if(P.wordT<=0){
     let near=false; for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(!e.dead && dist2(e.x,e.y,P.x,P.y)<660*660){ near=true; break; } }
     if(!near){ P.wordT=0.3; return; }
-    const ready=INUMAKI_WORDS.filter(function(w){ return P.unlocked[w.key] && (P.wordCds[w.key]||0)<=0; });
-    if(ready.length){
-      let cand=ready.filter(function(w){ return w.key!==P.lastWordKey; }); // 抽選はランダム ― ただし同じ言葉は連続で発しない
-      if(!cand.length) cand=ready;
-      const w=cand[Math.floor(Math.random()*cand.length)]; P.lastWordKey=w.key; P.wordRot++;
+    refillWordQueue();
+    const headKey=P.wordQueue[0];
+    const headW=headKey? INUMAKI_WORDS.find(function(w){ return w.key===headKey; }) : null;
+    if(headW && (P.wordCds[headW.key]||0)<=0){ // キューの先頭が次の言葉 ― HUD表示と必ず一致する
+      P.wordQueue.shift(); // 先頭を消費し、末尾へ新しく1つ抽選する
+      const w=headW; P.lastWordKey=w.key; P.wordRot++;
       throatPay(w.cost*(P.burnT>0?0.6:1));
       P.wordCds[w.key]=w.cd*(P.wordEachCdMul||1);
       fireWord(w);
+      refillWordQueue();
       P.wordT=INUMAKI_TUNE.cadence*(P.wordCdMul||1)*(P.burnT>0?1.5:1);
     } else if((P.wordBasicT||0)<=0){
       throatPay(INUMAKI_TUNE.basicCost);
@@ -7782,11 +7813,13 @@ function updateHUD(force){
     if(thOn){ const thFrac=(P.throat||0)/Math.max(1,P.throatMax);
       const tb=document.getElementById("throatbar");
       tb.style.width=clamp(thFrac*100,0,100)+"%";
-      tb.style.background= P.burnT>0? "linear-gradient(90deg,#c21725,#ff8296)" : (thFrac<(P.throatThresh||0.5)? "linear-gradient(90deg,#d43a1e,#ff9a3c)" : "");
+      tb.style.background= P.burnT>0? "linear-gradient(90deg,#c21725,#ff8296)" : (thFrac<(P.throatThresh||0.5)? "linear-gradient(90deg,#d43a1e,#ff9a3c)" : "linear-gradient(90deg,#6fd8ff,#a8ecff)"); // 通常時は空文字に戻さない（インラインの塗りが消えて透明になる事故があった）― 明るい水色を明示する
+      tb.style.boxShadow= P.burnT>0? "0 0 14px rgba(255,90,110,.9)" : (thFrac<(P.throatThresh||0.5)? "0 0 14px rgba(255,150,60,.9)" : "0 0 14px rgba(111,216,255,.9)");
       document.getElementById("throat-text").textContent=Math.floor(P.throat||0)+" / "+P.throatMax+(P.burnT>0? " ― 焼き切れ":"");
-      const unlockedWords=INUMAKI_WORDS.filter(function(w){ return P.unlocked[w.key]; }).map(function(w){ return w.word; });
+      refillWordQueue();
+      const queueWords=(P.wordQueue||[]).map(function(k){ const w=INUMAKI_WORDS.find(function(x){ return x.key===k; }); return w? w.word : ""; }).filter(Boolean);
       const thSub=document.getElementById("throat-sub");
-      thSub.textContent= "言葉："+(unlockedWords.length? unlockedWords.join("・") : "なし")+((P.guardCharges||0)>0? " ｜ 護り×"+P.guardCharges : "");
+      thSub.textContent= "次："+(queueWords.length? queueWords.join(" → ") : "なし")+((P.guardCharges||0)>0? " ｜ 護り×"+P.guardCharges : "");
       thSub.style.color= thFrac<(P.throatThresh||0.5)? "#ffc98a" : ""; // ライン割れ（言葉がHPも食う状態）は色で示す ― 説明文は置かない
       const thTick=document.getElementById("throat-tick"); // HPが食われ始めるラインはゲージ上の目盛りで示す（鍛錬で下がるたび位置も動く）
       if(thTick) thTick.style.left=((P.throatThresh||0.5)*100)+"%";
@@ -7815,7 +7848,7 @@ function updateHUD(force){
     if(P.kit==="maki"){
       document.getElementById("tool-title").textContent="呪具／スタミナ";
       document.getElementById("toolbar").style.width=clamp(P.stamina/P.staminaMax*100,0,100)+"%";
-      document.getElementById("toolbar").style.background="";
+      document.getElementById("toolbar").style.background="linear-gradient(90deg,#2e9e6b,#8affc9)"; // 空文字だとインラインの塗りが消えて透明になるため明示する（喉ゲージと同型の事故防止）
       document.getElementById("tool-text").textContent=Math.floor(P.stamina)+" / "+P.staminaMax;
       const soul=hasUnlock("shakukon");
       document.getElementById("tool-sub").textContent= P.bladeState==="fly"? "龍骨解放中"
