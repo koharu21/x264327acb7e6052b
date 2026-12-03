@@ -505,6 +505,7 @@
         <label class="audio-row"><span>SE 音量</span><input type="range" id="t-vol-se" min="0" max="100" value="90" aria-label="SE音量（タイトル画面）" /></label>
         <div class="set-row" style="margin-top:8px;">
           <button class="set-btn" id="t-set-mute" type="button">ミュート</button>
+          <button class="set-btn" id="t-set-light" type="button">軽量モード OFF</button>
         </div>
         <p class="audio-note">音量とミュートはこの端末に保存され、次回もそのまま使われます</p>
       </div>
@@ -759,6 +760,7 @@
           <label class="audio-row"><span>SE 音量</span><input type="range" id="vol-se" min="0" max="100" value="90" aria-label="SE音量" /></label>
           <div class="set-row" style="margin-top:8px;">
             <button class="set-btn" id="set-mute" type="button">ミュート</button>
+            <button class="set-btn" id="set-light" type="button">軽量モード OFF</button>
           </div>
           <p class="audio-note" id="bgm-note">BGM ― 生成シンセの和風ダークループで再生中</p>
         </div>
@@ -2240,11 +2242,88 @@ const canvas=document.getElementById("game-canvas");
 const mainCtx=canvas.getContext("2d");
 let ctx=mainCtx; // 通常は本キャンバス。ドット絵パス（pixBegin/pixEnd）の間だけオフスクリーンへ差し替わる
 let VW=0,VH=0;
-function resize(){ const dpr=Math.min(window.devicePixelRatio||1,2);
+let DPR=1; // 現在のデバイスピクセル比（内部解像度の自動調整が参照する）
+function resize(){ const dpr=Math.min(window.devicePixelRatio||1,2); DPR=dpr;
   // 描画はコンテナの実寸に合わせる（dvh と innerHeight のズレで帯にならないように）
   VW=canvas.clientWidth||window.innerWidth; VH=canvas.clientHeight||window.innerHeight;
   canvas.width=Math.floor(VW*dpr); canvas.height=Math.floor(VH*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
 window.addEventListener("resize",resize); resize();
+
+/* ---------- パフォーマンス: 内部解像度の自動調整＋軽量モード＋スプライトキャッシュ ----------
+   描画側だけで軽くする（ゲームプレイの数値・敵数・スポーン・ダメージには一切触れない）。
+   ・内部解像度: 実行中FPSが持続的に低い時だけワールド層の描画スケールを段階的に下げる。
+     HUD・バナー（DOM）と低HP警告・カットイン等のUI層は従来解像度のままクッキリ描く。
+   ・軽量モード（任意トグル・既定OFF・端末に保存）: スケールを低めに固定し、粒子を約半分、
+     ダッシュ残像を止め、画面シェイクを弱める。 */
+const Perf={
+  light:false,
+  SCALES:[1,0.85,0.7,0.55],
+  autoIdx:0,
+  _acc:0,_frames:0,_upStreak:0,_grace:0,
+  worldScale:function(){ const a=Perf.SCALES[Perf.autoIdx]; return Perf.light? Math.min(0.7,a) : a; },
+  setLight:function(v){ Perf.light=!!v; try{ localStorage.setItem("cs_perf_v1", JSON.stringify({light:Perf.light})); }catch(e){} },
+  noteFrame:function(rdt){ // メインループから毎フレーム: FPSを測り、ヒステリシス付きで段階を上下する
+    if(state!=="playing"||!G||!P) return;
+    Perf._grace+=rdt; Perf._acc+=rdt; Perf._frames++;
+    if(Perf._acc<1.25) return;
+    const fps=Perf._frames/Math.max(0.01,Perf._acc);
+    Perf._acc=0; Perf._frames=0;
+    if(Perf._grace<3) return; // ラン開始直後の読み込み揺れでは下げない
+    if(fps<45){ if(Perf.autoIdx<Perf.SCALES.length-1) Perf.autoIdx++; Perf._upStreak=0; }
+    else if(fps>=57){ Perf._upStreak++; if(Perf._upStreak>=3){ if(Perf.autoIdx>0) Perf.autoIdx--; Perf._upStreak=0; } }
+    else Perf._upStreak=0;
+  }
+};
+(function(){ try{ const s=JSON.parse(localStorage.getItem("cs_perf_v1")||"null"); if(s) Perf.light=!!s.light; }catch(e){} })();
+const worldCv=document.createElement("canvas"); // ワールド層専用のオフスクリーン（スケール<1 の時だけ使う）
+const worldCtx=worldCv.getContext("2d");
+function perfBeginWorld(){
+  const s=Perf.worldScale();
+  const dw=Math.max(2,Math.round(VW*DPR*s)), dh=Math.max(2,Math.round(VH*DPR*s));
+  if(worldCv.width!==dw||worldCv.height!==dh){ worldCv.width=dw; worldCv.height=dh; }
+  worldCtx.setTransform(DPR*s,0,0,DPR*s,0,0);
+  ctx=worldCtx;
+}
+function perfEndWorld(){ // ワールド層を本キャンバスへ合成し、以後はUI層を従来解像度で描く
+  ctx.restore(); // render 冒頭の save（ワールド側）を閉じる
+  ctx=mainCtx;
+  ctx.save(); ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(worldCv,0,0,worldCv.width,worldCv.height,0,0,VW,VH);
+  ctx.restore();
+  ctx.save(); // UI層用に開き直す（render 末尾の restore と対になる）
+}
+/* ---------- スプライト事前描画キャッシュ（敵・配下・式神の本体パス） ----------
+   本体は「種類×ポーズ×バリエーション」をキーに低解像オフスクリーンへ一度だけ描いて保存し、
+   以後は drawImage で貼るだけにする。アニメ位相は G.time を 1/24 秒へ量子化してキーと一致させ、
+   揺れ位相（wob）も 16 分割へ吸着させる（ドット絵の作法の範囲で、見た目の配色・特徴は変えない）。
+   被ダメージ点滅・一時変形・予告線など動的要素が乗る間はキー関数が null を返し、従来通り毎フレーム描く。
+   上限 240 枚の LRU で古いものから破棄し、メモリを圧迫しない。 */
+const SPRC_MAX=240;
+const sprCache=new Map();
+function wobSnap16(w){ const wb=Math.floor((((w||0)%TAU)+TAU)%TAU/TAU*16); return (wb+0.5)*TAU/16; }
+function pixBeginC(key,cx,cy,half){
+  const low=Math.max(8,Math.round(half*2*PIXEL_SCALE));
+  const bk=Math.floor(G.time*24), cyc=Math.floor(bk/288); // 288 = 12秒分のバケット（位相の周期ズレ対策に世代も見る）
+  const fk=key+"|"+low+"|"+(bk%288);
+  const ent=sprCache.get(fk);
+  if(ent&&ent.cyc===cyc){ sprCache.delete(fk); sprCache.set(fk,ent); return {hit:true,cv:ent.cv,low:low,cx:cx,cy:cy,half:half}; }
+  const p=pixBegin(cx,cy,half);
+  p.ckey=fk; p.cyc=cyc; p.realTime=G.time; G.time=bk/24; // 描画側の時刻もバケットへ吸着させ、保存画像とキーを一致させる
+  return p;
+}
+function pixEndC(p){
+  if(p.hit){ // キャッシュ済み: 貼るだけ
+    ctx.save(); ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(p.cv,0,0,p.low,p.low,p.cx-p.half,p.cy-p.half,p.half*2,p.half*2);
+    ctx.restore(); return;
+  }
+  const c=document.createElement("canvas"); c.width=p.low; c.height=p.low;
+  c.getContext("2d").drawImage(sprCv,0,0,p.low,p.low,0,0,p.low,p.low);
+  G.time=p.realTime;
+  pixEnd(p);
+  if(sprCache.size>=SPRC_MAX) sprCache.delete(sprCache.keys().next().value);
+  sprCache.set(p.ckey,{cv:c,cyc:p.cyc});
+}
 
 let state="title"; // title | playing | levelup | paused | over
 let G=null;        // game state
@@ -3442,6 +3521,7 @@ function nearestEnemies(n, maxDist){
   return out;
 }
 function spawnParticles(x,y,n,color,spd,size,life){
+  if(Perf.light) n=Math.max(1,Math.ceil(n*0.5)); // 軽量モード: 粒子の発生数を約半分に抑える
   for(let i=0;i<n;i++){ if(G.parts.length>420) break;
     const a=Math.random()*TAU, s=spd*(0.3+Math.random()*0.9);
     G.parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:0,dur:life*(0.5+Math.random()*0.8),color:color,size:size*(0.6+Math.random()*0.8)});
@@ -13842,20 +13922,50 @@ function drawEnemyLabels(e,camX,camY){ // 名前・HP・適応ピップはドッ
   }
   ctx.restore();
 }
+function enemySprKey(e){ // 敵・配下の本体キャッシュキー。動的要素が乗る間は null（従来描画へ）
+  if(e.flashT>0||e.squashT>0||e.airT>0||e.pitT>0||e.rockT>0||e.cleaveT>0||e.wheelT>0) return null; // 点滅・潰れ・打ち上げ・沈み・揺れ・斬撃痕・法陣の回転は動的
+  if(e.tentFx&&e.tentFx.length) return null; // 直哉の触手は対象方向へ伸びる動的要素
+  if(e.type==="dasher"&&e.state==="windup") return null; // 突進の予告線はプレイヤー位置で決まる
+  if(e.type==="exploder"&&e.fuse>=0) return null; // 点火中は明滅＋爆発範囲の予告円が動的
+  const wb=Math.floor((((e.wob||0)%TAU)+TAU)%TAU/TAU*16);
+  let lx=0, ly=0;
+  if(P){ lx=Math.round(clamp((P.x-e.x)/320,-1,1)*2); ly=Math.round(clamp((P.y-e.y)/320,-1,1)*2); } // 視線の向き（目玉系）も段階でキーに入れる
+  const st=(typeof e.shootT==="number"&&e.shootT>=0&&e.shootT<0.45)? Math.round(e.shootT/0.09) : -1; // 大口の発射予備動作
+  const df=(e.dust>0)? Math.round(clamp(e.dustT!==undefined? e.dustT/DUST_FADE : 1,0.22,1)*4) : 0; // 粉塵の薄れ具合
+  return "e|"+(e.variant||"generic")+"|"+e.type+"|"+Math.round(e.r*2)+"|"+(e.state||"")+"|"+(e.color||"")+"|"+wb+"|"+lx+","+ly+"|"+(e.wheelSpin||0)+"|"+st+"|"+(e.dust||0)+","+df
+    +"|"+(e.marked?1:0)+(e.burnT>0?1:0)+(e.poisonT>0?1:0)+(e.resoLink?1:0)+(e.sleepT>0?1:0)+(e.dotStacks||0)+(e.vulnT>0?1:0)+(e.frozenT>0?1:0)+(e.staggerT>0? (e.rockDir<0?2:1):0)+(e.blobT>0?1:0);
+}
+function shikiSprKey(s,i){ // 式神の本体キャッシュキー。点滅中と舌の伸びている間は null（従来描画へ）
+  if(s.flashT>0||s.tongueT>0) return null;
+  const wb=Math.floor((((s.wob||0)%TAU)+TAU)%TAU/TAU*16);
+  const fc=Math.round(Math.cos(s.face||0)*4); // 玉犬の体の傾き（向き）
+  return "s|"+s.kind+"|"+(s.slotIdx||0)+"|"+(s.kon?1:0)+"|"+(s.core?1:0)+"|"+(s.state||"")+"|"+Math.round(s.r*2)+"|"+i+"|"+wb+"|"+fc;
+}
 function drawEnemy(e,camX,camY){
   if(e.type==="sorcerer"){ drawSorcerer(e,camX,camY); return; }
   if(e.isRika){ drawBossRika(e,camX,camY); return; }
   const x=e.x-camX, y=e.y-camY;
   if(x<-110||y<-110||x>VW+110||y>VH+110) return;
-  const p=pixBegin(x,y,e.r+46);
-  drawEnemyBody(e,camX,camY);
-  pixEnd(p);
+  const key=enemySprKey(e);
+  if(!key){ const p=pixBegin(x,y,e.r+46); drawEnemyBody(e,camX,camY); pixEnd(p); }
+  else{ // 本体はキャッシュへ: 位相を吸着させてから描き（初回だけ）、以後は貼るだけ。ラベルは常に従来通り
+    const svWob=e.wob, svShoot=e.shootT;
+    e.wob=wobSnap16(e.wob);
+    if(typeof e.shootT==="number"&&e.shootT>=0&&e.shootT<0.45) e.shootT=Math.round(e.shootT/0.09)*0.09;
+    const p=pixBeginC(key,x,y,e.r+46);
+    if(!p.hit) drawEnemyBody(e,camX,camY);
+    pixEndC(p);
+    e.wob=svWob; e.shootT=svShoot;
+  }
   drawEnemyLabels(e,camX,camY);
 }
 function render(){
   const shakeOn=!G.settings || G.settings.shake;
-  const shx=shakeOn?(Math.random()*2-1)*G.shake:0, shy=shakeOn?(Math.random()*2-1)*G.shake:0;
+  const shMag=G.shake*(Perf.light?0.35:1); // 軽量モードではシェイクを弱める（G.shake 自体の減衰には触れない）
+  const shx=shakeOn?(Math.random()*2-1)*shMag:0, shy=shakeOn?(Math.random()*2-1)*shMag:0;
   const camX=P.x-VW/2+shx, camY=P.y-VH/2+shy;
+  const useLow=Perf.worldScale()<1; // ワールド層だけを低解像オフスクリーンへ（UI層は従来解像度）
+  if(useLow) perfBeginWorld();
   ctx.save();
   if(G.zoomPulse>0){ // 領域展開のズームパルス
     const z=1+0.035*Math.sin((0.3-G.zoomPulse)/0.3*Math.PI);
@@ -14594,7 +14704,11 @@ function render(){
   if(G.shiki) for(let i=0;i<G.shiki.length;i++){ const s=G.shiki[i]; const x=s.x-camX, y=s.y-camY;
     if(x<-90||y<-90||x>VW+90||y>VH+90) continue;
     const fl2= s.flashT>0;
-    const _pp=pixBegin(x,y,s.r*2+20);
+    const _skey=shikiSprKey(s,i);
+    let _pp=null, _shit=false, _swob;
+    if(_skey){ _swob=s.wob; s.wob=wobSnap16(s.wob); _pp=pixBeginC(_skey,x,y,s.r*2+20); _shit=_pp.hit; }
+    else _pp=pixBegin(x,y,s.r*2+20);
+    if(!_shit){
     ctx.save(); ctx.translate(x,y); ctx.scale(SPRITE_SCALE,SPRITE_SCALE); // 全体スケール（判定半径 s.r は不変）
     ctx.fillStyle="rgba(2,4,12,.5)"; ctx.beginPath(); ctx.ellipse(0,s.r*0.85,s.r*1.05,s.r*0.32,0,0,TAU); ctx.fill(); // 足元の影だまり
     if(s.kind==="dog"){
@@ -14736,7 +14850,8 @@ function render(){
         ctx.beginPath(); ctx.moveTo(-s.r*1.2,0); ctx.lineTo(-s.r*2.1,0); ctx.stroke(); }
     }
     ctx.restore();
-    pixEnd(_pp);
+    }
+    if(_skey){ pixEndC(_pp); s.wob=_swob; } else pixEnd(_pp);
     if(s.kind!=="rabbit"){
       ctx.save(); ctx.textAlign="center"; ctx.font="bold 11px sans-serif";
       ctx.fillStyle="#cfe0ff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
@@ -14751,14 +14866,14 @@ function render(){
     ctx.fillStyle=pr.color; const es=Math.max(4,pr.r*1.7); ctx.fillRect(snapFx(x)-es/2,snapFx(y)-es/2,es,es); // 敵弾もドットの塊
     ctx.fillStyle="rgba(255,255,255,.8)"; const es2=Math.max(2,es*0.4); ctx.fillRect(snapFx(x)-es2/2,snapFx(y)-es2/2,es2,es2);
   }
-  // ダッシュの軌跡: 残像の列を結ぶドットのストリーク（どこから・どこへ動いたか一目で読める。約0.35秒で消える）
-  for(let i=0;i<G.trails.length;i++){ const tr=G.trails[i]; const ta=(1-tr.t/tr.dur)*0.55;
+  // ダッシュの軌跡: 残像の列を結ぶドットのストリーク（どこから・どこへ動いたか一目で読める。約0.35秒で消える）― 軽量モードでは残像ごと止める
+  for(let i=0;i<(Perf.light?0:G.trails.length);i++){ const tr=G.trails[i]; const ta=(1-tr.t/tr.dur)*0.55;
     const td=Math.hypot(tr.x2-tr.x1,tr.y2-tr.y1), steps=Math.max(2,Math.floor(td/11));
     ctx.fillStyle="rgba("+tr.color+","+ta+")";
     for(let s2=0;s2<=steps;s2++){ const f=s2/steps, px=tr.x1+(tr.x2-tr.x1)*f-camX, py=tr.y1+(tr.y2-tr.y1)*f-camY;
       ctx.fillRect(snapFx(px)-1.6,snapFx(py)-1.6,3.2,3.2); } }
-  // afterimages
-  for(let i=0;i<G.afters.length;i++){ const a=G.afters[i]; drawFigure(a.kit,a.x-camX,a.y-camY,(1-a.t/a.dur)*0.5,true); }
+  // afterimages（軽量モードではダッシュ残像を描かない）
+  if(!Perf.light) for(let i=0;i<G.afters.length;i++){ const a=G.afters[i]; drawFigure(a.kit,a.x-camX,a.y-camY,(1-a.t/a.dur)*0.5,true); }
   // 簪の起爆待ちマーカー: 刺さった釘が橙に明滅し、起爆直前に速く光る
   if(G.booms) for(let i=0;i<G.booms.length;i++){ const bm=G.booms[i]; const x=bm.x-camX, y=bm.y-camY;
     if(x<-60||y<-60||x>VW+60||y>VH+60) continue;
@@ -15567,6 +15682,7 @@ function render(){
       ctx.fillStyle="#f4f2ff"; ctx.fillText(wf.word,x,y);
     }
     ctx.globalAlpha=1; }
+  if(useLow) perfEndWorld(); // ここから先（低HP警告・秤の正面・カットイン）はUI層として従来解像度で描く
   // low HP warning
   if(P.hp/P.maxHp<0.28 && state==="playing"){
     ctx.strokeStyle="rgba(255,40,60,"+(0.35+Math.sin(G.time*6)*0.2)+")"; ctx.lineWidth=5; ctx.strokeRect(2,2,VW-4,VH-4);
@@ -16035,6 +16151,7 @@ function frameErr(stage,err){ // フレーム例外の受け止め: 同じ例外
 function loop(ts){
   requestAnimationFrame(loop);
   if(!lastTs) lastTs=ts;
+  Perf.noteFrame(Math.min((ts-lastTs)/1000,0.25)); // 実FPSの計測（内部解像度の自動調整用）
   const dt=Math.min((ts-lastTs)/1000,0.033); lastTs=ts;
   /* 例外は段階ごとに隔離する。以前は update/render のどこか1か所で例外が出ると、そのフレームで
      処理が打ち切られ、翌フレームも同じ場所で死ぬため「世界が固まり、キャラも描かれない」永久フリーズになった。
@@ -16138,7 +16255,15 @@ document.getElementById("chest-close-btn").addEventListener("click",closeChest);
       if(!m) AudioSys.seConfirm();
     });
   });
-  syncSliders(); syncMute();
+  const lightEls=[document.getElementById("set-light"), document.getElementById("t-set-light")];
+  function syncLight(){
+    lightEls.forEach(function(b){ if(!b) return; b.classList.toggle("on",Perf.light); b.textContent= Perf.light? "軽量モード ON" : "軽量モード OFF"; });
+  }
+  lightEls.forEach(function(el){
+    if(!el) return;
+    el.addEventListener("click",function(){ Perf.setLight(!Perf.light); syncLight(); AudioSys.seClick(); });
+  });
+  syncSliders(); syncMute(); syncLight();
 })();
 if(BGM_DATA||BGM_TITLE_DATA||BGM_BOSS_DATA||BGM_FINALE_DATA) document.getElementById("bgm-note").textContent="BGM ― 収録曲をループ再生中（タイトル／通常／ボス／最終局面で自動切替）";
 /* タイトル／記録画面のBGM: ブラウザの自動再生制限のため、最初のタップ／キー入力を合図にタイトル曲を開始する。
