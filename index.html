@@ -135,7 +135,7 @@
       .detail-rows .appr-row{ border-bottom:none; padding:0; font-size:12.5px; line-height:17px; gap:8px; justify-content:flex-start; min-width:0; }
       .detail-rows .appr-row .k{ font-size:11px; }
       .detail-rows .appr-row .v{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left; min-width:0; }
-      #ap-kit{ margin-top:0; flex:0 0 34px; height:34px; -webkit-line-clamp:1; padding:7px 10px; font-size:12.5px; line-height:20px; }
+      #ap-kit{ margin-top:0; flex:0 0 34px; height:34px; padding:7px 10px; font-size:12.5px; line-height:20px; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       #start-btn{ flex:0 0 auto; align-self:center; }
       .char-card .fl{ font-size:12px; color:var(--ink-faint); line-height:1.6; }
       .char-card.locked{ opacity:.5; filter:grayscale(.85); align-items:center; text-align:center; justify-content:flex-start; }
@@ -1887,50 +1887,50 @@ const AudioSys=(function(){
 
 /* ---------- playable characters (character select) ---------- */
 const CHARACTERS=[
-  { kit:"yuji", name:"虎杖悠仁", grade:"1級相当（宿儺の器）", tech:"黒閃 / 逕庭拳", domain:"なし ― 契闊（縛り）", rct:"使用不可",
+  { kit:"yuji", name:"虎杖悠仁", grade:"1級相当", tech:"黒閃 / 逕庭拳", domain:"なし ― 契闊", rct:"使用不可",
     style:"拳で開始 ― 薙ぎ払う拳・範囲化した逕庭拳・卍蹴りで囲みを割るフィジカル型。契闊で宿儺に交代する器ルート ― 指20本の先に待つのは伏黒宿儺",
     flavor:"正しい死のために戦う、宿儺の器の少年。",
-    kitText:"拳と逕庭拳で戦うフィジカル型。打撃でのみ黒閃が進む" },
-  { kit:"sukuna", name:"両面宿儺", grade:"特級（呪いの王）", tech:"御厨子", domain:"伏魔御厨子", rct:"常備（HP50%以下で自動発動）",
+    kitText:"拳と逕庭拳のフィジカル型。黒閃は打撃のみ" },
+  { kit:"sukuna", name:"両面宿儺", grade:"特級", tech:"御厨子", domain:"伏魔御厨子", rct:"常備（自動発動）",
     style:"素殴りで開始 → 解 → 捌 → 開 → 伏魔御厨子と、術式解放で段階的に強くなる",
     flavor:"呪いの王。指を集めれば、本当の姿が顕現する。",
-    kitText:"素殴りで開始し、解放で解・捌・開が段階的に開く" },
-  { kit:"gojo", name:"五条悟", grade:"特級", tech:"無下限呪術", domain:"無量空処", rct:"使用可（自己回復）",
+    kitText:"素殴りで開始。解放で解・捌・開が順に開く" },
+  { kit:"gojo", name:"五条悟", grade:"特級", tech:"無下限呪術", domain:"無量空処", rct:"使用可",
     style:"拳＋小さな無下限で開始 → 蒼 → 赫 → 茈 → 無量空処と、術式解放で段階的に強くなる",
     flavor:"最強の術師。ただしこの帳の中では、拳から鍛え直しだ。",
-    kitText:"拳と無下限で開始。解放で蒼・赫・茈が順に開く" },
+    kitText:"拳と無下限で開始。解放で蒼・赫・茈が開く" },
   { kit:"yuta", name:"乙骨憂太", grade:"特級術師", tech:"模倣 / 里香", domain:"真贋相愛", rct:"使用可",
     style:"刀スタート ― 間合いの広い斬撃で戦い、術式解放で呪力放出・リカ顕現・純愛砲・真贋相愛が開く",
     flavor:"「失礼だな、純愛だよ」― 里香と共に戦う特級術師。",
     kitText:"刀の斬撃で開始。里香と模倣で戦う特級術師" },
-  { kit:"geto", name:"夏油傑", grade:"特級呪詛師", tech:"呪霊操術", domain:"なし ― 極の番「うずまき」", rct:"使用不可",
+  { kit:"geto", name:"夏油傑", grade:"特級呪詛師", tech:"呪霊操術", domain:"なし ― うずまき", rct:"使用不可",
     style:"遊雲スタート ― 呪霊操術で軍団を育てる。台帳の数字を育てて、うずまきで全部賭ける",
     flavor:"「呪術師の未来のために」― 倒した呪霊は、彼の軍団になる。",
-    kitText:"遊雲で開始。倒した呪霊を取り込み軍団を育てる" },
-  { kit:"kenjaku", name:"羂索", grade:"特級呪詛師（千年の術師）", tech:"呪霊操術（固定の呪霊）／術式抽出", domain:"胎蔵遍野", rct:"使用可",
+    kitText:"遊雲で開始。呪霊を取り込み軍団を育てる" },
+  { kit:"kenjaku", name:"羂索", grade:"特級呪詛師", tech:"呪霊操術 / 術式抽出", domain:"胎蔵遍野", rct:"使用可",
     style:"百足の大群スタート ― 取り込みも台帳も持たず、固定の禍々しい呪霊を自分から放ち続ける。うずまきの果てに術式を奪う",
     flavor:"千年を生きる最古の呪術師 ― 宿儺より長くこの世を見続け、体を渡り、術式を盗み続ける。千年越しの計画は、まだ始まったばかりだ。",
-    kitText:"固定の呪霊を放ち続ける操術型。うずまきで術式を奪う" },
-  { kit:"takaba", name:"高羽史彦", grade:"術師（本人は無自覚）", tech:"超人（コメディアン）", domain:"なし ― 代わりに「大ウケ」", rct:"使用不可（ギャグ補正が全て誤魔化す）",
+    kitText:"固定の呪霊を放つ。うずまきで術式を奪う" },
+  { kit:"takaba", name:"高羽史彦", grade:"術師（無自覚）", tech:"超人", domain:"なし ― 大ウケ", rct:"使用不可",
     style:"ハリセンで開始 ― 自信（ウケ）が全ての源。ギャグを放つたび自信が跳ね上がり、ウケMAXでは特級すら巻き込む最強の可能性が開く。冷えると脆い、波の激しい芸人型",
     flavor:"売れない芸人。自分に術式があることなど、露ほども知らない。",
-    kitText:"ハリセンで戦う芸人型。自信（ウケ）が全ての源" },
-  { kit:"hakari", name:"秤金次", grade:"特級相当（高専3年）", tech:"坐殺博徒（パチンコ領域）", domain:"坐殺博徒", rct:"使用不可（大当たり中のみ自動反転）",
+    kitText:"ハリセンで戦う芸人型。自信が全ての源" },
+  { kit:"hakari", name:"秤金次", grade:"特級相当", tech:"坐殺博徒", domain:"坐殺博徒", rct:"大当たり中のみ",
     style:"シャッター（電車ドア）で開始 ― 殴らず「閉める」位置取り型。呪力MAXで領域を開き、移動しながらパチンコを打ち、大当たりの4:11（2倍速）で虹の拳の不死ラッシュに変わる、最もゲーム性の違う男",
     flavor:"「熱」こそ全て ― 豪運で鳴らす、高専きっての賭博師。",
-    kitText:"シャッターの挟撃で戦う賭博師。領域の大当たりで不死" },
-  { kit:"megumi", name:"伏黒恵", grade:"1級術師（特級相当の潜在）", tech:"十種影法術", domain:"嵌合暗翳庭", rct:"使用不可（回復は呪具／円鹿（未調伏）のみ）",
+    kitText:"シャッター挟撃の賭博師。大当たりで不死" },
+  { kit:"megumi", name:"伏黒恵", grade:"1級術師", tech:"十種影法術", domain:"嵌合暗翳庭", rct:"使用不可（円鹿のみ）",
     style:"玉犬スタート ― 本体は脆い召喚主。固定の精鋭式神ロスターと融合（不知井底／玉犬「渾」）、領域で戦う、夏油とは逆の召喚型",
     flavor:"「玉犬」― 影の中に、十種の獣が眠っている。",
-    kitText:"玉犬で開始。本体は脆いが式神ロスターで戦う召喚型" },
-  { kit:"maki", name:"禪院真希", grade:"1級相当（天与呪縛・覚醒）", tech:"呪具 ― 龍骨", domain:"なし", rct:"使用不可（呪力なし）",
+    kitText:"玉犬で開始。式神ロスターで戦う召喚型" },
+  { kit:"maki", name:"禪院真希", grade:"1級相当", tech:"呪具 ― 龍骨", domain:"なし", rct:"呪力なし",
     style:"龍骨で開始 ― 呪力ゼロの代わりに圧倒的な身体能力と速度で戦う。刀身を飛ばし、真衣の構築で釈魂刀を得て二刀で暴れる高速近接型",
     flavor:"呪力を持たない代わりに、圧倒的な身体能力を得た覚醒者。",
     kitText:"龍骨で開始。呪力ゼロの高速近接型" },
-  { kit:"todo", name:"東堂葵", grade:"1級術師", tech:"不義遊戯（ブギウギ）", domain:"なし", rct:"使用不可",
+  { kit:"todo", name:"東堂葵", grade:"1級術師", tech:"不義遊戯", domain:"なし", rct:"使用不可",
     style:"重いパンチで開始 ― 術式解放で不義遊戯（拍手で最強の敵と位置交換）が開き、ブラザー参戦で虎杖が一定時間共闘する、脳筋と策士のフィジカル型",
     flavor:"「どんな女が好み（タイプ）だ？」― 問答無用の1級術師、東堂葵。",
-    kitText:"重いパンチで開始。拍手で最強の敵と位置を入れ替える" },
+    kitText:"重いパンチで開始。拍手で敵と位置交換" },
   { kit:"nobara", name:"釘崎野薔薇", grade:"3級呪術師", tech:"芻霊呪法", domain:"なし", rct:"使用不可",
     style:"金槌で開始 ― 近接の物理打撃で戦い、術式解放で釘撃ち→簪→共鳴りと順に開く、攻め気の強い中距離型",
     flavor:"強気で自信家、負けず嫌い。自分を曲げないまま、釘と藁人形で祓い抜く。",
@@ -1938,23 +1938,23 @@ const CHARACTERS=[
   { kit:"nanami", name:"七海建人", grade:"1級呪術師", tech:"十劃呪法", domain:"なし", rct:"使用不可",
     style:"鈍刀で開始 ― 打撃は三段抽選（黒閃×2.25／会心×1.5／通常）。縛り85%で戦い、定時を過ぎれば時間外労働115%、定時前の解除は101%止まり。インテリ風の見た目に反したゴリゴリの武闘派",
     flavor:"労働はクソだが、任された仕事はきっちり終わらせる元サラリーマン。",
-    kitText:"鈍刀の打撃は三段抽選。縛りと時間外労働で火力が跳ねる" },
-  { kit:"choso", name:"脹相", grade:"特級呪物（呪胎九相図・長男）", tech:"赤血操術", domain:"なし", rct:"使用可（呪力を血に変換 ― 控えめ）",
+    kitText:"鈍刀は三段抽選。縛りと残業で火力が跳ねる" },
+  { kit:"choso", name:"脹相", grade:"特級呪物", tech:"赤血操術", domain:"なし", rct:"使用可（血変換）",
     style:"血刃（二本の血の小刀）で開始 ― 倒した敵の場所に残る百斂（小／中／大）を拾って貯め、穿血で刻むか超新星で一気に爆破するかを選ぶ収集型",
     flavor:"弟たちを守るためなら、自分の血を最後の一滴まで使う長男。",
-    kitText:"血刃で開始。血の塊を貯め、穿血か超新星で放つ" },
-  { kit:"toji", name:"伏黒甚爾", grade:"天与呪縛 ― 術師殺し", tech:"格闘と呪具 ― 武器切替", domain:"なし", rct:"使用不可（呪力なし）",
+    kitText:"血刃で開始。血を貯め穿血か超新星で放つ" },
+  { kit:"toji", name:"伏黒甚爾", grade:"天与呪縛", tech:"格闘と呪具切替", domain:"なし", rct:"呪力なし",
     style:"格闘で開始 ― 最初の呪霊が落とす格納呪霊を拾えば武器の切り替えが解放。フィールドに落ちる武器を拾うほど戦い方が増える、最速級・高HP・高火力のフィジカル型",
     flavor:"術師殺し。呪力ゼロの体に、格納呪霊と武器庫と殺しの技術だけが残った。",
-    kitText:"格闘で開始。落ちた武器を拾うほど戦い方が増える最速型" },
-  { kit:"inumaki", name:"狗巻棘", grade:"準1級術師", tech:"呪言", domain:"なし ― 大技は「死ね」", rct:"使用不可（回復は喉薬と呪具）",
+    kitText:"格闘で開始。武器を拾うほど強くなる最速型" },
+  { kit:"inumaki", name:"狗巻棘", grade:"準1級術師", tech:"呪言", domain:"なし ― 「死ね」", rct:"使用不可",
     style:"言葉が武器 ― 解放した呪言が自動で回り、喉ゲージとHPを削りながら戦う。ノドナオールを拾って喉を守れ",
     flavor:"「しゃけ」― 言葉そのものが呪いになる、呪言師の末裔。",
     kitText:"呪言が武器。喉とHPを削って戦う命令戦士" },
-  { kit:"panda", name:"パンダ", grade:"準2級（呪骸）", tech:"三つの核", domain:"なし ― 代わりに「三核解放」", rct:"使用不可（呪骸）",
+  { kit:"panda", name:"パンダ", grade:"準2級（呪骸）", tech:"三つの核", domain:"なし ― 三核解放", rct:"使用不可",
     style:"核を切り替えて戦う呪骸 ― パンダ核で殴られながら蓄積を貯め、ゴリラ核で燃やして反撃。瀕死では最強のお姉ちゃん核が自動発動。致命傷は核が身代わりになる",
     flavor:"パンダじゃない、呪骸だ ― 中に3つの核を持つ、突然変異呪骸。",
-    kitText:"三つの核を切り替える呪骸。蓄積を貯めてゴリラ核で反撃" },
+    kitText:"三つの核を持つ呪骸。蓄積でゴリラ核が反撃" },
 ];
 let selectedChar=null;
 function charByKit(kit){ for(let i=0;i<CHARACTERS.length;i++){ if(CHARACTERS[i].kit===kit) return CHARACTERS[i]; } return null; }
@@ -3928,7 +3928,6 @@ function yujiUpgrades(){ return [
   {id:"zone", name:"黒閃の境地 ― ゾーン", max:2, desc:function(){return "黒閃を放つたび数秒ゾーンに入る：移動 +16%、打撃威力 +25%";}, apply:function(p){ p.zoneUnlocked=true; p.zoneDur+=1; }},
   {id:"enmaten_ext", name:"契闊 ― 縛りの延長", max:3, needFingers:3, desc:function(){return "契闊の表示時間 +10秒（2倍速で減るので実質 +5秒）。宿儺が表に出ていられる時間が伸びる";}, apply:function(p){ p.enmatenExt=(p.enmatenExt||0)+1; }},
   {id:"speed", name:"疾走", max:5, desc:function(){return "移動速度 +9%";}, apply:function(p){ p.speed*=1.09; }},
-  {id:"rct", name:"反転術式", max:5, desc:function(){return "毎秒HP回復 +0.9、その場で15回復";}, apply:function(p){ p.regen+=0.9; p.hp=Math.min(p.maxHp,p.hp+15); }},
   {id:"hp", name:"最大HP上昇", max:5, desc:function(){return "最大HP +20、その場で20回復";}, apply:function(p){ p.maxHp+=20; p.hp=Math.min(p.maxHp,p.hp+20); }}
 ];}
 /* 契闊: 虎杖のレベルアップにだけ現れる交代カード。
@@ -12968,16 +12967,111 @@ function update(dt){
   hudT-=dt; if(hudT<=0){ hudT=0.12; updateHUD(); }
 }
 /* ---------- render ---------- */
+/* ---------- 虎杖悠仁: ドットマス目スプライト（試験便） ----------
+   従来の図形組み合わせ描画ではなく、横26マス×縦30マスの文字マップ＋パレット（12色）で描き起こす。
+   モデルは Poncle 公式コラボの虎杖ドット絵ステッカーの言語（約3.5頭身・太い濃色の輪郭・少ない色数・横向きの格闘構え）。
+   絵そのもののコピーではなく、比率・色数・輪郭の太さ・ポーズの読みだけを借りて、自分でマス目を打った。
+   基本は右向きの横立ち。移動・攻撃の水平方向で左右反転し、上下移動では直前の向きを保持する（ヴァンサバ方式）。
+   対象は虎杖のみ。表示サイズ（背丈・着地点）は従来に揃え、判定・射程・移動の数値は一切変えない。 */
+const YUJI_PAL={
+  K:"#17120e", H:"#f4a48d", h:"#de8268",
+  S:"#f3c69c", s:"#dda26e", E:"#2e1708", X:"#9a5f38",
+  N:"#26304d", n:"#171f33", L:"#66799f",
+  R:"#c12736", G:"#e9b64f"
+};
+const YUJI_IDLE=[
+".......K...K...K..K.......",
+"......KHK.KHK.KHKKHK......",
+".....KHHHHhHHHHhHHHHK.....",
+"....KHHHHHHHHHHHHHHHK.....",
+"....KhhHHHHHHHHHHHHhK.....",
+"....KHHHHSSSSSSHSHSHK.....",
+"....KHHSSSSSSSSSSSSHK.....",
+"....KHHSSSSSSSSXXSSHK.....",
+"....KHHSSSSEESSEEESS......",
+"....KHHSSSSSSSSSXSSSK.....",
+".....HKSSSSSSSXXSXK.......",
+"....KRRRRSSSSSSSK.........",
+"....KRRRRKNNNNNNKNNNKSSK..",
+".....RRKNNNNNLLRKNNNSSsK..",
+"....KSSKKNNNNLLRNNNNKSSK..",
+"....SSsKNNNNNLLGKNN.......",
+"....KSSKKNNNNNNNKNN.......",
+"........KNNNNGNNK.........",
+"........KNNNNNNNK.........",
+"........KNNNNnnnK.........",
+"........KnnnnnnnK.........",
+".......KnnnnnnnnK.........",
+"......KnnnKnnKnnnK........",
+".....KNNnK....KNNnK.......",
+".....KNnK......KNNnK......",
+".....KNnK.......KNnK......",
+".....KnnK.......KnnK......",
+".....KnnK.......KnnK......",
+"..KKKKKKKK......KKKKKKKK..",
+"..KKRRKKKK......KKKKRRKK.."
+];
+const YUJI_ATK=YUJI_IDLE.slice(); // 攻撃ポーズ: 前腕を真っ直ぐ突き出す差し替え（12〜14行目だけ差し替え）
+YUJI_ATK[12]="....KRRRRKNNNNNNKNNNNNNKSK";
+YUJI_ATK[13]=".....RRKNNNNNLLRKNNNNNNSSK";
+YUJI_ATK[14]="....KSSKKNNNNLLRNNNNNNNKSK";
+let yujiFaceDir=1; // 直前の左右向き（+1=右 / -1=左）。上下移動・静止では保持する
+function drawYujiGrid(x,y,alpha,ghost){
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.translate(x,y); ctx.scale(SPRITE_SCALE,SPRITE_SCALE); ctx.translate(-x,-y); // 全体スケール（判定・射程は不変）
+  const spdA=(!ghost&&P)?Math.hypot(P.vx,P.vy):0;
+  const lowHp=(!ghost&&P&&(P.hp/P.maxHp)<0.3);
+  const walkBob=(!ghost&&P&&spdA>30)?Math.sin(P.walkPhase*2)*1.1:0; // 移動の上下動（ボブ）は従来と同じ位相
+  const bob=Math.sin(G.time*(lowHp?5.4:2.2))*(lowHp?2.1:1.3)+walkBob;
+  if(!ghost){
+    const grd=ctx.createRadialGradient(x,y,4,x,y,44);
+    grd.addColorStop(0,"rgba(244,150,130,.28)"); grd.addColorStop(1,"rgba(244,150,130,0)");
+    ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,44,0,TAU); ctx.fill();
+    ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+16,13,4.5,0,0,TAU); ctx.fill();
+  }
+  if(!ghost&&P){ // 向きの更新: 攻撃方向＞水平移動の順。どちらでもなければ直前の向きを保持
+    if(P.poseT>0&&P.poseKind&&Math.abs(Math.cos(P.poseAng))>0.35) yujiFaceDir=Math.cos(P.poseAng)>0?1:-1;
+    else if(Math.abs(P.vx)>25) yujiFaceDir=P.vx>0?1:-1;
+  }
+  const attacking=(!ghost&&P&&((P.poseT>0&&P.poseKind)||P.domainPoseT>0));
+  const grid=attacking?YUJI_ATK:YUJI_IDLE;
+  ctx.save();
+  if(!ghost&&P){ // 傾き・呼吸・被弾スカッシュ・回転ポーズは従来の本体描画と同じ変換をグリッドにも効かせる
+    const lean=clamp(P.vx*0.00045,-0.17,0.17)+Math.sin(G.time*1.4)*0.018;
+    const fl=Math.max(0,P.flinchT||0);
+    ctx.translate(x,y); ctx.rotate(lean+(fl>0?Math.sin(fl*40)*0.06:0));
+    if(P.poseKind==="spin"&&P.poseT>0) ctx.rotate((1-P.poseT/Math.max(0.01,P.poseDur))*Math.PI*1.7); // 卍蹴り: 体ごと回る
+    const br=1+Math.sin(G.time*(lowHp?5.4:2.2))*0.02;
+    ctx.scale(br*(1+fl*0.45),(2-br)*(1-fl*0.65)); // 被弾フリンチのスカッシュ
+    if(P.poseKind==="slam"&&P.poseT>0) ctx.scale(1.10,0.82); // 叩き込みの沈み
+    ctx.translate(-x,-y);
+  }
+  const CELL=2.05, GW=26*CELL, GH=30*CELL;
+  const ox=x-GW/2, oy=y+28.3+bob-GH; // 足元の着地点と背丈は従来スプライトに揃える
+  ctx.translate(x,0); ctx.scale(yujiFaceDir,1); ctx.translate(-x,0); // 左右反転（残像も同じ向きで追随）
+  for(let r=0;r<30;r++){ const row=grid[r];
+    for(let c=0;c<26;c++){ const col=YUJI_PAL[row[c]]; if(!col) continue;
+      ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
+  if(!ghost&&P&&(P.flinchT||0)>0){ // 被弾時: パレットフラッシュ（全マスへ白を重ねる）
+    ctx.globalAlpha=alpha*clamp((P.flinchT||0)/0.2,0,1)*0.55; ctx.fillStyle="#ffffff";
+    for(let r=0;r<30;r++){ const row=grid[r];
+      for(let c=0;c<26;c++){ if(!YUJI_PAL[row[c]]) continue;
+        ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
+    ctx.globalAlpha=alpha;
+  }
+  ctx.restore();
+  ctx.restore();
+}
 function drawFigure(kit,x,y,alpha,ghost){ // 本体はドット絵パスで描き、最近傍で貼る（UIは対象外）
+  if(kit==="yuji"){ drawYujiGrid(x,y,alpha,ghost); return; } // 虎杖のみマス目方式（試験便）: 低解像パスを通さず、マス目をそのまま描く
   const p=pixBegin(x,y,76);
   drawFigureBody(kit,x,y,alpha,ghost);
   pixEnd(p);
 }
 function drawFigureBody(kit,x,y,alpha,ghost){
   ctx.save(); ctx.globalAlpha=alpha;
-  const CHIBI4=(kit==="yuji"||kit==="gojo"||kit==="nobara"||kit==="megumi"); // 頭身リメイク試験: この4人だけ約4頭身に作り替える（他の13人・式神・敵・ボスは従来通り）
-  const CHIBI_SQ=0.79; // CHIBI4の胴・脚の縦圧縮率（足元を支点に詰める。頭の拡大と相殺して全体の背丈・表示サイズは不変）
-  const CHIBI_HS=(kit==="gojo")?0.88:0.97; // CHIBI4の頭の倍率（五条は髪が縦に長い分だけ控えめにして背丈を揃える）
+  const P4=(kit==="yuji"||kit==="gojo"||kit==="nobara"||kit==="megumi"); // 頭身リメイク本番: この4人は約4頭身の部品比率でネイティブに描く（拡大縮小の変換は使わない。他の13人・式神・敵・ボスは従来通り）
+  const HS4= kit==="gojo"?0.84 : (kit==="megumi"?0.82 : 0.87); // P4の頭の倍率: 顔円の直径が全体の約0.24（≒4頭身）。五条・伏黒は髪の棘が長い分だけ控えめにし、頭頂＝背丈を他の13人と揃える
   ctx.translate(x,y); ctx.scale(SPRITE_SCALE,SPRITE_SCALE); ctx.translate(-x,-y); // 全体スケール（判定・射程は不変）
   if(!ghost && kit==="sukuna" && P && P.trueForm){ ctx.translate(x,y); ctx.scale(1.3,1.3); ctx.translate(-x,-y); }
   if(kit==="panda" && P){ const ps= P.core==="gorilla"?1.25:(P.core==="onee"?1.15:1); // 形態の大きさは見た目だけ ― 当たり判定・射程は不変
@@ -13028,10 +13122,9 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     // shadow
     ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+16,13,4.5,0,0,TAU); ctx.fill();
   }
-  const by=y+3+bob, hy= CHIBI4? y-11.6+bob : y-17.6+bob; // 頭は1.4下げて肩へ座らせる（首を長く見せない）。背丈は首ではなく胴と脚で作る。CHIBI4は圧縮した胴の肩へ大きな頭を座らせる位置
+  const by=y+3+bob, hy= P4? y-15.5+bob : y-17.6+bob; // 頭は肩へ座らせる（首を長く見せない）。P4の4人は頭が大きい分だけ中心が下がるが、頭頂の位置（背丈）は他の13人と揃う
   // コントラポスト: 胴を腰を支点に僅かに傾け、片肩が1〜2px上がる非対称を作る（棒立ちの真っ直ぐさを崩す）。揺れは呼吸の分だけ
   ctx.save(); ctx.translate(x,by+9); ctx.rotate(0.058+Math.sin(G.time*1.15)*0.007); ctx.translate(-x,-(by+9));
-  if(CHIBI4){ ctx.translate(x,y+25); ctx.scale(1,CHIBI_SQ); ctx.translate(-x,-(y+25)); } // CHIBI4: 胴・脚・腕・ポーズだけを足元支点で縦圧縮する（頭は後段で圧縮を解除して大きく描く。足元の着地点は動かない）
   if(!ghost && kit==="sukuna" && P && P.trueForm){
     // 本当の姿: 四本腕 ― 外側の一対が大きく、内側の一対は領域の印を結ぶ。裸腕に黒の帯（上腕・手首）
     const sw1=3, sw2=-3; // 余分な二腕も固定の構えで静止させる（滑らかに伸縮・揺動させない ― ドット絵の作法）
@@ -13087,14 +13180,15 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   { // 脚: コントラポスト ― 左脚に体重を預けて真っ直ぐ着地、右脚は膝で小さく折れて足が僅かに浮く。歩行時は従来の僅かな交互（基本は滑走）
     const stepA=(!ghost&&P&&spdA>30)? Math.sin(P.walkPhase)*2 : 0;
     const walking=Math.abs(stepA)>0.15;
-    ctx.strokeStyle= legCol; ctx.lineWidth=4.4; ctx.lineCap="round";
+    const hipY= P4? by+9.5 : by+7; // P4: 股関節の位置を下げ、脚そのものを短く太く描く（足元の着地点は不変）
+    ctx.strokeStyle= legCol; ctx.lineWidth= P4?5.6:4.4; ctx.lineCap="round";
     ctx.beginPath();
-    ctx.moveTo(x-4.2,by+7); ctx.lineTo(x-5,by+22-Math.max(0,stepA)); // 体重脚
-    if(walking){ ctx.moveTo(x+4.6,by+7); ctx.lineTo(x+4.8,by+22-Math.max(0,-stepA)); }
-    else { ctx.moveTo(x+4.6,by+7); ctx.lineTo(x+6.4,by+14); ctx.lineTo(x+5.2,by+20.6); } // 遊び脚: 膝で折れる
+    ctx.moveTo(x-4.2,hipY); ctx.lineTo(x-5,by+22-Math.max(0,stepA)); // 体重脚
+    if(walking){ ctx.moveTo(x+4.6,hipY); ctx.lineTo(x+4.8,by+22-Math.max(0,-stepA)); }
+    else { ctx.moveTo(x+4.6,hipY); ctx.lineTo(x+6.4,by+14.5); ctx.lineTo(x+5.2,by+20.6); } // 遊び脚: 膝で折れる
     ctx.stroke();
     ctx.fillStyle= ghost? "rgba(90,90,130,.5)" : "#12121c";
-    ctx.beginPath(); ctx.ellipse(x-5,by+23-Math.max(0,stepA),3.4,1.9,0,0,TAU); ctx.ellipse(walking?x+4.8:x+5.2, walking? by+23-Math.max(0,-stepA) : by+21.6,3.4,1.9,0,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x-5,by+23-Math.max(0,stepA),P4?4.3:3.4,P4?2.3:1.9,0,0,TAU); ctx.ellipse(walking?x+4.8:x+5.2, walking? by+23-Math.max(0,-stepA) : by+21.6,P4?4.3:3.4,P4?2.3:1.9,0,0,TAU); ctx.fill();
   }
   if(!ghost && kit==="takaba"){ // 分割スーツの脚: 向かって左は素肌、右は青＋黄色の二重ライン。足元は両方とも赤いブーツ
     const stepA2=(!ghost&&P&&spdA>30)? Math.sin(P.walkPhase)*2 : 0;
@@ -13111,7 +13205,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.fillStyle="#c22e3e"; // 赤いブーツ
     ctx.beginPath(); ctx.ellipse(x-5,by+23-Math.max(0,stepA2),3.8,2.2,0,0,TAU); ctx.ellipse(walking2?x+4.8:x+5.2, walking2? by+23-Math.max(0,-stepA2) : by+21.6,3.8,2.2,0,0,TAU); ctx.fill();
   }
-  ctx.beginPath(); ctx.ellipse(x,by+0.1,12.3,14.9,0,0,TAU); ctx.fill(); ctx.stroke(); // 胴: 肩線を少し上げて幅を足し、頭が肩にめり込んで座る形に（細身の縦長は維持）
+  ctx.beginPath(); ctx.ellipse(x,by+0.1,P4?13.4:12.3,P4?15.8:14.9,0,0,TAU); ctx.fill(); ctx.stroke(); // 胴: 肩線を少し上げて幅を足し、頭が肩にめり込んで座る形に。P4は幅と丸みを持たせ、下端を下げて脚を短く見せる太めの胴
   if(!ghost && kit==="panda"){ // パンダ: 核ごとに輪郭が変わる ― 腕はここで描く（待機の腕ブロックは使わない）
     const core=P?P.core:"panda";
     if(core==="gorilla"){ // ゴリラ核: 配色はパンダのまま（白い胸腹＋黒い腕）― 変わるのは筋骨隆々の輪郭だけ。前屈みの構え＋極太の腕＋大きな拳
@@ -13210,14 +13304,14 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   if(!ghost && P && !(P.poseT>0) && !(P.domainPoseT>0) && !(kit==="sukuna"&&P.trueForm) && kit!=="maki" && kit!=="toji" && kit!=="choso" && kit!=="takaba" && kit!=="panda"){
     // 待機の腕: 攻撃していない時は、肩から自然に垂らして肘で僅かに折り、手を体から離す固定ポーズ。左肩だけ1px高い非対称つき（武器持ちは構え側の絵が別にある）
     const armCol= kit==="gojo" ? "#101016" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? "#e9e2d4" : (kit==="yuta" ? "#e9e9f0" : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#f0c8a0" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="hakari" ? ((P&&(P.hkDomain||P.hkBonusT>0))?"#f0c8a0":"#15211b") : (kit==="inumaki" ? "#1f2432" : "#f0c8a0"))))))))));
-    const shX= kit==="todo"? 13.4 : 10.6;
-    ctx.strokeStyle=armCol; ctx.lineWidth=4.6; ctx.lineCap="round";
+    const shX= kit==="todo"? 13.4 : (P4? 11.8 : 10.6); // P4: 広くなった胴に合わせて肩位置も外へ
+    ctx.strokeStyle=armCol; ctx.lineWidth= P4?5.4:4.6; ctx.lineCap="round";
     ctx.beginPath();
-    ctx.moveTo(x-shX,by-5.6); ctx.quadraticCurveTo(x-shX-2.8,by+1.5,x-shX-1.8,by+8.6); // 左腕（肩が僅かに高い側）
-    ctx.moveTo(x+shX,by-4.6); ctx.quadraticCurveTo(x+shX+3,by+2.5,x+shX+2,by+9.4); // 右腕（僅かに低い側）
+    ctx.moveTo(x-shX,by-5.6); ctx.quadraticCurveTo(x-shX-2.8,by+1,x-shX-1.8,P4? by+6.8 : by+8.6); // 左腕（肩が僅かに高い側）。P4は短く太く
+    ctx.moveTo(x+shX,by-4.6); ctx.quadraticCurveTo(x+shX+3,by+2,x+shX+2,P4? by+7.6 : by+9.4); // 右腕（僅かに低い側）
     ctx.stroke();
     ctx.fillStyle="#f0c8a0";
-    ctx.beginPath(); ctx.arc(x-shX-1.8,by+9.4,2.5,0,TAU); ctx.arc(x+shX+2,by+10.2,2.5,0,TAU); ctx.fill(); // 手
+    ctx.beginPath(); ctx.arc(x-shX-1.8,P4? by+7.6 : by+9.4,P4?2.9:2.5,0,TAU); ctx.arc(x+shX+2,P4? by+8.4 : by+10.2,P4?2.9:2.5,0,TAU); ctx.fill(); // 手
   }
   if(!ghost && kit==="sukuna" && P && !P.trueForm && !vesselSukuna && !(P.poseT>0) && !(P.domainPoseT>0)){
     ctx.strokeStyle="#14100e"; ctx.lineWidth=2.2; // 左手首の黒いバンド
@@ -13740,7 +13834,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
         ctx.stroke();
         ctx.fillStyle="#f0c8a0"; ctx.beginPath(); ctx.arc(x-1.6,by-10,2.5,0,TAU); ctx.arc(x+1.6,by-10,2.5,0,TAU); ctx.fill();
       } else {
-        ctx.strokeStyle="#f0c8a0"; ctx.lineWidth=4.6;
+        ctx.strokeStyle="#f0c8a0"; ctx.lineWidth= P4?5.4:4.6;
         ctx.beginPath(); ctx.moveTo(x-9,by-2); ctx.lineTo(x-16,by-21); ctx.moveTo(x+9,by-2); ctx.lineTo(x+16,by-21); ctx.stroke();
       }
     } else if(P.poseT>0 && P.poseKind==="clap"){
@@ -13755,17 +13849,17 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     } else if(P.poseT>0){
       const pr=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
       const ext= (pr>=0.22&&pr<0.82)?1:0; // 2コマ作法: 腕は「構え」と「打ち込み」の2姿勢だけ。間の伸縮トゥイーンは廃止し、攻撃は武器/エフェクトとこの切替で読ませる
-      const pa=P.poseAng, L=13+17*ext;
+      const pa=P.poseAng, L= P4? 10+13*ext : 13+17*ext; // P4: 打ち込みの腕も新しい比率で短く（構え→打ち→戻りの2コマ差し替えはこの長さで描く。射程などの判定は不変）
       let hx2,hy2;
       if(P.poseKind==="flick"){ hx2=x+Math.cos(pa)*L; hy2=by-14+Math.sin(pa)*L*0.4; }
       else if(P.poseKind==="slam"){ hx2=x+Math.cos(pa)*9; hy2=by+13+Math.sin(pa)*4; } // 瓦落瓦落: 拳を足元の地面へ叩き込む
       else { hx2=x+Math.cos(pa)*L; hy2=by-2+Math.sin(pa)*L; }
       const sx2=x+Math.cos(pa)*7, sy2=by-2+Math.sin(pa)*5;
       const mx2=sx2+(hx2-sx2)*0.55, my2=sy2+(hy2-sy2)*0.55;
-      ctx.strokeStyle=sleeveCol; ctx.lineWidth=5.6; ctx.beginPath(); ctx.moveTo(sx2,sy2); ctx.lineTo(mx2,my2); ctx.stroke();
-      if(hoodForm){ ctx.strokeStyle="#3a3f4a"; ctx.lineWidth=5.6; ctx.beginPath(); ctx.moveTo(mx2,my2); ctx.lineTo(mx2+(hx2-mx2)*0.3,my2+(hy2-my2)*0.3); ctx.stroke(); } // まくった袖口（濃灰）
-      ctx.strokeStyle="#f0c8a0"; ctx.lineWidth=4.4; ctx.beginPath(); ctx.moveTo(mx2,my2); ctx.lineTo(hx2,hy2); ctx.stroke();
-      ctx.fillStyle="#f0c8a0"; ctx.beginPath(); ctx.arc(hx2,hy2,3.4,0,TAU); ctx.fill();
+      ctx.strokeStyle=sleeveCol; ctx.lineWidth= P4?6.4:5.6; ctx.beginPath(); ctx.moveTo(sx2,sy2); ctx.lineTo(mx2,my2); ctx.stroke();
+      if(hoodForm){ ctx.strokeStyle="#3a3f4a"; ctx.lineWidth= P4?6.4:5.6; ctx.beginPath(); ctx.moveTo(mx2,my2); ctx.lineTo(mx2+(hx2-mx2)*0.3,my2+(hy2-my2)*0.3); ctx.stroke(); } // まくった袖口（濃灰）
+      ctx.strokeStyle="#f0c8a0"; ctx.lineWidth= P4?5.2:4.4; ctx.beginPath(); ctx.moveTo(mx2,my2); ctx.lineTo(hx2,hy2); ctx.stroke();
+      ctx.fillStyle="#f0c8a0"; ctx.beginPath(); ctx.arc(hx2,hy2,P4?4:3.4,0,TAU); ctx.fill();
       if(kit==="nanami" && nanamiTieOn()){ // 縛りを解いた後は拳にネクタイを巻いている（原作再現）
         ctx.strokeStyle="#e8c832"; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(hx2,hy2,3.1,0.3,3.6); ctx.stroke();
         ctx.fillStyle="#14100c"; ctx.beginPath(); ctx.arc(hx2-1.6,hy2-1.8,0.7,0,TAU); ctx.arc(hx2+1.4,hy2+1.2,0.7,0,TAU); ctx.fill();
@@ -13809,16 +13903,15 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       }
     }
   }
-  // head — 6〜7頭身: 首を立て、頭部全体を HEAD_SCALE で小さく描く（髪型・顔の特徴はそのまま縮む）。CHIBI4の4人だけ胴の圧縮をここで解除し、頭を CHIBI_HS で大きく描く（約4頭身。目隠し・傷・髪型などの原作要素がドットでも読める大きさになる）
-  if(CHIBI4){ ctx.translate(x,y+25); ctx.scale(1,1/CHIBI_SQ); ctx.translate(-x,-(y+25)); }
-  if(!ghost && kit!=="gojo" && kit!=="yuta" && kit!=="megumi"){ ctx.fillStyle="#f0c8a0"; ctx.fillRect(x-1.9,by-12.4,3.8,3.1); } // 首は短く太く（頭が肩に座る ― ハイネック勢は襟が担う）
-  ctx.save(); ctx.translate(x,hy); const _hs= CHIBI4? CHIBI_HS : HEAD_SCALE; ctx.scale(_hs,_hs); ctx.translate(-x,-hy);
+  // head — 他の13人は 6〜7頭身: 頭部全体を HEAD_SCALE で小さく描く。P4の4人は頭そのものを HS4 で大きく描き直し、顔の要素（目隠し・傷・髪型）にピクセルを割く（約4頭身）
+  if(!ghost && kit!=="gojo" && kit!=="yuta" && kit!=="megumi"){ ctx.fillStyle="#f0c8a0"; if(P4) ctx.fillRect(x-2.7,by-12.6,5.4,3.8); else ctx.fillRect(x-1.9,by-12.4,3.8,3.1); } // 首は短く太く（頭が肩に座る ― ハイネック勢は襟が担う）。P4は大きな頭に合わせて太く
+  ctx.save(); ctx.translate(x,hy); const _hs= P4? HS4 : HEAD_SCALE; ctx.scale(_hs,_hs); ctx.translate(-x,-hy);
   ctx.fillStyle= ghost? (kit==="gojo"?"rgba(160,210,255,.55)":"rgba(255,140,110,.55)") : "#f0c8a0";
   ctx.beginPath(); ctx.arc(x,hy,8.6,0,TAU); ctx.fill();
   if(!ghost){
     if(kit==="gojo"){
       // very tall spiky WHITE hair swept straight up — wide, tall silhouette (reference profile)
-      const gOffs=[-9.5,-6.4,-3.2,0,3.2,6.4,9.5], gH=[12.5,17.5,20.5,23,20.5,17.5,12.5];
+      const gOffs=[-9.5,-6.4,-3.2,0,3.2,6.4,9.5], gH=[10.5,14.5,17,19,17,14.5,10.5]; // P4描き直し: 大きな頭に合わせ、棘は太く短く（頭頂＝背丈は従来と一致）
       ctx.fillStyle="#ccd6ea";
       for(let i=0;i<7;i++){ const hx=x+gOffs[i]+hairSway*(1-Math.abs(gOffs[i])*0.05)+1.4; ctx.beginPath(); ctx.moveTo(hx-3.1,hy-4.4); ctx.lineTo(hx+0.8,hy-4.4-gH[i]); ctx.lineTo(hx+3.3,hy-4.4); ctx.closePath(); ctx.fill(); }
       ctx.fillStyle="#f7f9ff";
@@ -13854,8 +13947,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
         ctx.beginPath(); ctx.moveTo(x-5.4,hy-3.6); ctx.lineTo(x-1.7,hy-3.1); ctx.moveTo(x+5.4,hy-3.6); ctx.lineTo(x+1.7,hy-3.1); ctx.stroke(); // 鋭い眉
       } else {
         // BLACK BLINDFOLD across the eyes + knot
-        ctx.fillStyle="#06060c"; ctx.fillRect(x-9.6,hy-2.9,19.2,5.8);
-        ctx.fillStyle="#181824"; ctx.fillRect(x-9.6,hy-2.9,19.2,1.7);
+        ctx.fillStyle="#06060c"; ctx.fillRect(x-9.9,hy-3.3,19.8,6.6);
+        ctx.fillStyle="#181824"; ctx.fillRect(x-9.9,hy-3.3,19.8,2);
         ctx.fillStyle="#06060c"; ctx.fillRect(x+7.6,hy-1.6,5.2,3.1); // knot
       }
       // calm small smile under the blindfold
@@ -13863,7 +13956,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.beginPath(); ctx.arc(x,hy+3.2,2.7,0.18*Math.PI,0.82*Math.PI); ctx.stroke();
     } else if(kit==="yuji"){
       // pale salmon-pink / light peach spiky hair, swept up (reference profile)
-      const yOffs=[-8.2,-4.6,-1,2.4,5.6,8.6], yH=[13,16.5,18,17,15,12];
+      const yOffs=[-8.2,-4.6,-1,2.4,5.6,8.6], yH=[11,14,15,14.5,12.5,10]; // P4描き直し: 大きな頭に合わせ、棘は太く短く（頭頂＝背丈は従来と一致）
       ctx.fillStyle="#e58a72";
       for(let i=0;i<6;i++){ const hx=x+yOffs[i]+hairSway*(1-Math.abs(yOffs[i])*0.06)+1.2; ctx.beginPath(); ctx.moveTo(hx-3,hy-4.4); ctx.lineTo(hx+1.2,hy-4.4-yH[i]); ctx.lineTo(hx+3.3,hy-4.4); ctx.closePath(); ctx.fill(); }
       ctx.fillStyle="#f6b49b";
@@ -13872,13 +13965,13 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#8a5a3a"; ctx.lineWidth=1.2; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-5.2,hy-3.4); ctx.lineTo(x-1.8,hy-3.9); ctx.moveTo(x+5.2,hy-3.4); ctx.lineTo(x+1.8,hy-3.9); ctx.stroke();
       ctx.fillStyle="#7a3f0e";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.7,1.65,0,TAU); ctx.arc(x+3.4,hy-0.7,1.65,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.7,1.95,0,TAU); ctx.arc(x+3.4,hy-0.7,1.95,0,TAU); ctx.fill();
       ctx.fillStyle="#2b1503";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.7,0.85,0,TAU); ctx.arc(x+3.4,hy-0.7,0.85,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.7,1,0,TAU); ctx.arc(x+3.4,hy-0.7,1,0,TAU); ctx.fill();
       ctx.fillStyle="#fff6e8";
       ctx.beginPath(); ctx.arc(x-3.9,hy-1.3,0.55,0,TAU); ctx.arc(x+2.9,hy-1.3,0.55,0,TAU); ctx.fill();
       // 左目の下の小さな傷（ゲーム内でも読めるよう少し強める）
-      ctx.strokeStyle="#b06a48"; ctx.lineWidth=1.35;
+      ctx.strokeStyle="#b06a48"; ctx.lineWidth=1.6;
       ctx.beginPath(); ctx.moveTo(x+2.9,hy+1.3); ctx.lineTo(x+5.6,hy+3.5); ctx.stroke();
       // open, earnest mouth
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.1;
@@ -13938,7 +14031,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.beginPath(); ctx.arc(x,hy+2.2,3.8,0.18*Math.PI,0.82*Math.PI); ctx.stroke();
     } else if(kit==="megumi"){
       // 伏黒: ひときわ高く広がる黒のトゲ髪（全キャラ最長の棘）、青灰の目、真顔
-      const mOffs=[-9.8,-6.6,-3.3,0,3.3,6.6,9.8], mH=[15,20,23.5,26,23.5,20,15];
+      const mOffs=[-9.8,-6.6,-3.3,0,3.3,6.6,9.8], mH=[12,16.5,19,21,19,16.5,12]; // P4描き直し: 大きな頭に合わせ、棘は太く短く（頭頂＝背丈は従来と一致）
       ctx.fillStyle="#05060c";
       for(let i=0;i<7;i++){ const hx=x+mOffs[i]+hairSway*(1-Math.abs(mOffs[i])*0.05)+1.6; ctx.beginPath(); ctx.moveTo(hx-3.2,hy-4.4); ctx.lineTo(hx+1,hy-4.4-mH[i]); ctx.lineTo(hx+3.4,hy-4.4); ctx.closePath(); ctx.fill(); }
       ctx.fillStyle="#141926";
@@ -13946,9 +14039,9 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#2c2018"; ctx.lineWidth=1.1; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-5.3,hy-3.2); ctx.lineTo(x-1.8,hy-3.5); ctx.moveTo(x+5.3,hy-3.2); ctx.lineTo(x+1.8,hy-3.5); ctx.stroke();
       ctx.fillStyle="#5f749c";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.6,1.55,0,TAU); ctx.arc(x+3.4,hy-0.6,1.55,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.6,1.85,0,TAU); ctx.arc(x+3.4,hy-0.6,1.85,0,TAU); ctx.fill();
       ctx.fillStyle="#131c2e";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.6,0.8,0,TAU); ctx.arc(x+3.4,hy-0.6,0.8,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.6,0.95,0,TAU); ctx.arc(x+3.4,hy-0.6,0.95,0,TAU); ctx.fill();
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.1;
       ctx.beginPath(); ctx.moveTo(x-1.5,hy+3.9); ctx.lineTo(x+1.5,hy+3.9); ctx.stroke();
     } else if(kit==="todo"){
@@ -14011,7 +14104,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     } else if(kit==="nobara"){
       // 野薔薇: 染めた明るいオレンジ茶の顎丈ボブ・センター分け ― 両脇に垂れる毛束＋分け目から流れる前髪。鋭い琥珀の目、きつい眉、片側が上がる自信家の笑み
       ctx.fillStyle="#9c6633";
-      ctx.beginPath(); ctx.ellipse(x-8.6,hy+3.4,2.9,6.4,0.1,0,TAU); ctx.ellipse(x+8.6,hy+3.4,2.9,6.4,-0.1,0,TAU); ctx.fill(); // 両脇の毛束
+      ctx.beginPath(); ctx.ellipse(x-8.6,hy+3.4,3.5,6.9,0.1,0,TAU); ctx.ellipse(x+8.6,hy+3.4,3.5,6.9,-0.1,0,TAU); ctx.fill(); // 両脇の毛束（P4描き直し: 大きな頭に合わせて太く）
       ctx.beginPath(); ctx.arc(x,hy-1.2,9.2,Math.PI,Math.PI*2); ctx.closePath(); ctx.fill(); // 頭頂
       ctx.fillStyle="#c08347";
       ctx.beginPath(); ctx.arc(x,hy-1.8,8.6,Math.PI*1.05,Math.PI*1.95); ctx.closePath(); ctx.fill();
@@ -14021,9 +14114,9 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#3a2410"; ctx.lineWidth=1.3; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-5.5,hy-2.9); ctx.lineTo(x-1.8,hy-3.5); ctx.moveTo(x+5.5,hy-2.9); ctx.lineTo(x+1.8,hy-3.5); ctx.stroke(); // きつい眉
       ctx.fillStyle="#7a4416";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,1.55,0,TAU); ctx.arc(x+3.4,hy-0.5,1.55,0,TAU); ctx.fill(); // 琥珀の目
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,1.85,0,TAU); ctx.arc(x+3.4,hy-0.5,1.85,0,TAU); ctx.fill(); // 琥珀の目
       ctx.fillStyle="#1d0e02";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,0.8,0,TAU); ctx.arc(x+3.4,hy-0.5,0.8,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,0.95,0,TAU); ctx.arc(x+3.4,hy-0.5,0.95,0,TAU); ctx.fill();
       ctx.fillStyle="#fff6e8";
       ctx.beginPath(); ctx.arc(x-3.9,hy-1.1,0.5,0,TAU); ctx.arc(x+2.9,hy-1.1,0.5,0,TAU); ctx.fill();
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.1; // 自信家の笑み
