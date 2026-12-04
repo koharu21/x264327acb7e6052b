@@ -962,8 +962,9 @@ function pixEllipseRing(cx,cy,rx,ry,w,color,alpha){ // 楕円の縁をドット�
      BGM_BOSS_DATA   = ボス戦（特級・個人ボス・最終決戦の前半）
      BGM_FINALE_DATA = 最終局面（新宿決戦の領域タイマン以降、各個人ラスボスの山場）
    スロットが空の間は BGM_DATA（メイン曲）にフォールバックし、全て空なら
-   生成シンセが鳴るので、どの場面でも無音にはならない。切替は約1.2秒の
-   クロスフェード（高羽のWi-Fiネタだけは従来通り全BGMをハードストップ）。
+   生成シンセが鳴るので、どの場面でも無音にはならない。切替はクロスフェード
+   ではなく、旧曲を約0.9秒でフェードアウト→約0.3秒の無音→新曲を約0.9秒で
+   フェードイン、の順序で行う（高羽のWi-Fiネタだけは従来通り全BGMをハードストップ）。
    選定（2026-12-01 さとし決定）: タイトル=「Title Rock」Aテイク／
    ボス=「Boss Rock」ヘビメタ版 B'テイク／最終局面=「Final Rock」Cursed版 A'テイク。
    音源が届いたら対応スロットの "" を "data:audio/mpeg;base64,...." に置き換える。
@@ -996,7 +997,7 @@ const AudioSys=(function(){
   let usingMp3=false;
   let curTrack=null;   // 現在のトラック名: "title"|"main"|"boss"|"finale"
   let curPlayer=null;  // 現在再生中のMP3プレイヤー（src単位で共有するので、フォールバック時は同じ曲が途切れず続く）
-  const playerList=[]; // {src, el, gain, pauseTimer} ― トラックごとに専用ゲインを持ち、クロスフェードで繋ぐ
+  const playerList=[]; // {src, el, gain, pauseTimer} ― トラックごとに専用ゲインを持ち、フェード切替で繋ぐ
   let synthOn=false, schedTimer=0, nextStepTime=0, stepIdx=0;
   let droneNodes=null;
   let intensity=0; // 生成BGMの層: 0=通常 / 1=特級出現・敵領域 / 2=最終決戦
@@ -1126,13 +1127,23 @@ const AudioSys=(function(){
     stopDrone();
   }
 
-  /* ---------- BGM本編（MP3・トラック切替＋クロスフェード） ----------
-     各トラックは専用の Audio 要素＋ゲインを持ち、切替時は旧トラックを
-     フェードアウトしながら新トラックをフェードインする（約1.2秒）。
+  /* ---------- BGM本編（MP3・トラック切替＋順序フェード） ----------
+     各トラックは専用の Audio 要素＋ゲインを持つ。切替はクロスフェードではなく:
+       1) 再生中の曲を約0.9秒かけてフェードアウトして止める
+       2) 約0.3秒の無音をはさむ
+       3) 次の曲を 0 から約0.9秒かけてフェードインする
+     （到達音量はプレイヤーゲイン=1 で、実際の音量は従来通り bgmBus 側の
+       ユーザー設定 volBgm とミュートが決める）。
+     短時間に切替が連続したら世代カウンタ bgmGen で進行中の遷移を打ち切り、
+     最新の切替先だけが最後に鳴るよう収束させる（旧プレイヤーは必ず止まる）。
      スロットが空のトラックは BGM_DATA（メイン曲）へフォールバックし、
      同じ src なら同じプレイヤーを共有するので曲は途切れない。
      全スロット空なら生成シンセがトラック名に応じた層で鳴り続ける。 */
-  const FADE_TC=0.4; // 時定数0.4 ≒ 1.2秒でほぼ完了するクロスフェード
+  const FADE_OUT_SEC=0.9, SILENCE_SEC=0.3, FADE_IN_SEC=0.9, RESUME_FADE_SEC=0.45;
+  let bgmGen=0;            // 切替の世代。新しい切替のたびに増え、古い予約タイマーを無効化する
+  let transitionTimer=0;   // 「無音→フェードイン開始」の予約タイマー
+  let pendingPlayer=null;  // フェードイン開始待ちのプレイヤー（再生はまだ始めない）
+  let silenceUntil=0;      // この ctx 時刻までは新しい曲を鳴らさない（フェードアウト＋無音の終わり）
   function trackSrc(name){
     if(name==="title") return BGM_TITLE_DATA||BGM_DATA;
     if(name==="boss") return BGM_BOSS_DATA||BGM_DATA;
@@ -1149,38 +1160,83 @@ const AudioSys=(function(){
     playerList.push(p); return p;
   }
   function playEl(el){ const pr=el.play(); if(pr&&pr.catch) pr.catch(function(){}); }
-  function fadeInPlayer(p){
+  function holdGain(param,t){ // 進行中の自動化を今の値で固定してから組み直す（対応外環境では値の手書きで代替）
+    if(param.cancelAndHoldAtTime){ try{ param.cancelAndHoldAtTime(t); return; }catch(e){} }
+    param.cancelScheduledValues(t);
+    try{ param.setValueAtTime(param.value,t); }catch(e){}
+  }
+  function fadeInPlayer(p,durSec){ // 現在値（新規・停止済みなら 0）から目標 1 へ直線フェードイン
     if(p.pauseTimer){ clearTimeout(p.pauseTimer); p.pauseTimer=0; }
     if(!deadAirOn) playEl(p.el);
-    const t=ctx.currentTime;
-    p.gain.gain.cancelScheduledValues(t);
-    p.gain.gain.setTargetAtTime(1, t, FADE_TC);
+    const t=ctx.currentTime, g=p.gain.gain;
+    holdGain(g,t);
+    g.linearRampToValueAtTime(1, t+(durSec||FADE_IN_SEC));
   }
-  function fadeOutPlayer(p){
-    const t=ctx.currentTime;
-    p.gain.gain.cancelScheduledValues(t);
-    p.gain.gain.setTargetAtTime(0, t, FADE_TC);
+  function fadeOutPlayer(p){ // 約0.9秒で直線フェードアウトし、終わったら要素を止める
+    if(!ctx) return;
+    const t=ctx.currentTime, g=p.gain.gain;
+    const audible=!p.el.paused; // 鳴っている曲のフェードアウトが終わるまでは次の曲を出さない
+    holdGain(g,t);
+    g.linearRampToValueAtTime(0, t+FADE_OUT_SEC);
+    if(audible) silenceUntil=Math.max(silenceUntil, t+FADE_OUT_SEC+SILENCE_SEC);
     if(p.pauseTimer) clearTimeout(p.pauseTimer);
-    p.pauseTimer=setTimeout(function(){ p.pauseTimer=0; if(curPlayer!==p){ try{ p.el.pause(); }catch(e){} } },1400);
+    p.pauseTimer=setTimeout(function(){ p.pauseTimer=0; if(curPlayer!==p){ try{ p.el.pause(); }catch(e){} } },(FADE_OUT_SEC+0.15)*1000);
+  }
+  function cancelTransition(){ // 予約済みのフェードインを取り消す（世代も進めて古い予約を無効化）
+    bgmGen++;
+    if(transitionTimer){ clearTimeout(transitionTimer); transitionTimer=0; }
+    pendingPlayer=null;
+  }
+  function scheduleFadeIn(p,gen){ // silenceUntil 以後に p のフェードインを開始する。即時可ならそのまま開始
+    const delay=Math.max(0,(silenceUntil-ctx.currentTime)*1000);
+    if(delay<=30){ fadeInPlayer(p); return; }
+    pendingPlayer=p;
+    transitionTimer=setTimeout(function(){
+      transitionTimer=0; pendingPlayer=null;
+      if(gen!==bgmGen||curPlayer!==p) return; // 途中で別の切替が来ていたら最新側に任せる
+      fadeInPlayer(p);
+    }, delay);
   }
   function setTrack(name){ // "title"|"main"|"boss"|"finale" ― 同じトラック指定は無音化しない冪等な呼び出し
     if(!ensure()) return;
     if(ctx.state==="suspended") ctx.resume();
     if(name===curTrack){
-      if(curPlayer && curPlayer.el.paused && !deadAirOn) playEl(curPlayer.el);
+      // フェードイン予約中のプレイヤーは予約に任せる。それ以外で止まっていたら再開だけする
+      if(curPlayer && curPlayer.el.paused && !deadAirOn && pendingPlayer!==curPlayer) playEl(curPlayer.el);
       return;
     }
     curTrack=name;
     const src=trackSrc(name);
+    if(src){
+      const p=playerFor(src);
+      if(p===curPlayer){ // フォールバックで同じ曲 ― 再開・頭出しはせず、そのまま鳴らし続ける
+        usingMp3=true; stopSynth();
+        if(pendingPlayer===p) return; // この曲へのフェードインが既に予約済みなら、それに任せる
+        if(p.el.paused && !deadAirOn) playEl(p.el);
+        else if(!p.el.paused && p.gain.gain.value<0.99) fadeInPlayer(p); // 戻り切っていない音量だけ静かに戻す
+        return;
+      }
+    }
+    cancelTransition();
+    const gen=bgmGen;
     if(!src){ // 全スロット空 → 生成シンセが担う（層は frame() がトラック名から決める）
       if(curPlayer){ fadeOutPlayer(curPlayer); curPlayer=null; }
-      usingMp3=false; startSynth(); return;
+      usingMp3=false;
+      if(!synthOn){ // シンセの開始もフェードアウト＋無音の後に（ドローン自体に立ち上がりのフェードがある）
+        const delay=Math.max(0,(silenceUntil-ctx.currentTime)*1000);
+        if(delay<=30) startSynth();
+        else{
+          transitionTimer=setTimeout(function(){ transitionTimer=0; if(gen!==bgmGen) return; startSynth(); }, delay);
+        }
+      }
+      return;
     }
     const p=playerFor(src);
-    usingMp3=true; stopSynth();
-    if(p===curPlayer){ if(p.el.paused && !deadAirOn) playEl(p.el); return; } // フォールバックで同じ曲 ― そのまま鳴らし続ける
+    usingMp3=true;
+    if(synthOn){ silenceUntil=Math.max(silenceUntil, ctx.currentTime+FADE_OUT_SEC+SILENCE_SEC); stopSynth(); } // シンセのドローンもフェードアウト扱いで無音をはさむ
     if(curPlayer) fadeOutPlayer(curPlayer);
-    curPlayer=p; fadeInPlayer(p);
+    curPlayer=p;
+    scheduleFadeIn(p,gen);
   }
   function desiredRunTrack(){ // 戦況 → トラック名。最終局面の判定に迷う戦いは "boss" が安全側
     if(!G) return "main";
@@ -1207,6 +1263,8 @@ const AudioSys=(function(){
   }
   function stopAll(){
     if(!ctx) return;
+    cancelTransition(); // 予約中のフェードインが後から鳴り出さないよう、遷移ごと畳む
+    silenceUntil=0;
     stopSynth();
     for(let i=0;i<playerList.length;i++){ const p=playerList[i];
       if(p.pauseTimer){ clearTimeout(p.pauseTimer); p.pauseTimer=0; }
@@ -1245,7 +1303,13 @@ const AudioSys=(function(){
     }
     if(deadAirTimer) clearTimeout(deadAirTimer);
     deadAirTimer=setTimeout(function(){ deadAirTimer=0; deadAirOn=false;
-      if(usingMp3 && curPlayer){ playEl(curPlayer.el); }
+      if(usingMp3 && curPlayer){ // 復帰は短いフェードインで（停止位置から・音量はゲインを 0→1 へ戻す）
+        const p=curPlayer, t=ctx.currentTime, g=p.gain.gain;
+        if(p.pauseTimer){ clearTimeout(p.pauseTimer); p.pauseTimer=0; }
+        holdGain(g,t); g.setValueAtTime(0,t);
+        playEl(p.el);
+        g.linearRampToValueAtTime(1, t+RESUME_FADE_SEC);
+      }
       applyVol(); // プレイヤーの音量・ミュート設定のまま復帰
     }, Math.max(60,(dur||1)*1000));
   }
@@ -8559,7 +8623,7 @@ function quitToTitle(){
   // ラン途中でタイトルへ戻る＝「撤退」として個人記録に残す（終了済みのランは二重に数えない。誤タップ対策に5秒未満は記録しない）
   if(P&&G&&!P._recordSaved&&state!=="over"&&state!=="title"&&G.elapsed>=5) saveRunRecord("retreat",0);
   state="title"; G=null; P=null; resetInput(); hideRotateHint();
-  AudioSys.toTitle(); // タイトルに戻ったらタイトル曲へクロスフェード（スロットが空ならメイン曲がそのまま続く）
+  AudioSys.toTitle(); // タイトルに戻ったらタイトル曲へフェード切替（スロットが空ならメイン曲がそのまま続く）
   document.getElementById("screen-game").classList.remove("show");
   document.getElementById("screen-records").classList.remove("show");
   document.getElementById("screen-title").style.display="";
