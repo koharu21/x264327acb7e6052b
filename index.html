@@ -5797,7 +5797,7 @@ function startGame(appr){
     domainR:330, domainDur: (kit==="megumi"||kit==="kenjaku")?8:6, domainDps:55,
     fingers:1, trueForm:false, kamutoke:false, kamutokeT:2.2, kamutokeCd:2.6, kamutokeDmg:95, kamutokeCount:1,
     bfChain:0, bfT:0, bfCount:0, _recordSaved:false, igniteT:0, slowT:0, kaiAlt:1,
-    lungeCd:2.1, lungeT:1.2,
+    lungeCd:2.1, lungeT:1.2, lungeBoost:0,
     // yuta: 刀（打撃・黒閃可）/ 呪力放出 / リカ（自動顕現）/ 純愛砲 / 真贋相愛 / 模倣（呪言）
     katanaDmg:40, katanaRange:126, katanaArc:1.02, katanaAlt:1, katanaKB:330,
     blastDmg:58, blastR:172, blastCd:6.5, blastT:0, blastKB:540,
@@ -5973,7 +5973,7 @@ function startGame(appr){
   document.getElementById("gara-btn").style.display="none"; // 瓦落瓦落ボタンは解放後に七海のHUD更新で現れる
   const awkReset=document.getElementById("awaken-wrap"); if(awkReset) awkReset.style.display="none"; // 五条の本気バーは五条のHUD更新だけが開く
   hideRampageCount(); // 鏖殺カウンタはランページ中だけの表示 ― ラン開始時は必ず消しておく
-  const gbReset=document.getElementById("gara-btn"); if(gbReset) gbReset.classList.remove("awk-blue");
+  const gbReset=document.getElementById("gara-btn"); if(gbReset){ gbReset.classList.remove("awk-blue"); gbReset.firstChild.textContent="瓦落瓦落"; const gbSmall=gbReset.querySelector("small"); if(gbSmall) gbSmall.textContent="—"; } // 五条覚醒時の「覚醒蒼」ラベルと青色はラン開始時に必ず素へ戻す（七海の瓦落瓦落ボタンへの持ち越し防止）
   const dbReset=document.getElementById("domain-btn"); if(dbReset) dbReset.classList.remove("awaken-ready","awk-ousatsu");
   const bbReset=document.getElementById("big-btn"); if(bbReset) bbReset.classList.remove("awk-blue","awk-purple","awk-ousatsu");
   document.getElementById("fusege-btn").style.display="none"; // 「防げ」ボタンは解放後に狗巻のHUD更新で現れる
@@ -11744,7 +11744,7 @@ function updateHUD(force){
     document.querySelector("#domain-btn small").textContent= P.otStage==="bound"? "今解くと101%" : (P.otStage==="released"? "解除済 101%" : "残業中 115%");
     const gb=document.getElementById("gara-btn");
     if(gb){ const gOn=hasUnlock("garagara"); gb.style.display= gOn? "flex":"none";
-      if(gOn){ gb.classList.toggle("ready", P.garaCd<=0);
+      if(gOn){ gb.classList.remove("awk-blue"); gb.firstChild.textContent="瓦落瓦落"; gb.classList.toggle("ready", P.garaCd<=0);
         gb.querySelector("small").textContent= P.garaCd>0? ("あと "+Math.ceil(P.garaCd)+"秒") : "地面を殴る"; } }
     const wt=document.getElementById("work-text"), wb=document.getElementById("workbar");
     if(wt&&wb){ if(P.otStage==="bound"){ const remain=Math.max(0,NANAMI_TIERS.teiji-G.elapsed);
@@ -12457,13 +12457,17 @@ function update(dt){
     }
   } else {
     // sukuna: aggressive lunge steps（乙骨は刀の踏み込みが別にあるので対象外）
+    if(P.lungeBoost>0){ // 踏み込みの前進44pxは1フレームで飛ばさず数フレームに分けて滑らかに進む。カメラがプレイヤーに固定されているため、瞬間移動だと画面全体が一瞬飛んで「時間がスキップした」ように見えた
+      if(moving){ const d2=Math.hypot(P.vx,P.vy)||1, step=Math.min(P.lungeBoost,380*dt);
+        P.x+=P.vx/d2*step; P.y+=P.vy/d2*step; P.lungeBoost-=step; }
+      else P.lungeBoost=0; // 立ち止まったら残りの前進は捨てる（意図しない滑り出し防止）
+    }
     if(moving && P.kit!=="yuta"){
       P.lungeT-=dt;
       if(P.lungeT<=0){
         P.lungeT=P.lungeCd;
-        const d=Math.hypot(P.vx,P.vy)||1;
         G.afters.push({x:P.x,y:P.y,t:0,dur:0.22,kit:P.kit,face:P.face});
-        P.x+=P.vx/d*44; P.y+=P.vy/d*44;
+        P.lungeBoost=44;
         if(P.kit==="sukuna") spawnSlashFx(P.x,P.y,false,"rgba(255,120,90,.8)");
       }
     }
@@ -16653,7 +16657,7 @@ const ENEMY_GRIDS={
   ] },
 };
 ENEMY_GRIDS.arcMahoraga=ENEMY_GRIDS.mahoraga; // アーケード最終ボスの魔虚羅も同じグリッド（適応の有無は見た目に出ない）
-/* 法輪: 本体に焼き込まず、頭上にアンカーする別パーツ（色は金のみ）。適応段階ごとに45°ずつ段階回転する */
+/* 法輪: 本体に焼き込まず、頭上にアンカーする別パーツ（色は金のみ）。静止時は実物由来グリッドの決めた向きのまま、適応の瞬間だけ一回転して元の向きへ戻る */
 const MAHORAGA_WHEEL={ pal:{ "0":"#f0cd6e", "1":"#d8a840", "2":"#ba8a2c" }, rows:[
     "..........00............",
     "...000...1001....000....",
@@ -16678,12 +16682,12 @@ function drawEnemyGrid(e,r){
       ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r2*CELL,CELL+0.07,CELL+0.07); } }
   ctx.restore();
 }
-function drawMahoragaWheel(e,r){ // 法輪（別パーツ）: 本体グリッドと同じセル寸法で頭頂にアンカーし、適応のたびに45°ずつカクッと回る。適応の瞬間（wheelT）は速い段階回転＋金の残光
+function drawMahoragaWheel(e,r){ // 法輪（別パーツ）: 本体グリッドと同じセル寸法で頭頂にアンカーする。静止時の向きは決めた合成プレビューのまま固定し、適応の瞬間（wheelT）だけ45°刻みで一回転して元の向きへ戻る＋金の残光（以前は適応のたびに45°ずつ傾いたまま残り、横長の輪が斜め・縦の金の塊に見えていた）
   const grid=MAHORAGA_WHEEL.rows, pal=MAHORAGA_WHEEL.pal, W=grid[0].length, H=grid.length;
   const CELL=(ENEMY_GRIDS.mahoraga.h*r)/ENEMY_GRIDS.mahoraga.rows.length, GW=W*CELL, GH=H*CELL;
   const wy=-1.80*r; // 法輪の下端が本体の頭頂（-1.62r）に軽く重なる位置 ― 頭上に浮く原作の見た目
   if(e.wheelT>0){ ctx.fillStyle="rgba(255,215,106,"+(0.35*e.wheelT/0.85)+")"; ctx.beginPath(); ctx.arc(0,wy,GW*0.75,0,TAU); ctx.fill(); }
-  const steps=(e.wheelSpin||0)+(e.wheelT>0? Math.floor((0.85-e.wheelT)/0.85*8):0);
+  const steps=(e.wheelT>0? Math.floor((0.85-e.wheelT)/0.85*8):0);
   ctx.save(); ctx.translate(0,wy); ctx.rotate(steps*Math.PI/4);
   for(let r2=0;r2<H;r2++){ const row=grid[r2];
     for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
