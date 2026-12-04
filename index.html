@@ -22218,11 +22218,11 @@ function drawSukunaDomainCutin(C, pr, cx, cy){ // 宿儺専用の領域シーケ
   ctx.restore();
 }
 function gojoHash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); } // 第18便: 星・飛沫の配置を決定的にするハッシュ（フレームごとに再抽選しない）
-function drawGojoDomainCutin(C, pr, cx, cy){ // 第18便: 五条専用シーケンス（約2.6秒・自前ドット絵と手続き描画のみ、実素材は不使用）― (1)印アップ → (2)白フラッシュ → (3)宇宙（星空＋ブラックホール＋降着円盤）→ (4)白い墨の飛沫 → (5)「無量空処」
+function drawGojoDomainCutin(C, pr, cx, cy){ // 第18便: 五条専用シーケンス（約2.6秒・自前ドット絵と手続き描画のみ、実素材は不使用）― (1)印アップ → (2)白フラッシュ → (3)宇宙（星空＋日食型ブラックホール＝真っ黒な円盤＋白いコロナ／第19便で土星型リングから差し替え）→ (4)白い墨の飛沫 → (5)「無量空処」
   const s=clamp(Math.min(VW,VH)/360,0.78,1.8);
   const lite=(typeof Perf!=="undefined" && !!Perf.light);
   const fxm=(typeof Perf!=="undefined")? Perf.fxPartMul() : 1;
-  const partMul=(lite?0.45:1)*Math.max(0.35,fxm); // 軽量モード／適応間引きでは星・飛沫・円盤ドットを間引く
+  const partMul=(lite?0.45:1)*Math.max(0.35,fxm); // 軽量モード／適応間引きでは星・飛沫・コロナの筋を間引く
   ctx.save();
   ctx.fillStyle="#000"; ctx.fillRect(0,0,VW,VH);
   // (3) 宇宙: 白フラッシュが抜けた後に開く（pr 0.40〜）。星はドットで瞬く
@@ -22238,38 +22238,48 @@ function drawGojoDomainCutin(C, pr, cx, cy){ // 第18便: 五条専用シーケ�
       ctx.fillStyle= gojoHash(i*13)>0.78? "#bcd8ff" : "#ffffff";
       ctx.fillRect(Math.round(sx),Math.round(sy),ss2,ss2);
     }
-    // ブラックホール: 真っ黒な核＋傾いた降着円盤（明るい輪）。円盤のドットは回り続ける
-    const bhR=Math.min(VW,VH)*0.115, tilt=-0.32, sq=0.36;
+    // ブラックホール（日食型・第19便）: 円盤は真っ黒、縁から白いコロナが放射状に漏れる。傾いた楕円リングは廃止
+    const bhR=Math.min(VW,VH)*0.115;
+    const pulse=0.82+0.18*Math.sin(G.time*1.4); // コロナ全体のゆっくりした脈動（周期約4.5秒）
     ctx.globalAlpha=cosA;
-    const glow2=ctx.createRadialGradient(cx,cy,bhR*0.4,cx,cy,bhR*3.1);
-    glow2.addColorStop(0,"rgba(120,170,255,.20)"); glow2.addColorStop(1,"rgba(120,170,255,0)");
-    ctx.fillStyle=glow2; ctx.beginPath(); ctx.arc(cx,cy,bhR*3.1,0,TAU); ctx.fill();
-    ctx.save(); ctx.translate(cx,cy); ctx.rotate(tilt); ctx.scale(1,sq); // 円盤の帯（核より先に描き、核で中央を覆う）
-    ctx.strokeStyle="rgba(190,220,255,.26)"; ctx.lineWidth=5;
-    ctx.beginPath(); ctx.arc(0,0,bhR*1.55,0,TAU); ctx.stroke();
-    ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(0,0,bhR*1.38,0,TAU); ctx.stroke();
-    ctx.restore();
-    const nD=Math.round(90*partMul)+30;
-    for(let pass=0;pass<2;pass++){ // 円盤ドット: 背面（pass0）→ 核 → 前面（pass1）の順で奥行きを作る
-      for(let i=0;i<nD;i++){
-        const a=i/nD*TAU + G.time*0.55 + gojoHash(i*3)*0.05;
-        const ex=Math.cos(a), ey=Math.sin(a), front=ey>0;
-        if((pass===0)===front) continue;
-        const px=cx+(ex*Math.cos(tilt)-ey*sq*Math.sin(tilt))*bhR*1.55;
-        const py=cy+(ex*Math.sin(tilt)+ey*sq*Math.cos(tilt))*bhR*1.55;
-        ctx.globalAlpha=cosA*(front?0.95:0.45)*(0.55+gojoHash(i*7)*0.45);
-        ctx.fillStyle= gojoHash(i*9)>0.6? "#eaf6ff" : "#9fd0ff";
-        const ds2= front? 3.2:2.4;
-        ctx.fillRect(Math.round(px-ds2/2),Math.round(py-ds2/2),ds2,ds2);
-      }
-      if(pass===0){ // 核: 完全な黒＋光の細い縁（光子リング）
-        ctx.globalAlpha=cosA;
-        ctx.fillStyle="#000"; ctx.beginPath(); ctx.arc(cx,cy,bhR,0,TAU); ctx.fill();
-        ctx.strokeStyle="rgba(234,246,255,.9)"; ctx.lineWidth=2;
-        ctx.beginPath(); ctx.arc(cx,cy,bhR+1.5,0,TAU); ctx.stroke();
-      }
+    const glow2=ctx.createRadialGradient(cx,cy,bhR*0.85,cx,cy,bhR*3.2); // 靄状のハロー: 縁際が最も明るく、外ほど薄れる（白・無彩色）
+    glow2.addColorStop(0,"rgba(255,255,255,"+(0.50*pulse)+")");
+    glow2.addColorStop(0.22,"rgba(255,255,255,"+(0.26*pulse)+")");
+    glow2.addColorStop(0.55,"rgba(244,248,255,"+(0.09*pulse)+")");
+    glow2.addColorStop(1,"rgba(244,248,255,0)");
+    ctx.fillStyle=glow2; ctx.beginPath(); ctx.arc(cx,cy,bhR*3.2,0,TAU); ctx.fill();
+    const nHazeC=Math.max(4,Math.round(9*partMul)); // 靄の偏り: 縁の周りに薄い白い塊を置き、コロナの濃淡にむらを作る
+    for(let i=0;i<nHazeC;i++){
+      const ha=gojoHash(i*53+7)*TAU, hd=bhR*(0.95+gojoHash(i*59)*0.35);
+      const hx=cx+Math.cos(ha)*hd, hy=cy+Math.sin(ha)*hd;
+      const hr=bhR*(0.75+gojoHash(i*61)*0.85)*(0.9+0.1*Math.sin(G.time*1.1+gojoHash(i*67)*40));
+      const hg2=ctx.createRadialGradient(hx,hy,1,hx,hy,hr);
+      hg2.addColorStop(0,"rgba(255,255,255,"+(0.20*pulse)+")"); hg2.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.fillStyle=hg2; ctx.beginPath(); ctx.arc(hx,hy,hr,0,TAU); ctx.fill();
     }
+    const nRay=Math.max(18,Math.round(72*partMul)); // 光の筋: 全周から外へ伸びる長さ不揃いの白いストリーマー（軽量モード／適応間引きは partMul 経由で本数にも効く）
+    for(let i=0;i<nRay;i++){
+      const h1=gojoHash(i*71+3), h2=gojoHash(i*73+5), h3=gojoHash(i*79+9);
+      const a=i/nRay*TAU + (h1-0.5)*0.14;
+      const flick=0.72+0.28*Math.sin(G.time*(0.8+h3*1.1)+h1*40); // 筋ごとのゆっくりした明滅
+      const len=bhR*(0.55+Math.pow(h2,1.6)*2.1)*(0.92+0.08*Math.sin(G.time*1.4+h2*40)); // 長い筋と短い筋の不揃い＋全体の脈動に同期した伸縮
+      const wdt=bhR*(0.05+h3*0.075); // 付け根の半幅（先端へ向けて三角形に細る）
+      const ca=Math.cos(a), sa=Math.sin(a), px2=-sa, py2=ca;
+      const bx=cx+ca*bhR*0.96, by=cy+sa*bhR*0.96, tx2=cx+ca*(bhR+len), ty2=cy+sa*(bhR+len);
+      const rg=ctx.createLinearGradient(bx,by,tx2,ty2); // 付け根が最も明るく、先端ほど消える
+      const al=cosA*(0.55+0.45*h3)*flick*pulse;
+      rg.addColorStop(0,"rgba(255,255,255,"+(0.85*al)+")");
+      rg.addColorStop(0.35,"rgba(250,252,255,"+(0.38*al)+")");
+      rg.addColorStop(1,"rgba(250,252,255,0)");
+      ctx.globalAlpha=1; ctx.fillStyle=rg;
+      ctx.beginPath(); ctx.moveTo(bx+px2*wdt,by+py2*wdt); ctx.lineTo(tx2,ty2); ctx.lineTo(bx-px2*wdt,by-py2*wdt); ctx.closePath(); ctx.fill();
+    }
+    ctx.globalAlpha=cosA; // 円盤本体: 完全な黒（灰色にしない）。コロナとハローを先に描き、最後に黒で切り取ることで縁際だけが光って残る
+    ctx.fillStyle="#000"; ctx.beginPath(); ctx.arc(cx,cy,bhR,0,TAU); ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,"+(0.34*pulse)+")"; ctx.lineWidth=7; // 縁の明るいリム: 円盤の輪郭に沿う白（傾けた楕円ではなく真円）
+    ctx.beginPath(); ctx.arc(cx,cy,bhR+2,0,TAU); ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,"+(0.88*pulse)+")"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(cx,cy,bhR+1,0,TAU); ctx.stroke();
     ctx.restore();
   }
   // (4) 白い墨: ぶちまけた飛沫と靄が宇宙の上に広がり、ゆっくり漂う（pr 0.60〜）
