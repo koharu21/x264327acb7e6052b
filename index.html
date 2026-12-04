@@ -354,23 +354,16 @@
         animation:dustpulse 1.15s ease-in-out infinite; }
       .act-btn.dust small{ color:#ffd9a0; font-weight:700; }
       @keyframes dustpulse{ 0%,100%{ box-shadow:0 0 12px rgba(255,150,40,.45);} 50%{ box-shadow:0 0 26px rgba(255,170,50,.95);} }
-      /* 開ボタン: フーガ発動可能（表示が「開」）の間、円の縁から炎の舌が揺らめく。粉塵の橙発光（.dust）とは重なってよい。「⬜︎」の間は付かない */
+      /* 開ボタン: フーガ発動可能（表示が「開」）の間、ピクセル炎が円を包む（.fuga-fx が描画）。粉塵の橙発光（.dust）とは重なってよい。「⬜︎」の間は付かない */
       .act-btn.fuga-flame{ position:relative; overflow:visible; border-color:#ff8a3a; background:rgba(96,34,6,.92);
         box-shadow:0 0 14px rgba(255,120,30,.55),0 0 30px rgba(255,70,10,.35),0 -7px 18px rgba(255,140,40,.5); }
-      .act-btn.fuga-flame::before,.act-btn.fuga-flame::after{ content:""; position:absolute; left:50%; bottom:calc(100% - 8px); width:11px; height:20px; pointer-events:none; z-index:1;
-        background:linear-gradient(to top,#ff5a1e 0%,#ff8a2a 55%,#ffd76a 100%);
-        clip-path:polygon(50% 0,88% 38%,100% 100%,0 100%,12% 38%); transform-origin:50% 100%; }
-      .act-btn.fuga-flame::before{ margin-left:-27px; animation:fugaTongue .34s steps(2) infinite alternate; }
-      .act-btn.fuga-flame::after{ margin-left:16px; height:15px; animation:fugaTongue .27s steps(2) infinite alternate-reverse; }
-      @keyframes fugaTongue{ from{ transform:scaleY(.7) skewX(-6deg);} to{ transform:scaleY(1.14) skewX(6deg);} }
+      /* 炎そのものはボタン内の canvas オーバーレイ（.fuga-fx）がピクセル絵で描く（下半分〜側面の塊＋上部の舌＋火の粉） */
+      .act-btn .fuga-fx{ position:absolute; left:50%; top:50%; width:156px; height:156px; transform:translate(-50%,-50%); pointer-events:none; image-rendering:pixelated; z-index:2; }
       /* 開の溜め中: 炎がさらに強く燃え上がる */
       .act-btn.fuga-charging{ border-color:#ffc46a; box-shadow:0 0 24px rgba(255,150,40,.95),0 0 48px rgba(255,80,10,.65),0 -10px 24px rgba(255,160,50,.7);
         animation:fugaChargePulse .3s steps(2) infinite alternate; }
-      .act-btn.fuga-charging::before{ height:31px; margin-left:-31px; }
-      .act-btn.fuga-charging::after{ height:23px; margin-left:19px; }
       @keyframes fugaChargePulse{ from{ transform:scale(1);} to{ transform:scale(1.05);} }
-      /* 軽量モードでは舌を出さず、発光だけに簡略化する */
-      .act-btn.fuga-flame.lite::before,.act-btn.fuga-flame.lite::after{ display:none; }
+      /* 軽量モードでは炎のフレーム数と火の粉を減らす（.fuga-fx 側で制御する） */
       .act-btn:active{ transform:scale(.95); }
 
       /* joystick */
@@ -3474,26 +3467,83 @@ function drawCharIcon(kit,target){
   const cv=target; if(!cv) return;
   const c=cv.getContext("2d"); c.clearRect(0,0,56,56); c.lineWidth=3; c.lineJoin="round"; c.lineCap="round";
   function txt(s,col){ c.fillStyle=col; c.font="900 34px 'Hiragino Kaku Gothic ProN',sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(s,28,30); }
-  function fist(skin,shade){
-    c.fillStyle=skin; c.strokeStyle=shade; c.lineWidth=2.5;
-    c.beginPath(); c.moveTo(14,26); c.lineTo(14,44); c.quadraticCurveTo(14,50,20,50); c.lineTo(38,50); c.quadraticCurveTo(44,50,44,43); c.lineTo(44,24); c.closePath(); c.fill(); c.stroke();
-    [18,26,34,41].forEach(function(x,i){ c.beginPath(); c.arc(x,22-(i===1||i===2?3:0),5.4,Math.PI,0); c.fill(); c.stroke(); });
-    c.beginPath(); c.moveTo(14,34); c.quadraticCurveTo(6,32,8,24); c.quadraticCurveTo(9,19,14,21); c.fill(); c.stroke();
-    c.strokeStyle=shade; c.beginPath(); c.moveTo(18,30); c.lineTo(40,30); c.stroke();
+  function fist(skin,shade,blackFlash){
+    // ピクセル拳（14x14）: K=輪郭 S=肌 D=節の陰影
+    const FG=[
+      "..............",
+      "..KK.KK.KK.KK.",
+      ".KSSKSSKSSKSSK",
+      ".KSSSSSSSSSSK.",
+      ".KSSSSSSSSSSK.",
+      ".KSSSSSSSSSSK.",
+      ".KDDSDDSDDSDDK",
+      "KKSSSSSSSSSSK.",
+      "KSSDDSSSSSSSK.",
+      ".KSSSDDSSSSK..",
+      ".KSSSSSDDSK...",
+      "..KSSSSSSK....",
+      "..KSSSSSK.....",
+      "...KKKKK......"
+    ];
+    for(let r=0;r<14;r++){ const row=FG[r]; for(let q=0;q<14;q++){ const ch=row[q]; if(ch===".") continue;
+      c.fillStyle = ch==="K" ? "#2b1a12" : (ch==="D" ? shade : skin);
+      c.fillRect(q*4, r*4, 4, 4); } }
+    if(blackFlash){ // 黒閃版: 黒い稲妻＋赤黒い火花
+      const bolts=[[8,6,22,18,15,27,30,40],[49,8,39,20,45,29,33,44],[7,45,21,37,27,46,43,35]];
+      c.lineJoin="round"; c.lineCap="round";
+      c.strokeStyle="#0b0609"; c.lineWidth=5;
+      bolts.forEach(function(b){ c.beginPath(); c.moveTo(b[0],b[1]); c.lineTo(b[2],b[3]); c.lineTo(b[4],b[5]); c.lineTo(b[6],b[7]); c.stroke(); });
+      c.strokeStyle="#d21f30"; c.lineWidth=1.6;
+      bolts.forEach(function(b){ c.beginPath(); c.moveTo(b[0],b[1]); c.lineTo(b[2],b[3]); c.lineTo(b[4],b[5]); c.lineTo(b[6],b[7]); c.stroke(); });
+      const sparks=[[10,17,3],[46,19,3],[29,7,2],[15,49,3],[45,47,2],[37,13,2],[11,33,2],[51,33,3],[24,24,2],[40,42,2]];
+      sparks.forEach(function(s,i){ c.fillStyle = i%2 ? "#571018" : "#ff2a35"; c.fillRect(s[0],s[1],s[2],s[2]); });
+    }
   }
   function blade(x1,y1,x2,y2,w,col){ c.strokeStyle=col; c.lineWidth=w; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); }
-  if(kit==="yuji"||kit==="todo"){ fist("#e8a183","#8a4b32"); }
-  else if(kit==="toji"){ fist("#d99a76","#7c4630"); c.strokeStyle="#3a3a42"; c.lineWidth=3; c.beginPath(); c.moveTo(8,50); c.lineTo(20,38); c.stroke(); }
-  else if(kit==="sukuna"){ // 斬撃マーク: 右上から左下へ切り裂く三本の軌跡（「解」の文字アイコンの置き換え）
-    const sl=[[39,6,21,40],[48,12,32,46],[30,4,13,31]];
-    c.strokeStyle="#6e1306"; c.lineWidth=8;
-    sl.forEach(function(s){ c.beginPath(); c.moveTo(s[0],s[1]); c.lineTo(s[2],s[3]); c.stroke(); });
-    c.strokeStyle="#ff5a3c"; c.lineWidth=5;
-    sl.forEach(function(s){ c.beginPath(); c.moveTo(s[0],s[1]); c.lineTo(s[2],s[3]); c.stroke(); });
-    c.strokeStyle="#ffe3d3"; c.lineWidth=1.7;
-    sl.forEach(function(s){ c.beginPath(); c.moveTo(s[0]-1.6,s[1]-0.6); c.lineTo(s[2]-1.6,s[3]-0.6); c.stroke(); });
+  if(kit==="yuji"||kit==="todo"){ fist("#e8a183","#b06a48",true); }
+  else if(kit==="toji"){ fist("#d99a76","#a05f3c",false); c.strokeStyle="#3a3a42"; c.lineWidth=3; c.beginPath(); c.moveTo(8,50); c.lineTo(20,38); c.stroke(); }
+  else if(kit==="sukuna"){ // 呪いの王のマーク（白一色・22x22ドット）
+    const SG=[
+      "......................",
+      "......................",
+      "......................",
+      "......................",
+      "....0.................",
+      "...0..............0...",
+      "...0......00......0...",
+      "..00......00.......0..",
+      "..0.......00.......0..",
+      ".00.......00.......00.",
+      ".0........00........0.",
+      "00..................00",
+      "000................000",
+      "..000............000..",
+      "....000........000....",
+      "......00......00......",
+      ".......0......0.......",
+      ".......0......0.......",
+      "......................",
+      "......................",
+      "......................",
+      "......................"
+    ];
+    c.fillStyle="#f2f2f2";
+    for(let r=0;r<22;r++){ const row=SG[r]; for(let q=0;q<22;q++){ if(row[q]!=="0") continue;
+      const x0=Math.round(q*56/22), x1=Math.round((q+1)*56/22), y0=Math.round(r*56/22), y1=Math.round((r+1)*56/22);
+      c.fillRect(x0,y0,x1-x0,y1-y0); } }
   }
-  else if(kit==="inumaki"){ txt("止","#cfd6ff"); }
+  else if(kit==="inumaki"){ // 呪言の衝撃波リング（破線リング3重＋放射ティック）
+    const rings=[[18,"#6fd8ff",0],[12.5,"#a8ecff",1],[7,"#eafcff",0]];
+    rings.forEach(function(rg){
+      const rad=rg[0]; c.fillStyle=rg[1];
+      const n=Math.max(10,Math.round(Math.PI*2*rad/3));
+      for(let i=0;i<n;i++){ if((i+rg[2])%3===2) continue; const a=i/n*Math.PI*2;
+        c.fillRect(Math.round(28+Math.cos(a)*rad-1.5), Math.round(28+Math.sin(a)*rad-1.5), 3, 3); }
+    });
+    c.strokeStyle="#d8f7ff"; c.lineWidth=2.4;
+    for(let i=0;i<8;i++){ const a=i*Math.PI/4+0.39; c.beginPath(); c.moveTo(28+Math.cos(a)*21,28+Math.sin(a)*21); c.lineTo(28+Math.cos(a)*25,28+Math.sin(a)*25); c.stroke(); }
+    c.fillStyle="#ffffff"; c.beginPath(); c.arc(28,28,3.2,0,Math.PI*2); c.fill();
+  }
   else if(kit==="gojo"){
     const g=c.createRadialGradient(28,28,2,28,28,20); g.addColorStop(0,"#eaf7ff"); g.addColorStop(.35,"#4db2ff"); g.addColorStop(1,"rgba(30,80,220,0)");
     c.fillStyle=g; c.beginPath(); c.arc(28,28,20,0,Math.PI*2); c.fill();
@@ -3550,22 +3600,59 @@ function drawCharIcon(kit,target){
     c.fillStyle="#8a5a2b"; c.fillRect(38,20,5,22);
     c.fillStyle="#6d7280"; c.fillRect(31,12,19,9);
   }
-  else if(kit==="nanami"){
-    c.fillStyle="#d8dce6"; c.beginPath(); c.moveTo(10,12); c.lineTo(38,12); c.lineTo(38,32); c.quadraticCurveTo(24,38,10,30); c.closePath(); c.fill();
-    c.strokeStyle="#8a93a8"; c.lineWidth=2; c.stroke();
-    c.strokeStyle="#8a5a2b"; c.lineWidth=6; c.beginPath(); c.moveTo(40,16); c.lineTo(49,9); c.stroke();
-    c.fillStyle="#b3242f"; c.beginPath(); c.arc(20,21,2.4,0,Math.PI*2); c.fill();
+  else if(kit==="nanami"){ // 7:3エフェクト: 暗背景＋白い比率線＋7:3点の赤バースト
+    c.fillStyle="#07070c"; c.fillRect(0,0,56,56);
+    const bx=36.4, by=21.2;
+    const burst=function(col,lw,l1,l2){
+      c.strokeStyle=col; c.lineWidth=lw; c.lineCap="round";
+      for(let i=0;i<8;i++){ const a=i*Math.PI/4+0.39, L=(i%2? l2 : l1);
+        c.beginPath(); c.moveTo(bx+Math.cos(a)*2.5, by+Math.sin(a)*2.5); c.lineTo(bx+Math.cos(a)*L, by+Math.sin(a)*L); c.stroke(); }
+    };
+    burst("#8f1030",3.4,9.5,13.5); burst("#e01a2b",2.2,11,16);
+    c.fillStyle="#ff5a5a";
+    [[37,17],[46,26],[31,33],[42,38],[26,20]].forEach(function(p){ c.fillRect(p[0],p[1],2.4,2.4); });
+    c.strokeStyle="#ffffff"; c.lineWidth=3.6; c.lineCap="round";
+    c.beginPath(); c.moveTo(7,45); c.lineTo(49,11); c.stroke();
+    const dx=42, dy=-34, len=Math.sqrt(dx*dx+dy*dy), px=-dy/len, py=dx/len;
+    c.lineWidth=2;
+    for(let i=0;i<=10;i++){ const t=i/10, cx=7+dx*t, cy=45+dy*t, hl=(i===0||i===10)?6.5:4.2;
+      c.beginPath(); c.moveTo(cx-px*hl, cy-py*hl); c.lineTo(cx+px*hl, cy+py*hl); c.stroke(); }
+    c.fillStyle="#ffffff"; c.beginPath(); c.arc(bx,by,2.6,0,Math.PI*2); c.fill();
   }
   else if(kit==="choso"){
     c.fillStyle="#e02334"; c.beginPath(); c.moveTo(22,6); c.lineTo(27,30); c.lineTo(22,42); c.lineTo(17,30); c.closePath(); c.fill();
     c.fillStyle="#ff5a76"; c.beginPath(); c.moveTo(36,12); c.lineTo(40,30); c.lineTo(36,40); c.lineTo(32,30); c.closePath(); c.fill();
     c.fillStyle="#8f1030"; c.beginPath(); c.arc(28,48,3,0,Math.PI*2); c.fill();
   }
-  else if(kit==="panda"){
-    c.fillStyle="#eef0ea"; c.beginPath(); c.arc(28,28,17,0,Math.PI*2); c.fill();
-    c.strokeStyle="#26262e"; c.lineWidth=3; c.beginPath(); c.arc(28,28,17,0,Math.PI*2); c.stroke();
-    c.fillStyle="#e01a2b"; c.beginPath(); c.arc(28,28,8,0,Math.PI*2); c.fill();
-    c.fillStyle="#ffd76a"; c.beginPath(); c.arc(28,28,3.4,0,Math.PI*2); c.fill();
+  else if(kit==="panda"){ // 🐼ドット絵（22x22）
+    const PG=[
+      "...0000.............0.",
+      "..000001.022220...0000",
+      ".000001034555543210000",
+      ".000012455565555431000",
+      ".000135566555566553000",
+      ".001356666655566665300",
+      "..12566555555655556531",
+      "..26665433656532356652",
+      ".135653011265311125664",
+      ".256531100045001113565",
+      ".355400371265212271356",
+      "0454212271355312070135",
+      "2653107772466627770125",
+      "2552101113555540110125",
+      "2553100125322353100135",
+      "2456211043777726211246",
+      "1356533454077145633656",
+      ".256555523477430655565",
+      ".135666637710772666654",
+      "..03555654300345655542",
+      "...124555556455555430.",
+      ".....02334444443320..."
+    ];
+    const PPAL={"0":"#161616","1":"#161616","2":"#3d3d3d","3":"#bdbdbd","4":"#f5f5f5","5":"#ffffff","6":"#fdfdfd","7":"#161616"};
+    for(let r=0;r<22;r++){ const row=PG[r]; for(let q=0;q<22;q++){ const ch=row[q]; if(ch===".") continue; c.fillStyle=PPAL[ch];
+      const x0=Math.round(q*56/22), x1=Math.round((q+1)*56/22), y0=Math.round(r*56/22), y1=Math.round((r+1)*56/22);
+      c.fillRect(x0,y0,x1-x0,y1-y0); } }
   }
   else { txt("？","#a7abd0"); }
 }
@@ -11317,6 +11404,74 @@ function updateHUD(force){
     placeBossWrap();
   }
 }
+/* ---------- 開ボタン: ピクセル炎オーバーレイ（見た目のみ ― ボタンの挙動・ゲージ・数値は不変） ----------
+   円の下半分〜側面を炎の塊が包み、上部からは太いギザギザの舌が数本立ち上がる。
+   色は白熱コア→淡黄→橙→暗い赤茶の4段。アニメーションは数フレームのドット絵ループとしてカクカク切り替わる。
+   四角い火の粉ドットが上昇して消える。溜め中は舌が長く・火の粉が増え・切り替えも速い。
+   「⬜︎」（未開放／ゲージ不足）の間は炎なし。軽量モードではフレーム数と火の粉を減らす */
+(function(){
+  const bb=document.getElementById("big-btn"); if(!bb) return;
+  const cv=document.createElement("canvas"); cv.width=52; cv.height=52; cv.className="fuga-fx"; cv.style.display="none";
+  bb.appendChild(cv);
+  const fx=cv.getContext("2d"); if(!fx) return;
+  const W=52, H=52, CX=26, CY=26, RB=13; // RB=ボタンの半径（セル換算）
+  const COLS=["#fff6d8","#ffd76a","#ff7d1e","#7e2808"]; // 白熱→黄→橙→暗い赤茶（縁取り）
+  const TONGUES=[[-11.5,3.4,7],[-6.5,3.8,10],[0,4.4,12],[6.5,3.8,10],[11.5,3.4,7]]; // [中心x, 幅, 基本の長さ] 上部〜側面の舌
+  let frame=0, tickN=0, embers=[], wasOn=false;
+  function hash(x,y,f){ let h=(x*374761393 + y*668265263 + f*974634211)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967295; }
+  function drawFlame(charging,lite){
+    fx.clearRect(0,0,W,H);
+    const f= lite? (frame%2) : (frame%4); // ドット絵ループのフレーム（軽量モードは2フレーム）
+    const grow= charging? 1.5 : 1.0;
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+      const dx=x-CX, dy=y-CY, d=Math.sqrt(dx*dx+dy*dy);
+      let heat=-1;
+      // 炎の塊: 円の下半分〜側面を包む（上部中央は舌に任せて開ける）
+      if(dy>-RB*0.45 && d>RB-2.2 && d<RB+5.5+Math.sin(Math.atan2(dy,dx)*3+f*1.7)*0.9){ heat= 0.62 - (d-RB)*0.085 + (dy/RB)*0.16; }
+      if(dy>RB*0.4 && d>RB-3.5 && d<RB+8.5){ const hb= 0.98 - (d-RB)*0.09; if(hb>heat) heat=hb; } // 底の白熱コア
+      // 舌: 太くギザギザの柱が立ち上がり、先端は暗い赤茶になる
+      for(let t=0;t<TONGUES.length;t++){ const tg=TONGUES[t];
+        const sway=Math.sin(f*2.1+t*1.93)*1.1;
+        const tx=tg[0]+sway*(charging?1.3:1);
+        const len=tg[2]*grow*(0.82+0.3*hash(t,7,f));
+        const topY= -RB*0.55 - len;
+        if(dy>topY && dy<-RB*0.3){
+          const inT= (dy-topY)/Math.max(1,(-RB*0.3)-topY); // 0=先端, 1=根元
+          const wHalf= tg[1]*(0.45+0.55*inT) + (hash(x,y,f)<0.24? -0.9:0);
+          if(Math.abs(dx-tx)<wHalf){ const th= 0.28+0.62*inT + (charging?0.08:0); if(th>heat) heat=th; }
+        }
+      }
+      // 側面の短い舌
+      for(let s=-1;s<=1;s+=2){ const sx2=s*(RB+0.6), topY2= -RB*0.9-(charging?4.5:3.2)*(0.8+0.4*hash(s,3,f));
+        if(dx>sx2-2.1 && dx<sx2+2.1 && dy<1 && dy>topY2){ const th=0.4+0.4*((dy-topY2)/Math.max(1,1-topY2)); if(th>heat) heat=th; } }
+      if(heat<0) continue;
+      heat += (hash(x,y,f)-0.5)*0.22; // 縁をギザつかせる
+      fx.fillStyle= COLS[ heat>=0.86?0 : (heat>=0.62?1 : (heat>=0.38?2 : 3)) ];
+      fx.fillRect(x,y,1,1);
+    }
+    // 火の粉: 四角いドットが上昇して消える
+    const cap= lite? 6 : (charging? 30 : 16);
+    const spawnN= lite? (tickN%3===0?1:0) : (charging? 3 : (tickN%2? 1:2));
+    for(let i=0;i<spawnN && embers.length<cap;i++){
+      const a=(hash(tickN,i,frame)-0.5)*1.9;
+      embers.push({x:CX+Math.sin(a)*(RB+1.5), y:CY+Math.cos(a)*(RB+1.5), vx:(hash(i,5,tickN)-0.5)*0.5, vy:-(0.55+hash(i,6,tickN)*0.75)*(charging?1.35:1), life:0, max:9+Math.floor(hash(i,7,tickN)*8), sz:hash(i,8,tickN)<0.22?2:1});
+    }
+    for(let i=embers.length-1;i>=0;i--){ const e=embers[i]; e.life++; e.x+=e.vx+Math.sin((e.life+i)*1.7)*0.24; e.y+=e.vy;
+      if(e.life>=e.max || e.y<1){ embers.splice(i,1); continue; }
+      const lr=e.life/e.max; fx.fillStyle= lr<0.4? "#ffd76a" : (lr<0.75? "#ff7d1e" : "#a83c10");
+      fx.fillRect(Math.round(e.x),Math.round(e.y),e.sz,e.sz); }
+  }
+  setInterval(function(){
+    const on= bb.classList.contains("fuga-flame"), charging= bb.classList.contains("fuga-charging");
+    if(!on && !charging){ if(wasOn){ fx.clearRect(0,0,W,H); embers=[]; cv.style.display="none"; wasOn=false; } return; }
+    cv.style.display="block"; wasOn=true; tickN++;
+    const lite= (typeof Perf!=="undefined" && !!Perf.light);
+    const stepEvery= lite? 3 : (charging? 1 : 2); // 70ms刻み: 通常は2tick毎、溜め中は毎tick、軽量は3tick毎にフレームが進む
+    if(tickN%stepEvery===0) frame++;
+    drawFlame(charging,lite);
+  },70);
+})();
+
 
 /* ---------- 特級の出現（3分ローテーション／百鬼夜行で共用） ---------- */
 function spawnSpecialGrade(fromParade){
@@ -15036,31 +15191,31 @@ const BODY_GRIDS={
 },
   maki:{
   pal:{
-    "0":"#1f1c34", "1":"#5b393f", "2":"#79182b", "3":"#132d43",
-    "4":"#38576f", "5":"#6f8591", "6":"#656276", "7":"#0b1b3a",
-    "8":"#28364e", "9":"#040d22", "a":"#b2c0c4", "b":"#000054",
-    "c":"#061533", "d":"#000000", "e":"#09132f", "f":"#6d001f"
+    "0":"#2c2a44", "1":"#5b393f", "2":"#79182b", "3":"#27435f",
+    "4":"#38576f", "5":"#6f8591", "6":"#656276", "7":"#243a63",
+    "8":"#28364e", "9":"#16233d", "a":"#b2c0c4", "b":"#26267c",
+    "c":"#1a2c4e", "d":"#14141c", "e":"#22344f", "f":"#6d001f"
   },
   rows:[
     "....................................",
     ".................................0..",
     "...............................1.2..",
-    ".......................34.....1..2..",
+    "......................334.....1..2..",
     "....................556378...1...2..",
-    "...................4448873..1....22.",
-    "...................4483379.1.....2..",
-    "...................6a8687811.....2..",
-    "...................aa5a8baaa.....2..",
+    "...................4448873111....22.",
+    "...................4483379111....2..",
+    "...................6a86878111....2..",
+    "...................aa5a8baaa1....2..",
     "....................aa5876a5.....2..",
-    ".......................31........2..",
-    ".......................1.........2..",
-    "......................01........22..",
-    ".....................017c........2..",
-    "..................3.d169e........2..",
-    "....................1a09.........2..",
-    "...................1a6d9.........2..",
-    "...................16d99.........22.",
-    "................e9e9999e........2222",
+    ".....................aa3176......2..",
+    "....................aa11111......2..",
+    "....................a101111.....22..",
+    "...................11017c11......2..",
+    "..................31d169e11......2..",
+    ".................1111a09911......2..",
+    ".................111a6d9991......2..",
+    ".................1116d99999......22.",
+    "................e9e9999e999.....2222",
     "...............ee9e7ce977........2ff",
     "..............ece.ccceccc........fff",
     "..............7e..ccccccc...........",
@@ -15385,13 +15540,73 @@ const BODY_GRIDS={
 };
 /* 羂索: 夏油傑グリッドのコピーを kenjaku 用グリッドとして登録する（夏油側の登録・描画は無変更）。紫オーラは drawGridFigure 側の羂索分岐で従来通り付ける */
 BODY_GRIDS.kenjaku={ pal:Object.assign({},BODY_GRIDS.geto.pal), rows:BODY_GRIDS.geto.rows.slice() };
+/* 完全体宿儺（真の姿）: フィギュア写真から起こした 38×48 グリッド。器形態（sukuna）とは別登録で、drawFigure の完全体分岐からのみ使う */
+BODY_GRIDS.SUKUNA_TRUE={
+  pal:{
+    "0":"#a54c45", "1":"#734e40", "2":"#53372d", "3":"#1c282d",
+    "4":"#b5755e", "5":"#c89277", "6":"#877564", "7":"#d4c8b9",
+    "8":"#52595a", "9":"#304149", "a":"#8a9aa3", "b":"#34525e",
+    "c":"#5a737f", "d":"#000029"
+  },
+  rows:[
+    "...................000................",
+    "..................10000...............",
+    "..................21000...............",
+    "..................32000...............",
+    "..................32040...............",
+    "..................33050...............",
+    "...................204................",
+    ".................322054...............",
+    "..............646211055157............",
+    ".............105866545696754..........",
+    "............14115aa545a77005..........",
+    "............95636444057742579.........",
+    "...........483232225045001236.........",
+    "...6.....5440312211514555023751....1..",
+    "...65...5555114421402154044220644.648.",
+    "....6516555614441312211245556166621165",
+    ".664555150221440123339211457562222116.",
+    ".1444542...2166.21222210.21545...226..",
+    "................156201454..21.........",
+    "................916214551.............",
+    "................99339bccc.............",
+    "...............9ccb339caa.............",
+    "...............bcc99938a7.............",
+    "...............cac93b93ba.............",
+    "...............caacb3cb9ca............",
+    "..............bcaaa89caa7a............",
+    "..............bcccacbaa77a............",
+    "..............9ccccc9c8aaa............",
+    "..............bcccc8dbaaa7............",
+    "..............bcaccc39bca7c...........",
+    "..............bccbcbc3acaac...........",
+    ".............98bbacbcbbaaaa...........",
+    ".............9bcaacccc9c7aa...........",
+    ".............baaacacc8a3a7a8..........",
+    "............cbbcc8acc3ac977c..........",
+    "............bac9caa8c9bacbac..........",
+    "............ba7a7ab89c9aabca..........",
+    "............bb77acac.ca9777ac.........",
+    "............c3b8caa9.3ccbaaa9.........",
+    "...........8acbcacac9b3ccbacc.........",
+    "...........88aaaa77a.bc3c777a.........",
+    "...........ccb7777ab.3bc9c77a.........",
+    "...........3b99c9999.33b8aac8.........",
+    "...........939933cc...3339998.........",
+    "............33b9bc8...333339..........",
+    ".............3339b......339...........",
+    "..............16........22............",
+    ".............5555......5555..........."
+  ]
+};
 const gridFaceDir={gojo:1,megumi:1,nobara:1,yuta:1,choso:1,toji:1,nanami:1,geto:1,todo:1,inumaki:1,maki:1,panda:1,takaba:1,sukuna:1,hakari:1,kenjaku:1}; // 値の意味は「絵が向くべき向き」（+1=右 / -1=左）。更新ルールは全経路共通: 攻撃の突進中は攻撃方向、それ以外は水平移動の向き、停止・微小移動では直前の向きを保持
-/* 素材向きテーブル（実物監査の確定事項）: 素材そのものが左向きのキャラは -1 ― 描画の反転を逆にして初めて進行方向を向く。
-   右向き素材（パンダ通常核）と正面素材（虎杖／五条／脹相／甚爾／七海／東堂／狗巻／真希／秤／高羽／パンダゴリラ核）は通常反転（+1） */
-const GRID_NATIVE={megumi:-1,nobara:-1,yuta:-1,geto:-1,kenjaku:-1,sukuna:-1}; // 左向き素材: 伏黒／釘崎／乙骨／夏油／羂索／宿儺（器）
-const ENEMY_NATIVE={jogo:-1}; // 左向き素材の敵: 漏瑚（真人／花御／陀艮・両形態は正面素材＝通常反転）
+/* 素材向きテーブル（全ボディグリッド再監査の確定版）: 素材そのものが左向きのキャラは -1 ― 描画の反転を逆にして初めて進行方向を向く。
+   ファンパレ由来の素材は基本みんな左向き。右向き・正面素材（虎杖／パンダ通常核／高羽／秤／完全体宿儺）は通常反転（+1）のまま */
+const GRID_NATIVE={gojo:-1,megumi:-1,nobara:-1,yuta:-1,choso:-1,toji:-1,nanami:-1,geto:-1,kenjaku:-1,todo:-1,inumaki:-1,maki:-1,sukuna:-1,panda_gorilla:-1}; // 左向き素材: 五条／伏黒／釘崎／乙骨／脹相／甚爾／七海／夏油／羂索／東堂／狗巻／真希／宿儺（器）／パンダ・ゴリラ核
+GRID_NATIVE.SUKUNA_TRUE=1; // 完全体宿儺（真の姿）は正面素材 ― 通常反転で移動方向を向く
+const ENEMY_NATIVE={jogo:-1,mahito:-1,hanami:-1}; // 左向き素材の敵: 漏瑚／真人／花御（魔虚羅／陀艮・両形態は正面素材＝通常反転）
 let AFT_FACE=0; // 残像が生成時に引き継いだ向き（角度）。残像の描画直前に呼び出し側が代入し、残像は本体と同じ向きで描く
-let procFaceDir=1; // 手続き描画の形態（完全顕現の宿儺／お姉ちゃん核／秤の領域・大当たり形態）の向き。グリッドと同じルールで更新する
+let procFaceDir=1; // 手続き描画の形態（お姉ちゃん核／秤の領域・大当たり形態）の向き。グリッドと同じルールで更新する
 function drawGridFigure(kit,x,y,alpha,ghost,gridKey){
   const def=BODY_GRIDS[gridKey||kit]; if(!def) return;
   const grid=def.rows, pal=def.pal, W=grid[0].length;
@@ -15405,7 +15620,7 @@ function drawGridFigure(kit,x,y,alpha,ghost,gridKey){
   const bob= kit==="gojo"? Math.sin(G.time*2.4)*3 : (Math.sin(G.time*(lowHp?5.4:2.2))*(lowHp?2.1:1.3)+walkBob);
   if(!ghost){
     const awak=(kit==="gojo"&&P&&P.awakened&&P.kit==="gojo");
-    const auraR= awak?54:(kit==="kenjaku"? 46+Math.sin(G.time*0.85)*5.5 : 44); // 羂索: オーラは遅く深く脈打つ（手続き描画と同じ）
+    const auraR= awak?54:(gridKey==="SUKUNA_TRUE"? 60 : (kit==="kenjaku"? 46+Math.sin(G.time*0.85)*5.5 : 44)); // 羂索: オーラは遅く深く脈打つ（手続き描画と同じ）。完全体宿儺は従来の完全体スプライトと同じ半径60
     const grd=ctx.createRadialGradient(x,y,4,x,y,auraR);
     if(kit==="gojo"){ grd.addColorStop(0,awak?"rgba(110,200,255,.5)":"rgba(77,178,255,.34)"); grd.addColorStop(1,"rgba(77,178,255,0)"); }
     else if(kit==="yuta"){ grd.addColorStop(0,"rgba(150,90,255,.34)"); grd.addColorStop(1,"rgba(150,90,255,0)"); }
@@ -15450,7 +15665,7 @@ function drawGridFigure(kit,x,y,alpha,ghost,gridKey){
   const ox=x-GW/2, oy=y+28.3+bob-GH;
   ctx.translate(lx,ly);
   const lookDir= ghost? (Math.cos(AFT_FACE)>=0?1:-1) : gridFaceDir[kit]; // 残像は生成時の本体の向きを引き継ぐ
-  ctx.translate(x,0); ctx.scale(lookDir*(GRID_NATIVE[kit]||1),1); ctx.translate(-x,0); // 左向き素材は反転を逆にする（素材向きテーブル）
+  ctx.translate(x,0); ctx.scale(lookDir*((gridKey&&GRID_NATIVE[gridKey]!==undefined)?GRID_NATIVE[gridKey]:(GRID_NATIVE[kit]||1)),1); ctx.translate(-x,0); // 左向き素材は反転を逆にする（素材向きテーブル）。グリッド指定時はそちらの素材向きを優先（完全体宿儺は正面素材＝通常反転、ゴリラ核は左向き素材）
   for(let r=0;r<H;r++){ const row=grid[r];
     for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
       ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
@@ -15460,6 +15675,18 @@ function drawGridFigure(kit,x,y,alpha,ghost,gridKey){
       for(let c=0;c<row.length;c++){ if(!pal[row[c]]) continue;
         ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
     ctx.globalAlpha=alpha;
+  }
+  if(gridKey==="SUKUNA_TRUE"&&isPlayer&&P.kamutoke){ // 神武解: グリッド外側の手（画面右・反転で追随）の位置に二股の雷の短剣
+    ctx.save(); ctx.translate(ox+36.2*CELL,oy+15.2*CELL); ctx.rotate(0.7);
+    const kg=ctx.createRadialGradient(0,-6,1,0,-6,17);
+    kg.addColorStop(0,"rgba(255,224,102,.5)"); kg.addColorStop(1,"rgba(255,224,102,0)");
+    ctx.fillStyle=kg; ctx.beginPath(); ctx.arc(0,-6,17,0,TAU); ctx.fill();
+    ctx.strokeStyle="#ffd76a"; ctx.lineWidth=2.6; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(0,5); ctx.lineTo(0,-7); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-7); ctx.lineTo(-4.6,-15); ctx.moveTo(0,-7); ctx.lineTo(4.6,-15); ctx.stroke();
+    ctx.strokeStyle="rgba(255,240,180,.9)"; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(-7,-11); ctx.lineTo(-3.4,-12.6); ctx.lineTo(-6.4,-16.4); ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
   ctx.restore();
@@ -15754,7 +15981,73 @@ const ENEMY_GRIDS={
     "..........122220000000000221........",
     "...................................."
   ] },
+  mahoraga:{ h:2.69, feet:1.07,
+  pal:{
+    "0":"#273036", "1":"#181c1f", "2":"#49555d", "3":"#8c99a2",
+    "4":"#323b40", "5":"#a0acb4", "6":"#becbd1", "7":"#abbfc3",
+    "8":"#717b85", "9":"#000011", "a":"#000000", "b":"#cbd7d7",
+    "c":"#e3eef4", "d":"#2a353b", "e":"#2d383e", "f":"#d8a840"
+  },
+  rows:[
+    "...............01.......",
+    "............23...000....",
+    "........4355675829a23...",
+    ".......57b6666666323....",
+    "577666ccbbb776666b88....",
+    "677777536666bb777733....",
+    "558....3b66bbb6555......",
+    "......5cbbbb6b655b5.....",
+    "......cbbbbbb7667b67....",
+    "....56cbb67b653757cc6...",
+    "...7cb66656bbc537bbcb...",
+    "...bbb63356bcc76bbbc7...",
+    "..bbbc735b576757666c3...",
+    ".7bb5..357b6b776736c....",
+    ".6bb....36bbb6bb67bc....",
+    ".6763...36c6b66b77cc....",
+    "85778...3ccbccbb33cb....",
+    ".575....8bcb776b88cc....",
+    ".573....87c3838b82ccb...",
+    ".558....57556335527cc...",
+    ".37....2538853835227c6..",
+    ".832...0dd04858ded02bc..",
+    ".3c5..10dde4368dee00855.",
+    ".5b5..0dddd4363eeed007c.",
+    ".578..ddddd45654eeedd5b7",
+    "..73.1dddd0456540eee0257",
+    "...5.1d0dd02565ededded2.",
+    "....10d0ded25754ddddde1.",
+    "....0ddde4d26552000ddd0.",
+    "...00edee4d23244d00dd00.",
+    "...0dddeeee40dee4e0d0d0.",
+    "...0dddee444e44444eedd0.",
+    "...dddee44444444444e0e4.",
+    "....44ed444e444ee4e235..",
+    "....38220de444444486b6..",
+    "....888400e44444448b65..",
+    "....882000d4eeee4e267...",
+    "....224000d4eeee4e265...",
+    "....2.0000dddddded265...",
+    "....e.e4ee44e4ee4e28....",
+    "....cccdddddd0dddccc8...",
+    "....ccc1111111111ccc3...",
+    "...4ccc..........ccc38..",
+    "...cccc..........cccc22."
+  ] },
 };
+ENEMY_GRIDS.arcMahoraga=ENEMY_GRIDS.mahoraga; // アーケード最終ボスの魔虚羅も同じグリッド（適応の有無は見た目に出ない）
+/* 法輪: 本体に焼き込まず、頭上にアンカーする別パーツ（色は金のみ）。適応段階ごとに45°ずつ段階回転する */
+const MAHORAGA_WHEEL={ pal:{ "0":"#f0cd6e", "1":"#d8a840", "2":"#ba8a2c" }, rows:[
+    "..........00............",
+    "...000...1001....000....",
+    "..1000...01001211000.00.",
+    "100100110110001011011000",
+    "000110111110011100110000",
+    "20010001002110111120001.",
+    "...20001.2220000...100..",
+    "....101.....1000....11..",
+    "............211........."
+] };
 function drawEnemyGrid(e,r){
   const def=ENEMY_GRIDS[e.variant]; if(!def) return;
   const grid=def.rows, pal=def.pal, W=grid[0].length;
@@ -15768,14 +16061,30 @@ function drawEnemyGrid(e,r){
       ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r2*CELL,CELL+0.07,CELL+0.07); } }
   ctx.restore();
 }
+function drawMahoragaWheel(e,r){ // 法輪（別パーツ）: 本体グリッドと同じセル寸法で頭頂にアンカーし、適応のたびに45°ずつカクッと回る。適応の瞬間（wheelT）は速い段階回転＋金の残光
+  const grid=MAHORAGA_WHEEL.rows, pal=MAHORAGA_WHEEL.pal, W=grid[0].length, H=grid.length;
+  const CELL=(ENEMY_GRIDS.mahoraga.h*r)/ENEMY_GRIDS.mahoraga.rows.length, GW=W*CELL, GH=H*CELL;
+  const wy=-1.80*r; // 法輪の下端が本体の頭頂（-1.62r）に軽く重なる位置 ― 頭上に浮く原作の見た目
+  if(e.wheelT>0){ ctx.fillStyle="rgba(255,215,106,"+(0.35*e.wheelT/0.85)+")"; ctx.beginPath(); ctx.arc(0,wy,GW*0.75,0,TAU); ctx.fill(); }
+  const steps=(e.wheelSpin||0)+(e.wheelT>0? Math.floor((0.85-e.wheelT)/0.85*8):0);
+  ctx.save(); ctx.translate(0,wy); ctx.rotate(steps*Math.PI/4);
+  for(let r2=0;r2<H;r2++){ const row=grid[r2];
+    for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
+      ctx.fillStyle=col; ctx.fillRect(-GW/2+c*CELL,-GH/2+r2*CELL,CELL+0.07,CELL+0.07); } }
+  ctx.restore();
+}
 function drawFigure(kit,x,y,alpha,ghost){ // 本体はドット絵パスで描き、最近傍で貼る（UIは対象外）
   if(kit==="yuji"){ drawYujiGrid(x,y,alpha,ghost); return; } // 虎杖のみマス目方式: 低解像パスを通さず、マス目をそのまま描く
   if(kit==="panda" && P && P.kit==="panda" && P.core==="gorilla" && BODY_GRIDS.panda_gorilla){ // ゴリラ核は panda_gorilla グリッド: 手続き描画と同じ支点 (x, y+16)・倍率1.25で描く
     ctx.save(); ctx.translate(x,y+16); ctx.scale(1.25,1.25); ctx.translate(-x,-(y+16));
     drawGridFigure("panda",x,y,alpha,ghost,"panda_gorilla");
     ctx.restore(); return; }
-  if(BODY_GRIDS[kit] && !(kit==="panda" && P && P.kit==="panda" && P.core!=="panda") && !(kit==="sukuna" && P && P.trueForm) && !(kit==="hakari" && P && P.kit==="hakari" && (P.hkDomain || P.hkBonusT>0))){ drawGridFigure(kit,x,y,alpha,ghost); return; } // 第1便・第2便＋全員差し替え便はマス目方式: 同じく低解像パスを通さず、そのまま描く。パンダは通常核＋ゴリラ核がグリッド ― お姉ちゃん核は従来の手続き描画。宿儺は器形態のみ（完全顕現は従来描画）、秤は通常形態のみ（領域／大当たり中の上着なし形態は従来のスプライト差し替え）
-  // 手続き形態（完全顕現の宿儺／パンダお姉ちゃん核／秤の領域・大当たり形態など）: グリッドと同じ向きルール（突進中は攻撃方向＞水平移動、静止時は保持）。反転は低解像パスの貼り付け側へ掛ける
+  if(kit==="sukuna" && P && P.trueForm && BODY_GRIDS.SUKUNA_TRUE){ // 完全体（真の姿）: SUKUNA_TRUE グリッドで描く。倍率と接地は従来の完全体スプライトに合わせる（手続き描画が掛けていた ×1.3 を同じ支点で適用）
+    ctx.save(); ctx.translate(x,y); ctx.scale(1.3,1.3); ctx.translate(-x,-y);
+    drawGridFigure(kit,x,y,alpha,ghost,"SUKUNA_TRUE");
+    ctx.restore(); return; }
+  if(BODY_GRIDS[kit] && !(kit==="panda" && P && P.kit==="panda" && P.core!=="panda") && !(kit==="sukuna" && P && P.trueForm) && !(kit==="hakari" && P && P.kit==="hakari" && (P.hkDomain || P.hkBonusT>0))){ drawGridFigure(kit,x,y,alpha,ghost); return; } // 第1便・第2便＋全員差し替え便はマス目方式: 同じく低解像パスを通さず、そのまま描く。パンダは通常核＋ゴリラ核がグリッド ― お姉ちゃん核は従来の手続き描画。宿儺は器形態のみグリッド（完全顕現は上の SUKUNA_TRUE 分岐）、秤は通常形態のみ（領域／大当たり中の上着なし形態は従来のスプライト差し替え）
+  // 手続き形態（パンダお姉ちゃん核／秤の領域・大当たり形態など）: グリッドと同じ向きルール（突進中は攻撃方向＞水平移動、静止時は保持）。反転は低解像パスの貼り付け側へ掛ける
   if(!ghost&&P){ if(P.poseT>0&&P.poseKind&&Math.abs(Math.cos(P.poseAng))>0.35) procFaceDir=Math.cos(P.poseAng)>0?1:-1; else if(Math.abs(P.vx)>25) procFaceDir=P.vx>0?1:-1; }
   const pfd= ghost? (Math.cos(AFT_FACE)>=0?1:-1) : procFaceDir; // 残像は生成時の本体の向きを引き継ぐ
   ctx.save(); if(pfd<0){ ctx.translate(x,0); ctx.scale(-1,1); ctx.translate(-x,0); }
@@ -17794,47 +18103,9 @@ function drawEnemyBody(e,camX,camY){
   }
   else if(v==="dagon"){ drawEnemyGrid(e,r); } // 陀艮・変態後（特級）: グリッド描画（ENEMY_GRIDS）
   else if(v==="dagon_jutai"){ drawEnemyGrid(e,r); } // 陀艮・呪胎: グリッド描画（ENEMY_GRIDS）
-  else if(v==="mahoraga"||v==="arcMahoraga"){ // 魔虚羅（特級・レア）: 純白の筋肉体・包帯頭（目なし）・歯の笑み・翼状の白い付属肢・金の法陣の輪・黒袴と白い縄帯・退魔の剣。アーケード最終ボスの魔虚羅も同じ姿（適応の有無は見た目に出ない）
-    // 翼状の白い付属肢（頭〜肩から後ろへ長く流れる）
-    ctx.fillStyle="rgba(238,236,228,.92)";
-    ctx.beginPath(); ctx.moveTo(-r*0.3,-r*0.72); ctx.quadraticCurveTo(-r*1.5,-r*1.0,-r*1.62,-r*0.1); ctx.quadraticCurveTo(-r*1.1,-r*0.28,-r*0.42,-r*0.3); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(r*0.3,-r*0.72); ctx.quadraticCurveTo(r*1.5,-r*1.0,r*1.62,-r*0.1); ctx.quadraticCurveTo(r*1.1,-r*0.28,r*0.42,-r*0.3); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-r*0.15,-r*0.85); ctx.quadraticCurveTo(-r*0.9,-r*1.5,-r*0.35,-r*1.62); ctx.quadraticCurveTo(-r*0.05,-r*1.15,0,-r*0.85); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(r*0.15,-r*0.85); ctx.quadraticCurveTo(r*0.9,-r*1.5,r*0.35,-r*1.62); ctx.quadraticCurveTo(r*0.05,-r*1.15,0,-r*0.85); ctx.closePath(); ctx.fill();
-    // 黒袴＋白い縄帯
-    ctx.fillStyle="#17141c"; ctx.beginPath(); ctx.ellipse(0,r*0.52,r*0.92,r*0.55,0,0,Math.PI); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(0,r*0.52,r*0.92,r*0.55,0,0,TAU); ctx.fill();
-    ctx.fillStyle="#f2f0ea"; ctx.beginPath(); ctx.ellipse(0,r*0.3,r*0.94,r*0.17,0,0,TAU); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-r*0.08,r*0.36); ctx.lineTo(0,r*0.62); ctx.lineTo(r*0.08,r*0.36); ctx.closePath(); ctx.fill(); // 帯の垂れ
-    // 純白の筋肉体
-    ctx.fillStyle=flashFill||"#f2f0ea"; ctx.beginPath(); ctx.ellipse(0,-r*0.02,r*0.9,r*0.78,0,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(120,115,105,.55)"; ctx.lineWidth=1.7;
-    ctx.beginPath(); ctx.arc(-r*0.34,-r*0.28,r*0.27,0.3,2.4); ctx.arc(r*0.34,-r*0.28,r*0.27,0.7,3); ctx.moveTo(0,-r*0.5); ctx.lineTo(0,r*0.16); ctx.stroke(); // 胸筋・腹筋の線
-    ctx.beginPath(); ctx.moveTo(-r*0.4,r*0.12); ctx.lineTo(r*0.4,r*0.12); ctx.moveTo(-r*0.36,r*0.3); ctx.lineTo(r*0.36,r*0.3); ctx.stroke();
-    // 腕: 左は白い素腕、右は包帯巻き＋退魔の剣
-    ctx.strokeStyle="#e9e6dd"; ctx.lineWidth=r*0.2; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(-r*0.8,-r*0.3); ctx.lineTo(-r*1.08,r*0.38); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(r*0.8,-r*0.3); ctx.lineTo(r*1.05,r*0.2); ctx.stroke();
-    ctx.strokeStyle="#c9c2ae"; ctx.lineWidth=r*0.13;
-    ctx.beginPath(); ctx.moveTo(r*0.94,r*0.02); ctx.lineTo(r*1.12,r*0.3); ctx.moveTo(r*0.9,r*0.12); ctx.lineTo(r*1.08,r*0.38); ctx.stroke(); // 包帯の巻き目
-    ctx.fillStyle="#dfe8ee"; ctx.strokeStyle="#8a97a2"; ctx.lineWidth=1.2; // 退魔の剣（前腕から出る刃）
-    ctx.beginPath(); ctx.moveTo(r*1.05,r*0.2); ctx.lineTo(r*1.52,-r*0.12); ctx.lineTo(r*1.14,r*0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
-    // 頭: 包帯で巻かれ目はない。歯の笑みだけ
-    ctx.fillStyle="#f4f2ec"; ctx.beginPath(); ctx.ellipse(0,-r*0.66,r*0.44,r*0.5,0,0,TAU); ctx.fill();
-    ctx.strokeStyle="#b9b2a0"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(-r*0.42,-r*0.86); ctx.lineTo(r*0.42,-r*0.78); ctx.moveTo(-r*0.44,-r*0.68); ctx.lineTo(r*0.4,-r*0.62); ctx.moveTo(-r*0.3,-r*1.08); ctx.lineTo(-r*0.18,-r*0.5); ctx.stroke();
-    ctx.fillStyle="#f8f6f0"; ctx.beginPath(); ctx.ellipse(0,-r*0.42,r*0.27,r*0.12,0,0,TAU); ctx.fill();
-    ctx.fillStyle="#3a3230"; for(let i=0;i<5;i++) ctx.fillRect(-r*0.22+i*r*0.1,-r*0.52,r*0.07,r*0.18);
-    // 法陣の輪（頭上）: 金の輪＋8つの玉。適応した瞬間は速く回って光る
-    const wheelA= tt*0.6 + (e.wheelSpin||0)*0.85 + (e.wheelT>0 ? (0.85-e.wheelT)*11 : 0);
-    const wy=-r*1.52, wr=r*0.52;
-    if(e.wheelT>0){ ctx.fillStyle="rgba(255,215,106,"+(0.35*e.wheelT/0.85)+")"; ctx.beginPath(); ctx.arc(0,wy,wr*1.5,0,TAU); ctx.fill(); }
-    ctx.strokeStyle="#d8a83c"; ctx.lineWidth=3.2;
-    ctx.beginPath(); ctx.arc(0,wy,wr,0,TAU); ctx.stroke();
-    ctx.fillStyle="#ffd76a";
-    for(let k=0;k<8;k++){ const aa=wheelA+k*TAU/8; ctx.beginPath(); ctx.arc(Math.cos(aa)*wr,wy+Math.sin(aa)*wr*0.32,3.1,0,TAU); ctx.fill(); }
-    ctx.strokeStyle="#b8892e"; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.moveTo(-wr,wy); ctx.lineTo(wr,wy); ctx.stroke();
+  else if(v==="mahoraga"||v==="arcMahoraga"){ // 魔虚羅（特級・レア）: 本体は MAHORAGA_BODY グリッド（ENEMY_GRIDS）で描き、法輪は頭上の別パーツが適応段階ごとに段階回転する。退魔の剣はグリッド側に含む。アーケード最終ボスの魔虚羅も同じ姿（適応の有無は見た目に出ない）
+    drawEnemyGrid(e,r);
+    drawMahoragaWheel(e,r);
   }
   else if(v==="fingerbearer"){ // 少年院の特級呪霊（フィンガーベアラー）: 白い筋肉質の体・頭部の黒い模様・赤い爪
     // 腕と赤い爪
