@@ -5611,7 +5611,7 @@ function startGame(appr){
       enemies:[], gems:[], projs:[], wells:[], parts:[], texts:[], slashes:[], beams:[], afters:[], bolts:[], eprojs:[], pickups:[], strikes:[], delayed:[], slimes:[], booms:[],
       trails:[], hollowTrails:[], ratioFx:[], cracks:[], garaDebris:[], scars:[],
       corpses:[], rings:[], lights:[], lightT:3, poisonZones:[], bloodLines:[], meteors:[], forests:[], burnZones:[], fishSwarmT:0, fishSpawnT:0, pits:[], ganeshaFx:null, rockMarks:[], bloodOrbs:[], sweeps:[], freezeT:0, zoomPulse:0, reaper:null, reaperT:0, chestData:null, banishArm:false, pendingChests:[],
-      gleams:[], cuts:[], severs:[],
+      gleams:[], cuts:[], severs:[], claws:[],
       domainFlashes:[], domainScars:[], fugaZones:[],
       skitZones:[], truckWarn:null, truck:null, wifiFx:null, kbRocks:[], tkb:null, hkDoors:[], hkShatter:null, cutin:null,
       stations:[], domainSwords:[], pendingJunai:null, pendingFuga:null, minions:[], arcs:[], shiki:[],
@@ -10136,7 +10136,96 @@ function naoyaVictory(){ // 終幕 = CLEAR（真希版）。三形態を斬り�
   document.getElementById("boss-wrap").style.display="none";
   document.getElementById("gameover-overlay").classList.add("show");
 }
-function drawBossRika(e,camX,camY){ // ボス乙骨の里香: プレイアブル版と同じ白黒の巨体・一つ目・牙だらけの大口・長い腕
+/* ---------- リカ（折本里香）グリッド: 公式イラストから起こした 32×48（非透明826セル）。
+   原画は左向き寄りのため、素材向きテーブルでは「左向き（反転セット）」として扱う ― 他のグリッド体と同じく
+   反転量は「向くべき向き（lookDir: +1=右 / -1=左）× 素材向き（RIKA_NATIVE=-1）」で決まる。
+   プレイヤー側の表示サイズと足元は、従来の手続き描画スプライト（中心 ry・半径46の巨体、影は中心+44）に合わせる ---------- */
+const RIKA_GRID={
+  pal:{
+    "0":"#797a81", "1":"#1b1b21", "2":"#25242a", "3":"#121116",
+    "4":"#6d6e75", "5":"#b3b4b8", "6":"#84868d", "7":"#a2a3a9",
+    "8":"#626369", "9":"#9a9ba1", "a":"#56565d", "b":"#8f9197",
+    "c":"#47454a", "d":"#d3d4d6", "e":"#323036", "f":"#000000"
+  },
+  rows:[
+    "................69..............",
+    "...............cab0.............",
+    "..........45768504b.............",
+    ".........c4d99779480.09.........",
+    ".........0779650b549950.........",
+    "........9ddb49665557970.........",
+    ".......b4c65b4900b706968........",
+    "......b60044b4069dd6040.........",
+    ".....caac4050b75ddd048b0........",
+    ".....88a86dd6ddddd5560b0........",
+    "....c8b7d59b7d5ddd55680.........",
+    "....ccdddd70555559557a..........",
+    "....27db7dd7000b7775b...........",
+    "....194675d508ab9799ba..........",
+    "....80b5970b6ec7999040..........",
+    "....d5b904575cc06004b0..........",
+    "...0d5ba655676c2ecc478..........",
+    "..bd5d0c5d568bcacce6b0..........",
+    ".7d576abd79a8b22e2.07b..........",
+    ".b066867d50a40231..070.......8..",
+    ".004ab6076c8a4e2c..8b4......80..",
+    "b90..670000a08a4....40.....484..",
+    "7984aa5966660cc0....a0....74448.",
+    "5b086a804466.8a......08.0708084.",
+    "5b6aacc84a...........44866ab0a0.",
+    "db48e1ea8............84990a4ba00",
+    "db44222ea.............a6b0..4400",
+    "d7b921111.............a088..a804",
+    "777dc3113.............c8.a..4864",
+    "b95da1331e...............c..ac40",
+    "655da11332e..............2..aa6.",
+    "675d8313332e................a.6.",
+    "77957c311331ec.............0.88.",
+    "576779c233131ce........e...8a8..",
+    "599b6...212e22e....ce22....cc...",
+    "59770....211131...ce3...........",
+    "96956c....23312..1e1............",
+    "7965b4....e2311..11e............",
+    "676506aec.2e1312..12ce..........",
+    "4795c3022e233312...1eece........",
+    "80990f84321333111cc.2222........",
+    "8498523e2211331112e.e112........",
+    "a49cba111112113211ee131.........",
+    ".80ee9e2221333321e2113..........",
+    ".80a3c9e1221321311311...........",
+    ".a84efee333111131111............",
+    "..a4433333331112233.............",
+    "....a.....1122221..............."
+  ]
+};
+const RIKA_NATIVE=-1; // 左向き素材（反転セット）
+const RIKA_H=100, RIKA_FEET=48; // プレイヤー側リカの背丈と、アンカー（rikaX/rikaY）から足元までのオフセット
+function drawRikaGrid(cx,feetY,height,lookDir,alpha,flashA){ // リカ本体をグリッドで描く。cx=中心X、feetY=足元（底辺）のY、flashA=被弾フラッシュの白重ね率
+  const grid=RIKA_GRID.rows, pal=RIKA_GRID.pal, W=grid[0].length, H=grid.length;
+  const CELL=height/H, GW=W*CELL;
+  const ox=cx-GW/2, oy=feetY-height;
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.translate(cx,0); ctx.scale((lookDir||1)*RIKA_NATIVE,1); ctx.translate(-cx,0);
+  for(let r=0;r<H;r++){ const row=grid[r];
+    for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
+      ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
+  if(flashA>0){ ctx.globalAlpha=alpha*flashA; ctx.fillStyle="#ffffff";
+    for(let r=0;r<H;r++){ const row=grid[r];
+      for(let c=0;c<row.length;c++){ if(!pal[row[c]]) continue;
+        ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
+  }
+  ctx.restore();
+}
+function rikaMouthXY(ax,ay,lookDir){ // プレイヤー側の背丈・足元で描いた場合のリカの口のワールド座標（呪力放出の発射点を口に合わせる）。口はグリッドの col15 / row14.5 付近
+  const CELL=RIKA_H/48;
+  return { x: ax + (lookDir||1)*RIKA_NATIVE*(-1*CELL), y: ay+RIKA_FEET-RIKA_H + 14.5*CELL };
+}
+function spawnRikaClaws(x,y,ang){ // リカの打撃命中: 3本平行の白い爪痕ストリーク（一瞬だけ表示）
+  if(!G.claws) G.claws=[];
+  if(G.claws.length>24) G.claws.splice(0,G.claws.length-24);
+  G.claws.push({x:x,y:y,ang:ang+(Math.random()*0.24-0.12),t:0,dur:0.16});
+}
+function drawBossRika(e,camX,camY){ // ボス乙骨の里香: プレイアブル版と同じ RIKA グリッドで描く（白黒の巨体・牙だらけの大口はグリッド側に含む）
   const x=e.x-camX, y=e.y-camY;
   if(x<-150||y<-150||x>VW+150||y>VH+150) return;
   const rr=e.r*1.25, bobR=Math.sin(G.time*3.4+e.wob)*2.4;
@@ -10145,28 +10234,13 @@ function drawBossRika(e,camX,camY){ // ボス乙骨の里香: プレイアブル
   rgrd.addColorStop(0,"rgba(190,150,255,.35)"); rgrd.addColorStop(1,"rgba(190,150,255,0)");
   ctx.fillStyle=rgrd; ctx.beginPath(); ctx.arc(0,0,rr*1.9,0,TAU); ctx.fill();
   ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(0,rr*0.95,rr*0.8,rr*0.2,0,0,TAU); ctx.fill();
-  ctx.strokeStyle="#e8e2f2"; ctx.lineWidth=rr*0.24; ctx.lineCap="round";
-  const armSw=Math.sin(G.time*5.2+e.wob)*rr*0.14;
-  ctx.beginPath(); ctx.moveTo(-rr*0.6,rr*0.1); ctx.quadraticCurveTo(-rr*1.25,rr*0.5,-rr*1.15,rr*0.95+armSw); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(rr*0.6,rr*0.1); ctx.quadraticCurveTo(rr*1.25,rr*0.5,rr*1.15,rr*0.95-armSw); ctx.stroke();
-  ctx.fillStyle="#ece7f4"; ctx.beginPath(); ctx.ellipse(0,0,rr,rr*1.08,0,0,TAU); ctx.fill();
-  ctx.fillStyle="#14101e"; ctx.beginPath(); ctx.ellipse(-rr*0.34,rr*0.34,rr*0.42,rr*0.6,0.3,0,TAU); ctx.ellipse(rr*0.4,-rr*0.3,rr*0.3,rr*0.42,-0.4,0,TAU); ctx.fill();
-  ctx.fillStyle="rgba(20,16,30,.85)"; ctx.beginPath(); ctx.ellipse(0,-rr*0.62,rr*0.55,rr*0.3,0,Math.PI,TAU); ctx.closePath(); ctx.fill();
-  ctx.fillStyle="#f6f3ea"; ctx.beginPath(); ctx.arc(0,-rr*0.52,rr*0.21,0,TAU); ctx.fill();
-  ctx.fillStyle="#7a1e2e"; ctx.beginPath(); ctx.arc(0,-rr*0.52,rr*0.12,0,TAU); ctx.fill();
-  ctx.fillStyle="#0d0603"; ctx.beginPath(); ctx.arc(0,-rr*0.52,rr*0.06,0,TAU); ctx.fill();
-  const mo=0.75+Math.sin(G.time*2.6+e.wob)*0.12;
-  ctx.fillStyle="#2a0d16"; ctx.beginPath(); ctx.ellipse(0,rr*0.18,rr*0.62,rr*0.4*mo,0,0,TAU); ctx.fill();
-  ctx.fillStyle="#f6f3ea";
-  for(let f=0;f<5;f++){ const fx=-rr*0.44+f*rr*0.22; ctx.beginPath(); ctx.moveTo(fx,-rr*0.16); ctx.lineTo(fx+rr*0.09,rr*0.08); ctx.lineTo(fx+rr*0.18,-rr*0.16); ctx.closePath(); ctx.fill(); }
-  for(let f=0;f<4;f++){ const fx=-rr*0.34+f*rr*0.22; ctx.beginPath(); ctx.moveTo(fx,rr*0.5*mo); ctx.lineTo(fx+rr*0.09,rr*0.28*mo); ctx.lineTo(fx+rr*0.18,rr*0.5*mo); ctx.closePath(); ctx.fill(); }
-  if(e.flashT>0){ ctx.globalAlpha=0.45; ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(0,0,rr,0,TAU); ctx.fill(); ctx.globalAlpha=1; }
+  drawRikaGrid(0, rr*1.02, rr*2.16, e.faceDir||1, 1, e.flashT>0? clamp(e.flashT/0.1,0,1)*0.6 : 0); // 本体はグリッド（背丈・足元は従来スプライトに合わせ、被弾時は白フラッシュを重ねる）
   ctx.restore();
   ctx.save(); ctx.textAlign="center";
   ctx.font="bold 13px sans-serif"; ctx.fillStyle="#e8e4da"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
-  ctx.fillText("里香", x, y-rr-22); ctx.shadowBlur=0;
-  ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-32,y-rr-18,64,5);
-  ctx.fillStyle="#ff2b4a"; ctx.fillRect(x-32,y-rr-18,64*clamp(e.hp/e.maxHp,0,1),5);
+  ctx.fillText("里香", x, y-rr*1.14-20); ctx.shadowBlur=0;
+  ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-32,y-rr*1.14-16,64,5);
+  ctx.fillStyle="#ff2b4a"; ctx.fillRect(x-32,y-rr*1.14-16,64*clamp(e.hp/e.maxHp,0,1),5);
   ctx.restore();
 }
 const KAMUTOKE_UPGRADES=[
@@ -11942,6 +12016,7 @@ function update(dt){
 
   /* --- 乙骨システム: 呪力放出 / リカ（自動顕現）/ ステーション（模倣） --- */
   if(P.kit==="yuta"){
+    if(P.rikaBlastFx){ P.rikaBlastFx.t+=dt; if(P.rikaBlastFx.t>=P.rikaBlastFx.dur) P.rikaBlastFx=null; } // 呪力放出の一射だけ現れたリカの残り時間
     if(hasUnlock("blast")){
       P.blastT-=dt;
       if(P.blastT<=0){
@@ -11949,12 +12024,19 @@ function update(dt){
         if(nearCt>0){
           P.blastT=P.blastCd;
           P.poseKind="swipe"; P.poseT=0.2; P.poseDur=0.2; P.poseAng=P.face;
-          G.rings.push({x:P.x,y:P.y,r:20,t:0,dur:0.32,max:P.blastR,color:"190,130,255"});
+          /* 呪力放出（仕様変更）: 発動時、リカが乙骨の真後ろにピッタリ付いた位置へ即座に現れ、口の位置から最大出力で撃つ。
+             撃ち終わったらリカは消える ― 顕現中だった場合は残り顕現時間が残っていても顕現はその時点で終了する。
+             変わるのは見た目と顕現終了タイミングだけで、威力・範囲・間隔などの数値は従来の呪力放出のまま（判定は従来通り乙骨中心） */
+          const bkA=P.face+Math.PI, bx=P.x+Math.cos(bkA)*36, by=P.y+Math.sin(bkA)*36;
+          P.rikaBlastFx={t:0,dur:0.55,x:bx,y:by,face:P.face};
+          const mPos=rikaMouthXY(bx,by,Math.cos(P.face)>=0?1:-1);
+          G.rings.push({x:mPos.x,y:mPos.y,r:20,t:0,dur:0.32,max:P.blastR,color:"190,130,255"});
           for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
             if(dist2(e.x,e.y,P.x,P.y)<(P.blastR+e.r)*(P.blastR+e.r)) hitEnemy(e,P.blastDmg,{cat:"purple",kb:P.blastKB,heavy:true}); }
-          spawnParticles(P.x,P.y,22,"#b06bff",300,4.2,0.45);
-          spawnParticles(P.x,P.y,10,"#e6ccff",200,3.4,0.35);
+          spawnParticles(mPos.x,mPos.y,26,"#b06bff",320,4.4,0.5);
+          spawnParticles(mPos.x,mPos.y,12,"#e6ccff",220,3.6,0.4);
           G.shake=Math.max(G.shake,3.5);
+          if(P.rikaActive){ P.rikaX=bx; P.rikaY=by; endRika("呪力放出 ― リカは消えた"); } // 一射のために顕現ごと使い切る
         } else P.blastT=0.35;
       }
     }
@@ -11975,12 +12057,21 @@ function update(dt){
             if(dd>58+tgt.r){ P.rikaX+=(tgt.x-P.rikaX)/dd*rspd*dt; P.rikaY+=(tgt.y-P.rikaY)/dd*rspd*dt; }
             P.rikaAtkT-=dt;
             if(dd<86+tgt.r && P.rikaAtkT<=0){ P.rikaAtkT=0.55;
+              let rikaKilled=false;
               for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
                 if(dist2(e.x,e.y,tgt.x,tgt.y)<(P.rikaSlamR+e.r)*(P.rikaSlamR+e.r)){
-                  hitEnemy(e,P.rikaDmg,{cat:"phys",kb:430,srcX:P.rikaX,srcY:P.rikaY,heavy:true}); } }
+                  hitEnemy(e,P.rikaDmg,{cat:"phys",kb:430,srcX:P.rikaX,srcY:P.rikaY,heavy:true});
+                  if(e.dead) rikaKilled=true; } }
+              /* 大暴れ演出（見た目のみ ― ダメージ・ノックバック等の数値は不変）: 爪の斬撃痕＋土煙の着弾バースト */
+              spawnRikaClaws(tgt.x,tgt.y,P.rikaFace);
               spawnParticles(tgt.x,tgt.y,14,"#e8e2f2",260,4.2,0.45);
+              spawnParticles(tgt.x,tgt.y,10,"#a68d64",250,4.6,0.5); // 土煙状のドット破片
+              spawnParticles(tgt.x,tgt.y,6,"#6e5a3e",190,3.8,0.42);
               spawnSlashFx(tgt.x,tgt.y,true,"rgba(240,235,250,.95)");
-              G.shake=Math.max(G.shake,2.5);
+              if(rikaKilled){ // キルの手応え: 通常より強めの揺れ＋一瞬のヒットストップ（揺れは描画側で軽量モード時に抑えられる既存ルールに従う）
+                G.shake=Math.max(G.shake,5.5);
+                G.hitStopT=Math.max(G.hitStopT||0,0.05);
+              } else G.shake=Math.max(G.shake,2.5);
             }
           } else { // 敵がいなければ乙骨の後ろに戻る
             P.rikaX+=(P.x-P.rikaX)*Math.min(1,3.2*dt); P.rikaY+=((P.y-34)-P.rikaY)*Math.min(1,3.2*dt);
@@ -14456,7 +14547,7 @@ function update(dt){
   /* --- fx lifetimes --- */
   function sweepFx(arr,dt){ for(let i=arr.length-1;i>=0;i--){ arr[i].t+=dt; if(arr[i].t>=arr[i].dur) arr.splice(i,1); } }
   for(let i=G.parts.length-1;i>=0;i--){ const pt=G.parts[i]; pt.t+=dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vx*=Math.exp(-2.4*dt); pt.vy*=Math.exp(-2.4*dt); if(pt.t>=pt.dur) G.parts.splice(i,1); }
-  sweepFx(G.texts,dt); sweepFx(G.slashes,dt); sweepFx(G.beams,dt); sweepFx(G.afters,dt); sweepFx(G.bolts,dt);
+  sweepFx(G.texts,dt); sweepFx(G.slashes,dt); if(G.claws) sweepFx(G.claws,dt); sweepFx(G.beams,dt); sweepFx(G.afters,dt); sweepFx(G.bolts,dt);
   sweepFx(G.domainFlashes,dt); // 伏魔御厨子: 大きな斬撃の閃光
   if(G.domainScars){ const dOn= P && P.kit==="sukuna" && P.domainT>0; // えぐれ跡: 領域の間は残り続け、領域が終わると短時間（0.9秒）で消える
     for(let i=G.domainScars.length-1;i>=0;i--){ const sc=G.domainScars[i]; sc.age+=dt; if(!dOn){ sc.out+=dt; if(sc.out>=0.9) G.domainScars.splice(i,1); } } }
@@ -19853,43 +19944,36 @@ function render(){
     ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px sans-serif"; ctx.fillStyle="#e6ccff";
     ctx.fillText("刀", x, y+24); ctx.restore();
   }
-  // リカ: 乙骨の背後からせり上がり、独立して暴れる巨大な呪霊（白黒の巨体・牙だらけの大口・長い腕）
+  // リカ: 乙骨の背後からせり上がり、独立して暴れる巨大な呪霊（本体は RIKA グリッド ― 白黒の巨体・牙だらけの大口・長い爪はグリッド側に含む。向きは攻撃対象への角度 rikaFace から、他のグリッド体と同じ反転規則で決める）
   if(P.rikaActive){
     const rx=P.rikaX-camX, ry=P.rikaY-camY;
     const rise= P.rikaRiseT>0? clamp(1-P.rikaRiseT/0.85,0,1):1;
-    const rr=46*(0.4+0.6*rise), bobR=Math.sin(G.time*3.4)*2.4;
-    const _rkp=pixBegin(rx,ry+bobR,124); // リカもドット絵パスで描く（オーラのグラデーションごとドット化される）
-    ctx.save(); ctx.translate(rx,ry+bobR); ctx.globalAlpha=0.35+0.65*rise;
-    const rgrd=ctx.createRadialGradient(0,0,6,0,0,rr*1.9);
+    const bobR=Math.sin(G.time*3.4)*2.4;
+    const rikaH=RIKA_H*(0.4+0.6*rise), feetY=ry+bobR+RIKA_FEET;
+    ctx.save(); ctx.globalAlpha=0.35+0.65*rise;
+    const rgrd=ctx.createRadialGradient(rx,ry+bobR,6,rx,ry+bobR,88);
     rgrd.addColorStop(0,"rgba(160,110,255,.4)"); rgrd.addColorStop(1,"rgba(160,110,255,0)");
-    ctx.fillStyle=rgrd; ctx.beginPath(); ctx.arc(0,0,rr*1.9,0,TAU); ctx.fill();
-    ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(0,rr*0.95,rr*0.8,rr*0.2,0,0,TAU); ctx.fill();
-    // 長い腕（地面を這うように伸びる）
-    ctx.strokeStyle="#e8e2f2"; ctx.lineWidth=rr*0.24; ctx.lineCap="round";
-    const armSw=Math.sin(G.time*5.2)*rr*0.14;
-    ctx.beginPath(); ctx.moveTo(-rr*0.6,rr*0.1); ctx.quadraticCurveTo(-rr*1.25,rr*0.5,-rr*1.15,rr*0.95+armSw); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(rr*0.6,rr*0.1); ctx.quadraticCurveTo(rr*1.25,rr*0.5,rr*1.15,rr*0.95-armSw); ctx.stroke();
-    ctx.strokeStyle="#14101e"; ctx.lineWidth=rr*0.1;
-    ctx.beginPath(); ctx.moveTo(-rr*0.68,rr*0.3); ctx.lineTo(-rr*0.6,rr*0.72); ctx.moveTo(rr*0.68,rr*0.3); ctx.lineTo(rr*0.6,rr*0.72); ctx.stroke();
-    // 白黒の巨体
-    ctx.fillStyle="#ece7f4"; ctx.beginPath(); ctx.ellipse(0,0,rr,rr*1.08,0,0,TAU); ctx.fill();
-    ctx.fillStyle="#14101e"; ctx.beginPath(); ctx.ellipse(-rr*0.34,rr*0.34,rr*0.42,rr*0.6,0.3,0,TAU); ctx.ellipse(rr*0.4,-rr*0.3,rr*0.3,rr*0.42,-0.4,0,TAU); ctx.fill();
-    ctx.fillStyle="rgba(20,16,30,.85)"; ctx.beginPath(); ctx.ellipse(0,-rr*0.62,rr*0.55,rr*0.3,0,Math.PI,TAU); ctx.closePath(); ctx.fill(); // 頭部の黒い盛り上がり
-    // 大きな一つ目
-    ctx.fillStyle="#f6f3ea"; ctx.beginPath(); ctx.arc(0,-rr*0.52,rr*0.21,0,TAU); ctx.fill();
-    ctx.fillStyle="#7a1e2e"; ctx.beginPath(); ctx.arc(0,-rr*0.52,rr*0.12,0,TAU); ctx.fill();
-    ctx.fillStyle="#0d0603"; ctx.beginPath(); ctx.arc(0,-rr*0.52,rr*0.06,0,TAU); ctx.fill();
-    // 牙だらけの巨大な口
-    const mo=0.75+Math.sin(G.time*2.6)*0.12;
-    ctx.fillStyle="#2a0d16"; ctx.beginPath(); ctx.ellipse(0,rr*0.18,rr*0.62,rr*0.4*mo,0,0,TAU); ctx.fill();
-    ctx.fillStyle="#f6f3ea";
-    for(let f=0;f<5;f++){ const fx=-rr*0.44+f*rr*0.22; ctx.beginPath(); ctx.moveTo(fx,-rr*0.16); ctx.lineTo(fx+rr*0.09,rr*0.08); ctx.lineTo(fx+rr*0.18,-rr*0.16); ctx.closePath(); ctx.fill(); }
-    for(let f=0;f<4;f++){ const fx=-rr*0.34+f*rr*0.22; ctx.beginPath(); ctx.moveTo(fx,rr*0.5*mo); ctx.lineTo(fx+rr*0.09,rr*0.28*mo); ctx.lineTo(fx+rr*0.18,rr*0.5*mo); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle=rgrd; ctx.beginPath(); ctx.arc(rx,ry+bobR,88,0,TAU); ctx.fill();
+    ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(rx,feetY-4,37,9,0,0,TAU); ctx.fill();
     ctx.restore();
-    pixEnd(_rkp);
+    drawRikaGrid(rx,feetY,rikaH,Math.cos(P.rikaFace||0)>=0?1:-1,0.35+0.65*rise,0);
     ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px sans-serif";
     ctx.fillStyle="#e6ccff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
-    ctx.fillText("リカ ― 残り "+Math.ceil(P.rikaT)+"秒", rx, ry-rr-16); ctx.shadowBlur=0; ctx.restore();
+    ctx.fillText("リカ ― 残り "+Math.ceil(P.rikaT)+"秒", rx, feetY-rikaH-14); ctx.shadowBlur=0; ctx.restore();
+  }
+  // 呪力放出の一射: リカが乙骨の真後ろにピッタリ付いて現れ、口から撃って消える（顕現していない時も、この一射のためだけに姿を現す）
+  if(P.rikaBlastFx){ const bfx=P.rikaBlastFx, bx2=bfx.x-camX, by2=bfx.y-camY;
+    if(bx2>-120&&by2>-160&&bx2<VW+120&&by2<VH+160){
+      const pr=bfx.t/bfx.dur, ba= pr<0.16? pr/0.16 : (pr>0.6? Math.max(0,(1-pr)/0.4):1);
+      const bobB=Math.sin(G.time*3.4)*2.4, feetB=by2+bobB+RIKA_FEET;
+      ctx.save();
+      const bgrd=ctx.createRadialGradient(bx2,by2+bobB,6,bx2,by2+bobB,88);
+      bgrd.addColorStop(0,"rgba(176,107,255,"+(0.45*ba)+")"); bgrd.addColorStop(1,"rgba(176,107,255,0)");
+      ctx.fillStyle=bgrd; ctx.beginPath(); ctx.arc(bx2,by2+bobB,88,0,TAU); ctx.fill();
+      ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(bx2,feetB-4,37,9,0,0,TAU); ctx.fill();
+      ctx.restore();
+      drawRikaGrid(bx2,feetB,RIKA_H,Math.cos(bfx.face)>=0?1:-1,ba*0.96,0);
+    }
   }
   // ブラザー（東堂専用アシスト）: 器形態の虎杖の姿そのまま。drawFigure は P のアニメ状態を読むため、虎杖分へ一時的に差し替えて描き、すぐ戻す
   if(P.brotherActive){
@@ -20129,6 +20213,15 @@ function render(){
     for(let q=0;q<=nst;q++){ const t=q/nst, qx=(1-t)*(1-t)*(-len/2)+t*t*(len/2), qy=2*t*(1-t)*(-len*0.16);
       const qs=s.big?6.4:4.4; ctx.fillRect(qx-qs/2,qy-qs/2,qs,qs); }
     ctx.restore(); ctx.globalAlpha=1;
+  }
+  // リカの爪痕: 3本平行の白いストリークが一瞬走る（大暴れ演出）
+  if(G.claws) for(let i=0;i<G.claws.length;i++){ const s=G.claws[i]; const x=s.x-camX,y=s.y-camY;
+    if(x<-90||y<-90||x>VW+90||y>VH+90) continue;
+    const fade=1-s.t/s.dur, dx=Math.cos(s.ang), dy=Math.sin(s.ang), px=-dy, py=dx, HL=27;
+    for(let k=-1;k<=1;k++){ const o=k*10, o2=k*6; // 根元は開き、先端へ少しすぼまる3本線
+      pixChain(x-dx*HL+px*o, y-dy*HL+py*o, x+dx*HL+px*o2, y+dy*HL+py*o2, 5.2, "#cfd8ff", fade*0.4);
+      pixChain(x-dx*HL+px*o, y-dy*HL+py*o, x+dx*HL+px*o2, y+dy*HL+py*o2, 2.6, "#ffffff", fade*0.95);
+    }
   }
   // 伏魔御厨子: 大きな斬撃の閃光 ― 白い光条＋断ち切る芯線をドットの連なりで。一部は画面の端を越えて長く伸びる
   if(G.domainFlashes) for(let i=0;i<G.domainFlashes.length;i++){ const s=G.domainFlashes[i]; const x=s.x-camX, y=s.y-camY;
@@ -20795,6 +20888,7 @@ function loop(ts){
   if(state==="playing"&&G&&P){
     if(P.kit==="hakari" && P.hkCutinT>0){ P.hkCutinT-=dt; G.time+=dt; } // 秤の手印カットイン中は時間が止まる（演出だけが進む）
     else if(G.cutin && G.cutin.t>0){ G.cutin.t-=dt; G.time+=dt; if(G.cutin.t<=0) G.cutin=null; } // 全術師共通の領域カットインも同じ作法で時間を止める
+    else if(G.hitStopT>0){ G.hitStopT-=dt; G.time+=dt; } // ヒットストップ（リカのキル時など）: カットインと同じ作法で世界だけ一瞬止める
     else { try{ update(dt); }catch(err){ frameErr("update",err); } }
   }
   if(G&&P&&(state==="playing"||state==="levelup"||state==="paused"||state==="over"||state==="chest")){
