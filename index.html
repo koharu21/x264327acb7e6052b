@@ -199,6 +199,49 @@
         transform:skewX(-6deg); box-shadow:7px 7px 0 rgba(0,0,0,.65), 0 10px 28px rgba(224,26,43,.4); }
       #stage-start-btn:active{ transform:skewX(-6deg) translateY(2px); }
       @media (max-width:560px){ #stage-detail{ flex-wrap:wrap; } #stage-start-btn{ flex:1 1 100%; min-width:0; width:100%; height:48px; font-size:15px; } #stage-grid{ grid-template-columns:1fr 1fr; gap:9px; } .stage-card canvas.pv{ height:62px; } .stage-card .nm{ font-size:15px; } }
+      /* 未解放ステージ: グレー表示＋鍵＋解放条件。選べない */
+      .stage-card .lk{ display:none; align-items:flex-start; gap:6px; font-size:12px; font-weight:700; line-height:1.5; color:#ffb3bc; }
+      .stage-card .lk svg{ flex:0 0 auto; margin-top:1px; }
+      .stage-card.locked{ filter:grayscale(.9); opacity:.6; cursor:not-allowed; border-color:#26262e; }
+      .stage-card.locked .lk{ display:flex; }
+      .stage-card.locked .df{ display:none; }
+      .stage-card .lk.flash{ animation:lkflash .5s ease; }
+      @keyframes lkflash{ 0%,100%{ color:#ffb3bc; } 50%{ color:#ffd76a; text-shadow:0 0 10px rgba(255,215,106,.8); } }
+
+      /* ---------- Mode select screen（キャラ選択→モード選択→ステージ選択） ---------- */
+      #screen-mode{ display:none; height:100dvh; flex-direction:column; position:relative; overflow:hidden;
+        background:
+          linear-gradient(112deg, transparent 0 78%, rgba(224,26,43,.55) 78.2% 80%, transparent 80.2%),
+          linear-gradient(180deg,#0b0b0e,#101014 60%,#08080a); }
+      #screen-mode.show{ display:flex; }
+      #mode-back-btn{ flex:0 0 auto; border:2px solid rgba(255,255,255,.7); background:rgba(10,10,14,.8); color:#fff;
+        font-size:14px; font-weight:800; letter-spacing:.08em; padding:10px 18px; transform:skewX(-6deg); }
+      #mode-back-btn span{ display:inline-block; transform:skewX(6deg); }
+      #mode-back-btn:active{ transform:skewX(-6deg) translateY(1px); }
+      #mode-body{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:20px 14px 26px; }
+      #mode-char-line{ max-width:860px; margin:0 auto 14px; font-size:15px; font-weight:800; letter-spacing:.06em; color:var(--ink-dim); }
+      #mode-char-line b{ color:#ff5b6a; font-size:18px; }
+      #mode-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; max-width:860px; margin:0 auto; }
+      .mode-card{ position:relative; text-align:left; border:2px solid #33333e; border-radius:4px; padding:20px 18px 18px; min-height:168px;
+        background:linear-gradient(180deg,#1b1b21,#101014); color:var(--ink); display:flex; flex-direction:column; gap:10px;
+        overflow:hidden; cursor:pointer; font:inherit; transform:skewX(-3deg); }
+      .mode-card::after{ content:""; position:absolute; left:0; right:0; top:0; height:5px;
+        background:linear-gradient(90deg,#e01a2b 0 34%, transparent 34%); opacity:.7; }
+      .mode-card:active{ transform:skewX(-3deg) translateY(2px); }
+      .mode-card .mc-title{ font-size:clamp(22px,4.4vw,30px); font-weight:900; font-style:italic; letter-spacing:.05em; line-height:1.2; }
+      .mode-card .mc-desc{ font-size:13.5px; color:var(--ink-dim); line-height:1.65; }
+      .mode-card .mc-state{ margin-top:auto; font-size:12.5px; font-weight:800; letter-spacing:.08em; color:#ffb3bc; }
+      .mode-card .mc-state.ready{ color:var(--gold); }
+      #mode-stage-btn{ border-color:#8f1030; box-shadow:0 0 22px rgba(224,26,43,.28), inset 0 0 26px rgba(224,26,43,.1); }
+      #mode-stage-btn .mc-title{ color:#ff5b6a; }
+      #mode-note{ display:none; max-width:860px; margin:16px auto 0; padding:13px 16px; border:2px solid #8f1030; border-radius:4px;
+        background:rgba(60,6,14,.55); color:#ffd9de; font-size:15px; font-weight:800; letter-spacing:.05em; line-height:1.6; }
+      #mode-note.show{ display:block; animation:fadein .3s ease both; }
+      @media (max-width:560px){ #mode-grid{ grid-template-columns:1fr; } .mode-card{ min-height:0; } }
+      /* ラン終了画面の解放告知（#go-record と同じ作法） */
+      #go-unlock{ display:none; margin:10px 0 0; font-size:16px; font-weight:800; letter-spacing:.06em; color:var(--gold);
+        text-shadow:0 0 14px rgba(255,215,106,.55); text-align:center; }
+      #go-unlock.show{ display:block; animation:fadein .45s ease both; }
 
       .howto{ width:min(560px,100%); margin-top:22px; color:var(--ink-dim); font-size:13px; line-height:1.9;
         background:rgba(18,21,42,.6); border:1px solid var(--line); border-radius:var(--radius); padding:16px 20px; }
@@ -655,14 +698,14 @@
           </div>
           <div class="kit-banner" id="ap-kit"></div>
         </div>
-        <button id="start-btn" type="button">ステージ選択へ</button>
+        <button id="start-btn" type="button">モード選択へ</button>
       </div>
     </div>
 
     <!-- ================= Stage select ================= -->
     <div id="screen-stage">
       <div class="select-head">
-        <button id="stage-back-btn" type="button"><span>← キャラ選択へ</span></button>
+        <button id="stage-back-btn" type="button"><span>← モード選択へ</span></button>
         <h1>ステージ選択</h1>
       </div>
       <div id="stage-scroll">
@@ -674,6 +717,30 @@
           <div id="sd-note">—</div>
         </div>
         <button id="stage-start-btn" type="button">出陣</button>
+      </div>
+    </div>
+
+    <!-- ================= Mode select ================= -->
+    <div id="screen-mode">
+      <div class="select-head">
+        <button id="mode-back-btn" type="button"><span>← キャラ選択へ</span></button>
+        <h1>モード選択</h1>
+      </div>
+      <div id="mode-body">
+        <p id="mode-char-line"></p>
+        <div id="mode-grid">
+          <button class="mode-card" id="mode-stage-btn" type="button">
+            <span class="mc-title">ステージ選択</span>
+            <span class="mc-desc">好きなステージで遊ぶ、いつものサバイバル。大ボスを倒す／長く生き残ると、次のステージが開いていく。</span>
+            <span class="mc-state">全キャラですぐ遊べる</span>
+          </button>
+          <button class="mode-card" id="mode-arcade-btn" type="button">
+            <span class="mc-title">アーケード</span>
+            <span class="mc-desc">キャラごとの物語ルート。1人ずつ、丁寧に作って順に実装していく。</span>
+            <span class="mc-state" id="mode-arcade-state"></span>
+          </button>
+        </div>
+        <p id="mode-note" role="status"></p>
       </div>
     </div>
 
@@ -892,6 +959,7 @@
           <div class="appr-row"><span class="k">今回の記録</span><span class="v" id="go-best">—</span></div>
         </div>
         <p id="go-record" role="status"></p>
+        <p id="go-unlock" role="status"></p>
         <button class="big-btn" id="retry-btn" type="button">もう一度出陣</button>
         <button class="ghost-btn" id="go-records-btn" type="button">記録を見る</button>
         <button class="ghost-btn" id="go-title-btn" type="button">タイトルに戻る</button>
@@ -2483,12 +2551,43 @@ function drawCharIcon(kit,target){
   else { txt("？","#a7abd0"); }
 }
 
+/* ---------- ステージ解放制 / アーケード実装フラグ ----------
+   解放状態は記録（cs_records_v1）とは別の専用キー cs_stage_unlock_v1 に保存し、全キャラ共通。
+   初期状態は「夜の帳」だけが解放済み。解放の順番は 夜の帳 → 高専 → 森 → 渋谷 → 新宿決戦。
+   条件の判定はエンジン側（killEnemy / update）が行い、解放の保存と告知は tryUnlockStage に集約する。 */
+const STAGE_UNLOCK_KEY="cs_stage_unlock_v1";
+const STAGE_ORDER=["tobari","kosen","mori","shibuya","shinjuku"];
+const STAGE_NAMES={ tobari:"夜の帳", kosen:"高専", mori:"交流会の森", shibuya:"渋谷", shinjuku:"新宿決戦" };
+/* アーケードはキャラごとに実装する。実装したキャラの kit だけ true にする（最初の実装予定は宿儺→五条）。
+   ここに無い kit は全て未実装として扱う。 */
+const ARCADE_READY={ sukuna:false, gojo:false };
+function loadStageUnlocks(){
+  const u={ tobari:true };
+  try{ const s=JSON.parse(localStorage.getItem(STAGE_UNLOCK_KEY)||"null");
+    if(s){ for(let i=0;i<STAGE_ORDER.length;i++){ if(s[STAGE_ORDER[i]]) u[STAGE_ORDER[i]]=true; } } }catch(e){}
+  return u;
+}
+function saveStageUnlocks(u){ try{ localStorage.setItem(STAGE_UNLOCK_KEY, JSON.stringify(u)); }catch(e){} }
+function isStageUnlocked(id){ return !!loadStageUnlocks()[id]; }
+function tryUnlockStage(id){ // 新規解放なら保存して true。既に解放済みなら何もせず false
+  const u=loadStageUnlocks();
+  if(u[id]) return false;
+  u[id]=true; saveStageUnlocks(u);
+  const nm=STAGE_NAMES[id]||id;
+  const inGame=document.getElementById("screen-game") && document.getElementById("screen-game").classList.contains("show");
+  if(inGame && typeof showBanner==="function") showBanner("新ステージ解放 ― "+nm,"#ffd76a","rgba(80,64,4,.92)"); // 戦闘中はバナーで短く告知（自動で消える）
+  const gu=document.getElementById("go-unlock"); // ラン終了画面にも残す（終了画面は全て同じオーバーレイを使う）
+  if(gu){ gu.textContent="新ステージ解放 ― "+nm+" がステージ選択に加わった"; gu.classList.add("show"); }
+  if(typeof window!=="undefined" && typeof window.__refreshStageLocks==="function") window.__refreshStageLocks();
+  return true;
+}
+
 /* character select: cards + detail panel (the old appraisal card, now pure flavor) */
 (function(){
   const grid=document.getElementById("char-grid");
   if(!grid) return;
-  function startSelected(){ if(selectedChar) showStage(); } // 出陣ボタンはステージ選択へ進む導線（出陣そのものはステージ画面から）
-  function confirmChar(cardEl){ // 決定の視覚フィードバック: カードを一瞬発光させてからステージ選択へ進む
+  function startSelected(){ if(selectedChar) showMode(); } // 決定の先はモード選択（出陣はモード選択→ステージ選択の先）
+  function confirmChar(cardEl){ // 決定の視覚フィードバック: カードを一瞬発光させてからモード選択へ進む
     if(cardEl){ cardEl.classList.remove("confirm-flash"); void cardEl.offsetWidth; cardEl.classList.add("confirm-flash"); }
     setTimeout(startSelected,190);
   }
@@ -2510,9 +2609,9 @@ function drawCharIcon(kit,target){
     drawCharIcon(ch.kit, document.getElementById("ap-icon"));
     const detail=document.getElementById("char-detail");
     detail.classList.remove("show"); void detail.offsetWidth; detail.classList.add("show");
-    document.getElementById("start-btn").textContent="ステージ選択へ ― "+ch.name;
+    document.getElementById("start-btn").textContent="モード選択へ ― "+ch.name;
     const tsb=document.getElementById("title-start-btn");
-    if(tsb) tsb.innerHTML="<span>ステージ選択へ ― "+ch.name+"</span>";
+    if(tsb) tsb.innerHTML="<span>モード選択へ ― "+ch.name+"</span>";
     refreshStageDeployLabel();
   }
   CHARACTERS.forEach(function(ch){
@@ -2522,7 +2621,7 @@ function drawCharIcon(kit,target){
     b.querySelector(".nm").textContent=ch.name;
     drawPortrait(ch.kit, b.querySelector("canvas.port"));
     drawCharIcon(ch.kit, b.querySelector(".icon-badge canvas"));
-    // タップ導線: 1回目のタップ=選択（詳細バー表示）、選択中のカードへのもう1回のタップ=決定（発光してステージ選択へ）。
+    // タップ導線: 1回目のタップ=選択（詳細バー表示）、選択中のカードへのもう1回のタップ=決定（発光してモード選択へ）。
     // 「選択中かどうか」は pointerdown 時点で確定させる。タッチでは合成 mouseenter / click が後から来て
     // 選択状態を書き換えるため、click 時点で判定すると初回タップで即決定してしまう。
     // タップ判定は短く・ほぼ動かない接触のみ（長押しやスクロールの途中では誤発しない）。
@@ -2560,6 +2659,7 @@ function drawCharIcon(kit,target){
     AudioSys.toTitle();
     document.getElementById("screen-title").style.display="none";
     document.getElementById("screen-stage").classList.remove("show");
+    document.getElementById("screen-mode").classList.remove("show");
     document.getElementById("screen-select").classList.add("show");
     window.scrollTo(0,0);
   }
@@ -2568,6 +2668,7 @@ function drawCharIcon(kit,target){
     AudioSys.toTitle();
     document.getElementById("screen-select").classList.remove("show");
     document.getElementById("screen-stage").classList.remove("show");
+    document.getElementById("screen-mode").classList.remove("show");
     document.getElementById("screen-title").style.display="";
     window.scrollTo(0,0);
   }
@@ -2575,7 +2676,14 @@ function drawCharIcon(kit,target){
   if(toSel) toSel.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showSelect(); });
   const backBtn=document.getElementById("select-back-btn");
   if(backBtn) backBtn.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showTitle(); });
-  /* ---------- ステージ選択: キャラ選択 → ステージ選択 → 出陣 ---------- */
+  /* ---------- モード選択 → ステージ選択: キャラ選択 → モード選択 → ステージ選択 → 出陣 ---------- */
+  const STAGE_UNLOCK_HINT={ // 未解放カードに出す解放条件の一言（判定はエンジン側・解放順は STAGE_ORDER）
+    kosen:"「夜の帳」で20分生き残る／15分以降の特級呪霊を倒すと解放",
+    mori:"「高専」の大ボス・夏油傑を倒すと解放",
+    shibuya:"「交流会の森」の大ボス・花御を倒すと解放",
+    shinjuku:"「渋谷」の大ボス・真人を倒すと解放"
+  };
+  const LOCK_SVG='<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" fill="#ffb3bc"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5" stroke="#ffb3bc" stroke-width="2.4" fill="none"/></svg>';
   const STAGE_UI=[
     {id:"tobari", name:"夜の帳", flavor:"帳に閉ざされた夜の戦場。いつもの主戦場で、味付けは標準。", diff:"標準", stars:"★★☆☆☆"},
     {id:"kosen", name:"高専", flavor:"昼の校庭。明るい戦場で、序盤はやや穏やか。壊せる小物は石灯籠。", diff:"やや易しい", stars:"★☆☆☆☆"},
@@ -2624,6 +2732,7 @@ function drawCharIcon(kit,target){
     b.textContent="出陣 ― "+st.name+"へ"+(selectedChar?("（"+selectedChar.name+"）"):"");
   }
   function selectStage(id){
+    if(!isStageUnlocked(id)) id="tobari"; // 未解放ステージは選択状態にしない
     selectedStageId=id; window.__selectedStageId=id;
     const st=stageUiById(id);
     if(stageGrid){ const cards=stageGrid.querySelectorAll(".stage-card");
@@ -2632,33 +2741,70 @@ function drawCharIcon(kit,target){
     document.getElementById("sd-note").textContent=st.flavor;
     refreshStageDeployLabel();
   }
-  function showStage(){
+  function refreshStageLocks(){ // 解放状態をカード表示へ反映する（ラン帰還後に新しい解放を見せるため、画面を出すたびに呼ぶ）
+    if(stageGrid){ const cards=stageGrid.querySelectorAll(".stage-card");
+      cards.forEach(function(el){ const id=el.dataset && el.dataset.stageId; el.classList.toggle("locked", !isStageUnlocked(id)); }); }
+    if(!isStageUnlocked(selectedStageId)) selectStage("tobari"); // 選択中が未解放なら初期ステージへ（通常は起きない保険）
+  }
+  /* ---------- モード選択 ---------- */
+  function showMode(){
     AudioSys.toTitle(); // BGMはタイトル／選択と共通のまま
     document.getElementById("screen-select").classList.remove("show");
+    document.getElementById("screen-stage").classList.remove("show");
+    document.getElementById("screen-mode").classList.add("show");
+    const line=document.getElementById("mode-char-line");
+    if(line){ line.textContent=""; const b=document.createElement("b"); b.textContent=selectedChar?selectedChar.name:""; line.appendChild(b); line.appendChild(document.createTextNode(" で出陣する ― 遊び方を選べ")); }
+    const note=document.getElementById("mode-note");
+    if(note){ note.textContent=""; note.classList.remove("show"); }
+    const ast=document.getElementById("mode-arcade-state");
+    if(ast){ const ready=!!(selectedChar && ARCADE_READY[selectedChar.kit]);
+      ast.textContent= ready? "実装済み ― 物語ルートへ" : "未実装 ― まだ実装されていません";
+      ast.classList.toggle("ready", ready); }
+    window.scrollTo(0,0);
+  }
+  function showModeNote(msg){
+    const note=document.getElementById("mode-note"); if(!note) return;
+    note.textContent=msg; note.classList.remove("show"); void note.offsetWidth; note.classList.add("show");
+  }
+  function chooseArcade(){
+    if(!selectedChar) return;
+    if(!ARCADE_READY[selectedChar.kit]){ showModeNote(selectedChar.name+" のアーケードは、まだ実装されていません。"); return; } // 未実装キャラはここで止まる
+    if(typeof window.__startArcadeRun==="function"){ window.__startArcadeRun(selectedChar); return; } // 実装側が用意されたら物語ルートへ入る
+    showModeNote("アーケードは、まだ実装されていません。");
+  }
+  function showStage(){
+    AudioSys.toTitle(); // BGMはタイトル／選択と共通のまま
+    refreshStageLocks(); // ランで解放された分を反映してから出す
+    document.getElementById("screen-select").classList.remove("show");
+    document.getElementById("screen-mode").classList.remove("show");
     document.getElementById("screen-stage").classList.add("show");
     window.scrollTo(0,0);
   }
-  function backToSelect(){
+  function backToMode(){
     document.getElementById("screen-stage").classList.remove("show");
-    document.getElementById("screen-select").classList.add("show");
-    window.scrollTo(0,0);
+    showMode();
   }
   function deployStage(){
     if(!selectedChar) return;
+    if(!isStageUnlocked(selectedStageId)) return; // 未解放ステージでは出陣できない
     window.__selectedStageId=selectedStageId;
-    startGame({kit:selectedChar.kit, name:selectedChar.name, stageId:selectedStageId});
+    startGame({kit:selectedChar.kit, name:selectedChar.name, stageId:selectedStageId, mode:"stage"});
   }
   if(stageGrid){
     STAGE_UI.forEach(function(st){
       const b=document.createElement("button"); b.type="button"; b.className="stage-card"; b.dataset.stageId=st.id;
       b.setAttribute("aria-label",st.name);
-      b.innerHTML='<canvas class="pv" width="224" height="112" aria-hidden="true"></canvas><div class="nm"></div><div class="fl"></div><div class="df"><span class="stars"></span><span class="dl"></span></div>';
+      b.innerHTML='<canvas class="pv" width="224" height="112" aria-hidden="true"></canvas><div class="nm"></div><div class="fl"></div><div class="lk"></div><div class="df"><span class="stars"></span><span class="dl"></span></div>';
       b.querySelector(".nm").textContent=st.name;
       b.querySelector(".fl").textContent=st.flavor;
       b.querySelector(".stars").textContent=st.stars;
       b.querySelector(".dl").textContent="難易度："+st.diff;
+      const lkEl=b.querySelector(".lk");
+      lkEl.innerHTML=LOCK_SVG+"<span></span>";
+      lkEl.querySelector("span").textContent=STAGE_UNLOCK_HINT[st.id]||"";
       drawStagePreview(b.querySelector("canvas.pv"), st.id);
       b.addEventListener("click",function(){
+        if(!isStageUnlocked(st.id)){ lkEl.classList.remove("flash"); void lkEl.offsetWidth; lkEl.classList.add("flash"); return; } // 未解放は選べない ― 解放条件を光らせて示すだけ
         if(selectedStageId===st.id && document.getElementById("screen-stage").classList.contains("show")){ deployStage(); return; } // 選んだカードをもう一度押すとそのまま出陣
         selectStage(st.id);
       });
@@ -2666,10 +2812,18 @@ function drawCharIcon(kit,target){
     });
   }
   const stageBack=document.getElementById("stage-back-btn");
-  if(stageBack) stageBack.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); backToSelect(); });
+  if(stageBack) stageBack.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); backToMode(); });
   const stageStart=document.getElementById("stage-start-btn");
   if(stageStart) stageStart.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); deployStage(); });
+  const modeBack=document.getElementById("mode-back-btn");
+  if(modeBack) modeBack.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showSelect(); });
+  const modeStageBtn=document.getElementById("mode-stage-btn");
+  if(modeStageBtn) modeStageBtn.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showStage(); });
+  const modeArcadeBtn=document.getElementById("mode-arcade-btn");
+  if(modeArcadeBtn) modeArcadeBtn.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); chooseArcade(); });
   window.__showStageScreen=showStage;
+  window.__refreshStageLocks=refreshStageLocks;
+  refreshStageLocks();
   selectStage(selectedStageId);
   /* オプション: タイトル画面の設定パネルを開閉する（中身はポーズメニュー側と相互同期する従来の設定） */
   const optBtn=document.getElementById("options-btn");
@@ -2782,9 +2936,11 @@ let sessionBest={kills:0,time:0};
 const keys={};
 let joyVec={x:0,y:0}, joyActive=false, joyId=null, joyOrigin={x:0,y:0}, joyMax=52;
 window.addEventListener("keydown",function(e){
-  if(state==="title"&&typeof selectedChar!=="undefined"&&selectedChar&&(e.code==="Enter"||e.code==="NumpadEnter")){ // Enterは画面の流れに沿う: キャラ選択→ステージ選択→出陣
+  if(state==="title"&&typeof selectedChar!=="undefined"&&selectedChar&&(e.code==="Enter"||e.code==="NumpadEnter")){ // Enterは画面の流れに沿う: キャラ選択→モード選択→ステージ選択→出陣
     const ssEl=document.getElementById("screen-stage");
+    const msEl=document.getElementById("screen-mode");
     if(ssEl&&ssEl.classList.contains("show")){ const db=document.getElementById("stage-start-btn"); if(db) db.click(); }
+    else if(msEl&&msEl.classList.contains("show")){ const mb=document.getElementById("mode-stage-btn"); if(mb) mb.click(); }
     else { const sb=document.getElementById("start-btn"); if(sb) sb.click(); }
     return; }
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code)>=0) e.preventDefault();
@@ -3961,8 +4117,10 @@ function startGame(appr){
   document.getElementById("screen-title").style.display="none";
   document.getElementById("screen-select").classList.remove("show");
   document.getElementById("screen-stage").classList.remove("show");
+  document.getElementById("screen-mode").classList.remove("show");
   document.getElementById("screen-game").classList.add("show");
   document.getElementById("gameover-overlay").classList.remove("show");
+  const goUnlockReset=document.getElementById("go-unlock"); if(goUnlockReset){ goUnlockReset.textContent=""; goUnlockReset.classList.remove("show"); } // 前のランの解放告知を持ち越さない
   document.getElementById("pause-overlay").classList.remove("show");
   document.getElementById("levelup-overlay").classList.remove("show");
   resize();
@@ -4144,7 +4302,7 @@ function startGame(appr){
       stations:[], domainSwords:[], pendingJunai:null, pendingFuga:null, minions:[], arcs:[], shiki:[],
       waveMin:-1, settings:{ dmg:true, shake:true, flash:true },
       surge:null, surgeNext:85, parade:null, paradeNext:450,
-      stageId:stageId, stageBossDone:false, guests:[], brawlSpawned:false, brawlT:16,
+      stageId:stageId, runMode:(appr&&appr.mode)||"stage", survUnlockChecked:false, stageBossDone:false, guests:[], brawlSpawned:false, brawlT:16,
       finalStage:false, fb:null, yb:null, ybFlash:0, kamuDropped:false, boss:null, enemyDomain:null, pendingPurple:null, domainCollapse:null, stall:null, stallNext:300, stallOffers:null,
       mai:null, maiEpoch:0, nb:null, nbDone:false, naoyaAt:0, frameFx:[], wordFx:[] };
   if(stageId==="shinjuku" && (kit==="sukuna"||kit==="yuji")) P.fingers=15; // 新宿決戦ステージ: 宿儺／虎杖（器）は指15本所持から開始（残り5本）。指倍率などのスケールは通常通り
@@ -4505,12 +4663,21 @@ function tryCapture(e){ // 印のある呪霊を倒した瞬間に呼ばれる�
   updateHUD(true);
   return true;
 }
+function checkStageUnlockOnKill(e){ // ステージ解放制の撃破判定（ステージ選択モードのランのみ。大ボス・特級の既存仕様には触れない）
+  if(!G || (G.runMode&&G.runMode!=="stage")) return;
+  if(typeof tryUnlockStage!=="function") return;
+  if(e.stageBoss==="geto") tryUnlockStage("mori"); // 高専の大ボス・夏油傑 → 森
+  else if(e.stageBoss==="hanami") tryUnlockStage("shibuya"); // 森の大ボス・花御 → 渋谷
+  else if(e.stageBoss==="mahito") tryUnlockStage("shinjuku"); // 渋谷の大ボス・真人 → 新宿決戦
+  else if(G.stageId==="tobari" && e.type==="special" && !e.stageBoss && (e.spawnedAt||0)>=900) tryUnlockStage("kosen"); // 夜の帳: 15分以降に出現した特級呪霊 → 高専
+}
 function killEnemy(e){
   if(e.dead) return;
   if(e.megunaBoss){ megunaOverwhelm(e); return; } // 伏黒宿儺は倒せない ― 削り切ると回復して押し返してくる（脚本負け）
   if(e.naoyaBoss && naoyaPhaseDown(e)) return; // 呪霊直哉: 第1・第2形態を倒すと死ではなく次の形態へ移行する（第3形態だけが本当の死）
   if(e.plotArmor && G.finalStage){ fbCollapse(e); return; } // 虎杖は終幕まで死なない ― 倒れても死ではない
   e.dead=true;
+  checkStageUnlockOnKill(e); // ステージ解放制: 条件を満たす撃破なら、その場で次のステージが開く
   AudioSys.seKill();
   /* 甚爾: 最初に寄ってきて倒された呪霊が、格納呪霊を必ず落とす（必須ピックアップ ― 武器切替の解放条件） */
   if(P.kit==="toji" && !P.storageDropped && !P.hasStorage){ P.storageDropped=true;
@@ -9791,6 +9958,7 @@ function spawnSpecialGrade(fromParade){
   G.boss=sp;
   const bw0=document.getElementById("boss-wrap"); bw0.style.display="block";
   if(sp){
+    sp.spawnedAt=G.elapsed; // 出現時刻（夜の帳の解放条件「15分以降に出現した特級」の判定用）
     if(fromParade) sp.paradeSpecial=true;
     // 特級ローテーション: 漏瑚→真人→領域持ち→花御→陀艮→汎用→魔虚羅(レア・終盤枠)
     if(G.specialIdx===undefined){ G.specialIdx=0; G.specialDeck=null; }
@@ -9915,6 +10083,8 @@ function updateWaveEvents(dt, suppressed){
 /* ---------- main update ---------- */
 function update(dt){
   G.time+=dt; G.elapsed+=dt;
+  if(!G.survUnlockChecked && G.stageId==="tobari" && G.elapsed>=1200){ G.survUnlockChecked=true; // 夜の帳: 20分生存に到達 → 高専が開く
+    if(!(G.runMode&&G.runMode!=="stage") && typeof tryUnlockStage==="function") tryUnlockStage("kosen"); }
   if(!G.eprojs) G.eprojs=[];
   if(G.nextSpecial===undefined){ G.nextSpecial=180; G.specialPending=false; G.warnT=0; G.eliteT=26; }
 
