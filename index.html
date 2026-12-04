@@ -361,7 +361,7 @@
       .act-btn.fuga-flame{ position:relative; overflow:visible; border-color:#ff8a3a; background:rgba(96,34,6,.92);
         box-shadow:0 0 14px rgba(255,120,30,.55),0 0 30px rgba(255,70,10,.35),0 -7px 18px rgba(255,140,40,.5); }
       /* 炎そのものはボタン内の canvas オーバーレイ（.fuga-fx）がピクセル絵で描く（円の全面を埋める炎＋上部の舌＋火の粉） */
-      .act-btn .fuga-fx{ position:absolute; left:50%; top:50%; width:156px; height:156px; transform:translate(-50%,-50%); pointer-events:none; image-rendering:pixelated; z-index:2; }
+      .act-btn .fuga-fx{ position:absolute; left:50%; top:50%; width:192px; height:192px; transform:translate(-50%,-50%); pointer-events:none; image-rendering:pixelated; z-index:2; }
       /* 御厨子ボタン: 斬撃＋血もボタン内の canvas オーバーレイ（.shrine-fx）がピクセル絵で描く（炎と同じ経路・同じ大きさ。滴が円盤の下へ落ちるため overflow は見せる） */
       .act-btn .shrine-fx{ position:absolute; left:50%; top:50%; width:156px; height:156px; transform:translate(-50%,-50%); pointer-events:none; image-rendering:pixelated; z-index:1; }
       .act-btn.shrine-fx-on{ overflow:visible; }
@@ -414,7 +414,7 @@
       .act-btn.awk-ousatsu{ --ring:#ff8296; --fill:rgba(110,10,26,.92); filter:drop-shadow(0 0 9px rgba(255,45,70,.65)); }
       .act-btn.dust{ --ring:#ffb03a; --fill:rgba(120,62,8,.92); animation:dotDustPulse 1.15s ease-in-out infinite; }
       @keyframes dotDustPulse{ 0%,100%{ filter:drop-shadow(0 0 6px rgba(255,150,40,.45)); } 50%{ filter:drop-shadow(0 0 13px rgba(255,170,50,.95)); } }
-      .act-btn.fuga-flame{ --ring:#ff8a3a; --fill:rgba(96,34,6,.92); filter:drop-shadow(0 0 12px rgba(255,110,30,.5)); }
+      .act-btn.fuga-flame{ --ring:#ff8a3a; --fill:rgba(96,34,6,.92); filter:drop-shadow(0 0 18px rgba(255,110,30,.8)) drop-shadow(0 0 36px rgba(255,60,5,.45)); }
       .act-btn.fuga-charging{ --ring:#ffc46a; }
       /* 伏魔御厨子: 斬撃＋血の縁取り（通常時＝血の滲む暗紅、ゲージ満タン＝深紅に灯る）。文字は常時読めるよう濃い文字影を足す（フーガの潰れ文字は適用しない） */
       .act-btn.shrine-fx-on{ --ring:#7e1016; --fill:rgba(52,8,12,.92); filter:drop-shadow(0 0 8px rgba(160,10,20,.45));
@@ -12126,15 +12126,17 @@ function updateHUD(force){
    「開」の字の視認性は、字の太い黒縁＋字の背後だけに置く小さな暗色の下地で確保する（DOM側の字は炎の間だけ透明にし、炎キャンバス側で字を描き直す）。
    色は白熱コア→淡黄→橙→暗い赤茶の4段。アニメーションは数フレームのドット絵ループとしてカクカク切り替わる。
    四角い火の粉ドットが上昇して消える。溜め中は舌が長く・火の粉が増え・切り替えも速い。
-   「⬜︎」（未開放／ゲージ不足）の間は炎なし。軽量モードではフレーム数と火の粉を減らす */
+   「⬜︎」（未開放／ゲージ不足）の間は炎なし。軽量モードではフレーム数と火の粉を減らす
+   今回: フィールド側の炎の底上げにボタン側も合わせた ― キャンバスを64セルに広げ、炎の外へ滲む熱グロー（ディザ＋ちらつき）、
+   舌を7本に増やして背を伸ばし根元を白熱寄りに、火の粉は量・大きさ・寿命を増やした。ボタンの発光（drop-shadow）も強めた。見た目のみで挙動・数値は不変 */
 (function(){
   const bb=document.getElementById("big-btn"); if(!bb) return;
-  const cv=document.createElement("canvas"); cv.width=52; cv.height=52; cv.className="fuga-fx"; cv.style.display="none";
+  const cv=document.createElement("canvas"); cv.width=64; cv.height=64; cv.className="fuga-fx"; cv.style.display="none";
   bb.appendChild(cv);
   const fx=cv.getContext("2d"); if(!fx) return;
-  const W=52, H=52, CX=26, CY=26, RB=15.2; // RB=炎の半径（セル換算）― ボタン円盤（半径≈12.7セル）と縁のリングを覆い、円全体が燃えるよう円盤より一回り大きく取る（第9便）
+  const W=64, H=64, CX=32, CY=32, RB=15.2; // RB=炎の半径（セル換算）― ボタン円盤（半径≈12.7セル）と縁のリングを覆い、円全体が燃えるよう円盤より一回り大きく取る（第9便）。キャンバス自体は52→64セルへ広げ、熱グローと長く伸びる舌・高く舞う火の粉の余白を確保した（表示は192px＝従来と同じ3px/セルなので字と円盤の大きさは不変）
   const COLS=["#fff6d8","#ffd76a","#ff7d1e","#7e2808"]; // 白熱→黄→橙→暗い赤茶（縁取り）
-  const TONGUES=[[-11.5,3.4,7],[-6.5,3.8,10],[0,4.4,12],[6.5,3.8,10],[11.5,3.4,7]]; // [中心x, 幅, 基本の長さ] 上部〜側面の舌
+  const TONGUES=[[-13,3.2,8],[-9.5,3.6,11],[-5,4.0,13.5],[0,4.6,15.5],[5,4.0,13.5],[9.5,3.6,11],[13,3.2,8]]; // [中心x, 幅, 基本の長さ] 上部〜側面の舌 ― フィールドの炎（drawFlameTongues）の密度に合わせ5本→7本へ増やし、背も伸ばした
   let frame=0, tickN=0, embers=[], wasOn=false, emberAcc=0;
   function hash(x,y,f){ let h=(x*374761393 + y*668265263 + f*974634211)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967295; }
   function drawFlame(charging,lite,showGlyph){
@@ -12158,25 +12160,29 @@ function updateHUD(force){
         if(dy>topY && dy<-RB*0.3){
           const inT= (dy-topY)/Math.max(1,(-RB*0.3)-topY); // 0=先端, 1=根元
           const wHalf= tg[1]*(0.45+0.55*inT) + (hash(x,y,f)<0.24? -0.9:0);
-          if(Math.abs(dx-tx)<wHalf){ const th= 0.28+0.62*inT + (charging?0.08:0); if(th>heat) heat=th; }
+          if(Math.abs(dx-tx)<wHalf){ const th= 0.28+0.62*inT + (inT>0.72? (inT-0.72)*0.7 : 0) + (charging?0.08:0); if(th>heat) heat=th; } // 根元は白熱寄りに持ち上げる（フィールドの舌の明るい芯と同じ読み）
         }
       }
       // 側面の短い舌
       for(let s=-1;s<=1;s+=2){ const sx2=s*(RB+0.6), topY2= -RB*0.9-(charging?4.5:3.2)*(0.8+0.4*hash(s,3,f));
         if(dx>sx2-2.1 && dx<sx2+2.1 && dy<1 && dy>topY2){ const th=0.4+0.4*((dy-topY2)/Math.max(1,1-topY2)); if(th>heat) heat=th; } }
-      if(heat<0) continue;
+      if(heat<0){ // 熱グロー: 炎の外へ滲む熱気（フィールドの開ビームが持つ熱グローを、ボタンのドット流儀＝距離で疎になるディザ＋ちらつきに翻訳したもの）
+        if(d<=RB+10.5){ const fall=1-(d-RB-0.6)/9.9;
+          if(fall>0 && hash(x*3+11,y*3+7,f)<fall*fall*(charging?0.85:0.6)){ fx.fillStyle="rgba(255,"+(d<RB+3.5?128:94)+",22,"+(0.09+0.14*fall*(0.6+0.4*Math.sin(f*2.3+d*0.8))).toFixed(3)+")"; fx.fillRect(x,y,1,1); } }
+        continue;
+      }
       heat += (hash(x,y,f)-0.5)*0.22; // 縁をギザつかせる
       fx.fillStyle= COLS[ heat>=0.86?0 : (heat>=0.62?1 : (heat>=0.38?2 : 3)) ];
       fx.fillRect(x,y,1,1);
     }
     // 火の粉: 四角いドットが上昇して消える（環境装飾 ― 適応間引きの対象。軽量モード時は従来の上限がそのまま外枠）
     const fxm= (typeof Perf!=="undefined")? Perf.fxPartMul() : 1;
-    const cap= lite? 6 : Math.max(2,Math.round((charging? 30 : 16)*fxm));
-    const spawnN= lite? (tickN%3===0?1:0) : (charging? 3 : (tickN%2? 1:2));
+    const cap= lite? 8 : Math.max(2,Math.round((charging? 48 : 30)*fxm)); // 火の粉の量もフィールドの炎並みに増やした（従来: 通常16／溜め30）
+    const spawnN= lite? (tickN%3===0?1:0) : (charging? 4 : (tickN%2? 2:3));
     emberAcc+= spawnN*(lite? 1 : fxm); const sn=Math.floor(emberAcc); emberAcc-=sn; // 端数は持ち越して滑らかに間引く
     for(let i=0;i<sn && embers.length<cap;i++){
-      const a=(hash(tickN,i,frame)-0.5)*1.9;
-      embers.push({x:CX+Math.sin(a)*(RB+1.5), y:CY+Math.cos(a)*(RB+1.5), vx:(hash(i,5,tickN)-0.5)*0.5, vy:-(0.55+hash(i,6,tickN)*0.75)*(charging?1.35:1), life:0, max:9+Math.floor(hash(i,7,tickN)*8), sz:hash(i,8,tickN)<0.22?2:1});
+      const a=(hash(tickN,i,frame)-0.5)*1.9, szh=hash(i,8,tickN);
+      embers.push({x:CX+Math.sin(a)*(RB+1.5), y:CY+Math.cos(a)*(RB+1.5), vx:(hash(i,5,tickN)-0.5)*0.5, vy:-(0.6+hash(i,6,tickN)*0.85)*(charging?1.35:1), life:0, max:12+Math.floor(hash(i,7,tickN)*10), sz:szh<0.06?3:(szh<0.28?2:1)}); // 寿命も延ばし、時々大きな粉が混ざる ― 高く舞い上がってから消える
     }
     for(let i=embers.length-1;i>=0;i--){ const e=embers[i]; e.life++; e.x+=e.vx+Math.sin((e.life+i)*1.7)*0.24; e.y+=e.vy;
       if(e.life>=e.max || e.y<1){ embers.splice(i,1); continue; }
@@ -13517,9 +13523,12 @@ function update(dt){
       if(Math.random()<0.25 && AudioSys.seGrind) AudioSys.seGrind();
     }
   }
-  /* --- 簪の起爆待ち（釘の命中地点で遅れて爆ぜる）: どのキットでも回すが、積むのは野薔薇だけ --- */
-  if(G.booms){ for(let i=G.booms.length-1;i>=0;i--){ const bm=G.booms[i]; bm.t-=dt;
-    if(bm.t<=0){ G.booms.splice(i,1);
+  /* --- 簪の起爆待ち（釘の命中地点で遅れて爆ぜる）: どのキットでも回すが、積むのは野薔薇だけ。
+         爆発フレームアニメ用の G.booms とは別配列にする: 以前は共用していて、カウントダウン側が
+         爆発アニメ（t:0開始）を「起爆済み」と誤判定して即消し＋簪の起爆演出（橙リング／サーモン色の
+         粒子／「簪 ― 起爆」の文字）を無関係な場所へ出していた。逆に簪弾は sweepFx 側で初回に消えていた --- */
+  if(G.hairpins){ for(let i=G.hairpins.length-1;i>=0;i--){ const bm=G.hairpins[i]; bm.t-=dt;
+    if(bm.t<=0){ G.hairpins.splice(i,1);
       G.rings.push({x:bm.x,y:bm.y,r:10,t:0,dur:0.3,max:bm.r,color:"255,150,90"});
       for(let j=0;j<G.enemies.length;j++){ const e=G.enemies[j]; if(e.dead) continue;
         if(dist2(e.x,e.y,bm.x,bm.y)<(bm.r+e.r)*(bm.r+e.r)) hitEnemy(e,bm.dmg,{kb:190,srcX:bm.x,srcY:bm.y}); } // 術式ダメージ ― 黒閃なし
@@ -14407,7 +14416,8 @@ function update(dt){
         spawnParticles(pr.x,pr.y,4,"#cfd6e8",140,2.4,0.25);
         // 簪: 命中した釘が一定確率で、その場に少し遅れて起爆する爆発を残す
         if(P.kit==="nobara" && hasUnlock("hairpin") && Math.random()<P.hairpinChance){
-          G.booms.push({x:pr.x,y:pr.y,t:P.hairpinDelay,dur:P.hairpinDelay,dmg:P.hairpinDmg,r:P.hairpinR});
+          if(!G.hairpins) G.hairpins=[];
+          G.hairpins.push({x:pr.x,y:pr.y,t:P.hairpinDelay,dur:P.hairpinDelay,dmg:P.hairpinDmg,r:P.hairpinR});
           spawnText(pr.x,pr.y-18,"簪 ― 釘が光る","#ffb03a",11);
         }
         (releaseProj(G.projs[i]),G.projs.splice(i,1)); continue;
@@ -20655,7 +20665,7 @@ function render(){
   // afterimages（軽量モードではダッシュ残像を描かない）
   if(!Perf.light) for(let i=0;i<G.afters.length;i++){ const a=G.afters[i]; AFT_FACE=a.face||0; drawFigure(a.kit,a.x-camX,a.y-camY,(1-a.t/a.dur)*0.5,true); } // 残像は生成時に記録した本体の向き（a.face）を引き継いで描く
   // 簪の起爆待ちマーカー: 刺さった釘が橙に明滅し、起爆直前に速く光る
-  if(G.booms) for(let i=0;i<G.booms.length;i++){ const bm=G.booms[i]; const x=bm.x-camX, y=bm.y-camY;
+  if(G.hairpins) for(let i=0;i<G.hairpins.length;i++){ const bm=G.hairpins[i]; const x=bm.x-camX, y=bm.y-camY;
     if(x<-60||y<-60||x>VW+60||y>VH+60) continue;
     const frac=clamp(bm.t/Math.max(0.01,bm.dur),0,1), blink=Math.sin(G.time*(frac<0.35?26:10))>0;
     ctx.save(); ctx.translate(x,y);
