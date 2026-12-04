@@ -1194,6 +1194,23 @@ function pixEllipseRing(cx,cy,rx,ry,w,color,alpha){ // 楕円の縁をドット�
   for(let i=0;i<n;i++){ const a=i/n*TAU; pixSq(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,w); }
   ctx.restore();
 }
+function flameHash(n){ const s=Math.sin(n)*43758.5453; return s-Math.floor(s); } // 炎の揺らぎ用: 同じ種では同じちらつきになる決定的な乱数
+function drawFlameTongues(cx,cy,r,seed,scale,alpha){ // 炎の舌の束（ドット3層: 暗い赤茶→橙→黄の芯）。「燃えている場所」全般（燃焼中の敵・残り火・隕石など）で共用する
+  const sc=scale||1, al=(alpha===undefined?1:alpha); if(al<=0||r<=0) return;
+  const nT=Math.max(3,Math.round((r>26?9:6)*(Perf.light?0.65:1)));
+  ctx.save(); ctx.globalAlpha=al;
+  for(let k=0;k<nT;k++){
+    const fx=cx+(flameHash(seed*3.7+k*12.9898)-0.5)*r*1.45;
+    const fl=0.55+0.45*Math.sin(G.time*(9+flameHash(seed+k*7.31)*5)+k*2.39+seed);
+    const th=r*(0.5+0.85*flameHash(seed*1.31+k*5.17))*(0.65+0.55*fl)*sc;
+    const wdt=Math.max(3.2,r*0.17)*(0.7+0.5*flameHash(k*3.37+seed));
+    const by=cy+r*0.5;
+    ctx.fillStyle="rgba(158,32,4,.9)"; ctx.fillRect(snapFx(fx)-wdt*0.62, snapFx(by-th*0.58), wdt*1.24, th*0.58);
+    ctx.fillStyle="rgba(255,122,30,.92)"; ctx.fillRect(snapFx(fx)-wdt*0.42, snapFx(by-th*0.86), wdt*0.84, th*0.6);
+    ctx.fillStyle="rgba(255,215,106,.95)"; ctx.fillRect(snapFx(fx)-wdt*0.2, snapFx(by-th), wdt*0.4, th*0.42);
+  }
+  ctx.restore();
+}
 function pixBarFrame(x,y,w,h){ // 第10便: キャンバス上のバーの太いドット縁 ― 階段状の角を持つ暗色ピクセル枠をバー本体（x,y,w,h）の外側に描く。中身はベタ塗りのまま、ブロック分割の区切り線は廃止
   ctx.save(); ctx.fillStyle="#05060f";
   ctx.fillRect(x+2,y-2,w-4,1); ctx.fillRect(x,y-1,w,1);
@@ -8681,7 +8698,7 @@ function fireFuga(){
       else ang=P.face; }
     P.poseKind="fuga"; P.poseT=0.36; P.poseDur=0.36; P.poseAng=ang; // 炎の矢を構えるポーズ
     const w=P.fireW, len=P.fireLen, dmg=P.fireDmg;
-    G.beams.push({x:P.x,y:P.y,ang:ang,len:len,w:w,t:0,dur:0.55,kind:"fire"});
+    G.beams.push({x:P.x,y:P.y,ang:ang,len:len,w:w,t:0,dur:0.8,kind:"fire"});
     AudioSys.seFire();
     const x2=P.x+Math.cos(ang)*len, y2=P.y+Math.sin(ang)*len;
     const ignitions=[], pathHit=[];
@@ -8806,7 +8823,7 @@ function castDomain(){
 
 /* ---------- 乙骨: 純愛砲 / 呪言 / リカ顕現 / 真贋相愛の刀 ---------- */
 function fireBeamBlast(ang,len,w,dmg,kind,cat,kbForce){ // 汎用ビーム（純愛砲・領域の刀のフーガ等）
-  G.beams.push({x:P.x,y:P.y,ang:ang,len:len,w:w,t:0,dur:kind==="fire"?0.55:0.5,kind:kind});
+  G.beams.push({x:P.x,y:P.y,ang:ang,len:len,w:w,t:0,dur:kind==="fire"?0.8:0.5,kind:kind});
   const x2=P.x+Math.cos(ang)*len, y2=P.y+Math.sin(ang)*len;
   for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
     const vx=x2-P.x, vy=y2-P.y, wx=e.x-P.x, wy=e.y-P.y;
@@ -12766,7 +12783,7 @@ function update(dt){
   /* --- pending junai telegraph （純愛砲） --- */
   if(G.pendingJunai){ G.pendingJunai.t-=dt; if(G.pendingJunai.t<=0){ const ja=G.pendingJunai.ang; G.pendingJunai=null; if(P.rikaActive) fireJunai(ja); } }
   if(G.pendingFuga){ G.pendingFuga.t-=dt; // 開の溜め（1秒）: 宿儺の周囲に炎が集まっていく。移動は通常通り可能
-    const fcN= Perf.light?1:3;
+    const fcN= Perf.light?2:5;
     for(let fi2=0;fi2<fcN;fi2++){ const fa3=Math.random()*TAU, fr3=27+Math.random()*22;
       G.parts.push({x:P.x+Math.cos(fa3)*fr3, y:P.y+Math.sin(fa3)*fr3+6, vx:-Math.cos(fa3)*26, vy:-46-Math.random()*36, t:0, dur:0.38+Math.random()*0.2, color:Math.random()<0.4?"#ffd76a":"#ff7a2a", size:3+Math.random()*2.4}); }
     if(G.pendingFuga.t<=0){ G.pendingFuga=null; fireFuga(); } }
@@ -14987,7 +15004,7 @@ function update(dt){
             if(e.fugaT<=0){ e.fugaT=9.5; // フーガ: 予告ののち、狙った場所へ炎がぶち抜く
               G.strikes.push({x:P.x,y:P.y,t:0.95,dur:0.95,r:128,dmg:42,color:"#ff7a2a",bolt:false,eruption:true,src:e});
               const bA2=Math.atan2(P.y-e.y,P.x-e.x);
-              G.beams.push({x:e.x,y:e.y,ang:bA2,len:Math.min(980,Math.hypot(P.x-e.x,P.y-e.y)+160),w:90,t:0,dur:0.55,kind:"fire"});
+              G.beams.push({x:e.x,y:e.y,ang:bA2,len:Math.min(980,Math.hypot(P.x-e.x,P.y-e.y)+160),w:90,t:0,dur:0.8,kind:"fire"});
               spawnText(e.x,e.y-e.r-22,"⬜︎「開」","#ffb0a0",15); }
             if(!e.domainUsed && e.hp<e.maxHp*0.55){ e.domainUsed=true; castEnemyDomain(e,"shrine",15,350); } // 伏魔御厨子（敵領域）
             if(d<95){ mx=-ux*0.4; my=-uy*0.4; } // 捌の間合いの外へは出さないが、貼り付きすぎない
@@ -17759,8 +17776,16 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       }
       if(P.poseKind==="fuga" && kit==="sukuna"){
         // 開: flame ARROWHEAD / spearhead of orange-yellow flame held in the forward hand (reference Fuga art)
-        const flick=1+Math.sin(G.time*34)*0.1+ext*0.15, al=15*flick, aw=6.4*flick;
+        // 溜め（poseDur が長い間）は時間とともに炎が育ち、発射ポーズでは最大まで燃える ― 小さな火種のままで終わらせない
+        const growF= P.poseDur>0.6? (0.5+0.85*pr) : 1;
+        const flick=(1+Math.sin(G.time*34)*0.1+ext*0.15)*growF, al=15*flick, aw=6.4*(1+Math.sin(G.time*34)*0.1+ext*0.15)*(0.65+0.35*growF);
+        const ogF=ctx.createRadialGradient(hx2,hy2,0.5,hx2,hy2,30*growF);
+        ogF.addColorStop(0,"rgba(255,170,60,.5)"); ogF.addColorStop(1,"rgba(255,90,10,0)");
+        ctx.fillStyle=ogF; ctx.beginPath(); ctx.arc(hx2,hy2,30*growF,0,TAU); ctx.fill();
         ctx.save(); ctx.translate(hx2,hy2); ctx.rotate(pa);
+        ctx.fillStyle="rgba(194,46,0,.85)"; ctx.beginPath(); // 外殻: 一回り大きい暗い赤の炎
+        ctx.moveTo(-4,-aw*0.78); ctx.quadraticCurveTo(al*0.45,-aw*1.35,al+11,0); ctx.quadraticCurveTo(al*0.45,aw*1.35,-4,aw*0.78);
+        ctx.quadraticCurveTo(al*0.2,0,-4,-aw*0.78); ctx.closePath(); ctx.fill();
         const fg=ctx.createLinearGradient(0,0,al+7,0);
         fg.addColorStop(0,"rgba(255,110,20,.92)"); fg.addColorStop(0.55,"rgba(255,170,40,.95)"); fg.addColorStop(1,"rgba(255,236,160,.98)");
         ctx.fillStyle=fg; ctx.beginPath();
@@ -20101,6 +20126,7 @@ function render(){
     pixEllipse(x,y,z.r*0.8*fl,z.r*0.52*fl,"#c33d00",0.42*fade);
     pixEllipse(x-z.r*0.2,y+z.r*0.08,z.r*0.4,z.r*0.22,"#ff8a3c",0.4*fade);
     pixEllipseRing(x,y,z.r,z.r*0.68,2.8,"#ffb03a",0.55*fade);
+    drawFlameTongues(x,y-z.r*0.12,z.r*0.85,i*13.7+4.2,1,fade); // 残り火: 色の楕円だけでは燃えて見えないため、炎の舌を立てる
     if(Math.random()<0.3) spawnParticles(z.x+(Math.random()*2-1)*z.r*0.7, z.y+(Math.random()*2-1)*z.r*0.4, 1, "#ff8a3c", 60, 3.4, 0.5);
     ctx.fillStyle="rgba(255,190,120,"+(0.9*fade)+")"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("燃える地面", x, y-z.r*0.68-5);
@@ -20119,10 +20145,10 @@ function render(){
     ctx.restore();
     pixEllipseRing(x,y,z.r,z.r*0.66,2.6,"#ff5a2a",0.5*fade);
     // 地面の燃焼: ゾーン内の決定的な散らばり位置に小さなドット炎がちらつき、火の粉が舞う（持続中ずっと。地面ラベルは置かない）
-    const nf= Perf.light?6:12; // ドット炎の数（軽量モードでは減らす）
+    const nf= Perf.light?9:16; // ドット炎の数（軽量モードでは減らす）
     for(let f2=0;f2<nf;f2++){ const ga=f2*2.39996+z.seed, gr=Math.sqrt(((f2*37)%10+3)/13); // 黄金角でゾーン内に散らす（種で決定的）
       const fx2=x+Math.cos(ga)*z.r*0.82*gr, fy2=y+Math.sin(ga)*z.r*0.54*gr;
-      const fyk=0.5+0.5*Math.sin(G.time*10+f2*1.93+i*2.1), fh=(5+fyk*6)*fl;
+      const fyk=0.5+0.5*Math.sin(G.time*10+f2*1.93+i*2.1), fh=(7+fyk*11)*fl;
       ctx.fillStyle="rgba(126,40,8,"+(0.85*fade)+")"; ctx.fillRect(snapFx(fx2)-2.4, snapFx(fy2)-2.4, 4.8, 4.8); // 炎の根元（暗い赤茶）
       ctx.fillStyle="rgba(255,122,42,"+(0.85*fade)+")"; ctx.fillRect(snapFx(fx2)-1.8, snapFx(fy2-fh*0.35)-fh/2, 3.6, fh); // 橙の舌
       ctx.fillStyle="rgba(255,214,106,"+(0.9*fade)+")"; ctx.fillRect(snapFx(fx2)-0.9, snapFx(fy2-fh*0.3)-fh*0.28, 1.8, fh*0.5); // 黄の芯
@@ -20176,6 +20202,9 @@ function render(){
     pixEllipseRing(x,y,m.r,m.r*0.44,2.6,"#ffb03a",0.7);
     const my2=y-330*(1-frac*frac);
     pixDisc(x,my2,26,"#ff8a3c",0.55); pixDisc(x,my2,17,"#ffb03a",0.95); pixDisc(x,my2,9,"#fff0c0",1);
+    for(let mk=0;mk<3;mk++){ const mox=x+(flameHash(i*7.13+mk*3.31)-0.5)*24, mfh=(15+flameHash(mk*9.47+i*1.3)*17)*(0.75+0.25*Math.sin(G.time*13+mk*2.1)); // 落下する火球の上へ炎がなびく（尾のない丸い玉で終わらせない）
+      ctx.fillStyle="rgba(255,90,20,.7)"; ctx.fillRect(snapFx(mox)-3.2, snapFx(my2-20-mfh), 6.4, mfh);
+      ctx.fillStyle="rgba(255,190,80,.9)"; ctx.fillRect(snapFx(mox)-1.4, snapFx(my2-20-mfh*0.72), 2.8, mfh*0.72); }
     ctx.fillStyle="rgba(255,190,120,.95)"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("隕石", x, y-m.r*0.44-6);
   }
@@ -20608,6 +20637,12 @@ function render(){
   }
   // enemy projectiles
   for(let i=0;i<G.eprojs.length;i++){ const pr=G.eprojs[i]; const x=pr.x-camX,y=pr.y-camY;
+    if(pr.color==="#ff8a3c"||pr.color==="#ffb03a"){ // 漏瑚の火炎弾: グロー＋後方へなびく炎の尾（ただの色つき四角で飛ばさない）
+      const vl=Math.hypot(pr.vx||0,pr.vy||0)||1, ux2=(pr.vx||0)/vl, uy2=(pr.vy||0)/vl, flk=0.7+0.3*Math.sin(G.time*31+pr.x*0.13+pr.y*0.07);
+      pixDisc(x,y,pr.r*2.1,"#ff6a1a",0.35);
+      ctx.fillStyle="#ff7a1e"; ctx.fillRect(snapFx(x-ux2*pr.r*2.3)-3*flk, snapFx(y-uy2*pr.r*2.3)-3*flk, 6*flk, 6*flk);
+      ctx.fillStyle="#ffb03a"; ctx.fillRect(snapFx(x-ux2*pr.r*1.25)-2.2, snapFx(y-uy2*pr.r*1.25)-2.2, 4.4, 4.4);
+    }
     ctx.fillStyle=pr.color; const es=Math.max(4,pr.r*1.7); ctx.fillRect(snapFx(x)-es/2,snapFx(y)-es/2,es,es); // 敵弾もドットの塊
     ctx.fillStyle="rgba(255,255,255,.8)"; const es2=Math.max(2,es*0.4); ctx.fillRect(snapFx(x)-es2/2,snapFx(y)-es2/2,es2,es2);
   }
@@ -21237,6 +21272,15 @@ function render(){
     ctx.fillText("無量空処 ― 0.2秒", VW/2, VH*0.3); ctx.restore();
   }
   if(G.ybFlash>0){ ctx.fillStyle="rgba(238,242,255,"+Math.min(0.85,G.ybFlash*1.8)+")"; ctx.fillRect(0,0,VW,VH); } // 乙骨の奇襲: 一瞬の閃光（バナーはない）
+  // 燃焼中の敵: 体を包む炎の舌＋立ち上る火の粉（スプライト側の橙色の膜だけでは「燃えている」ように見えないため、炎そのものを上に描く）
+  for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead||e.burnT<=0) continue; const bex=e.x-camX, bey=e.y-camY; if(bex<-90||bey<-90||bex>VW+90||bey>VH+90) continue;
+    const ba=clamp(e.burnT/1.2,0.35,1);
+    pixDisc(bex,bey,e.r*1.15,"#ff6a1a",0.16*ba);
+    drawFlameTongues(bex,bey-e.r*0.1,e.r,(e.wob||0)*10+i*3.7,ba,1);
+    if(Math.random()<(Perf.light?0.10:0.22)*Perf.fxPartMul()) spawnParticles(e.x+(Math.random()*2-1)*e.r*0.6, e.y-e.r*0.5, 1, Math.random()<0.5?"#ffb03a":"#ff7a2a", 70, 3, 0.5);
+  }
+  // 脹相「兄弟の力」: 体からも炎の舌が立つ（赤いオーラだけでは燃え上がって見えないため）
+  if(P.kit==="choso" && P.fireT>0){ pixDisc(px,py,34,"#ff3a1a",0.14+0.05*Math.sin(G.time*9)); drawFlameTongues(px,py-6,26,77.3,1.1,1); }
   // purple telegraph
   if(G.pendingPurple){ const pp=G.pendingPurple;
     const ta=0.3+Math.sin(G.time*30)*0.18, ex=px+Math.cos(pp.ang)*1180, ey=py+Math.sin(pp.ang)*1180;
@@ -21267,9 +21311,22 @@ function render(){
     const fade=1-b.t/b.dur, x2=x+Math.cos(b.ang)*b.len, y2=y+Math.sin(b.ang)*b.len;
     const cols= b.kind==="fire" ? ["rgba(255,90,20,","rgba(255,122,42,","rgba(255,233,176,"] : b.kind==="blood" ? ["rgba(150,8,22,","rgba(224,49,63,","rgba(255,205,208,"] : b.kind==="red" ? ["rgba(255,60,70,","rgba(255,77,94,","rgba(255,235,238,"] : b.kind==="uzumaki" ? ["rgba(26,6,54,","rgba(96,44,168,","rgba(238,220,255,"] : ["rgba(140,60,255,","rgba(176,107,255,","rgba(255,255,255,"];
     const beamCols= b.kind==="fire" ? ["#ff5a14","#ff7a2a","#ffe9b0"] : b.kind==="blood" ? ["#960816","#e0313f","#ffccd0"] : b.kind==="red" ? ["#ff3c46","#ff4d5e","#ffebee"] : b.kind==="uzumaki" ? ["#3c1470","#602ca8","#eedcff"] : ["#8c3cff","#b06bff","#ffffff"];
+    if(b.kind==="fire") pixChain(x,y,x2,y2,b.w*1.75,"#ff4400",0.15*fade); // 開: 本体の下に熱のグロー（炎で空気そのものが光る帯）
     pixChain(x,y,x2,y2,Math.max(4,b.w),beamCols[0],0.4*fade); // ビーム本体はドットの連なり（外殻→中→芯）
     pixChain(x,y,x2,y2,Math.max(3,b.w*0.55),beamCols[1],0.9*fade);
     pixChain(x,y,x2,y2,Math.max(2,b.w*0.22),beamCols[2],0.95*fade);
+    if(b.kind==="fire"){ // 開: ビームの縁から炎の舌が噴き出し、火の粉が流れ続ける（真っ直ぐな光の帯だけで終わらせない）
+      const dxu2=Math.cos(b.ang), dyu2=Math.sin(b.ang), pxu2=-dyu2, pyu2=dxu2;
+      const nSt=Math.max(6,Math.floor(b.len/30));
+      for(let st2=1;st2<nSt;st2++){ const tt2=st2/nSt, bx3=x+dxu2*b.len*tt2, by3=y+dyu2*b.len*tt2;
+        for(let sd=-1;sd<=1;sd+=2){ const fh2=flameHash(st2*7.7+sd*3.1+b.t*9);
+          if(fh2<0.25) continue;
+          const tl=(b.w*0.34+fh2*b.w*0.5)*fade, eb=b.w*0.42;
+          pixChain(bx3+pxu2*sd*eb*0.4, by3+pyu2*sd*eb*0.4, bx3+pxu2*sd*(eb+tl*0.55), by3+pyu2*sd*(eb+tl*0.55), Math.max(3,b.w*0.13), "#ff5a14", 0.75*fade);
+          pixChain(bx3+pxu2*sd*(eb+tl*0.4), by3+pyu2*sd*(eb+tl*0.4), bx3+pxu2*sd*(eb+tl), by3+pyu2*sd*(eb+tl), Math.max(2,b.w*0.07), "#ffb03a", 0.85*fade);
+        } }
+      if(Math.random()<0.85*Perf.fxPartMul()){ const et=Math.random(); spawnParticles(b.x+dxu2*b.len*et+(Math.random()*2-1)*b.w*0.4, b.y+dyu2*b.len*et+(Math.random()*2-1)*b.w*0.4, 2, Math.random()<0.5?"#ffb03a":"#ff7a2a", 150, 3.6, 0.5); }
+    }
     if(b.kind==="red"||b.kind==="purple"||b.kind==="uzumaki"||b.kind==="blood"){
       // swirling energy RIBBONS around the beam (reference Red art: long red ribbons spiralling out)
       const dxu=Math.cos(b.ang), dyu=Math.sin(b.ang), pxu=-dyu, pyu=dxu;
@@ -21284,12 +21341,17 @@ function render(){
       }
     }
     if(b.kind==="fire"){
-      // 開: arrowhead spearhead of flame at the beam's leading tip
+      // 開: arrowhead spearhead of flame at the beam's leading tip ― 4層の炎（暗い赤の外殻→橙→黄→白熱の芯）がうねり、後ろへ炎の舌を引く
       const tx2=x+Math.cos(b.ang)*b.len*0.97, ty2=y+Math.sin(b.ang)*b.len*0.97;
+      const flw=1+Math.sin(G.time*38)*0.07+Math.sin(G.time*63)*0.05;
       ctx.save(); ctx.translate(tx2,ty2); ctx.rotate(b.ang); ctx.globalAlpha=fade;
-      ctx.fillStyle="#ff9e28"; ctx.beginPath(); // 開の矢じりは単色のシルエットで（グラデーションなし）
-      ctx.moveTo(-8,-b.w*0.3); ctx.quadraticCurveTo(10,-b.w*0.52,26,0); ctx.quadraticCurveTo(10,b.w*0.52,-8,b.w*0.3);
-      ctx.quadraticCurveTo(4,0,-8,-b.w*0.3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#ff7a1e"; // 後方へなびく炎の舌（3本・ギザギザ）
+      for(let tg=-1;tg<=1;tg++){ const tlen=(20+flameHash(tg*5.3+b.t*7)*16)*flw, toff=tg*b.w*0.2;
+        ctx.beginPath(); ctx.moveTo(-6,toff-3.4); ctx.lineTo(-6-tlen,toff+tg*2); ctx.lineTo(-6,toff+3.4); ctx.closePath(); ctx.fill(); }
+      const spear=function(s,col){ ctx.fillStyle=col; ctx.beginPath();
+        ctx.moveTo(-8*s,-b.w*0.3*s); ctx.quadraticCurveTo(10*s,-b.w*0.52*s,26*s*flw,0); ctx.quadraticCurveTo(10*s,b.w*0.52*s,-8*s,b.w*0.3*s);
+        ctx.quadraticCurveTo(4*s,0,-8*s,-b.w*0.3*s); ctx.closePath(); ctx.fill(); };
+      spear(1.3,"#c22e00"); spear(1.0,"#ff9e28"); spear(0.64,"#ffc93c"); spear(0.36,"#fff3d0");
       ctx.restore(); ctx.globalAlpha=1;
     }
   }
