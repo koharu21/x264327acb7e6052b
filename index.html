@@ -6215,6 +6215,7 @@ function applyKnockback(e, dirX, dirY, force, heavy, soulCut){
       const bf=380; e.kbx+=dirX*bf*Math.max(resist,0.55); e.kby+=dirY*bf*Math.max(resist,0.55); // 本物のノックバック
       spawnText(e.x, e.y-e.r-26, "BREAK!!", "#ffd76a", 24);
       AudioSys.seBreak();
+      spawnShockRing(e.x,e.y,100); // BREAK: 対象の位置に衝撃波リング（見た目のみ）
       spawnParticles(e.x,e.y,10,"#ffd76a",220,3.6,0.4);
       G.shake=Math.max(G.shake,3);
       if(e.variant==="spikeshell"){ // 棘甲獣: 体勢を崩されると棘の衝撃波を放つ
@@ -7639,18 +7640,38 @@ function spawnWordFx(word, col, power){ // power 1=基本 / 2=通常の言葉 / 
   G.rings.push({x:P.x,y:P.y,r:16,t:0,dur:0.42,max: power>=3?330:(power>=2?215:125), color:"148,138,235"});
   if(power>=2) G.rings.push({x:P.x,y:P.y,r:8,t:0,dur:0.3,max:(power>=3?330:215)*0.55,color:"230,228,255"});
 }
-function throatPay(cost){ // 喉で払う。ライン（既定50%）より下で消費した分＝不足分だけが、血でも払われる（最低1は残る ― 言葉で自滅はしない）
-  if(cost<=0) return;
+/* 安全弁（バランス調整）: 1) 低HPの間は、発動するとHP引き落としが発生する重い言葉を、発動直前に軽い言葉へ自動で置き換える。
+   2) 言葉コストのHP引き落としでは死なない（下限で止まる）。対象はキューの言葉・手動ボタンの全コストで、敵からのダメージには一切触れない */
+const INUMAKI_SAVE_RATIO=0.30; // 安全弁1の閾値: 現在HPが最大HPのこの割合以下で置き換えが働く
+const INUMAKI_HP_FLOOR=1;      // 安全弁2の下限: 言葉コストの引き落としでHPはこの値未満にならない
+function wordHpDrain(cost){ // この支払いで発生するHP引き落とし量（throatPayと同一の物差し: ライン以下で消費した不足分×0.55×倍率。1未満の引き落とし／HPが下限の時は発生しない扱い）
+  if(cost<=0) return 0;
   const line=P.throatMax*(P.throatThresh||0.5);
   const start=P.throat||0, end=Math.max(0,start-cost);
   const shortfall=Math.max(0, Math.min(start,line)-Math.min(end,line)); // ライン以下で消費された分
-  P.throat=end;
-  if(shortfall>0){
-    const drain=shortfall*0.55*(P.throatHpMul||1);
-    if(drain>=1 && P.hp>1){ P.hp=Math.max(1,P.hp-drain); P.hurtFlash=Math.max(P.hurtFlash,0.12);
-      spawnText(P.x,P.y-56,"喉の反動 ― 血で払った","#ff8a9a",12);
-      spawnParticles(P.x,P.y-16,5,"#c21725",120,2.6,0.35); }
+  const drain=shortfall*0.55*(P.throatHpMul||1);
+  return (drain>=1 && P.hp>INUMAKI_HP_FLOOR)? drain : 0;
+}
+function queueHeadEffective(){ // キュー先頭について「実際に発動する言葉」を返す（安全弁1の置き換え込み）。HUDの「次：」表示と発動処理は必ずこの関数で一致させる。戻り値 {def:言葉def|null, basic:「散れ」に置き換わるか, swapped:置き換えが起きたか}
+  const headKey=(P.wordQueue||[])[0];
+  const head=headKey? INUMAKI_WORDS.find(function(w){ return w.key===headKey; }) : null;
+  if(!head) return {def:null, basic:false, swapped:false};
+  if(P.hp<=P.maxHp*INUMAKI_SAVE_RATIO && wordHpDrain(head.cost*(P.burnT>0?0.6:1))>0){ // 低HP × 重い言葉 → 軽い言葉へ
+    if((P.wordBasicT||0)<=0) return {def:head, basic:true, swapped:true}; // 第一候補: コスト無料の「散れ」
+    let lw=null; // 「散れ」が使えない間は、解放済みプールで最もコストの軽い言葉（いま再使用できるものから）
+    for(let i=0;i<INUMAKI_WORDS.length;i++){ const w=INUMAKI_WORDS[i];
+      if(P.unlocked[w.key] && w.key!==head.key && (P.wordCds[w.key]||0)<=0 && (!lw || w.cost<lw.cost)) lw=w; }
+    if(lw) return {def:lw, basic:false, swapped:true};
   }
+  return {def:head, basic:false, swapped:false};
+}
+function throatPay(cost){ // 喉で払う。ライン（既定50%）より下で消費した分＝不足分だけが、血でも払われる（安全弁2: 言葉コストではHPは下限未満にならない ― 言葉で自滅はしない）
+  if(cost<=0) return;
+  const drain=wordHpDrain(cost);
+  P.throat=Math.max(0,(P.throat||0)-cost);
+  if(drain>0){ P.hp=Math.max(INUMAKI_HP_FLOOR,P.hp-drain); P.hurtFlash=Math.max(P.hurtFlash,0.12);
+    spawnText(P.x,P.y-56,"喉の反動 ― 血で払った","#ff8a9a",12);
+    spawnParticles(P.x,P.y-16,5,"#c21725",120,2.6,0.35); }
 }
 function wordBurnMul(){ return (P.burnT>0)? INUMAKI_TUNE.burnMul : 1; } // 「死ね」の後の焼き切れ: 言葉が弱くなる
 function isToughEnemy(e){ return e.type==="special"||e.type==="midboss"||e.type==="grade1"||e.type==="sorcerer"||!!e.isSorcerer; }
@@ -7890,9 +7911,18 @@ function updateInumaki(dt){
     let near=false; for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(!e.dead && dist2(e.x,e.y,P.x,P.y)<660*660){ near=true; break; } }
     if(!near){ P.wordT=0.3; return; }
     refillWordQueue();
-    const headKey=P.wordQueue[0];
-    const headW=headKey? INUMAKI_WORDS.find(function(w){ return w.key===headKey; }) : null;
-    if(headW && (P.wordCds[headW.key]||0)<=0){ // キューの先頭が次の言葉 ― HUD表示と必ず一致する
+    const effW=queueHeadEffective(); // 安全弁1込みの「実際に発動する先頭」― HUDの「次：」表示と同じ関数で決める
+    const headW=effW.def;
+    if(effW.basic){ // 安全弁1: 重い言葉は発動直前に「散れ」（コスト無料）へ置き換わる ― キューの先頭は消費するが、重い言葉自体は撃たない
+      P.wordQueue.shift();
+      P.lastWordKey=headW.key; P.wordRot++;
+      throatPay(INUMAKI_TUNE.basicCost);
+      fireBasicWord();
+      spawnText(P.x,P.y-56,"安全弁 ― 「散れ」に置き換えた","#a8ecff",12);
+      P.wordBasicT=INUMAKI_TUNE.basicCd;
+      refillWordQueue();
+      P.wordT=INUMAKI_TUNE.cadence*(P.wordCdMul||1)*(P.burnT>0?1.5:1);
+    } else if(headW && (P.wordCds[headW.key]||0)<=0){ // キューの先頭が次の言葉 ― HUD表示と必ず一致する
       P.wordQueue.shift(); // 先頭を消費し、末尾へ新しく1つ抽選する
       const w=headW; P.lastWordKey=w.key; P.wordRot++;
       throatPay(w.cost*(P.burnT>0?0.6:1));
@@ -8239,6 +8269,7 @@ function fireFuga(){
         else if(!e.dead){ e.burnT=2.5; e.burnDps=dmg*0.18; } }
     }
     G.rings.push({x:bx,y:by,r:14,t:0,dur:0.4,max:blastR,color:"255,140,50"});
+    spawnBoom(bx,by,blastR); // 終端爆発はフレームアニメ式の爆発で（見た目のみ）
     // 開の残り火: 矢がぶち抜いた経路沿いと着弾点の地面に焼け跡ゾーンが残り、数秒間だけ継続ダメージを与える（粉塵点火の演出とは別の地面表現）
     if(!G.fugaZones) G.fugaZones=[];
     const zR=Math.max(54,w*0.62), zDps=dmg*0.22, zDur=4.2, zSteps=Math.max(1,Math.round(len/(zR*1.15)));
@@ -8319,6 +8350,7 @@ function castDomain(){
   P.domainX=P.x; P.domainY=P.y; P.domainRActive=P.domainR; P.domainDust=false;
   P.domainPoseT=0.7; G.zoomPulse=0.3;
   G.rings.push({x:P.x,y:P.y,r:20,t:0,dur:0.55,max:P.domainR,color:P.kit==="gojo"?"190,220,255":(P.kit==="yuta"?"200,150,255":(P.kit==="megumi"?"90,120,255":"255,110,80"))});
+  spawnShockRing(P.x,P.y,180); // 領域展開の発動: 術者の位置に衝撃波リング（見た目のみ）
   if(P.kit==="gojo"){ P.domainT=P.domainDur; const firstDomain=!P.domainCastOnce; P.domainCastOnce=true; startDomainCutin("gojo"); showBanner("領域展開 ― 無量空処","#9fd0ff","rgba(20,30,90,.82)"); if(firstDomain && (P.awakenCharge||0)>=100) spawnText(P.x,P.y-66,"本気解放 ― 領域ボタン（K）","#e9dcff",15); }
   else if(P.kit==="megumi"){ P.domainT=P.domainDur; P.domainTick=0.3; startDomainCutin("megumi"); showBanner("領域展開 ― 嵌合暗翳庭","#9fc0ff","rgba(8,14,44,.88)"); }
   else if(P.kit==="yuta"){ P.domainT=P.domainDur; P.swordT=0.4; startDomainCutin("yuta"); showBanner("領域展開 ― 真贋相愛","#d9b8ff","rgba(52,16,90,.85)"); }
@@ -8387,6 +8419,19 @@ function endRika(why){
   spawnParticles(P.rikaX,P.rikaY,22,"#e8e2f2",220,4,0.5);
   if(why) spawnText(P.x,P.y-52,why,"#d9b8ff",12);
   updateHUD(true);
+}
+function fireRikaBlastShot(){ // 呪力放出の一射（カード発動／顕現満了の締め で共用）: リカが乙骨の真後ろにピッタリ付き、口の位置から最大出力で撃つ。判定は従来通り乙骨中心で、威力・範囲・ノックバックは呪力放出の数値そのまま。この関数自体は顕現の終了処理を呼ばない（呼ぶかどうかは呼び出し側が決める）。戻り値はリカの出現位置
+  const bkA=P.face+Math.PI, bx=P.x+Math.cos(bkA)*36, by=P.y+Math.sin(bkA)*36;
+  P.rikaBlastFx={t:0,dur:0.55,x:bx,y:by,face:P.face};
+  const mPos=rikaMouthXY(bx,by,Math.cos(P.face)>=0?1:-1);
+  G.rings.push({x:mPos.x,y:mPos.y,r:20,t:0,dur:0.32,max:P.blastR,color:"190,130,255"});
+  for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+    if(dist2(e.x,e.y,P.x,P.y)<(P.blastR+e.r)*(P.blastR+e.r)) hitEnemy(e,P.blastDmg,{cat:"purple",kb:P.blastKB,heavy:true}); }
+  spawnParticles(mPos.x,mPos.y,26,"#b06bff",320,4.4,0.5);
+  spawnParticles(mPos.x,mPos.y,12,"#e6ccff",220,3.6,0.4);
+  spawnBoom(mPos.x,mPos.y,P.blastR*0.95); // 着弾点の爆発はフレームアニメ式で（見た目のみ）
+  G.shake=Math.max(G.shake,3.5);
+  return {x:bx,y:by};
 }
 /* ---------- 乙骨: 模倣（コピー）の二経路 ----------
    味方（ステーション）＝ 0式: 条件は曖昧だった頃の扱い。リカが見て模倣するだけで、摂取の文言は一切付けない。
@@ -9808,7 +9853,13 @@ function updateYutaBoss(dt){
     yb.rikaT-=dt; yb.maulT-=dt;
     if(yb.maulT<=0){ yb.maulT=1.5; // 里香の腕: 近くの羂索を自分で殴りに行く
       if(dist2(rk.x,rk.y,P.x,P.y)<155*155){ G.strikes.push({x:P.x,y:P.y,t:0.32,dur:0.32,r:76,dmg:19,color:"#e8e4da",bolt:false,src:y}); spawnText(rk.x,rk.y-rk.r-20,"里香の腕が振り下ろされる","#e8e4da",12); } }
-    if(yb.rikaT<=0){ rk.withdrawn=true; rk.dead=true; yb.rika=null; yb.beam=null; spawnParticles(rk.x,rk.y,22,"#e8e4da",240,4.2,0.5); }
+    if(yb.rikaT<=0){ // 顕現満了の締めの一射（ボス側も同じ仕様）: 里香が乙骨の真後ろへピッタリ付き、呪力放出を1回撃ってから消える。締めの一射は呪力放出のクールダウン（blastT）には触れない
+      const ba2=Math.atan2(P.y-y.y,P.x-y.x);
+      rk.x=y.x-Math.cos(ba2)*42; rk.y=y.y-Math.sin(ba2)*42;
+      G.rings.push({x:y.x,y:y.y,r:16,t:0,dur:0.3,max:YB_TUNE.blastR,color:"176,107,255"});
+      spawnText(y.x,y.y-y.r-26,"呪力放出","#cfa6ff",13);
+      yb.blastPend={t:0.32};
+      rk.withdrawn=true; rk.dead=true; yb.rika=null; yb.beam=null; spawnParticles(rk.x,rk.y,22,"#e8e4da",240,4.2,0.5); }
   }
   /* --- 純愛砲: 里香の顕現中だけ撃てる。長い予告線の果てに特大ビーム --- */
   if(yb.beam){
@@ -9842,6 +9893,7 @@ function updateYutaBoss(dt){
       if(dd<YB_TUNE.blastR+P.r){ damagePlayer(YB_TUNE.blastDmg, y);
         if(state==="playing"){ const push=115; P.x+=(P.x-y.x)/dd*push; P.y+=(P.y-y.y)/dd*push; } } // 重いノックバック
       spawnParticles(y.x,y.y,20,"#b06bff",300,4.2,0.45);
+      spawnBoom(y.x,y.y,YB_TUNE.blastR*0.95); // 着弾点の爆発はフレームアニメ式で（見た目のみ。通常発動・締めの一射のどちらでもここを通る）
       G.shake=Math.max(G.shake,4); } }
 }
 function yutaBossVictory(){ // 終幕 = CLEAR（羂索版）。乙骨を退けても、千年の計画は止まらない
@@ -10224,6 +10276,55 @@ function spawnRikaClaws(x,y,ang){ // リカの打撃命中: 3本平行の白い�
   if(!G.claws) G.claws=[];
   if(G.claws.length>24) G.claws.splice(0,G.claws.length-24);
   G.claws.push({x:x,y:y,ang:ang+(Math.random()*0.24-0.12),t:0,dur:0.16});
+}
+/* ---------- フレームアニメ式エフェクト（手続き描画・見た目のみ。ダメージ等の数値には一切触れない） ----------
+   爆発: 全7フレーム／約0.55秒、基準グリッド28×28セル。段階ごとに半径と色構成が変わり、縁は角度ごとの凸凹でギザギザに。
+   衝撃波リング: 全5フレーム／約0.4秒、基準32セル。破線の輪が広がりながら細く・薄くなり、内側に副リングを伴う */
+const BOOM_FRAMES=[ // [半径セル, [[色, 半径の割合]...（外側→内側）], 不透明度]
+  [4.5,  [["#ffd23e",1],["#fff6d8",0.58]], 1],
+  [8.0,  [["#c33d1e",1],["#ff8a2a",0.78],["#ffd23e",0.55],["#fff6d8",0.33]], 1],
+  [11.0, [["#c33d1e",1],["#ff8a2a",0.76],["#ffd23e",0.54],["#fff6d8",0.29]], 1],
+  [12.5, [["#605850",1],["#c33d1e",0.90],["#ff8a2a",0.68],["#ffd23e",0.44]], 1],
+  [12.0, [["#605850",1],["#c33d1e",0.74],["#ff8a2a",0.50]], 0.95],
+  [10.5, [["#605850",1],["#403b37",0.66]], 0.85],
+  [8.5,  [["#605850",1]], 0.5]
+];
+const SHOCK_FRAMES=[ // [半径セル（32セル基準）, 太さセル, 不透明度]
+  [4,2.6,1.0],[7.5,2.2,1.0],[11,1.8,0.9],[13.5,1.45,0.75],[15.2,1.1,0.55]
+];
+function boomHash(n){ const s=Math.sin(n)*43758.5453; return s-Math.floor(s); } // 角度ごとの凸凹をフレーム内で安定させる決定的な乱数
+function spawnBoom(x,y,R){ // 爆発フレームアニメを置く。Rは最大半径（f3の12.5セルに相当するpx）。火の粉は軽量モードで半数
+  if(!G.booms) G.booms=[];
+  if(G.booms.length>10) G.booms.splice(0,G.booms.length-10);
+  const nS= (Perf.light? 7:14), sparks=[];
+  for(let i=0;i<nS;i++) sparks.push({a:Math.random()*TAU, sp:120+Math.random()*190, off:6+Math.random()*14, sz:3.6+Math.random()*1.8});
+  G.booms.push({x:x,y:y,R:R,t:0,dur:0.55,seed:Math.random()*100,sparks:sparks});
+}
+function spawnShockRing(x,y,R){ // 衝撃波リングを置く。Rは最終半径（15.2セルに相当するpx）
+  if(!G.shockwaves) G.shockwaves=[];
+  if(G.shockwaves.length>10) G.shockwaves.splice(0,G.shockwaves.length-10);
+  G.shockwaves.push({x:x,y:y,R:R,t:0,dur:0.4,seed:Math.random()*100});
+}
+function drawBoomFx(b,x,y){ // 爆発の1個を画面座標で描く（色帯の重ね＋ギザギザ縁＋火の粉）
+  const f=Math.min(6,Math.floor(b.t/b.dur*7)), fr=BOOM_FRAMES[f];
+  const cell=b.R/12.5, R=fr[0]*cell, bands=fr[1], alpha=fr[2];
+  for(let bi=0;bi<bands.length;bi++) pixDisc(x,y,R*bands[bi][1],bands[bi][0],alpha);
+  ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=bands[0][0]; // 最外帯の色で縁の凸凹を散らす
+  for(let k=0;k<26;k++){ const a=k/26*TAU+b.seed;
+    const jr=R*(0.88+0.22*boomHash(b.seed*7+k*13.7+f*101.3));
+    pixSq(x+Math.cos(a)*jr, y+Math.sin(a)*jr, Math.max(3.4,cell*1.7)); }
+  ctx.restore();
+  if(f>=2){ const st=b.t-b.dur*2/7; // f2以降: 外向きに飛ぶ火の粉（黄→橙の単独ドット）
+    for(let i=0;i<b.sparks.length;i++){ const sp=b.sparks[i], d=sp.off+sp.sp*st;
+      if(d>R*1.9) continue;
+      ctx.save(); ctx.globalAlpha=clamp(1-st*1.5,0,1); ctx.fillStyle= st<0.16? "#ffd23e":"#ff8a2a";
+      pixSq(x+Math.cos(sp.a)*d, y+Math.sin(sp.a)*d, sp.sz); ctx.restore(); } }
+}
+function drawShockFx(s,x,y){ // 衝撃波リングの1個を画面座標で描く（主リング＋半分の不透明度の副リング。破線はフレームごとに少し回る）
+  const f=Math.min(4,Math.floor(s.t/s.dur*5)), fr=SHOCK_FRAMES[f];
+  const cell=s.R/15.2, R=fr[0]*cell, W=Math.max(2.2,fr[1]*cell);
+  pixRingDash(x,y,R,W,"#ebf4ff",fr[2],f*7+s.seed);
+  pixRingDash(x,y,R*0.78,Math.max(1.8,W*0.66),"#96c8ff",fr[2]*0.5,f*7+s.seed+3);
 }
 function drawBossRika(e,camX,camY){ // ボス乙骨の里香: プレイアブル版と同じ RIKA グリッドで描く（白黒の巨体・牙だらけの大口はグリッド側に含む）
   const x=e.x-camX, y=e.y-camY;
@@ -11097,6 +11198,9 @@ function updateHUD(force){
       document.getElementById("throat-text").textContent=Math.floor(P.throat||0)+" / "+P.throatMax+(P.burnT>0? " ― 焼き切れ":"");
       refillWordQueue();
       const queueWords=(P.wordQueue||[]).map(function(k){ const w=INUMAKI_WORDS.find(function(x){ return x.key===k; }); return w? w.word : ""; }).filter(Boolean);
+      const effH=queueHeadEffective(); // 安全弁1が働く間は「次：」の先頭も実際に発動する言葉に合わせる（表示と発動の食い違い防止）
+      if(queueWords.length && effH.basic) queueWords[0]="散れ";
+      else if(queueWords.length && effH.swapped && effH.def) queueWords[0]=effH.def.word;
       const thSub=document.getElementById("throat-sub");
       thSub.textContent= "次："+(queueWords.length? queueWords.join(" → ") : "なし")+((P.guardCharges||0)>0? " ｜ 護り×"+P.guardCharges : "");
       thSub.style.color= thFrac<(P.throatThresh||0.5)? "#ffc98a" : ""; // ライン割れ（言葉がHPも食う状態）は色で示す ― 説明文は置かない
@@ -12026,17 +12130,10 @@ function update(dt){
           P.poseKind="swipe"; P.poseT=0.2; P.poseDur=0.2; P.poseAng=P.face;
           /* 呪力放出（仕様変更）: 発動時、リカが乙骨の真後ろにピッタリ付いた位置へ即座に現れ、口の位置から最大出力で撃つ。
              撃ち終わったらリカは消える ― 顕現中だった場合は残り顕現時間が残っていても顕現はその時点で終了する。
-             変わるのは見た目と顕現終了タイミングだけで、威力・範囲・間隔などの数値は従来の呪力放出のまま（判定は従来通り乙骨中心） */
-          const bkA=P.face+Math.PI, bx=P.x+Math.cos(bkA)*36, by=P.y+Math.sin(bkA)*36;
-          P.rikaBlastFx={t:0,dur:0.55,x:bx,y:by,face:P.face};
-          const mPos=rikaMouthXY(bx,by,Math.cos(P.face)>=0?1:-1);
-          G.rings.push({x:mPos.x,y:mPos.y,r:20,t:0,dur:0.32,max:P.blastR,color:"190,130,255"});
-          for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
-            if(dist2(e.x,e.y,P.x,P.y)<(P.blastR+e.r)*(P.blastR+e.r)) hitEnemy(e,P.blastDmg,{cat:"purple",kb:P.blastKB,heavy:true}); }
-          spawnParticles(mPos.x,mPos.y,26,"#b06bff",320,4.4,0.5);
-          spawnParticles(mPos.x,mPos.y,12,"#e6ccff",220,3.6,0.4);
-          G.shake=Math.max(G.shake,3.5);
-          if(P.rikaActive){ P.rikaX=bx; P.rikaY=by; endRika("呪力放出 ― リカは消えた"); } // 一射のために顕現ごと使い切る
+             変わるのは見た目と顕現終了タイミングだけで、威力・範囲・間隔などの数値は従来の呪力放出のまま（判定は従来通り乙骨中心）。
+             この発動自体が一射なので、顕現満了の締めの一射は重ねて撃たない（この経路で endRika されるため、満了側の分岐には入らない） */
+          const bp=fireRikaBlastShot();
+          if(P.rikaActive){ P.rikaX=bp.x; P.rikaY=bp.y; endRika("呪力放出 ― リカは消えた"); } // 一射のために顕現ごと使い切る
         } else P.blastT=0.35;
       }
     }
@@ -12077,7 +12174,9 @@ function update(dt){
             P.rikaX+=(P.x-P.rikaX)*Math.min(1,3.2*dt); P.rikaY+=((P.y-34)-P.rikaY)*Math.min(1,3.2*dt);
           }
         }
-        if(P.rikaT<=0 && state==="playing") endRika("リカは消えた ― ゲージがまた溜まっていく");
+        if(P.rikaT<=0 && state==="playing"){ // 顕現満了の締めの一射: ただ消えず、リカが乙骨の真後ろへピッタリ付いた位置へ即座に移り、呪力放出を1回撃ってから消える。締めの一射はカード側クールダウン（blastT）には一切触れず、一射自体が終了処理を再帰的に呼ぶこともない
+          const bp2=fireRikaBlastShot(); P.rikaX=bp2.x; P.rikaY=bp2.y;
+          endRika("リカは消えた ― ゲージがまた溜まっていく"); }
       }
     }
     // 術師ステーション: 近づくと術式を借りる（このラン区間の模倣）
@@ -14548,6 +14647,7 @@ function update(dt){
   function sweepFx(arr,dt){ for(let i=arr.length-1;i>=0;i--){ arr[i].t+=dt; if(arr[i].t>=arr[i].dur) arr.splice(i,1); } }
   for(let i=G.parts.length-1;i>=0;i--){ const pt=G.parts[i]; pt.t+=dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vx*=Math.exp(-2.4*dt); pt.vy*=Math.exp(-2.4*dt); if(pt.t>=pt.dur) G.parts.splice(i,1); }
   sweepFx(G.texts,dt); sweepFx(G.slashes,dt); if(G.claws) sweepFx(G.claws,dt); sweepFx(G.beams,dt); sweepFx(G.afters,dt); sweepFx(G.bolts,dt);
+  if(G.booms) sweepFx(G.booms,dt); if(G.shockwaves) sweepFx(G.shockwaves,dt); // フレームアニメ式エフェクト（爆発／衝撃波リング）の寿命
   sweepFx(G.domainFlashes,dt); // 伏魔御厨子: 大きな斬撃の閃光
   if(G.domainScars){ const dOn= P && P.kit==="sukuna" && P.domainT>0; // えぐれ跡: 領域の間は残り続け、領域が終わると短時間（0.9秒）で消える
     for(let i=G.domainScars.length-1;i>=0;i--){ const sc=G.domainScars[i]; sc.age+=dt; if(!dOn){ sc.out+=dt; if(sc.out>=0.9) G.domainScars.splice(i,1); } } }
@@ -20223,6 +20323,14 @@ function render(){
       pixChain(x-dx*HL+px*o, y-dy*HL+py*o, x+dx*HL+px*o2, y+dy*HL+py*o2, 2.6, "#ffffff", fade*0.95);
     }
   }
+  // 爆発フレームアニメ: 段階の塊が膨らみ、煙へ変わって消える
+  if(G.booms) for(let i=0;i<G.booms.length;i++){ const b=G.booms[i]; const x=b.x-camX, y=b.y-camY;
+    if(x<-260||y<-260||x>VW+260||y>VH+260) continue;
+    drawBoomFx(b,x,y); }
+  // 衝撃波リング: 破線の輪が広がりながら細く薄くなる
+  if(G.shockwaves) for(let i=0;i<G.shockwaves.length;i++){ const s=G.shockwaves[i]; const x=s.x-camX, y=s.y-camY;
+    if(x<-260||y<-260||x>VW+260||y>VH+260) continue;
+    drawShockFx(s,x,y); }
   // 伏魔御厨子: 大きな斬撃の閃光 ― 白い光条＋断ち切る芯線をドットの連なりで。一部は画面の端を越えて長く伸びる
   if(G.domainFlashes) for(let i=0;i<G.domainFlashes.length;i++){ const s=G.domainFlashes[i]; const x=s.x-camX, y=s.y-camY;
     const mgn=s.len*0.6+60; if(x<-mgn||y<-mgn||x>VW+mgn||y>VH+mgn) continue;
