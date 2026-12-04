@@ -1653,10 +1653,41 @@ const AudioSys=(function(){
   /* ---------- 宿儺の斬撃SE（解／捌／空間斬撃／伏魔御厨子）: 見えない斬撃を層で作る ---------- */
   let slashEv=[]; // 直近の斬撃イベント時刻 ― 連射時の疲労（レイヤー間引き・声数上限）判定
   function slashFatigue(ms){ const now=performance.now(); slashEv=slashEv.filter(function(t){ return now-t<ms; }); return slashEv.length; }
+  function metalRing(t0, freq, dur, vol, pan){ // 第18便: 揺れながら消える金属の余韻 ― LFOで周波数を微振動させる細いサイン
+    if(!ctx) return;
+    const osc=ctx.createOscillator(); osc.type="sine"; osc.frequency.value=freq;
+    const lfo=ctx.createOscillator(); lfo.frequency.value=10.5+Math.random()*3;
+    const lg=ctx.createGain(); lg.gain.value=freq*0.006;
+    lfo.connect(lg); lg.connect(osc.frequency);
+    const g=ctx.createGain();
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol), t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    osc.connect(g); g.connect(panDest(pan));
+    osc.start(t0); osc.stop(t0+dur+0.05); lfo.start(t0); lfo.stop(t0+dur+0.05);
+  }
+  function seKaiMetal(o){ // 第18便: 宿儺の斬撃バリエーション（プロシージャル再現・実素材は不使用）― (a)約0.3秒の風切りの盛り上がり → (b)鋭い金属の斬撃ピーク → (c)約0.6秒、揺れながら消える金属の余韻
+    o=o||{};
+    const t0=ctx.currentTime, pan=o.pan||0, pv=0.94+Math.random()*0.12;
+    // (a) 風切りの盛り上がり: 帯域ノイズがゆっくり膨らんで駆け上がる
+    noise({t:t0, dur:0.32, vol:0.085, freq:820*pv, freqEnd:3300*pv, q:1.6, attack:0.27, pan:pan});
+    noise({t:t0+0.05, dur:0.27, vol:0.04, freq:420*pv, freqEnd:1900*pv, q:1.1, attack:0.22, pan:pan});
+    // (b) 金属の斬撃ピーク（0.3秒地点）: 速い金属スイープ＋非整数倍音の打撃＋低い芯
+    const tp=t0+0.30;
+    noise({t:tp, dur:0.15, vol:0.15, freq:6600*pv, freqEnd:1050*pv, q:5.5, attack:0.002, pan:pan});
+    noise({t:tp, dur:0.09, vol:0.07, freq:3300*pv, freqEnd:760*pv, q:3, attack:0.002, pan:pan});
+    const pk=[2870,3910,5230];
+    for(let k=0;k<pk.length;k++) tone({type:"sine", freq:pk[k]*pv*(0.97+Math.random()*0.06), t:tp, dur:0.1-k*0.02, vol:0.045-k*0.01, attack:0.001, pan:pan});
+    tone({type:"sine", freq:150*pv, freqEnd:48, t:tp, dur:0.12, vol:0.13, attack:0.002, pan:pan});
+    // (c) 金属の余韻: 揺れる倍音2本が約0.6秒で消える
+    metalRing(tp+0.02, 2540*pv, 0.6, 0.05, pan);
+    metalRing(tp+0.05, 3410*pv, 0.48, 0.032, pan);
+  }
   function seKaiLaunch(o){ // 解の発射: 空を断つ「ヒュッ」。1発ごとにピッチが揺れ、定位は薙ぐ向きへ寄る
     if(!ctx) return; o=o||{};
     slashEv.push(performance.now());
     const fat=slashFatigue(300), thin=fat>4, fScale= thin?0.55:1; // 連射時は層を薄くして輪郭だけ残す
+    if(o.metal && !thin && Math.random()<0.32){ seKaiMetal(o); return; } // 第18便: 宿儺の解は約3割で金属バリエーションに差し替わる（毎回ではない）
     const n=Math.min(o.count||1,4), pan=o.pan||0, t0=ctx.currentTime;
     for(let i=0;i<n;i++){
       const tt=t0+i*0.09+(o.evo?0.12:0), pv=0.92+Math.random()*0.18;
@@ -1837,6 +1868,28 @@ const AudioSys=(function(){
     breathSE(t, 1.6, 0.10, enemy?220:246.9);
     noise({t:t, dur:1.1, vol:0.13, fType:"lowpass", freq:900, freqEnd:180, attack:0.25});
   }
+  function seGojoDomainCosmos(){ // 第18便: 五条の領域展開にだけ重ねる宇宙の音（プロシージャル再現・実素材は不使用）― 低い唸りの立ち上がり → きらめき粒子の上昇 → 重い着弾。カットイン（約2.6秒）の緩急に合わせる
+    if(!ctx) return;
+    const t=ctx.currentTime;
+    // 層1: 低い唸りの立ち上がり（約1.3秒）― 唸る2音＋低域ノイズの膨らみ
+    tone({type:"sine", freq:41, freqEnd:58, t:t, dur:1.5, vol:0.30, attack:0.65});
+    tone({type:"triangle", freq:55.5, freqEnd:73, t:t+0.05, dur:1.4, vol:0.14, attack:0.7});
+    noise({t:t, dur:1.3, vol:0.10, fType:"lowpass", freq:220, freqEnd:520, attack:0.8});
+    // 層2: きらめきの粒子の上昇（閃光の後〜宇宙が開く間）― 高い金属音が少しずつ加速しながら駆け上がる
+    const sparkBase=[1568,1760,2093,2349,2637,3136,3520,4186,4699,5274];
+    for(let i=0;i<sparkBase.length;i++){
+      const tt=t+0.62+i*0.085-i*i*0.0022, pv2=Math.sin(i*1.7)*0.5;
+      tone({type:"sine", freq:sparkBase[i]*(0.97+Math.random()*0.06), t:tt, dur:0.5, vol:0.028+Math.random()*0.016, attack:0.004, pan:pv2});
+      if(i%3===0) tone({type:"sine", freq:sparkBase[i]*2.02, t:tt+0.02, dur:0.3, vol:0.010, attack:0.003, pan:pv2});
+    }
+    noise({t:t+0.6, dur:1.05, vol:0.035, fType:"highpass", freq:2400, freqEnd:6800, attack:0.55});
+    // 層3: 重い着弾（白い墨が広がる拍・約1.58秒）― 太鼓のドン＋重低音＋鐘の残響
+    taikoSE(t+1.58, true, 0.5);
+    tone({type:"sine", freq:64, freqEnd:29, t:t+1.58, dur:1.0, vol:0.42, attack:0.004});
+    bellSE(t+1.6, 392, 0.05, 1.6);
+    // 余韻: 粒子が静かに散る
+    for(let i=0;i<5;i++) tone({type:"sine", freq:3600+Math.random()*1800, t:t+1.75+i*0.16, dur:0.4, vol:0.012, attack:0.004, pan:Math.random()*1.2-0.6});
+  }
   function seDash(){ // ダッシュ: 尺八の息の抜け＋風切り
     if(!ctx||!throttle("dash",90)) return;
     breathSE(ctx.currentTime, 0.2, 0.09, 620);
@@ -1938,7 +1991,7 @@ const AudioSys=(function(){
     seHit:seHit, seKill:seKill, seBlackFlash:seBlackFlash, seRatio:seRatio, seBreak:seBreak, seHurt:seHurt, seSplat:seSplat,
     seGem:seGem, seLevelUp:seLevelUp, seUnlock:seUnlock, seConfirm:seConfirm, seClick:seClick,
     seFinger:seFinger,
-    seDomain:function(){ seDomain(false); }, seEnemyDomain:function(){ seDomain(true); }, seDomainFile:playDomainSE,
+    seDomain:function(){ seDomain(false); }, seEnemyDomain:function(){ seDomain(true); }, seDomainFile:playDomainSE, seGojoDomain:seGojoDomainCosmos,
     seKaiLaunch:seKaiLaunch, seKaiHit:seKaiHit, seKaiWhiff:seKaiWhiff, seCleaveGrind:seCleaveGrind, seDomainStorm:seDomainStorm,
     seDash:seDash, seFire:seFire, seChest:seChest, seChestCharge:seChestCharge, seChestBurst:seChestBurst, seChestPop:seChestPop, seMagatamaShatter:seMagatamaShatter, seRevive:seRevive, seHeal:seHeal, seItem:seItem,
     seGameOver:seGameOver, seVictory:seVictory,
@@ -8684,7 +8737,7 @@ function castDomain(){
   P.domainPoseT=0.7; G.zoomPulse=0.3;
   G.rings.push({x:P.x,y:P.y,r:20,t:0,dur:0.55,max:P.domainR,color:P.kit==="gojo"?"190,220,255":(P.kit==="yuta"?"200,150,255":(P.kit==="megumi"?"90,120,255":"255,110,80"))});
   spawnShockRing(P.x,P.y,180); // 領域展開の発動: 術者の位置に衝撃波リング（見た目のみ）
-  if(P.kit==="gojo"){ P.domainT=P.domainDur; const firstDomain=!P.domainCastOnce; P.domainCastOnce=true; startDomainCutin("gojo"); showBanner("領域展開 ― 無量空処","#9fd0ff","rgba(20,30,90,.82)"); if(firstDomain && (P.awakenCharge||0)>=100) spawnText(P.x,P.y-66,"本気解放 ― 領域ボタン（K）","#e9dcff",15); }
+  if(P.kit==="gojo"){ P.domainT=P.domainDur; const firstDomain=!P.domainCastOnce; P.domainCastOnce=true; startDomainCutin("gojo", GOJO_CUTIN_DUR); showBanner("領域展開 ― 無量空処","#9fd0ff","rgba(20,30,90,.82)"); if(firstDomain && (P.awakenCharge||0)>=100) spawnText(P.x,P.y-66,"本気解放 ― 領域ボタン（K）","#e9dcff",15); }
   else if(P.kit==="megumi"){ P.domainT=P.domainDur; P.domainTick=0.3; startDomainCutin("megumi"); showBanner("領域展開 ― 嵌合暗翳庭","#9fc0ff","rgba(8,14,44,.88)"); }
   else if(P.kit==="yuta"){ P.domainT=P.domainDur; P.swordT=0.4; startDomainCutin("yuta"); showBanner("領域展開 ― 真贋相愛","#d9b8ff","rgba(52,16,90,.85)"); }
   else if(P.kit==="kenjaku"){ P.domainT=P.domainDur; P.domainTick=0.4; startDomainCutin("kenjaku"); showBanner("領域展開 ― 胎蔵遍野（開放）","#d9a8ff","rgba(40,8,66,.88)"); spawnText(P.x,P.y-66,"千年の計画に、淀みなし","#d9a8ff",13); }
@@ -8692,6 +8745,7 @@ function castDomain(){
   G.shake=Math.max(G.shake,7);
   AudioSys.seDomain();
   AudioSys.seDomainFile(); // 領域展開SE（ファイル音源）― 印カットインと同タイミング。シンセの打撃に持続する圧を重ねる（宿儺の専用シーケンスもこの経路）
+  if(P.kit==="gojo" && AudioSys.seGojoDomain) AudioSys.seGojoDomain(); // 第18便: 五条の発動時だけ、共通の領域SEに宇宙のプロシージャル音を重ねる
   updateHUD(true);
 }
 
@@ -14085,7 +14139,7 @@ function update(dt){
       }
       if(G.gleams.length>24) G.gleams.splice(0,G.gleams.length-24);
       G.gleams.push({x:P.x,y:P.y,ang:aim,halfW:halfW,sweepDir:sweepDir,evo:evoKai,t:0,dur:0.11}); // 発射の閃き: 刃の閃光だけが一瞬、薙ぐ向きと弧を示す（斬撃そのものは見えないまま）
-      AudioSys.seKaiLaunch({evo:evoKai, count:n, pan:clamp(Math.cos(aim)*0.65+sweepDir*0.2,-0.85,0.85)}); // 解の空斬り（定位は薙ぐ向き）
+      AudioSys.seKaiLaunch({evo:evoKai, count:n, pan:clamp(Math.cos(aim)*0.65+sweepDir*0.2,-0.85,0.85), metal:true}); // 解の空斬り（定位は薙ぐ向き）。metal=true の時だけ第18便の金属バリエーションがランダムに混ざる
     }
   }
 
@@ -21391,6 +21445,7 @@ function render(){
    術者のアクセント色の縁光、指の分かれ目だけを細線で示唆する。再突入や展開中には出ない（発動時のみ）。
    虎杖の領域は原作で最後まで名が明かされなかった ― カットインにも領域名は一切出さない（name:null） */
 const DOMAIN_CUTIN_DUR=0.85;
+const GOJO_CUTIN_DUR=2.6; // 第18便: 五条だけ専用シーケンス（印アップ→白フラッシュ→宇宙→白い墨→題字）が約2.6秒。他の術師は従来の0.85秒のまま
 const DOMAIN_SIGNS={
   sukuna:{ name:"伏魔御厨子", col:"#ff5a3c", rgb:"255,90,60" },
   gojo:{ name:"無量空処", col:"#4db2ff", rgb:"77,178,255" },
@@ -22150,10 +22205,122 @@ function drawSukunaDomainCutin(C, pr, cx, cy){ // 宿儺専用の領域シーケ
   if(pr>0.86){ ctx.fillStyle="rgba("+C.rgb+","+((pr-0.86)*3.2)+")"; ctx.fillRect(0,0,VW,VH); }
   ctx.restore();
 }
+function gojoHash(n){ const x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); } // 第18便: 星・飛沫の配置を決定的にするハッシュ（フレームごとに再抽選しない）
+function drawGojoDomainCutin(C, pr, cx, cy){ // 第18便: 五条専用シーケンス（約2.6秒・自前ドット絵と手続き描画のみ、実素材は不使用）― (1)印アップ → (2)白フラッシュ → (3)宇宙（星空＋ブラックホール＋降着円盤）→ (4)白い墨の飛沫 → (5)「無量空処」
+  const s=clamp(Math.min(VW,VH)/360,0.78,1.8);
+  const lite=(typeof Perf!=="undefined" && !!Perf.light);
+  const fxm=(typeof Perf!=="undefined")? Perf.fxPartMul() : 1;
+  const partMul=(lite?0.45:1)*Math.max(0.35,fxm); // 軽量モード／適応間引きでは星・飛沫・円盤ドットを間引く
+  ctx.save();
+  ctx.fillStyle="#000"; ctx.fillRect(0,0,VW,VH);
+  // (3) 宇宙: 白フラッシュが抜けた後に開く（pr 0.40〜）。星はドットで瞬く
+  const cosA=clamp((pr-0.40)/0.10,0,1);
+  if(cosA>0){
+    ctx.save();
+    const nStar=Math.round((lite?52:118)*Math.max(0.4,fxm));
+    for(let i=0;i<nStar;i++){
+      const sx=gojoHash(i*3+1)*VW, sy=gojoHash(i*3+2)*VH;
+      const tw=0.3+0.7*Math.abs(Math.sin(G.time*(0.7+gojoHash(i*3+3)*1.8)+gojoHash(i*7)*40));
+      const ss2= gojoHash(i*5)>0.82? 3:2;
+      ctx.globalAlpha=cosA*tw*(0.35+gojoHash(i*11)*0.65);
+      ctx.fillStyle= gojoHash(i*13)>0.78? "#bcd8ff" : "#ffffff";
+      ctx.fillRect(Math.round(sx),Math.round(sy),ss2,ss2);
+    }
+    // ブラックホール: 真っ黒な核＋傾いた降着円盤（明るい輪）。円盤のドットは回り続ける
+    const bhR=Math.min(VW,VH)*0.115, tilt=-0.32, sq=0.36;
+    ctx.globalAlpha=cosA;
+    const glow2=ctx.createRadialGradient(cx,cy,bhR*0.4,cx,cy,bhR*3.1);
+    glow2.addColorStop(0,"rgba(120,170,255,.20)"); glow2.addColorStop(1,"rgba(120,170,255,0)");
+    ctx.fillStyle=glow2; ctx.beginPath(); ctx.arc(cx,cy,bhR*3.1,0,TAU); ctx.fill();
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(tilt); ctx.scale(1,sq); // 円盤の帯（核より先に描き、核で中央を覆う）
+    ctx.strokeStyle="rgba(190,220,255,.26)"; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.arc(0,0,bhR*1.55,0,TAU); ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.18)"; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(0,0,bhR*1.38,0,TAU); ctx.stroke();
+    ctx.restore();
+    const nD=Math.round(90*partMul)+30;
+    for(let pass=0;pass<2;pass++){ // 円盤ドット: 背面（pass0）→ 核 → 前面（pass1）の順で奥行きを作る
+      for(let i=0;i<nD;i++){
+        const a=i/nD*TAU + G.time*0.55 + gojoHash(i*3)*0.05;
+        const ex=Math.cos(a), ey=Math.sin(a), front=ey>0;
+        if((pass===0)===front) continue;
+        const px=cx+(ex*Math.cos(tilt)-ey*sq*Math.sin(tilt))*bhR*1.55;
+        const py=cy+(ex*Math.sin(tilt)+ey*sq*Math.cos(tilt))*bhR*1.55;
+        ctx.globalAlpha=cosA*(front?0.95:0.45)*(0.55+gojoHash(i*7)*0.45);
+        ctx.fillStyle= gojoHash(i*9)>0.6? "#eaf6ff" : "#9fd0ff";
+        const ds2= front? 3.2:2.4;
+        ctx.fillRect(Math.round(px-ds2/2),Math.round(py-ds2/2),ds2,ds2);
+      }
+      if(pass===0){ // 核: 完全な黒＋光の細い縁（光子リング）
+        ctx.globalAlpha=cosA;
+        ctx.fillStyle="#000"; ctx.beginPath(); ctx.arc(cx,cy,bhR,0,TAU); ctx.fill();
+        ctx.strokeStyle="rgba(234,246,255,.9)"; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(cx,cy,bhR+1.5,0,TAU); ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  // (4) 白い墨: ぶちまけた飛沫と靄が宇宙の上に広がり、ゆっくり漂う（pr 0.60〜）
+  if(pr>0.60){
+    const nHaze=Math.max(4,Math.round(12*partMul));
+    for(let i=0;i<nHaze;i++){ // 靄: 大きく薄い白〜薄灰の広がり
+      const hp=clamp((pr-0.60-i*0.008)/0.30,0,1); if(hp<=0) continue;
+      const ha=gojoHash(i*17+3)*TAU, hd=(0.25+gojoHash(i*19)*0.75)*Math.min(VW,VH)*0.42*(0.3+0.7*hp);
+      const hx=cx+Math.cos(ha)*hd, hy=cy+Math.sin(ha)*hd*0.8;
+      const hr=(26+gojoHash(i*23)*54)*s*(0.5+hp*0.9);
+      const shade= i%3? "232,238,246":"198,210,224";
+      const hg=ctx.createRadialGradient(hx,hy,1,hx,hy,hr);
+      hg.addColorStop(0,"rgba("+shade+","+(0.16*(1-hp*0.35))+")"); hg.addColorStop(1,"rgba("+shade+",0)");
+      ctx.fillStyle=hg; ctx.beginPath(); ctx.arc(hx,hy,hr,0,TAU); ctx.fill();
+    }
+    const nInk=Math.round(150*partMul);
+    for(let i=0;i<nInk;i++){ // 飛沫: 中心から弾けて外へ流れ、広がり切った後は漂う
+      const delay=gojoHash(i*29)*0.10;
+      const lp=clamp((pr-0.60-delay)/0.22,0,1); if(lp<=0) continue;
+      const ease=1-Math.pow(1-lp,3);
+      const ia=gojoHash(i*31+1)*TAU, idist=(0.12+Math.pow(gojoHash(i*37),1.4)*0.85)*Math.min(VW,VH)*0.52;
+      const drift=Math.max(0,lp-0.65)*46;
+      const ix=cx+Math.cos(ia)*(idist*ease+drift)+Math.sin(G.time*0.6+i)*2.2;
+      const iy=cy+Math.sin(ia)*(idist*ease+drift)*0.82+Math.cos(G.time*0.5+i*1.3)*2.2;
+      const isz=(gojoHash(i*41)>0.85? 5: (gojoHash(i*43)>0.5? 3.4:2.2))*s;
+      ctx.globalAlpha=(0.35+gojoHash(i*47)*0.6)*lp*(1-clamp((pr-0.94)/0.06,0,1)*0.4);
+      ctx.fillStyle=["#ffffff","#eef2f7","#d7dfea","#aebccf"][i%4];
+      ctx.fillRect(Math.round(ix-isz/2),Math.round(iy-isz/2),isz,isz);
+    }
+    ctx.globalAlpha=1;
+  }
+  // (1) 印アップ: 既存の GOJO_SIGN グリッドを通常より大きく見せる。フラッシュの立ち上がりで消える
+  const signA=Math.min(clamp(pr/0.04,0,1), 1-clamp((pr-0.30)/0.08,0,1));
+  if(signA>0){
+    const glow=ctx.createRadialGradient(cx,cy,4,cx,cy,170*s);
+    glow.addColorStop(0,"rgba("+C.rgb+","+(0.5*signA)+")"); glow.addColorStop(1,"rgba("+C.rgb+",0)");
+    ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(cx,cy,170*s,0,TAU); ctx.fill();
+    const gridDef=SIGN_GRIDS[C.sign];
+    if(gridDef){ ctx.save(); ctx.globalAlpha=signA; drawSignGrid(gridDef, cx, cy, VH*0.58*(0.93+0.07*Math.min(1,pr*3.4))); ctx.restore(); }
+  }
+  // 縦書き「領域展開」: 従来の枠組みのまま、宇宙が開く頃に静かに退く
+  const mojiA=Math.min(clamp(pr/0.04,0,1), 1-clamp((pr-0.44)/0.08,0,1));
+  if(mojiA>0){
+    ctx.save(); ctx.globalAlpha=mojiA;
+    ctx.fillStyle="#f4ead8"; ctx.font="bold 34px 'DotGothic16',serif"; ctx.textAlign="center";
+    const moji="領域展開";
+    for(let mi=0;mi<moji.length;mi++) ctx.fillText(moji[mi], VW-52, 70+mi*40);
+    ctx.restore();
+  }
+  // (2) 白フラッシュ: 画面が白く抜け、抜け際の向こうに宇宙が開く
+  const flA=clamp((pr-0.29)/0.06,0,1)*(1-clamp((pr-0.42)/0.12,0,1));
+  if(flA>0){ ctx.fillStyle="rgba(255,255,255,"+flA+")"; ctx.fillRect(0,0,VW,VH); }
+  // (5) 「無量空処」へつなぐ: 墨が広がった後に題字が静かに出る
+  const nameA=clamp((pr-0.76)/0.08,0,1);
+  if(C.name && nameA>0){ ctx.save(); ctx.globalAlpha=nameA; ctx.fillStyle=C.col; ctx.font="bold 30px 'DotGothic16',serif"; ctx.textAlign="center"; ctx.fillText(C.name, cx, VH-56); ctx.restore(); }
+  if(pr>0.93){ ctx.fillStyle="rgba("+C.rgb+","+((pr-0.93)*3.2)+")"; ctx.fillRect(0,0,VW,VH); } // 術者の色の閃光で弾けて領域へ
+  ctx.restore();
+}
 function drawDomainCutin(){
   if(!G || !G.cutin || G.cutin.t<=0) return;
   const C=G.cutin, pr=1-C.t/C.dur, cx=VW/2, cy=VH/2, slide=Math.min(1,pr*2.2);
   if(C.sign==="sukuna"){ drawSukunaDomainCutin(C,pr,cx,cy); return; }
+  if(C.sign==="gojo" && C.dur>0.5){ drawGojoDomainCutin(C,pr,cx,cy); return; } // 第18便: 五条の通常発動だけ専用シーケンス（0.2秒の本気解放版は従来の極短カットインのまま）
   const s=clamp(Math.min(VW,VH)/360,0.78,1.8);
   ctx.save();
   ctx.fillStyle="#000"; ctx.fillRect(0,0,VW,VH);
