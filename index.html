@@ -10,6 +10,9 @@
     <meta name="theme-color" content="#07080f" />
     <link rel="icon" href="data:," />
     <title>呪術廻戦カースサバイバーズ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
     <style>
       :root{
         --bg:#07080f; --bg2:#0d1020; --panel:#12152a; --panel2:#171b36;
@@ -23,12 +26,12 @@
       html,body{ height:100%; }
       body{
         margin:0; background:var(--bg); color:var(--ink);
-        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+        font-family:"DotGothic16","Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
         overflow-x:hidden;
       }
       button{ font-family:inherit; cursor:pointer; }
       button, input{ min-height:44px; }
-      .serif{ font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,serif; }
+      .serif{ font-family:"DotGothic16","Hiragino Mincho ProN","Yu Mincho",YuMincho,serif; }
 
       /* ---------- Title / appraisal screen ---------- */
       /* ===== 案B「モダン・スタイリッシュ」: 赤×黒・斜め・太いタイポ ===== */
@@ -357,7 +360,7 @@
       /* 開ボタン: フーガ発動可能（表示が「開」）の間、ピクセル炎が円を包む（.fuga-fx が描画）。粉塵の橙発光（.dust）とは重なってよい。「⬜︎」の間は付かない */
       .act-btn.fuga-flame{ position:relative; overflow:visible; border-color:#ff8a3a; background:rgba(96,34,6,.92);
         box-shadow:0 0 14px rgba(255,120,30,.55),0 0 30px rgba(255,70,10,.35),0 -7px 18px rgba(255,140,40,.5); }
-      /* 炎そのものはボタン内の canvas オーバーレイ（.fuga-fx）がピクセル絵で描く（下半分〜側面の塊＋上部の舌＋火の粉） */
+      /* 炎そのものはボタン内の canvas オーバーレイ（.fuga-fx）がピクセル絵で描く（円の全面を埋める炎＋上部の舌＋火の粉） */
       .act-btn .fuga-fx{ position:absolute; left:50%; top:50%; width:156px; height:156px; transform:translate(-50%,-50%); pointer-events:none; image-rendering:pixelated; z-index:2; }
       /* 開の溜め中: 炎がさらに強く燃え上がる */
       .act-btn.fuga-charging{ border-color:#ffc46a; box-shadow:0 0 24px rgba(255,150,40,.95),0 0 48px rgba(255,80,10,.65),0 -10px 24px rgba(255,160,50,.7);
@@ -365,6 +368,51 @@
       @keyframes fugaChargePulse{ from{ transform:scale(1);} to{ transform:scale(1.05);} }
       /* 軽量モードでは炎のフレーム数と火の粉を減らす（.fuga-fx 側で制御する） */
       .act-btn:active{ transform:scale(.95); }
+
+      /* ---------- 第8便: バー類のドット化（ブロック刻みのセグメント表示＋ピクセル枠。長さ・色の意味・数値は不変） ---------- */
+      .bar{ border-radius:0; border:2px solid #3d4270; background:#14172b; }
+      .bar > div{ background-image:repeating-linear-gradient(90deg, rgba(6,7,16,.55) 0, rgba(6,7,16,.55) 2px, rgba(6,7,16,0) 2px, rgba(6,7,16,0) 12px) !important; }
+      #hpbar{ background-color:#ff5a76 !important; }
+      #gaugebar{ background-color:#c792ff !important; }
+      #infbar{ background-color:#7cc4ff !important; }
+      #bossbar{ background-color:#ff2b4a !important; }
+      #throatbar{ background-color:#6fd8ff !important; }
+      #toolbar{ background-color:#8affc9 !important; }
+      #chargebar{ background-color:#ffb03a !important; }
+      #awakenbar{ background-color:#b06bff !important; }
+      #rikabar{ background-color:#cfa6ff !important; }
+      #armybar{ background-color:#8a5adf !important; }
+      #kenjakubar{ background-color:#b266ff !important; }
+      #ukebar{ background-color:#ffd76a !important; }
+      #pachibar{ background-color:#ffd76a !important; }
+      #workbar{ background-color:#ffd76a !important; }
+      #corebar{ background-color:#efe9da !important; }
+      #shikibar{ background-color:#4d6fd8 !important; }
+      #xpbar-wrap{ border-bottom:2px solid var(--line); }
+      #xpbar{ background-color:#57ffd9 !important; background-image:repeating-linear-gradient(90deg, rgba(6,7,16,.5) 0, rgba(6,7,16,.5) 2px, rgba(6,7,16,0) 2px, rgba(6,7,16,0) 14px) !important; }
+
+      /* ---------- 第8便: アクションボタンのドット化（階段状の円盤＋太いピクセル枠。位置・大きさ・タップ判定・ラベルは不変）
+         円盤は ::before=枠色の階段円盤 / ::after=内側の塗り で描く（どちらも文字より背面）。
+         状態色は --ring / --fill で受け、発光は clip を避けて drop-shadow で付ける ---------- */
+      .act-btn,.shiki-btn{ position:relative; isolation:isolate; background:transparent !important; border:none !important; border-radius:0;
+        box-shadow:none !important; --ring:#2a2f52; --fill:rgba(18,21,42,.92); }
+      .shiki-btn{ --ring:rgba(120,150,255,.5); --fill:rgba(10,14,36,.9); }
+      .act-btn::before,.act-btn::after,.shiki-btn::before,.shiki-btn::after{ content:""; position:absolute; z-index:-1; pointer-events:none;
+        clip-path:polygon(36% 0%,64% 0%,64% 5%,76% 5%,76% 11%,85% 11%,85% 18%,92% 18%,92% 27%,97% 27%,97% 38%,100% 38%,100% 62%,97% 62%,97% 73%,92% 73%,92% 82%,85% 82%,85% 89%,76% 89%,76% 95%,64% 95%,64% 100%,36% 100%,36% 95%,24% 95%,24% 89%,15% 89%,15% 82%,8% 82%,8% 73%,3% 73%,3% 62%,0% 62%,0% 38%,3% 38%,3% 27%,8% 27%,8% 18%,15% 18%,15% 11%,24% 11%,24% 5%,36% 5%); }
+      .act-btn::before,.shiki-btn::before{ inset:0; background:var(--ring); }
+      .act-btn::after,.shiki-btn::after{ inset:3px; background:var(--fill); }
+      .act-btn.ready{ --ring:var(--gauge); --fill:rgba(70,35,140,.92); filter:drop-shadow(0 0 10px rgba(199,146,255,.65)); }
+      .act-btn.ready-domain{ --ring:var(--gold); --fill:rgba(120,85,10,.92); filter:drop-shadow(0 0 11px rgba(255,215,106,.8)); }
+      .act-btn.awaken-ready{ --ring:#e9dcff; --fill:#5a3fa8; animation:dotAwakenPulse .9s ease-in-out infinite; }
+      @keyframes dotAwakenPulse{ 0%,100%{ filter:drop-shadow(0 0 7px rgba(176,107,255,.55)); } 50%{ filter:drop-shadow(0 0 15px rgba(176,107,255,1)); } }
+      .act-btn.awk-blue{ --ring:#6db1ff; --fill:rgba(16,52,130,.92); filter:drop-shadow(0 0 9px rgba(77,178,255,.65)); }
+      .act-btn.awk-purple{ --ring:#cfa6ff; --fill:rgba(74,26,140,.92); filter:drop-shadow(0 0 9px rgba(176,107,255,.7)); }
+      .act-btn.awk-ousatsu{ --ring:#ff8296; --fill:rgba(110,10,26,.92); filter:drop-shadow(0 0 9px rgba(255,45,70,.65)); }
+      .act-btn.dust{ --ring:#ffb03a; --fill:rgba(120,62,8,.92); animation:dotDustPulse 1.15s ease-in-out infinite; }
+      @keyframes dotDustPulse{ 0%,100%{ filter:drop-shadow(0 0 6px rgba(255,150,40,.45)); } 50%{ filter:drop-shadow(0 0 13px rgba(255,170,50,.95)); } }
+      .act-btn.fuga-flame{ --ring:#ff8a3a; --fill:rgba(96,34,6,.92); filter:drop-shadow(0 0 12px rgba(255,110,30,.5)); }
+      .act-btn.fuga-charging{ --ring:#ffc46a; }
+      .shiki-btn.active{ --ring:#7cc4ff; --fill:rgba(30,50,120,.92); filter:drop-shadow(0 0 7px rgba(90,130,255,.7)); }
 
       /* joystick */
       #joy-base{ position:absolute; left:22px; bottom:calc(24px + env(safe-area-inset-bottom)); width:124px; height:124px; border-radius:50%;
@@ -1131,6 +1179,12 @@ function pixEllipseRing(cx,cy,rx,ry,w,color,alpha){ // 楕円の縁をドット�
   if(rx<=0||ry<=0||alpha<=0) return; const n=Math.min(500,Math.max(10,Math.ceil((rx+ry)*0.55)));
   ctx.save(); ctx.globalAlpha=clamp(alpha,0,1); ctx.fillStyle=color;
   for(let i=0;i<n;i++){ const a=i/n*TAU; pixSq(cx+Math.cos(a)*rx,cy+Math.sin(a)*ry,w); }
+  ctx.restore();
+}
+function pixBarTicks(x,y,w,h){ // キャンバス上のバーの塗りにブロック刻みの区切り線を入れる（w=塗りの幅）
+  if(w<=2) return;
+  ctx.save(); ctx.fillStyle="rgba(6,6,16,.55)";
+  for(let tx=x+7;tx<x+w-1;tx+=8) ctx.fillRect(tx,y,1.6,h);
   ctx.restore();
 }
 
@@ -6236,13 +6290,14 @@ function knock(e, fromX, fromY, force, heavy){
 const bannerEl=document.createElement("div");
 bannerEl.style.cssText="position:absolute;top:16%;left:50%;transform:translateX(-50%) scale(.92);z-index:6;pointer-events:none;"+
   "max-width:none;box-sizing:border-box;"+
-  "font-family:'Hiragino Mincho ProN','Yu Mincho',serif;font-size:clamp(26px,6vw,44px);font-weight:800;letter-spacing:.18em;"+
-  "padding:12px 26px;border-radius:8px;opacity:0;transition:opacity .25s,transform .25s;text-align:center;white-space:nowrap;";
+  "font-family:'DotGothic16','Hiragino Mincho ProN','Yu Mincho',serif;font-size:clamp(26px,6vw,44px);font-weight:800;letter-spacing:.18em;"+
+  "padding:12px 26px;border-radius:0;opacity:0;transition:opacity .25s,transform .25s;text-align:center;white-space:nowrap;"+
+  "clip-path:polygon(12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px),0 12px,6px 12px,6px 6px,12px 6px);";
 document.getElementById("screen-game").appendChild(bannerEl);
 let bannerTimer=null;
 function showBanner(text,color,bg){
   bannerEl.textContent=text; bannerEl.style.color=color; bannerEl.style.background=bg;
-  bannerEl.style.border="1px solid "+color; bannerEl.style.textShadow="0 0 18px "+color;
+  bannerEl.style.border="3px solid "+color; bannerEl.style.textShadow="0 0 18px "+color;
   /* 枠はみ出し対策: offsetWidth は max-width でキャップされ実幅を測れないため、
      max-width を外した要素の scrollWidth（中身の実幅）を利用可能幅と比べ、
      中身そのものが収まるまでフォントを段階的に縮める。長い文言でも両端が切れない */
@@ -10188,6 +10243,61 @@ function naoyaVictory(){ // 終幕 = CLEAR（真希版）。三形態を斬り�
   document.getElementById("boss-wrap").style.display="none";
   document.getElementById("gameover-overlay").classList.add("show");
 }
+/* ---------- 宿儺の指グリッド: 24×40（第8便で確定した決定版ドット絵）。
+   フィールドのドロップ本体と画面端の誘導アイコンは、どちらもこのグリッドだけで描く ---------- */
+const FINGER_GRID={
+  pal:{"0":"#cbaba5","1":"#392727","2":"#9a6966","3":"#210301","4":"#000000","5":"#380b08","7":"#fa7f73","8":"#67241e","9":"#eaecee","a":"#f45748","b":"#8b2418","c":"#670e07","d":"#000001","e":"#2c0000"},
+  rows:[
+    "......................01",
+    "....................1012",
+    "...................20130",
+    "..................200410",
+    "..................22531.",
+    ".................211111.",
+    "................7118081.",
+    "...............77152928.",
+    "...............77a522b2.",
+    "..............a77ab1bb0.",
+    ".............7a7babbb8..",
+    ".............77ac5abc0..",
+    "............a77cbccc8...",
+    "...........7a77ccb5c0...",
+    "..........8bbabbccc8....",
+    ".........ab52bbbccc0....",
+    ".........884bb8ccc8.....",
+    ".........a345bcccc......",
+    "........acde3cbc52......",
+    "........abb55ecbc.......",
+    ".......2835c35cc8.......",
+    "......a8cb353cbc........",
+    ".....ab3e3533cc1........",
+    ".....aa28388dee0........",
+    "....7aa77ac3d41.........",
+    "...7aac555e4330.........",
+    "...aac345e43e1..........",
+    "..7ab344445c42..........",
+    "..aab35533de52..........",
+    ".78aab5333458...........",
+    ".acccbcc55442...........",
+    "8bb5e3c53331............",
+    "8acd433355e2............",
+    "8c3433ecc5c0............",
+    "155c5344e51.............",
+    "218c4cb543..............",
+    "1183d35e31..............",
+    "1d15444530..............",
+    ".13255351...............",
+    ".0311cd30..............."
+  ]
+};
+function drawFingerGrid(cx,cy,height){ // 指をグリッドで描く（cx,cy=中心、height=表示する高さpx）
+  const grid=FINGER_GRID.rows, pal=FINGER_GRID.pal, W=grid[0].length, H=grid.length;
+  const CELL=height/H, GW=W*CELL;
+  const ox=cx-GW/2, oy=cy-height/2;
+  for(let r=0;r<H;r++){ const row=grid[r];
+    for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
+      ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.06,CELL+0.06); } }
+}
 /* ---------- リカ（折本里香）グリッド: 公式イラストから起こした 32×48（非透明826セル）。
    原画は左向き寄りのため、素材向きテーブルでは「左向き（反転セット）」として扱う ― 他のグリッド体と同じく
    反転量は「向くべき向き（lookDir: +1=右 / -1=左）× 素材向き（RIKA_NATIVE=-1）」で決まる。
@@ -10338,10 +10448,11 @@ function drawBossRika(e,camX,camY){ // ボス乙骨の里香: プレイアブル
   drawRikaGrid(0, rr*1.02, rr*2.16, e.faceDir||1, 1, e.flashT>0? clamp(e.flashT/0.1,0,1)*0.6 : 0); // 本体はグリッド（背丈・足元は従来スプライトに合わせ、被弾時は白フラッシュを重ねる）
   ctx.restore();
   ctx.save(); ctx.textAlign="center";
-  ctx.font="bold 13px sans-serif"; ctx.fillStyle="#e8e4da"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
+  ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.fillStyle="#e8e4da"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
   ctx.fillText("里香", x, y-rr*1.14-20); ctx.shadowBlur=0;
   ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-32,y-rr*1.14-16,64,5);
   ctx.fillStyle="#ff2b4a"; ctx.fillRect(x-32,y-rr*1.14-16,64*clamp(e.hp/e.maxHp,0,1),5);
+  pixBarTicks(x-32,y-rr*1.14-16,64*clamp(e.hp/e.maxHp,0,1),5);
   ctx.restore();
 }
 const KAMUTOKE_UPGRADES=[
@@ -11583,7 +11694,8 @@ function updateHUD(force){
   }
 }
 /* ---------- 開ボタン: ピクセル炎オーバーレイ（見た目のみ ― ボタンの挙動・ゲージ・数値は不変） ----------
-   円の下半分〜側面を炎の塊が包み、上部からは太いギザギザの舌が数本立ち上がる。
+   炎はボタンの円の全面に行き渡る（中央も炎で埋める。縁だけの輪にはしない）。
+   「開」の字の視認性は、字の太い黒縁＋字の背後だけに置く小さな暗色の下地で確保する（DOM側の字は炎の間だけ透明にし、炎キャンバス側で字を描き直す）。
    色は白熱コア→淡黄→橙→暗い赤茶の4段。アニメーションは数フレームのドット絵ループとしてカクカク切り替わる。
    四角い火の粉ドットが上昇して消える。溜め中は舌が長く・火の粉が増え・切り替えも速い。
    「⬜︎」（未開放／ゲージ不足）の間は炎なし。軽量モードではフレーム数と火の粉を減らす */
@@ -11597,14 +11709,16 @@ function updateHUD(force){
   const TONGUES=[[-11.5,3.4,7],[-6.5,3.8,10],[0,4.4,12],[6.5,3.8,10],[11.5,3.4,7]]; // [中心x, 幅, 基本の長さ] 上部〜側面の舌
   let frame=0, tickN=0, embers=[], wasOn=false;
   function hash(x,y,f){ let h=(x*374761393 + y*668265263 + f*974634211)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967295; }
-  function drawFlame(charging,lite){
+  function drawFlame(charging,lite,showGlyph){
     fx.clearRect(0,0,W,H);
     const f= lite? (frame%2) : (frame%4); // ドット絵ループのフレーム（軽量モードは2フレーム）
     const grow= charging? 1.5 : 1.0;
     for(let y=0;y<H;y++) for(let x=0;x<W;x++){
       const dx=x-CX, dy=y-CY, d=Math.sqrt(dx*dx+dy*dy);
       let heat=-1;
-      // 炎の塊: 円の下半分〜側面を包む（上部中央は舌に任せて開ける）
+      // 円の全面を炎で埋める: 中心まで熱が行き渡り、縁へ向けて少し冷める（中央に穴は作らない）
+      if(d<=RB+0.6){ const flick=0.5+0.5*Math.sin(Math.atan2(dy,dx)*3+f*2.3+d*0.55); heat= 0.60 - (d/RB)*0.13 + flick*0.10 + (dy/RB)*0.05; }
+      // 炎の塊: 円の下半分〜側面を包む
       if(dy>-RB*0.45 && d>RB-2.2 && d<RB+5.5+Math.sin(Math.atan2(dy,dx)*3+f*1.7)*0.9){ heat= 0.62 - (d-RB)*0.085 + (dy/RB)*0.16; }
       if(dy>RB*0.4 && d>RB-3.5 && d<RB+8.5){ const hb= 0.98 - (d-RB)*0.09; if(hb>heat) heat=hb; } // 底の白熱コア
       // 舌: 太くギザギザの柱が立ち上がり、先端は暗い赤茶になる
@@ -11638,15 +11752,24 @@ function updateHUD(force){
       if(e.life>=e.max || e.y<1){ embers.splice(i,1); continue; }
       const lr=e.life/e.max; fx.fillStyle= lr<0.4? "#ffd76a" : (lr<0.75? "#ff7d1e" : "#a83c10");
       fx.fillRect(Math.round(e.x),Math.round(e.y),e.sz,e.sz); }
+    // 「開」の字: 炎で埋まった中心でも読めるよう、字の背後だけに小さな暗色の下地（角を落とした塊）＋太い黒縁で字を描く
+    if(showGlyph){
+      fx.fillStyle="rgba(22,7,3,.88)"; fx.fillRect(CX-5,CY-5,10,10);
+      fx.clearRect(CX-5,CY-5,2,2); fx.clearRect(CX+3,CY-5,2,2); fx.clearRect(CX-5,CY+3,2,2); fx.clearRect(CX+3,CY+3,2,2); // 下地の角を落としてドットらしく
+      fx.font="700 6px 'DotGothic16',sans-serif"; fx.textAlign="center"; fx.textBaseline="middle";
+      fx.lineWidth=1.8; fx.strokeStyle="#000000"; fx.strokeText("開",CX,CY+0.5);
+      fx.fillStyle="#fff3d6"; fx.fillText("開",CX,CY+0.5);
+    }
   }
   setInterval(function(){
     const on= bb.classList.contains("fuga-flame"), charging= bb.classList.contains("fuga-charging");
-    if(!on && !charging){ if(wasOn){ fx.clearRect(0,0,W,H); embers=[]; cv.style.display="none"; wasOn=false; } return; }
+    if(!on && !charging){ if(wasOn){ fx.clearRect(0,0,W,H); embers=[]; cv.style.display="none"; bb.style.color=""; wasOn=false; } return; }
     cv.style.display="block"; wasOn=true; tickN++;
+    bb.style.color="transparent"; // DOM側の「開」は炎キャンバス側で描き直すため、炎の間だけ消す（副文は宿儺の大技ボタンには元々出ない）
     const lite= (typeof Perf!=="undefined" && !!Perf.light);
     const stepEvery= lite? 3 : (charging? 1 : 2); // 70ms刻み: 通常は2tick毎、溜め中は毎tick、軽量は3tick毎にフレームが進む
     if(tickN%stepEvery===0) frame++;
-    drawFlame(charging,lite);
+    drawFlame(charging,lite,on);
   },70);
 })();
 
@@ -16837,7 +16960,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.fillStyle="#ffb03a"; ctx.beginPath(); ctx.moveTo(26+alen,0); ctx.lineTo(12+alen,-7); ctx.lineTo(12+alen,7); ctx.closePath(); ctx.fill();
       ctx.restore();
       pixRing(x,by,26+stg*5,3,"#ffb03a",0.75);
-      ctx.save(); ctx.fillStyle="#ffb03a"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
+      ctx.save(); ctx.fillStyle="#ffb03a"; ctx.font="bold 11px 'DotGothic16',sans-serif"; ctx.textAlign="center";
       ctx.fillText("研ぎ 段階"+stg, x, by-34); ctx.restore();
     }
     // 8の字旋回中: 鎖の軌跡を薄く残す（合体形は青白く ― 消去帯の気配）
@@ -17734,8 +17857,8 @@ function drawSorcererBody(e,camX,camY){
     ctx.strokeStyle="#cfd6e4"; ctx.lineWidth=3; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(-11,7); ctx.lineTo(-24,16); ctx.stroke();
   }
-  if(e.collapsed){ ctx.fillStyle="rgba(255,180,160,.92)"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("倒れている…",0,-36); }
-  else if(e.inactive){ ctx.fillStyle="rgba(200,205,220,.85)"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("戦線離脱中",0,-36); }
+  if(e.collapsed){ ctx.fillStyle="rgba(255,180,160,.92)"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("倒れている…",0,-36); }
+  else if(e.inactive){ ctx.fillStyle="rgba(200,205,220,.85)"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("戦線離脱中",0,-36); }
   if(e.burnT>0){ ctx.fillStyle="rgba(255,120,40,.3)"; ctx.beginPath(); ctx.arc(0,0,e.r,0,TAU); ctx.fill(); }
   if(e.poisonT>0){ ctx.fillStyle="rgba(150,60,220,.3)"; ctx.beginPath(); ctx.arc(0,0,e.r,0,TAU); ctx.fill(); }
   if(e.frozenT>0){ ctx.fillStyle="rgba(165,220,255,.42)"; ctx.beginPath(); ctx.arc(0,0,e.r+2,0,TAU); ctx.fill(); }
@@ -17746,10 +17869,11 @@ function drawSorcererLabels(e,camX,camY){ // 名前とHPはドット絵化せず
   if(x<-90||y<-90||x>VW+90||y>VH+90) return;
   const top=y-e.r*SPRITE_SCALE;
   ctx.save(); ctx.textAlign="center";
-  ctx.font="bold 13px sans-serif"; ctx.fillStyle=e.color; ctx.shadowColor="#000"; ctx.shadowBlur=4;
+  ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.fillStyle=e.color; ctx.shadowColor="#000"; ctx.shadowBlur=4;
   ctx.fillText(e.name, x, top-17); ctx.shadowBlur=0;
   ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-32,top-13,64,5);
   ctx.fillStyle="#ff2b4a"; ctx.fillRect(x-32,top-13,64*clamp(e.hp/e.maxHp,0,1),5);
+  pixBarTicks(x-32,top-13,64*clamp(e.hp/e.maxHp,0,1),5);
   ctx.restore();
 }
 function drawSorcererGridBoss(e,camX,camY){ // 器の宿儺／ボス羂索: 本体はマス目グリッド（宿儺=SUKUNA_BODY、羂索=夏油コピーの kenjaku グリッド）で描く。輪・影・状態オーバーレイは drawSorcererBody と同じ作法、ラベルは drawSorcererLabels が従来通り付ける
@@ -17769,8 +17893,8 @@ function drawSorcererGridBoss(e,camX,camY){ // 器の宿儺／ボス羂索: 本�
       for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
         ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r2*CELL,CELL+0.07,CELL+0.07); } }
     ctx.restore(); }
-  if(e.collapsed){ ctx.fillStyle="rgba(255,180,160,.92)"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("倒れている…",0,-36); }
-  else if(e.inactive){ ctx.fillStyle="rgba(200,205,220,.85)"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("戦線離脱中",0,-36); }
+  if(e.collapsed){ ctx.fillStyle="rgba(255,180,160,.92)"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("倒れている…",0,-36); }
+  else if(e.inactive){ ctx.fillStyle="rgba(200,205,220,.85)"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("戦線離脱中",0,-36); }
   if(e.burnT>0){ ctx.fillStyle="rgba(255,120,40,.3)"; ctx.beginPath(); ctx.arc(0,0,e.r,0,TAU); ctx.fill(); }
   if(e.poisonT>0){ ctx.fillStyle="rgba(150,60,220,.3)"; ctx.beginPath(); ctx.arc(0,0,e.r,0,TAU); ctx.fill(); }
   if(e.frozenT>0){ ctx.fillStyle="rgba(165,220,255,.42)"; ctx.beginPath(); ctx.arc(0,0,e.r+2,0,TAU); ctx.fill(); }
@@ -18427,15 +18551,15 @@ function drawEnemyBody(e,camX,camY){
     ctx.fillStyle="#e8cd8d"; ctx.beginPath(); ctx.arc(0,-3.4,2.7,0,TAU); ctx.fill(); // 頭
     ctx.fillStyle="#ff4d6e"; ctx.beginPath(); ctx.arc(0,1.4,1.5,0,TAU); ctx.fill(); // 赤い紐の結び目
     ctx.restore();
-    ctx.fillStyle="#ff8fb0"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center"; ctx.fillText("共鳴り",0,-r-24);
+    ctx.fillStyle="#ff8fb0"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("共鳴り",0,-r-24);
   }
   if(e.sleepT>0){ // 眠れ: 浮かぶ Zzz と弛緩の気配 ― 時間では起きず、殴られた一撃で目覚める（ボーナス付き）
     const zb=Math.sin(tt*2.2+e.wob*3)*2;
     ctx.fillStyle="rgba(130,110,230,.20)"; ctx.beginPath(); ctx.arc(0,0,r+1.5,0,TAU); ctx.fill();
     ctx.fillStyle="rgba(196,182,255,.95)"; ctx.textAlign="center";
-    ctx.font="bold 12px sans-serif"; ctx.fillText("Z",-r*0.34,-r-6+zb);
-    ctx.font="bold 9px sans-serif"; ctx.fillText("Z",-r*0.08,-r-14+zb*1.5);
-    ctx.font="bold 7px sans-serif"; ctx.fillText("Z",r*0.16,-r-20+zb*2);
+    ctx.font="bold 12px 'DotGothic16',sans-serif"; ctx.fillText("Z",-r*0.34,-r-6+zb);
+    ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.fillText("Z",-r*0.08,-r-14+zb*1.5);
+    ctx.font="bold 7px 'DotGothic16',sans-serif"; ctx.fillText("Z",r*0.16,-r-20+zb*2);
   }
   if(e.dotStacks>0){ // 朽ちろ: 頭上の紫の印 ― 層の数がそのまま継続ダメージの重さ
     for(let dk=0;dk<e.dotStacks;dk++){ ctx.fillStyle= dk%2? "#b49ae0":"#8a68c8"; ctx.beginPath(); ctx.arc((dk-(e.dotStacks-1)/2)*9,-r-8,2.7,0,TAU); ctx.fill(); }
@@ -18453,9 +18577,9 @@ function drawEnemyBody(e,camX,camY){
     ctx.stroke();
   }
   if(e.frozenT>0){ ctx.fillStyle="rgba(165,220,255,.42)"; ctx.beginPath(); ctx.arc(0,0,r+1.5,0,TAU); ctx.fill();
-    ctx.fillStyle="#eaf7ff"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.fillText("✦",-r*0.4,-r*0.5); ctx.fillText("✦",r*0.45,r*0.3); }
+    ctx.fillStyle="#eaf7ff"; ctx.font="bold 11px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("✦",-r*0.4,-r*0.5); ctx.fillText("✦",r*0.45,r*0.3); }
   if(e.flashT>0 && (!G.settings || G.settings.flash)){ ctx.globalAlpha=clamp(e.flashT/0.12,0,1)*0.75; ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(0,0,r+1,0,TAU); ctx.fill(); ctx.globalAlpha=1; }
-  if(e.staggerT>0){ ctx.fillStyle="#ffd76a"; ctx.font="bold 13px sans-serif"; ctx.textAlign="center"; ctx.fillText("✦",-r*0.5,-r*0.95); ctx.fillText("✦",r*0.42,-r*1.1); }
+  if(e.staggerT>0){ ctx.fillStyle="#ffd76a"; ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("✦",-r*0.5,-r*0.95); ctx.fillText("✦",r*0.42,-r*1.1); }
   ctx.restore();
 }
 function drawEnemyLabels(e,camX,camY){ // 名前・HP・適応ピップはドット絵化せずクッキリ描く（位置は縮んだ体に合わせる）
@@ -18465,13 +18589,14 @@ function drawEnemyLabels(e,camX,camY){ // 名前・HP・適応ピップはドッ
   if(!isElite || e.isMinion) return;
   const top=y-e.r*(1+Math.sin(G.time*6+e.wob)*0.045)*SPRITE_SCALE;
   ctx.save(); ctx.textAlign="center";
-  ctx.font="bold 12px sans-serif";
+  ctx.font="bold 12px 'DotGothic16',sans-serif";
   ctx.fillStyle= e.type==="special"?"#ff8296":(e.type==="midboss"?"#ffd9a0":"#ff9ec4");
   ctx.shadowColor="#000"; ctx.shadowBlur=4;
   ctx.fillText(e.type==="midboss"? ("― "+(e.name||"中ボス")+"（1級） ―") : (e.name? ("― "+e.name+" ―") : ("― "+e.grade+"呪霊 ―")), x, top-16);
   ctx.shadowBlur=0;
   ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-30,top-12,60,5);
   ctx.fillStyle= e.type==="special"?"#ff2b4a":(e.type==="midboss"?"#ffb03a":"#c792ff"); ctx.fillRect(x-30,top-12,60*clamp(e.hp/e.maxHp,0,1),5);
+  pixBarTicks(x-30,top-12,60*clamp(e.hp/e.maxHp,0,1),5);
   if(e.variant==="mahoraga" && e.adapt){ // 適応ピップ: カテゴリ色の玉＋段階数
     const cats=ADAPT_CATS.filter(function(c){ return e.adapt[c[0]] && e.adapt[c[0]].lv>0; });
     if(cats.length){
@@ -18479,7 +18604,7 @@ function drawEnemyLabels(e,camX,camY){ // 名前・HP・適応ピップはドッ
       ctx.fillStyle="rgba(6,6,16,.72)"; ctx.fillRect(x-pw/2-4,top-3,pw+8,13);
       cats.forEach(function(c,i){ const cx=x-pw/2+8.5+i*17, cy=top+3.5;
         ctx.fillStyle=c[2]; ctx.beginPath(); ctx.arc(cx,cy,4.6,0,TAU); ctx.fill();
-        ctx.fillStyle="#0a0a12"; ctx.font="bold 8px sans-serif"; ctx.fillText(String(e.adapt[c[0]].lv),cx,cy+2.8); ctx.font="bold 12px sans-serif";
+        ctx.fillStyle="#0a0a12"; ctx.font="bold 8px 'DotGothic16',sans-serif"; ctx.fillText(String(e.adapt[c[0]].lv),cx,cy+2.8); ctx.font="bold 12px 'DotGothic16',sans-serif";
       });
     }
   }
@@ -19162,7 +19287,7 @@ function render(){
       pixDisc(lx,cy,rr*1.25,"#ff4d5e",0.28); pixDisc(lx,cy,rr,"#d92b3a",0.75); pixDisc(lx,cy,rr*0.45,"#ffe9ec",0.9); // 左: 赫の大玉
       pixDisc(rx,cy,rr*1.25,"#4db2ff",0.28); pixDisc(rx,cy,rr,"#2c6fe8",0.75); pixDisc(rx,cy,rr*0.45,"#eaf7ff",0.9); // 右: 蒼の大玉
       for(let k=0;k<3;k++){ const a0=G.time*8+k*TAU/3; pixArc(lx,cy,rr*0.8,a0,a0+1.6,4,"#ff8296",0.8); pixArc(rx,cy,rr*0.8,-a0,-a0+1.6,4,"#aedcff",0.8); }
-      ctx.save(); ctx.textAlign="center"; ctx.fillStyle="#e9dcff"; ctx.font="bold 22px serif";
+      ctx.save(); ctx.textAlign="center"; ctx.fillStyle="#e9dcff"; ctx.font="bold 22px 'DotGothic16',serif";
       ctx.shadowColor="#b06bff"; ctx.shadowBlur=16;
       ctx.fillText("虚式", VW/2, 64); ctx.restore();
     } else {
@@ -19188,7 +19313,7 @@ function render(){
       ctx.beginPath(); ctx.moveTo(19,0); ctx.lineTo(8,-6); ctx.lineTo(8,6); ctx.closePath(); ctx.fill(); ctx.restore();
       ctx.fillStyle=wcol; ctx.beginPath(); ctx.arc(ecx,ecy,4.5,0,TAU); ctx.fill();
       ctx.restore();
-      ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px sans-serif";
+      ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px 'DotGothic16',sans-serif";
       ctx.fillStyle=wcol; ctx.shadowColor="#000"; ctx.shadowBlur=4;
       ctx.fillText(wname,ecx,ecy-20); ctx.restore();
       continue;
@@ -19205,14 +19330,11 @@ function render(){
       const ringR=17+Math.round(Math.sin(G.time*4.4+i)*2)*1.6;
       pixRing(0,0,ringR,3.4,"#ff9678",0.9);
       pixArc(0,0,ringR+8,G.time*1.8,G.time*1.8+3.6,3,"#ff5a3c",0.6);
-      // 指本体: ゆっくり揺れながら大きく描く
-      ctx.save(); ctx.rotate(0.6+Math.sin(G.time*1.7+i)*0.22); ctx.scale(1.5,1.5);
-      ctx.fillStyle="#8a5540"; ctx.strokeStyle="#3d2318"; ctx.lineWidth=1.4;
-      ctx.beginPath(); ctx.ellipse(0,0,5.4,12,0,0,TAU); ctx.fill(); ctx.stroke();
-      ctx.fillStyle="#e2d8c8"; ctx.beginPath(); ctx.ellipse(0,-10.6,3.6,2.8,0,0,TAU); ctx.fill(); // 爪
-      ctx.strokeStyle="rgba(30,10,6,.7)"; ctx.beginPath(); ctx.moveTo(-4.6,-2); ctx.lineTo(4.6,-2); ctx.moveTo(-4.8,3.4); ctx.lineTo(4.8,3.4); ctx.stroke();
+      // 指本体: ゆっくり揺れながら、決定版グリッドで描く（高さ約60px）
+      ctx.save(); ctx.rotate(0.6+Math.sin(G.time*1.7+i)*0.22);
+      drawFingerGrid(0,0,60);
       ctx.restore();
-      ctx.fillStyle="#ffb0a0"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("宿儺の指",0,32);
+      ctx.fillStyle="#ffb0a0"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("宿儺の指",0,32);
     } else if(pk.kind==="shakukon"){
       // 光の柱（ビーコン）: 真衣が立っていた場所の目印 ― 白緑の帯で立てる
       const beamA2=0.16+0.08*Math.sin(G.time*3.2+i);
@@ -19230,7 +19352,7 @@ function render(){
       ctx.strokeStyle="#14161c"; ctx.lineWidth=3.4;
       ctx.beginPath(); ctx.moveTo(0,12); ctx.lineTo(0,19); ctx.stroke(); // 柄
       ctx.restore();
-      ctx.fillStyle="#d8ffe9"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("釈魂刀",0,32);
+      ctx.fillStyle="#d8ffe9"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("釈魂刀",0,32);
     } else if(pk.kind==="weapon"){
       // 甚爾の武器: 金の光の柱＋武器の形＋名前。指と同じくらい見逃せない置き方
       const wdef2=TOJI_WEAPONS[pk.weapon]||TOJI_WEAPONS.fist;
@@ -19273,7 +19395,7 @@ function render(){
         ctx.fillStyle="#ff9a7a"; ctx.beginPath(); ctx.arc(-14,6,2.4,0,TAU); ctx.arc(15,6,2.4,0,TAU); ctx.fill();
       }
       ctx.restore();
-      ctx.fillStyle="#ffe9b8"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.fillText(wdef2.name,0,34);
+      ctx.fillStyle="#ffe9b8"; ctx.font="bold 11px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText(wdef2.name,0,34);
     } else if(pk.kind==="storage"){
       // 格納呪霊: 赤子の頭＋芋虫の体をした小型呪霊。金の柱で「必須」を示す
       const beamA4=0.17+0.08*Math.sin(G.time*3.2+i);
@@ -19290,7 +19412,7 @@ function render(){
       ctx.fillStyle="#2b2030"; ctx.beginPath(); ctx.arc(11,-3.4,1.3,0,TAU); ctx.arc(15.6,-3.4,1.3,0,TAU); ctx.fill();
       ctx.beginPath(); ctx.arc(13.4,1.4,1.7,0,Math.PI); ctx.stroke();
       ctx.restore();
-      ctx.fillStyle="#ffe9b8"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.fillText("格納呪霊",0,32);
+      ctx.fillStyle="#ffe9b8"; ctx.font="bold 11px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("格納呪霊",0,32);
     } else if(pk.kind==="nodo"){
       // ノドナオール: 小さな薬瓶（白い瓶＋青いラベル＋キャップ）。喉の回復薬として一目で読める形
       pixDisc(0,0,24,"#a8c8ff",0.4); pixDisc(0,0,13,"#dbe6ff",0.38);
@@ -19298,29 +19420,29 @@ function render(){
       ctx.fillStyle="#f4f6fb"; ctx.strokeStyle="#8a94ad"; ctx.lineWidth=1.6;
       ctx.beginPath(); ctx.moveTo(-3,-8.6); ctx.lineTo(3,-8.6); ctx.lineTo(5.6,-3); ctx.lineTo(5.6,8.6); ctx.quadraticCurveTo(5.6,11.6,2.6,11.6); ctx.lineTo(-2.6,11.6); ctx.quadraticCurveTo(-5.6,11.6,-5.6,8.6); ctx.lineTo(-5.6,-3); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle="#3f7fd0"; ctx.fillRect(-5.6,-1.4,11.2,7.4); // 青いラベル
-      ctx.fillStyle="#ffffff"; ctx.font="bold 6.5px sans-serif"; ctx.textAlign="center"; ctx.fillText("喉",0,4.4);
-      ctx.fillStyle="#b8c8ff"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("ノドナオール",0,27);
+      ctx.fillStyle="#ffffff"; ctx.font="bold 6.5px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("喉",0,4.4);
+      ctx.fillStyle="#b8c8ff"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("ノドナオール",0,27);
     } else if(pk.kind==="kamutoke"){
       pixDisc(0,0,25,"#ffe066",0.4); pixDisc(0,0,13,"#fff0b0",0.4);
       ctx.strokeStyle="#ffd76a"; ctx.lineWidth=3; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(0,-13); ctx.lineTo(0,13); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-8,-9); ctx.quadraticCurveTo(0,-15,8,-9); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-8,9); ctx.quadraticCurveTo(0,15,8,9); ctx.stroke();
-      ctx.fillStyle="#fff3c4"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("神武解",0,26);
+      ctx.fillStyle="#fff3c4"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("神武解",0,26);
     } else if(pk.kind==="chest"){
       const cSilver= pk.tier==="silver";
       pixDisc(0,0,29, cSilver? "#cfe0ff":"#ffd76a",0.38); pixDisc(0,0,15, cSilver? "#eef3fa":"#ffe9a0",0.35);
       ctx.save(); ctx.imageSmoothingEnabled=false;
       ctx.drawImage(chestSprite(cSilver?"silver":"gold"), -30,-27, 60,47); // ドット絵宝箱（最近傍拡大）
       ctx.restore();
-      ctx.fillStyle= cSilver? "#eef3fa":"#ffe9b0"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("宝箱",0,27);
+      ctx.fillStyle= cSilver? "#eef3fa":"#ffe9b0"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("宝箱",0,27);
     } else if(pk.kind==="magatama"){
       pixDisc(0,0,26,"#57e6a9",0.42); pixDisc(0,0,14,"#a8ffd8",0.4);
       ctx.fillStyle="#0d3a2a"; ctx.strokeStyle="#57e6a9"; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(0,-2,8,0,TAU); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0,6); ctx.quadraticCurveTo(10,10,6,18); ctx.quadraticCurveTo(3,11,-2,10); ctx.closePath(); ctx.fillStyle="#57e6a9"; ctx.fill();
       ctx.fillStyle="#d8ffe9"; ctx.beginPath(); ctx.arc(0,-2,3,0,TAU); ctx.fill();
-      ctx.fillStyle="#a8ffd8"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("命結びの勾玉",0,30);
+      ctx.fillStyle="#a8ffd8"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("命結びの勾玉",0,30);
     } else if(pk.kind==="medkit"){
       // 救急箱: 白い箱＋赤十字。ピクセルスケールでも一目で読める大きさ・コントラストで描く
       pixDisc(0,0,27,"#ffffff",0.30); pixDisc(0,0,15,"#ffe9ec",0.35);
@@ -19330,14 +19452,14 @@ function render(){
       ctx.fillStyle="#c8ccd8"; ctx.fillRect(-13,-11,26,4.5); // 蓋の帯
       ctx.fillStyle="#e5263a"; // 赤十字
       ctx.fillRect(-2.4,-3.4,4.8,13.6); ctx.fillRect(-6.6,0.8,13.2,4.8);
-      ctx.fillStyle="#ffe3e7"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("救急箱",0,28);
+      ctx.fillStyle="#ffe3e7"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("救急箱",0,28);
     } else {
       const PM={heal:["#7dff9a","癒しの香"],gold:["#ffd76a","金"],freeze:["#bfe6ff","刻止め"],vacuum:["#57ffd9","呪霊磁石"],rosary:["#ff9ec4","祓いの数珠"],clover:["#a8ffb0","福寄せの鈴"]};
       const pm=PM[pk.kind]||["#ffffff","?"];
       pixDisc(0,0,23,pm[0],0.4);
       ctx.fillStyle="#101426"; ctx.strokeStyle=pm[0]; ctx.lineWidth=2;
       ctx.beginPath(); ctx.arc(0,0,10.5,0,TAU); ctx.fill(); ctx.stroke();
-      ctx.fillStyle=pm[0]; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText(pm[1],0,24);
+      ctx.fillStyle=pm[0]; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText(pm[1],0,24);
     }
     ctx.restore();
   }
@@ -19379,10 +19501,10 @@ function render(){
       pixRingDash(x,y,dc.r*0.62+Math.sin(G.time*2.2)*8,3.4,"#ff5a3c",0.6,G.time*30);
     }
     pixRingDash(x,y,dc.r,4.6, isDagonDom?"#7cc4ff":(dc.kind==="uv"||dc.kind==="clash"?"#8abfff":dc.kind==="judgment"?"#c8d2ff":dc.kind==="jibaku"?"#e8e4da":dc.kind==="junai"?"#d7aaff":"#ff2b4a"), 0.9, G.time*26);
-    ctx.fillStyle= isDagonDom?"rgba(170,220,255,.9)":(domCol?"rgba(230,235,255,.92)":"rgba(255,150,165,.8)"); ctx.font="bold 15px serif"; ctx.textAlign="center";
+    ctx.fillStyle= isDagonDom?"rgba(170,220,255,.9)":(domCol?"rgba(230,235,255,.92)":"rgba(255,150,165,.8)"); ctx.font="bold 15px 'DotGothic16',serif"; ctx.textAlign="center";
     ctx.fillText(isDagonDom?"領 域 ― 死魚必中":(domCol?("領 域 ― "+domCol[2]):"領 域"), x, y-dc.r+26);
     if(P.kit==="gojo"&&dist2(P.x,P.y,dc.x,dc.y)<dc.r*dc.r){
-      ctx.fillStyle="rgba(255,90,110,.95)"; ctx.font="bold 13px sans-serif";
+      ctx.fillStyle="rgba(255,90,110,.95)"; ctx.font="bold 13px 'DotGothic16',sans-serif";
       ctx.fillText("無下限 無効", px, py-36);
     }
   }
@@ -19390,7 +19512,7 @@ function render(){
   if(G.yujiDomain){ const yd=G.yujiDomain, x=yd.x-camX, y=yd.y-camY;
     const grow=clamp(yd.t/1.4,0,1), rr=yd.r*(0.25+0.75*grow);
     pixDisc(x,y,rr,"#ffe6c8",0.15); pixRingDash(x,y,rr,4,"#ffe6c8",0.85,-G.time*20);
-    ctx.fillStyle="rgba(255,240,220,.95)"; ctx.font="bold 15px serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(255,240,220,.95)"; ctx.font="bold 15px 'DotGothic16',serif"; ctx.textAlign="center";
     ctx.fillText("領 域", x, y-rr+28);
   }
   // slime / spore / pollen fields (slow zones left by mid-bosses & Hanami)
@@ -19410,7 +19532,7 @@ function render(){
     pixEllipse(x-z.r*0.24,y+z.r*0.1,z.r*0.44,z.r*0.26,"#c21725",0.3*fade);
     pixEllipse(x+z.r*0.3,y-z.r*0.08,z.r*0.3,z.r*0.18,"#c21725",0.3*fade);
     pixEllipseRing(x,y,z.r*pulse,z.r*0.66*pulse,2.8,"#ff5a6e",0.5*fade);
-    ctx.fillStyle="rgba(255,150,160,"+(0.85*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(255,150,160,"+(0.85*fade)+")"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("毒 ― 呪霊のみ", x, y-z.r*0.66-5);
   }
   // 羂索の切り札「場」: 燃え続ける地面（漏瑚・隕石の残り火）
@@ -19422,10 +19544,10 @@ function render(){
     pixEllipse(x-z.r*0.2,y+z.r*0.08,z.r*0.4,z.r*0.22,"#ff8a3c",0.4*fade);
     pixEllipseRing(x,y,z.r,z.r*0.68,2.8,"#ffb03a",0.55*fade);
     if(Math.random()<0.3) spawnParticles(z.x+(Math.random()*2-1)*z.r*0.7, z.y+(Math.random()*2-1)*z.r*0.4, 1, "#ff8a3c", 60, 3.4, 0.5);
-    ctx.fillStyle="rgba(255,190,120,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(255,190,120,"+(0.9*fade)+")"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("燃える地面", x, y-z.r*0.68-5);
   }
-  // 開（フーガ）の焼け跡: 焦げた地面＋灯る亀裂＋立ち上る炎の舌。燃える地面（漏瑚の残り火）より黒く沈ませ、粉塵点火の橙色とも分けて描く
+  // 開（フーガ）の焼け跡: 焦げた地面＋灯る亀裂＋ゾーン内に散らばる小さなドット炎と火の粉。燃える地面（漏瑚の残り火）より黒く沈ませ、粉塵点火の橙色とも分けて描く。地面に説明ラベルは置かない
   if(G.fugaZones) for(let i=0;i<G.fugaZones.length;i++){ const z=G.fugaZones[i]; const x=z.x-camX, y=z.y-camY;
     if(x<-z.r-20||y<-z.r-20||x>VW+z.r+20||y>VH+z.r+20) continue;
     const fade=Math.min(1,(z.dur-z.t)/1.2, z.t/0.25+0.3), fl=0.85+Math.sin(G.time*9+i*2.1)*0.15;
@@ -19438,14 +19560,17 @@ function render(){
       ctx.lineTo(x+Math.cos(ba+0.35)*z.r*0.8, y+Math.sin(ba+0.35)*z.r*0.52); ctx.stroke(); }
     ctx.restore();
     pixEllipseRing(x,y,z.r,z.r*0.66,2.6,"#ff5a2a",0.5*fade);
-    const nf= Perf.light?3:5; // 立ち上る炎の舌（軽量モードでは本数を減らす）
-    for(let f2=0;f2<nf;f2++){ const fx2=x+Math.sin(z.seed*9+f2*2.4)*z.r*0.55, fyk=Math.sin(G.time*11+f2*1.9+i)*0.5+0.5;
-      const fh=(7+fyk*9)*fl;
-      ctx.fillStyle="rgba(255,122,42,"+(0.75*fade)+")"; ctx.fillRect(snapFx(fx2)-2.4, snapFx(y-fh*0.4)-fh/2, 4.8, fh);
-      ctx.fillStyle="rgba(255,214,106,"+(0.8*fade)+")"; ctx.fillRect(snapFx(fx2)-1.2, snapFx(y-fh*0.4)-fh*0.3, 2.4, fh*0.55); }
-    if(Math.random()<0.25) spawnParticles(z.x+(Math.random()*2-1)*z.r*0.6, z.y+(Math.random()*2-1)*z.r*0.3, 1, "#ff8a3c", 55, 2.8, 0.5);
-    ctx.fillStyle="rgba(255,170,110,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
-    ctx.fillText("焼け跡 ― 開の残り火", x, y-z.r*0.66-5);
+    // 地面の燃焼: ゾーン内の決定的な散らばり位置に小さなドット炎がちらつき、火の粉が舞う（持続中ずっと。地面ラベルは置かない）
+    const nf= Perf.light?6:12; // ドット炎の数（軽量モードでは減らす）
+    for(let f2=0;f2<nf;f2++){ const ga=f2*2.39996+z.seed, gr=Math.sqrt(((f2*37)%10+3)/13); // 黄金角でゾーン内に散らす（種で決定的）
+      const fx2=x+Math.cos(ga)*z.r*0.82*gr, fy2=y+Math.sin(ga)*z.r*0.54*gr;
+      const fyk=0.5+0.5*Math.sin(G.time*10+f2*1.93+i*2.1), fh=(5+fyk*6)*fl;
+      ctx.fillStyle="rgba(126,40,8,"+(0.85*fade)+")"; ctx.fillRect(snapFx(fx2)-2.4, snapFx(fy2)-2.4, 4.8, 4.8); // 炎の根元（暗い赤茶）
+      ctx.fillStyle="rgba(255,122,42,"+(0.85*fade)+")"; ctx.fillRect(snapFx(fx2)-1.8, snapFx(fy2-fh*0.35)-fh/2, 3.6, fh); // 橙の舌
+      ctx.fillStyle="rgba(255,214,106,"+(0.9*fade)+")"; ctx.fillRect(snapFx(fx2)-0.9, snapFx(fy2-fh*0.3)-fh*0.28, 1.8, fh*0.5); // 黄の芯
+      if(fyk>0.72){ ctx.fillStyle="rgba(255,170,60,"+(0.8*fade)+")"; ctx.fillRect(snapFx(fx2+3.4), snapFx(fy2-fh-2.5), 2.2, 2.2); } // 跳ねる火の粉
+    }
+    if(Math.random()<(Perf.light?0.12:0.25)) spawnParticles(z.x+(Math.random()*2-1)*z.r*0.6, z.y+(Math.random()*2-1)*z.r*0.3, 1, "#ff8a3c", 55, 2.8, 0.5);
   }
   // 羂索の切り札「場」: 立ち続ける森（花御）
   if(G.forests) for(let i=0;i<G.forests.length;i++){ const f=G.forests[i]; const x=f.x-camX, y=f.y-camY;
@@ -19457,7 +19582,7 @@ function render(){
       ctx.fillStyle="rgba(46,32,18,"+fade+")"; ctx.fillRect(snapFx(tx)-2.4, snapFx(ty)-13, 4.8, 14); // 幹
       pixDisc(tx+sway,ty-19,11,"#33511e",0.92*fade); pixDisc(tx+sway-6,ty-14,7.4,"#44682a",0.9*fade); pixDisc(tx+sway+6,ty-15,7,"#2a4718",0.9*fade); // 樹冠
     }
-    ctx.fillStyle="rgba(200,240,170,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(200,240,170,"+(0.9*fade)+")"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("森 ― 木々が打ち上げる", x, y-f.r*0.7-5);
   }
   // 羂索の切り札「場」: 魚の淀み（陀艮の奔流の残り）
@@ -19468,7 +19593,7 @@ function render(){
     pixEllipseRing(x,y,z.r,z.r*0.68,2.8,"#7cc4ff",0.5*fade);
     for(let k=0;k<5;k++){ const fa=G.time*0.7+k*1.26, fx=x+Math.cos(fa)*z.r*0.55, fy=y+Math.sin(fa*1.3)*z.r*0.3;
       ctx.fillStyle="rgba(124,196,255,"+(0.75*fade)+")"; ctx.beginPath(); ctx.ellipse(fx,fy,5.4,2.8,fa,0,TAU); ctx.fill(); }
-    ctx.fillStyle="rgba(170,220,255,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(170,220,255,"+(0.9*fade)+")"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("魚の淀み", x, y-z.r*0.68-5);
   }
   // 鈍像の呪霊の予告: 広がる影＋落ちてくる鈍像（ゴツゴツした像塊）
@@ -19483,7 +19608,7 @@ function render(){
     ctx.fillStyle="#6e685e"; ctx.beginPath(); ctx.moveTo(-24,-16); ctx.lineTo(-8,-28); ctx.lineTo(14,-24); ctx.lineTo(4,-10); ctx.lineTo(-14,-8); ctx.closePath(); ctx.fill();
     ctx.strokeStyle="#37332c"; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(-14,-8); ctx.lineTo(-4,6); ctx.moveTo(4,-10); ctx.lineTo(12,4); ctx.stroke();
     ctx.restore();
-    ctx.fillStyle="rgba(230,224,210,.95)"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(230,224,210,.95)"; ctx.font="bold 11px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("鈍像の呪霊", x, y-m.r*0.42-8);
   }
   // 隕石の予告: 大きな影＋落ちてくる火球
@@ -19493,7 +19618,7 @@ function render(){
     pixEllipseRing(x,y,m.r,m.r*0.44,2.6,"#ffb03a",0.7);
     const my2=y-330*(1-frac*frac);
     pixDisc(x,my2,26,"#ff8a3c",0.55); pixDisc(x,my2,17,"#ffb03a",0.95); pixDisc(x,my2,9,"#fff0c0",1);
-    ctx.fillStyle="rgba(255,190,120,.95)"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(255,190,120,.95)"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("隕石", x, y-m.r*0.44-6);
   }
   // 鯰の穴: 底なしの黒い穴（純粋な闇の円＋内側へ落ちる縁）
@@ -19504,7 +19629,7 @@ function render(){
     pixDisc(x,y,pr2*1.55,"#000000",1*fade);
     pixRing(x,y,pr2+2,3,"#3a2456",0.75*fade);
     pixRing(x,y,pr2*0.7,2,"#17102a",0.8*fade);
-    ctx.fillStyle="rgba(185,168,232,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(185,168,232,"+(0.9*fade)+")"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("鯰の穴", x, y-pr2-6);
   }
   // 秤のシャッター: 敵の位置に顕れた電車ドアが閉まる（枠の色＝予告演出の格、そのまま威力になる）。
@@ -19531,7 +19656,7 @@ function render(){
     if(pw2>1.5){ ctx.fillRect(x-W/2+pw2-1.5,y-H/2,3,H); ctx.fillRect(x+W/2-pw2-1.5,y-H/2,3,H); }
     if(close>=0.98) ctx.fillRect(x-0.75,y-H/2,1.5,H);
     ctx.strokeStyle=tier; ctx.lineWidth=2; ctx.strokeRect(x-W/2,y-H/2,W,H);
-    if(dr.t>=0.12 && dr.t<0.22){ ctx.fillStyle=tier; ctx.font="bold 13px sans-serif"; ctx.textAlign="center"; ctx.fillText("バン！", x, y-H/2-8); }
+    if(dr.t>=0.12 && dr.t<0.22){ ctx.fillStyle=tier; ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("バン！", x, y-H/2-8); }
     ctx.restore();
   }
   // 高羽の魂の共鳴: ネタ空間（クイズ会場／ファンタの海／病院／野外ステージ）
@@ -19543,12 +19668,12 @@ function render(){
     pixEllipseRing(x,y,z.r,z.r*0.7,2.8,hex,0.6*fade);
     if(z.kind==="quiz"){ // 司会者のシルエット＋大きな「？」
       ctx.fillStyle="rgba(10,8,24,"+(0.8*fade)+")"; ctx.fillRect(snapFx(x)-4, snapFx(y)-26, 8, 20); ctx.beginPath(); ctx.arc(x,y-31,5,0,TAU); ctx.fill();
-      ctx.fillStyle="rgba(255,215,106,"+(0.95*fade)+")"; ctx.font="bold 17px sans-serif"; ctx.textAlign="center"; ctx.fillText("？", x+16, y-24);
+      ctx.fillStyle="rgba(255,215,106,"+(0.95*fade)+")"; ctx.font="bold 17px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("？", x+16, y-24);
     } else if(z.kind==="fanta"){ for(let k=0;k<6;k++){ const ba2=G.time*1.4+k*1.05, bx2=x+Math.cos(ba2)*z.r*0.55, by2=y+Math.sin(ba2*1.2)*z.r*0.3-((G.time*22+k*9)%26);
         pixDisc(bx2,by2,3.2,"#bfe6ff",0.5*fade); } }
     else if(z.kind==="hospital"){ ctx.fillStyle="rgba(240,250,244,"+(0.9*fade)+")"; ctx.fillRect(snapFx(x)-2.5,snapFx(y)-34,5,15); ctx.fillRect(snapFx(x)-7.5,snapFx(y)-29,15,5); }
     else { pixDisc(x,y-6,44,"#ffe9a8",0.3*fade); pixRing(x,y-6,44,2,"#ffd76a",0.5*fade); } // 野外ステージ: スポットライトの円
-    ctx.fillStyle="rgba(255,240,200,"+(0.92*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(255,240,200,"+(0.92*fade)+")"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText(z.kind==="quiz"?"クイズ会場":(z.kind==="fanta"?"ファンタの海":(z.kind==="hospital"?"病院 ― 治療中":"野外ステージ")), x, y-z.r*0.7-5);
   }
   // 羂索ボスの鈍像落とし予告: 巨大な影が広がる
@@ -19556,7 +19681,7 @@ function render(){
     const frac=1-m.t/(m.dur||1.15);
     pixEllipse(x,y,m.r*(0.4+frac*0.6),m.r*0.4*(0.4+frac*0.6),"#0a0616",0.55);
     pixEllipseRing(x,y,m.r,m.r*0.42,2.4,"#cbb8ff",0.65);
-    ctx.fillStyle="rgba(230,224,210,.95)"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(230,224,210,.95)"; ctx.font="bold 11px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("鈍像の呪霊", x, y-m.r*0.42-8);
   }
   // 余計なお世Wi-Fi: 拡散する電波の弧
@@ -19568,7 +19693,7 @@ function render(){
   if(G.truckWarn){ const tw=G.truckWarn; const y=tw.y-camY;
     if(Math.sin(G.time*22)>-0.2){ ctx.fillStyle="rgba(255,215,106,.13)"; ctx.fillRect(0,y-52,VW,104);
       ctx.strokeStyle="rgba(255,215,106,.85)"; ctx.lineWidth=2; ctx.setLineDash([14,10]); ctx.beginPath(); ctx.moveTo(0,y-52); ctx.lineTo(VW,y-52); ctx.moveTo(0,y+52); ctx.lineTo(VW,y+52); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle="#ffd76a"; ctx.font="bold 15px sans-serif"; ctx.textAlign= tw.dir>0? "left":"right";
+      ctx.fillStyle="#ffd76a"; ctx.font="bold 15px 'DotGothic16',sans-serif"; ctx.textAlign= tw.dir>0? "left":"right";
       ctx.fillText("あぶなーい！！", tw.dir>0? 18:VW-18, y-60); } }
   // 反重力機構の重力場: 紫の圧力の円＋下向きの圧
   if(P.kit==="kenjaku" && P.agravFieldT>0){ const x=P.x-camX, y=P.y-camY, pulse=1+Math.sin(G.time*9)*0.03;
@@ -19577,7 +19702,7 @@ function render(){
     ctx.fillStyle="rgba(217,168,255,.9)";
     for(let k=0;k<6;k++){ const a=G.time*1.2+k*(TAU/6), cx2=x+Math.cos(a)*P.agravR*0.7, cy2=y+Math.sin(a)*P.agravR*0.44;
       ctx.beginPath(); ctx.moveTo(cx2-3.4,cy2-4); ctx.lineTo(cx2+3.4,cy2-4); ctx.lineTo(cx2,cy2+2.4); ctx.closePath(); ctx.fill(); } // 下向きの矢印（重力）
-    ctx.font="bold 9px sans-serif"; ctx.textAlign="center"; ctx.fillText("反重力機構", x, y-P.agravR-6);
+    ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("反重力機構", x, y-P.agravR-6);
   }
   // アジアの神の呪い: 合掌する巨大な象頭四腕の神（降臨中だけ顕れる ― スケールが存在感）
   if(G.ganeshaFx){ const gf=G.ganeshaFx; const x=gf.x-camX, y=gf.y-camY;
@@ -19604,7 +19729,7 @@ function render(){
     ctx.fillStyle="#c9a227"; ctx.beginPath(); ctx.arc(0,-54,3.4,0,TAU); ctx.fill(); // 頭頂の飾り
     if(pray){ pixRing(0,-6,52+Math.sin(G.time*10)*3,2.6,"#ffe9a8",0.85); }
     ctx.restore();
-    if(gf.t<1.15){ ctx.fillStyle="rgba(255,233,168,.95)"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.fillText("御手並み拝見 ― 合掌", x, y-118); }
+    if(gf.t<1.15){ ctx.fillStyle="rgba(255,233,168,.95)"; ctx.font="bold 11px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("御手並み拝見 ― 合掌", x, y-118); }
   }
   // 脹相の百斂（フィールド）: 倒した敵の場所に浮かぶ圧縮した血の球。大きさがそのまま圧縮段階で、上下に漂う
   if(G.bloodOrbs) for(let i=0;i<G.bloodOrbs.length;i++){ const o=G.bloodOrbs[i]; const x=o.x-camX, y=o.y-camY+Math.sin(o.t*2.4)*3.4;
@@ -19614,7 +19739,7 @@ function render(){
     pixDisc(x,y,R,"#c21725",1);
     ctx.fillStyle="rgba(255,225,228,.9)"; ctx.fillRect(snapFx(x-R*0.3)-2, snapFx(y-R*0.32)-2, 4, 4); // ハイライトはドットの塊
     pixRing(x,y,R+3+Math.round(Math.sin(o.t*5)),2.8,"#ff96a0",0.8);
-    ctx.fillStyle="rgba(255,170,178,.95)"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="rgba(255,170,178,.95)"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     ctx.fillText("百斂（"+CHOSO_TECH.senSize[o.size].label+"）", x, y-R-7);
   }
   // 百斂・穿血の残線: 軌跡に残る血の線。太い芯と滲む縁で、消える直前に薄れる
@@ -19633,7 +19758,7 @@ function render(){
     const mp=pixBegin(mm.x-camX,mm.y-camY,mm.r+42);
     drawSorcererBody(mm,camX,camY);
     pixEnd(mp);
-    ctx.save(); ctx.textAlign="center"; ctx.font="bold 13px sans-serif"; ctx.fillStyle="#aebfff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
+    ctx.save(); ctx.textAlign="center"; ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.fillStyle="#aebfff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText(G.mg.phase==="arrive" ? "伏黒恵" : "伏黒恵 ― 倒れている", mm.x-camX, mm.y-camY-mm.r*SPRITE_SCALE-17); ctx.restore();
   }
   // アーケード: 瀕死の伏黒恵（敵ではない ― 戦わない・倒れない演出用の姿。近づくと魔虚羅が落ちてくる）
@@ -19647,7 +19772,7 @@ function render(){
       const ap=pixBegin(ax,ay,am.r+42);
       drawSorcererBody(am,camX,camY);
       pixEnd(ap);
-      ctx.save(); ctx.textAlign="center"; ctx.font="bold 13px sans-serif"; ctx.fillStyle="#aebfff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
+      ctx.save(); ctx.textAlign="center"; ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.fillStyle="#aebfff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
       ctx.fillText("伏黒恵 ― 瀕死", ax, ay-am.r*SPRITE_SCALE-17); ctx.restore();
     }
   }
@@ -19661,7 +19786,7 @@ function render(){
     ctx.fillStyle="rgba(6,6,12,.72)"; ctx.fillRect(x-pw/2-4,y0-6,pw+8,12);
     for(let dp=0;dp<e.dust;dp++){ ctx.fillStyle= dp<e.dust? "#d8d2c4":"#55504a";
       ctx.beginPath(); ctx.arc(x-pw/2+5.5+dp*11, y0, 3.4, 0, TAU); ctx.fill(); }
-    ctx.font="bold 9px sans-serif"; ctx.fillStyle="#ffb03a";
+    ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.fillStyle="#ffb03a";
     ctx.fillText("粉塵", x, y0-10);
     ctx.restore();
   }
@@ -19672,7 +19797,7 @@ function render(){
     ctx.save(); ctx.textAlign="center";
     ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.arc(x, y-e.r*SPRITE_SCALE-13, 3.6, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.moveTo(x-3.2, y-e.r*SPRITE_SCALE-13.6); ctx.lineTo(x, y-e.r*SPRITE_SCALE-21); ctx.lineTo(x+3.2, y-e.r*SPRITE_SCALE-13.6); ctx.closePath(); ctx.fill();
-    ctx.fillStyle="rgba(255,190,195,.95)"; ctx.font="bold 8.5px sans-serif";
+    ctx.fillStyle="rgba(255,190,195,.95)"; ctx.font="bold 8.5px 'DotGothic16',sans-serif";
     ctx.fillText("血", x, y-e.r*SPRITE_SCALE-25);
     ctx.restore();
   }
@@ -19680,11 +19805,11 @@ function render(){
   for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead||!((e.confuseT>0)||(e.vulnT>0))) continue;
     const x=e.x-camX, y=e.y-camY; if(x<-60||y<-60||x>VW+60||y>VH+60) continue;
     ctx.save(); ctx.textAlign="center";
-    if(e.confuseT>0){ ctx.fillStyle="#ffd76a"; ctx.font="bold 12px sans-serif";
+    if(e.confuseT>0){ ctx.fillStyle="#ffd76a"; ctx.font="bold 12px 'DotGothic16',sans-serif";
       for(let s3=0;s3<3;s3++){ const sa3=G.time*3.4+s3*TAU/3;
         ctx.fillText("✦", x+Math.cos(sa3)*13, y-e.r*SPRITE_SCALE-14+Math.sin(sa3)*3.4); }
-      ctx.font="bold 9px sans-serif"; ctx.fillText("混乱", x, y-e.r*SPRITE_SCALE-26); }
-    if(e.vulnT>0){ ctx.fillStyle="#d9a8ff"; ctx.font="bold 10px sans-serif";
+      ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.fillText("混乱", x, y-e.r*SPRITE_SCALE-26); }
+    if(e.vulnT>0){ ctx.fillStyle="#d9a8ff"; ctx.font="bold 10px 'DotGothic16',sans-serif";
       ctx.fillText("脆弱", x, y-e.r*SPRITE_SCALE-(e.confuseT>0?40:22)); }
     ctx.restore();
   }
@@ -19696,20 +19821,20 @@ function render(){
     if(e.prop==="doodle"){ ctx.strokeStyle="#2b2b33"; ctx.lineWidth=1.6;
       ctx.beginPath(); ctx.arc(x-5,top-2,3.4,0.4,5.4); ctx.stroke(); ctx.beginPath(); ctx.arc(x+5,top-2,3.4,2.4,7.4); ctx.stroke(); // 落書きのグルグル目
       ctx.beginPath(); ctx.moveTo(x-7,top+4); ctx.lineTo(x+7,top+2); ctx.stroke();
-      ctx.fillStyle="#ffd76a"; ctx.font="bold 8.5px sans-serif"; ctx.fillText("落書き", x, top-9); }
+      ctx.fillStyle="#ffd76a"; ctx.font="bold 8.5px 'DotGothic16',sans-serif"; ctx.fillText("落書き", x, top-9); }
     else if(e.prop==="shades"){ ctx.fillStyle="#101014"; ctx.fillRect(x-9,top-4,18,5); // グラサン
       ctx.fillStyle="#e03a3a"; ctx.beginPath(); ctx.moveTo(x-9,top-9); ctx.lineTo(x+9,top-9); ctx.lineTo(x,top-3); ctx.closePath(); ctx.fill(); // バンダナ
-      ctx.fillStyle="#ffd76a"; ctx.font="bold 8.5px sans-serif"; ctx.fillText("決めポーズ", x, top-13); }
+      ctx.fillStyle="#ffd76a"; ctx.font="bold 8.5px 'DotGothic16',sans-serif"; ctx.fillText("決めポーズ", x, top-13); }
     else if(e.prop==="mirror"){ ctx.fillStyle="#bfe6ff"; ctx.fillRect(x+8,top-8,9,13); ctx.strokeStyle="#8a94a4"; ctx.lineWidth=1.2; ctx.strokeRect(x+8,top-8,9,13);
-      ctx.fillStyle="#ffd76a"; ctx.font="bold 8.5px sans-serif"; ctx.fillText("鏡を持たされた", x, top-13); }
+      ctx.fillStyle="#ffd76a"; ctx.font="bold 8.5px 'DotGothic16',sans-serif"; ctx.fillText("鏡を持たされた", x, top-13); }
     else if(e.prop==="banana"){ ctx.strokeStyle="#ffd92e"; ctx.lineWidth=2.6; ctx.beginPath(); ctx.arc(x,top+13,7,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
-      ctx.fillStyle="#ffe066"; ctx.font="bold 9px sans-serif"; ctx.fillText("ツルッ", x, top-6); }
+      ctx.fillStyle="#ffe066"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.fillText("ツルッ", x, top-6); }
     else if(e.prop==="tarai"){ ctx.fillStyle="#9aa3ad"; ctx.beginPath(); ctx.moveTo(x-10,top-6); ctx.lineTo(x+10,top-6); ctx.lineTo(x+7,top+1); ctx.lineTo(x-7,top+1); ctx.closePath(); ctx.fill();
       ctx.strokeStyle="#6a737d"; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x-10,top-6); ctx.lineTo(x+10,top-6); ctx.stroke();
-      ctx.fillStyle="#ffd76a"; ctx.font="bold 8.5px sans-serif"; ctx.fillText("タライ直撃", x, top-10); }
-    else if(e.prop==="spin"){ ctx.fillStyle="#ffd76a"; ctx.font="bold 10px sans-serif"; ctx.fillText("◎", x, top-4); }
-    else if(e.prop==="quiz"){ ctx.fillStyle="#ffd76a"; ctx.font="bold 12px sans-serif"; ctx.fillText("？", x, top-4); }
-    else if(e.prop==="silence"){ ctx.fillStyle="#cfe0f2"; ctx.font="bold 12px sans-serif"; ctx.fillText("…", x, top-6);
+      ctx.fillStyle="#ffd76a"; ctx.font="bold 8.5px 'DotGothic16',sans-serif"; ctx.fillText("タライ直撃", x, top-10); }
+    else if(e.prop==="spin"){ ctx.fillStyle="#ffd76a"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.fillText("◎", x, top-4); }
+    else if(e.prop==="quiz"){ ctx.fillStyle="#ffd76a"; ctx.font="bold 12px 'DotGothic16',sans-serif"; ctx.fillText("？", x, top-4); }
+    else if(e.prop==="silence"){ ctx.fillStyle="#cfe0f2"; ctx.font="bold 12px 'DotGothic16',sans-serif"; ctx.fillText("…", x, top-6);
       ctx.fillStyle="#7cc4ff"; ctx.beginPath(); ctx.ellipse(x+9,top+1,1.8,2.8,0.3,0,TAU); ctx.fill(); } // 沈黙＋汗
     ctx.restore();
   }
@@ -19726,7 +19851,7 @@ function render(){
     ctx.fillStyle="#1c1c22"; ctx.beginPath(); ctx.arc(-72,28,13,0,TAU); ctx.arc(58,28,13,0,TAU); ctx.fill();
     ctx.fillStyle="#8a8a96"; ctx.beginPath(); ctx.arc(-72,28,5.4,0,TAU); ctx.arc(58,28,5.4,0,TAU); ctx.fill();
     ctx.restore();
-    ctx.fillStyle="#ffd76a"; ctx.font="bold 12px sans-serif"; ctx.textAlign="center"; ctx.fillText("トラック", x, y-44*s);
+    ctx.fillStyle="#ffd76a"; ctx.font="bold 12px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("トラック", x, y-44*s);
   }
   // 夏油の配下（取り込んだ呪霊）: 敵と同じ姿だが、暗いオーラと首元の黒い玉で味方と分かる
   if(G.minions) for(let i=0;i<G.minions.length;i++){ const m=G.minions[i];
@@ -19739,7 +19864,7 @@ function render(){
     ctx.fillStyle="#0a0616"; ctx.strokeStyle="#c9a0ff"; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.arc(mx2,my2-m.r*SPRITE_SCALE-13,5.2,0,TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle="rgba(220,190,255,.95)"; ctx.beginPath(); ctx.arc(mx2-1.5,my2-m.r*SPRITE_SCALE-14.7,1.3,0,TAU); ctx.fill();
-    ctx.textAlign="center"; ctx.font="bold 11px sans-serif";
+    ctx.textAlign="center"; ctx.font="bold 11px 'DotGothic16',sans-serif";
     ctx.fillStyle="#d9b8ff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText("配下 "+m.value, mx2, my2-m.r*SPRITE_SCALE-24); ctx.shadowBlur=0;
     ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(mx2-24,my2+m.r*SPRITE_SCALE+8,48,4.6);
@@ -19756,7 +19881,7 @@ function render(){
     P.poseKind=g.poseT>0?g.poseKind:""; P.poseT=Math.max(0,g.poseT); P.poseDur=0.18; P.poseAng=g.poseAng;
     drawFigure(g.kind,gx,gy,1,false);
     P.vx=svx; P.vy=svy; P.walkPhase=swk; P.flinchT=sfl; P.poseKind=spk; P.poseT=spt; P.poseDur=spd4; P.poseAng=spa;
-    ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px sans-serif";
+    ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px 'DotGothic16',sans-serif";
     ctx.fillStyle= g.kind==="yuji"? "#ffb3a0":"#ffb35c"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText(g.name+"（交流戦）", gx, gy-44); ctx.shadowBlur=0; ctx.restore();
   }
@@ -19913,7 +20038,7 @@ function render(){
     }
     if(_skey){ pixEndC(_pp); s.wob=_swob; } else pixEnd(_pp);
     if(s.kind!=="rabbit"){
-      ctx.save(); ctx.textAlign="center"; ctx.font="bold 11px sans-serif";
+      ctx.save(); ctx.textAlign="center"; ctx.font="bold 11px 'DotGothic16',sans-serif";
       ctx.fillStyle="#cfe0ff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
       if(!((s.kind==="wellfrog"&&s.slotIdx>0)||(s.kind==="orochi"&&s.state==="sub"))) ctx.fillText(s.name, x, y-s.r*SPRITE_SCALE-14); ctx.shadowBlur=0;
       if(s.hp<s.maxHp){ ctx.fillStyle="rgba(6,6,16,.75)"; ctx.fillRect(x-22,y+s.r*SPRITE_SCALE+7,44,4.4);
@@ -20213,7 +20338,7 @@ function render(){
       ctx.beginPath(); ctx.moveTo(19,0); ctx.lineTo(8,-6); ctx.lineTo(8,6); ctx.closePath(); ctx.fill(); ctx.restore();
       ctx.fillStyle=st.def.color; ctx.beginPath(); ctx.arc(scx,scy,4.5,0,TAU); ctx.fill();
       ctx.restore();
-      ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px sans-serif";
+      ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px 'DotGothic16',sans-serif";
       ctx.fillStyle=st.def.color; ctx.shadowColor="#000"; ctx.shadowBlur=4;
       ctx.fillText(st.def.name,scx,scy-20); ctx.restore();
       continue;
@@ -20235,10 +20360,10 @@ function render(){
     ctx.fillStyle="#23263a"; ctx.fillRect(x-8.4,y-12.6,16.8,5.6); // 口元を覆う襟（呪言の印を隠す）
     ctx.globalAlpha=1;
     pixEnd(_stp);
-    ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px sans-serif";
+    ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px 'DotGothic16',sans-serif";
     ctx.fillStyle=st.def.color; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText(st.def.name+" ― "+st.def.tech, x, y-34);
-    ctx.font="11px sans-serif"; ctx.fillStyle= ready? "#e6ccff" : "#8a8aa8";
+    ctx.font="11px 'DotGothic16',sans-serif"; ctx.fillStyle= ready? "#e6ccff" : "#8a8aa8";
     ctx.fillText(ready? (P.kit==="yuta"? "近づくと借りられる" : "乙骨の模倣専用") : ("再充填まで "+Math.ceil(st.cdT)+"秒"), x, y+38);
     ctx.restore();
   }
@@ -20249,7 +20374,7 @@ function render(){
       ctx.save(); ctx.translate(cx,cy); ctx.rotate(aa);
       ctx.fillStyle="#ffd76a"; ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(-9,-8.5); ctx.lineTo(-9,8.5); ctx.closePath(); ctx.fill();
       ctx.restore();
-      ctx.save(); ctx.textAlign="center"; ctx.font="bold 11px sans-serif";
+      ctx.save(); ctx.textAlign="center"; ctx.font="bold 11px 'DotGothic16',sans-serif";
       ctx.fillStyle="#ffd76a"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
       ctx.fillText("闇市",cx,cy-15); ctx.restore();
     } else {
@@ -20268,11 +20393,11 @@ function render(){
       ctx.strokeStyle="rgba(120,40,8,.65)"; ctx.lineWidth=1.2;
       ctx.beginPath(); ctx.ellipse(3,-40,13.5,16.5,0,0,TAU); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(-10.5,-40); ctx.lineTo(16.5,-40); ctx.stroke();
-      ctx.fillStyle="#5a1404"; ctx.font="bold 13px serif"; ctx.textAlign="center";
+      ctx.fillStyle="#5a1404"; ctx.font="bold 13px 'DotGothic16',serif"; ctx.textAlign="center";
       ctx.fillText("闇",3,-35.5);
-      ctx.font="bold 12px sans-serif"; ctx.fillStyle="#ffd76a"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
+      ctx.font="bold 12px 'DotGothic16',sans-serif"; ctx.fillStyle="#ffd76a"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
       ctx.fillText("闇市 ― あと "+Math.ceil(st.t)+"秒", 0, -66);
-      ctx.font="11px sans-serif"; ctx.fillStyle="#e8ddba";
+      ctx.font="11px 'DotGothic16',sans-serif"; ctx.fillStyle="#e8ddba";
       ctx.fillText("近づくと開く ― ゴールドで買える", 0, 34);
       ctx.restore();
     }
@@ -20286,11 +20411,9 @@ function render(){
     ctx.fillStyle="rgba(255,110,80,.28)"; ctx.beginPath(); ctx.arc(0,0,15+Math.sin(G.time*5)*2,0,TAU); ctx.fill();
     ctx.save(); ctx.rotate(aa2); ctx.fillStyle="#ff8a70";
     ctx.beginPath(); ctx.moveTo(19,0); ctx.lineTo(8,-6); ctx.lineTo(8,6); ctx.closePath(); ctx.fill(); ctx.restore();
-    ctx.save(); ctx.rotate(0.6); ctx.fillStyle="#8a5540"; ctx.strokeStyle="#3d2318"; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.ellipse(0,0,3.4,7.6,0,0,TAU); ctx.fill(); ctx.stroke();
-    ctx.fillStyle="#e2d8c8"; ctx.beginPath(); ctx.ellipse(0,-6.8,2.3,1.8,0,0,TAU); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.rotate(0.6); drawFingerGrid(0,0,21); ctx.restore();
     ctx.restore();
-    ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px sans-serif";
+    ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px 'DotGothic16',sans-serif";
     ctx.fillStyle="#ffb0a0"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText("指",cx2,cy2-19); ctx.restore();
   }
@@ -20301,14 +20424,14 @@ function render(){
     pixRingDash(dx,dy,dR,4.6,"#5a78ff",0.9,-G.time*30);
     for(let rp=0;rp<3;rp++){ const rr2=((G.time*46+rp*90)%(dR*0.8))+14;
       pixRing(dx,dy,rr2,3,"#7896ff",0.4); }
-    ctx.font="bold 21px serif"; ctx.fillStyle="rgba(190,210,255,.92)"; ctx.textAlign="center";
+    ctx.font="bold 21px 'DotGothic16',serif"; ctx.fillStyle="rgba(190,210,255,.92)"; ctx.textAlign="center";
     ctx.fillText("嵌合暗翳庭",VW/2,54);
   }
   // 真贋相愛: 固定円＋地面に刺さる刀
   if(P.kit==="yuta"&&P.domainT>0){
     const dR=P.domainRActive||P.domainR, dx=P.domainX-camX, dy=P.domainY-camY;
     pixDisc(dx,dy,dR,"#34105a",0.3); pixRingDash(dx,dy,dR,4.6,"#c896ff",0.9,-G.time*34);
-    ctx.font="bold 21px serif"; ctx.fillStyle="rgba(230,205,255,.92)"; ctx.textAlign="center";
+    ctx.font="bold 21px 'DotGothic16',serif"; ctx.fillStyle="rgba(230,205,255,.92)"; ctx.textAlign="center";
     ctx.fillText("真贋相愛",VW/2,54);
   }
   if(P.kit==="kenjaku"&&P.domainT>0){
@@ -20341,7 +20464,7 @@ function render(){
       ctx.beginPath(); ctx.ellipse(fx,fy+fr*0.36,fr*0.2,fr*0.34,0,0,TAU); ctx.fill(); // 開いた口
     }
     ctx.restore();
-    ctx.font="bold 21px serif"; ctx.fillStyle="rgba(226,196,255,.92)"; ctx.textAlign="center";
+    ctx.font="bold 21px 'DotGothic16',serif"; ctx.fillStyle="rgba(226,196,255,.92)"; ctx.textAlign="center";
     ctx.fillText("胎蔵遍野",VW/2,54);
   }
   for(let i=0;i<G.domainSwords.length;i++){ const sw=G.domainSwords[i]; const x=sw.x-camX, y=sw.y-camY;
@@ -20355,7 +20478,7 @@ function render(){
     ctx.strokeStyle="#a31622"; ctx.lineWidth=3.4;
     ctx.beginPath(); ctx.moveTo(0,-23); ctx.lineTo(0,-31); ctx.stroke(); // 赤巻きの柄
     ctx.restore(); ctx.globalAlpha=1;
-    ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px sans-serif"; ctx.fillStyle="#e6ccff";
+    ctx.save(); ctx.textAlign="center"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.fillStyle="#e6ccff";
     ctx.fillText("刀", x, y+24); ctx.restore();
   }
   // リカ: 乙骨の背後からせり上がり、独立して暴れる巨大な呪霊（本体は RIKA グリッド ― 白黒の巨体・牙だらけの大口・長い爪はグリッド側に含む。向きは攻撃対象への角度 rikaFace から、他のグリッド体と同じ反転規則で決める）
@@ -20371,7 +20494,7 @@ function render(){
     ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath(); ctx.ellipse(rx,feetY-4,37,9,0,0,TAU); ctx.fill();
     ctx.restore();
     drawRikaGrid(rx,feetY,rikaH,Math.cos(P.rikaFace||0)>=0?1:-1,0.35+0.65*rise,0);
-    ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px sans-serif";
+    ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px 'DotGothic16',sans-serif";
     ctx.fillStyle="#e6ccff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText("リカ ― 残り "+Math.ceil(P.rikaT)+"秒", rx, feetY-rikaH-14); ctx.shadowBlur=0; ctx.restore();
   }
@@ -20399,7 +20522,7 @@ function render(){
       P.poseKind=P.brotherPoseT>0?P.brotherPoseKind:""; P.poseT=Math.max(0,P.brotherPoseT); P.poseDur=0.18; P.poseAng=P.brotherPoseAng;
       drawFigure("yuji",bx,by,bAlpha,false);
       P.vx=svx; P.vy=svy; P.walkPhase=swk; P.flinchT=sfl; P.poseKind=spk; P.poseT=spt; P.poseDur=spd2; P.poseAng=spa;
-      ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px sans-serif";
+      ctx.save(); ctx.textAlign="center"; ctx.font="bold 12px 'DotGothic16',sans-serif";
       ctx.fillStyle="#ffb3a0"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
       ctx.fillText(P.kit==="choso"? ("虎杖悠仁（救援）― 残り "+Math.ceil(P.brotherT)+"秒") : ("虎杖悠仁（ブラザー）― 残り "+Math.ceil(P.brotherT)+"秒"), bx, by-42); ctx.shadowBlur=0; ctx.restore();
     }
@@ -20458,7 +20581,7 @@ function render(){
       ctx.fillStyle= mai.hp/mai.maxHp>0.35? "#7dff9a" : "#ff5a76"; ctx.fillRect(mx2-23,my2-33,46*clamp(mai.hp/mai.maxHp,0,1),3.4);
       ctx.fillStyle="rgba(6,8,16,.72)"; ctx.fillRect(mx2-24,my2-27,48,5.4);
       ctx.fillStyle="#ffd9a0"; ctx.fillRect(mx2-23,my2-26,46*clamp((P.maiGauge||0)/100,0,1),3.4);
-      ctx.fillStyle="#ffe9c0"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center";
+      ctx.fillStyle="#ffe9c0"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center";
       ctx.fillText("禪院真衣 ― 構築 "+Math.floor(P.maiGauge||0)+"%", mx2, my2-39);
       ctx.restore();
     }
@@ -20496,7 +20619,7 @@ function render(){
     ctx.restore();
   }
   // 高羽がぺちゃんこの間: 頭の周りを星が回る（ダメージではなくギャグの目印）
-  if(P.kit==="takaba" && (P.truckFlatT||0)>0){ ctx.save(); ctx.textAlign="center"; ctx.fillStyle="#ffd76a"; ctx.font="bold 13px sans-serif";
+  if(P.kit==="takaba" && (P.truckFlatT||0)>0){ ctx.save(); ctx.textAlign="center"; ctx.fillStyle="#ffd76a"; ctx.font="bold 13px 'DotGothic16',sans-serif";
     for(let si2=0;si2<3;si2++){ const sa=G.time*6+si2*TAU/3; ctx.fillText("✦", px+Math.cos(sa)*21, py-24+Math.sin(sa)*4); }
     ctx.restore(); }
   // 脹相「兄弟の力」開始直後: 吹き出しで叫ぶ（バナーと別に、脹相の頭上へ短く出す）
@@ -20515,7 +20638,7 @@ function render(){
   if(P.hurtFlash>0){ ctx.fillStyle="rgba(255,30,50,"+(P.hurtFlash*1.4)+")"; ctx.fillRect(0,0,VW,VH); }
   if(P.kit==="gojo" && P.awakenSeqT>0){ // 0.2秒の領域: 世界が青白く止まる一瞬
     ctx.fillStyle="rgba(120,180,255,"+(0.34*(P.awakenSeqT/0.2)+0.1)+")"; ctx.fillRect(0,0,VW,VH);
-    ctx.save(); ctx.textAlign="center"; ctx.fillStyle="#eaf6ff"; ctx.font="bold 30px serif";
+    ctx.save(); ctx.textAlign="center"; ctx.fillStyle="#eaf6ff"; ctx.font="bold 30px 'DotGothic16',serif";
     ctx.shadowColor="#4db2ff"; ctx.shadowBlur=20;
     ctx.fillText("無量空処 ― 0.2秒", VW/2, VH*0.3); ctx.restore();
   }
@@ -20617,7 +20740,7 @@ function render(){
     ctx.restore();
     drawRatioBurst(bx,by,rf.ang,Math.min(1,fa*1.6)); // 金色スターに代わる赤い放射バースト（血しぶき状）
     ctx.save(); ctx.globalAlpha=Math.min(1,fa*1.7);
-    ctx.fillStyle="#ffffff"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.fillText("7:3",bx,by-24);
+    ctx.fillStyle="#ffffff"; ctx.font="bold 11px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("7:3",bx,by-24);
     ctx.restore(); }
   for(let i=0;i<G.slashes.length;i++){ const s=G.slashes[i]; const x=s.x-camX,y=s.y-camY;
     const fade=1-s.t/s.dur, len=s.big?52:34;
@@ -20732,11 +20855,11 @@ function render(){
     ctx.fillStyle="rgba(200,220,255,.85)";
     for(let i=0;i<34;i++){ const aa=i*2.39+G.time*0.07, rr=((i*67)%Math.floor(dR-14))+8;
       ctx.fillRect(dx+Math.cos(aa)*rr, dy+Math.sin(aa)*rr, 2, 2); }
-    ctx.font="14px serif"; ctx.fillStyle="rgba(190,210,255,.55)"; ctx.textAlign="center";
+    ctx.font="14px 'DotGothic16',serif"; ctx.fillStyle="rgba(190,210,255,.55)"; ctx.textAlign="center";
     const glyphs=["情","報","無","量","空","処","知","覚"];
     for(let i=0;i<8;i++){ const aa=i*TAU/8+G.time*0.12, rr=dR*0.62;
       ctx.fillText(glyphs[i], dx+Math.cos(aa)*rr, dy+Math.sin(aa)*rr); }
-    ctx.font="bold 21px serif"; ctx.fillStyle="rgba(220,235,255,.92)";
+    ctx.font="bold 21px 'DotGothic16',serif"; ctx.fillStyle="rgba(220,235,255,.92)";
     ctx.fillText("無量空処",VW/2,54);
   }
   // 領域崩壊の残像: 固定円に亀裂が走り、薄れて消える（術者が外へ出た時だけ出る）
@@ -20748,14 +20871,14 @@ function render(){
     for(let ck=0;ck<7;ck++){ const a=dc.seed+ck*TAU/7+0.3, mx=x+Math.cos(a+0.14)*dc.r*0.52, my=y+Math.sin(a+0.14)*dc.r*0.52;
       pixChain(x+Math.cos(a)*dc.r*0.12, y+Math.sin(a)*dc.r*0.12, mx,my, 3, "#ffffff", 0.75*al);
       pixChain(mx,my, x+Math.cos(a)*dc.r*0.99, y+Math.sin(a)*dc.r*0.99, 3, "#ffffff", 0.75*al); }
-    ctx.font="bold 20px serif"; ctx.textAlign="center"; ctx.fillStyle="rgba(255,225,220,"+al+")";
+    ctx.font="bold 20px 'DotGothic16',serif"; ctx.textAlign="center"; ctx.fillStyle="rgba(255,225,220,"+al+")";
     ctx.fillText("領域崩壊", x, y-8);
     ctx.restore();
   }
   // floating texts
   ctx.textAlign="center";
   for(let i=0;i<G.texts.length;i++){ const t=G.texts[i]; const x=t.x-camX, y=t.y-camY-t.t*36;
-    ctx.globalAlpha=1-t.t/t.dur; ctx.font="bold "+t.size+"px sans-serif";
+    ctx.globalAlpha=1-t.t/t.dur; ctx.font="bold "+t.size+"px 'DotGothic16',sans-serif";
     ctx.fillStyle=t.color; ctx.shadowColor="#000"; ctx.shadowBlur=3;
     ctx.fillText(t.str,x,y); ctx.shadowBlur=0;
   }
@@ -20948,9 +21071,9 @@ function drawSukunaDomainCutin(C, pr, cx, cy){ // 宿儺専用の領域シーケ
   const tIn=clamp((pr-0.26)/0.1,0,1), tOut=1-clamp((pr-0.56)/0.1,0,1), tA=Math.min(tIn,tOut);
   if(tA>0){ ctx.save(); ctx.globalAlpha=tA; ctx.translate(cx,cy); const ts2=0.94+0.06*tIn; ctx.scale(ts2,ts2);
     ctx.textAlign="center";
-    ctx.fillStyle="#f6efe2"; ctx.font="bold "+Math.round(46*s)+"px serif";
+    ctx.fillStyle="#f6efe2"; ctx.font="bold "+Math.round(46*s)+"px 'DotGothic16',serif";
     ctx.fillText("領域展開",0,Math.round(-14*s));
-    ctx.fillStyle=C.col; ctx.font="bold "+Math.round(37*s)+"px serif";
+    ctx.fillStyle=C.col; ctx.font="bold "+Math.round(37*s)+"px 'DotGothic16',serif";
     ctx.fillText("『伏魔御厨子』",0,Math.round(36*s));
     ctx.restore(); }
   const hIn=clamp((pr-0.56)/0.16,0,1);
@@ -20973,10 +21096,10 @@ function drawDomainCutin(){
   ctx.save(); ctx.translate(cx,cy); ctx.scale(s,s);
   cutinSign(C.sign, slide, pr, C.col);
   ctx.restore();
-  ctx.fillStyle="#f4ead8"; ctx.font="bold 34px serif"; ctx.textAlign="center";
+  ctx.fillStyle="#f4ead8"; ctx.font="bold 34px 'DotGothic16',serif"; ctx.textAlign="center";
   const moji="領域展開";
   for(let mi=0;mi<moji.length;mi++) ctx.fillText(moji[mi], VW-52, 70+mi*40);
-  if(C.name){ ctx.fillStyle=C.col; ctx.font="bold 30px serif"; ctx.fillText(C.name, cx, VH-56); } // 虎杖だけ name=null ― 領域名は一切表示しない
+  if(C.name){ ctx.fillStyle=C.col; ctx.font="bold 30px 'DotGothic16',serif"; ctx.fillText(C.name, cx, VH-56); } // 虎杖だけ name=null ― 領域名は一切表示しない
   if(pr>0.8){ ctx.fillStyle="rgba("+C.rgb+","+((pr-0.8)*2.6)+")"; ctx.fillRect(0,0,VW,VH); } // 術者の色の閃光で弾けて領域へ
   ctx.restore();
 }
@@ -21014,14 +21137,14 @@ function hkDrawFigure(n, x, y, w, h, settled){
   ctx.strokeStyle="rgba(120,60,50,.8)"; ctx.lineWidth=1.2;
   ctx.beginPath(); ctx.moveTo(cx-2.6, fy+fry*0.52); ctx.lineTo(cx+2.6, fy+fry*0.52); ctx.stroke();
   // 大きな数字（奇数＝確変の赤、偶数＝時短の青）
-  ctx.font="bold "+Math.round(h*0.36)+"px sans-serif"; ctx.textAlign="center";
+  ctx.font="bold "+Math.round(h*0.36)+"px 'DotGothic16',sans-serif"; ctx.textAlign="center";
   ctx.lineWidth=5; ctx.strokeStyle="rgba(8,8,14,.9)";
   const numY=y+h*0.97;
   ctx.strokeText(n, cx, numY);
   ctx.fillStyle= odd? "#ff6a5a" : "#7db4ff"; ctx.fillText(n, cx, numY);
   if(settled){ // 名前プレート
     ctx.fillStyle="rgba(0,0,0,.62)"; ctx.fillRect(x, y+h-12, w, 12);
-    ctx.fillStyle="#ffe9a8"; ctx.font="bold 8.5px sans-serif";
+    ctx.fillStyle="#ffe9a8"; ctx.font="bold 8.5px 'DotGothic16',sans-serif";
     ctx.fillText(F.name, cx, y+h-3);
   }
   ctx.restore();
@@ -21037,10 +21160,10 @@ function hkDrawReach(sp, px0, pw, py0, ph, tierCol){
   ctx.strokeStyle=tierCol; ctx.lineWidth=2; ctx.strokeRect(vx0,vy0,vw,vh);
   ctx.fillStyle="#0d0d18"; ctx.fillRect(vx0+3, gy, vw-6, 2); // 地面／ホームの縁
   // 見出し: リーチ名＋☆、右にチャンスアップのバッジ
-  ctx.textAlign="left"; ctx.font="bold 11.5px sans-serif"; ctx.fillStyle="#ffe9a8";
+  ctx.textAlign="left"; ctx.font="bold 11.5px 'DotGothic16',sans-serif"; ctx.fillStyle="#ffe9a8";
   ctx.fillText(R.name+" "+R.star, vx0+8, vy0+15);
   if(sp.chanceUp){ const cuTx= sp.chanceUp==="yume"? "チャンスアップ：夢背景" : (sp.chanceUp==="boss"? "チャンスアップ：天ノ川カットイン" : "チャンスアップ：群予告");
-    ctx.font="bold 9.5px sans-serif"; const tw2=ctx.measureText(cuTx).width+12;
+    ctx.font="bold 9.5px 'DotGothic16',sans-serif"; const tw2=ctx.measureText(cuTx).width+12;
     ctx.fillStyle="rgba(120,20,70,.85)"; ctx.fillRect(vx0+vw-tw2-6, vy0+5, tw2, 14);
     ctx.fillStyle="#ffd7ec"; ctx.textAlign="left"; ctx.fillText(cuTx, vx0+vw-tw2, vy0+15.5); }
   function person(px2, hair, scale, sit){ // 小劇場の住人: 頭＋体のシルエット（縁光つき）
@@ -21073,7 +21196,7 @@ function hkDrawReach(sp, px0, pw, py0, ph, tierCol){
   } else if(sp.reach==="beni"){ // 便意我慢: 新百合ヶ丘まで耐えろ ― チャンスボタン連打で我慢ゲージが溜まる
     ctx.fillStyle="#1d2438"; ctx.fillRect(vx0+vw-118, vy0+22, 108, 20);
     ctx.strokeStyle="#ffd76a"; ctx.lineWidth=1; ctx.strokeRect(vx0+vw-118, vy0+22, 108, 20);
-    ctx.fillStyle="#ffe9a8"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center";
+    ctx.fillStyle="#ffe9a8"; ctx.font="bold 10px 'DotGothic16',sans-serif"; ctx.textAlign="center";
     const stations= ended? 0 : Math.max(1, 3-Math.floor(rpr*3));
     ctx.fillText(ended? "新百合ヶ丘 到着" : "新百合ヶ丘まで あと"+stations+"駅", vx0+vw-64, vy0+35.5);
     const jit= ended? 0 : Math.sin(G.time*38)*1.6;
@@ -21083,12 +21206,12 @@ function hkDrawReach(sp, px0, pw, py0, ph, tierCol){
       ctx.beginPath(); ctx.ellipse(cx-66+sd*7, sy, 1.8, 2.8, 0, 0, TAU); ctx.fill(); }
     // 我慢ゲージ（連打で溜まる）
     const mgx=vx0+16, mgy=vy0+26, mgw=110;
-    ctx.fillStyle="#ffe9a8"; ctx.font="bold 9.5px sans-serif"; ctx.textAlign="left"; ctx.fillText("我慢ゲージ", mgx, mgy-3);
+    ctx.fillStyle="#ffe9a8"; ctx.font="bold 9.5px 'DotGothic16',sans-serif"; ctx.textAlign="left"; ctx.fillText("我慢ゲージ", mgx, mgy-3);
     ctx.fillStyle="#141824"; ctx.fillRect(mgx, mgy, mgw, 8);
     ctx.fillStyle= (sp.mash||0)>=HAKARI_TECH.mashMax? "#ffd76a" : "#57e389";
     ctx.fillRect(mgx, mgy, mgw*clamp((sp.mash||0)/HAKARI_TECH.mashMax,0,1), 8);
     ctx.strokeStyle="rgba(255,215,106,.6)"; ctx.strokeRect(mgx, mgy, mgw, 8);
-    if(!ended && rpr>0.04){ ctx.fillStyle= Math.sin(G.time*10)>0? "#ff9de2" : "#ffd76a"; ctx.font="bold 13px sans-serif"; ctx.textAlign="center";
+    if(!ended && rpr>0.04){ ctx.fillStyle= Math.sin(G.time*10)>0? "#ff9de2" : "#ffd76a"; ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.textAlign="center";
       ctx.fillText("ボタンを連打しろ！！", cx, vy0+58); }
     if(ended){ const full=(sp.mash||0)>=HAKARI_TECH.mashMax;
       if(sp.jackpot){ caption= full? "限界突破 ― 間に合った！！" : "新百合ヶ丘 到着 ― 間に合った！！"; capCol="#ffd76a"; }
@@ -21097,12 +21220,12 @@ function hkDrawReach(sp, px0, pw, py0, ph, tierCol){
     else caption="夕輝、絶対に漏らすな…";
   } else if(sp.reach==="shuden"){ // 華金終電: 向かいのホームに夢がいるかどうか
     ctx.fillStyle="#1a2136"; ctx.fillRect(vx0+4, gy-8, vw*0.36, 8); ctx.fillRect(vx0+vw*0.64, gy-8, vw*0.36-4, 8);
-    ctx.fillStyle="#ffe9a8"; ctx.font="bold 9px sans-serif"; ctx.textAlign="left"; ctx.fillText("終電", vx0+10, vy0+26);
+    ctx.fillStyle="#ffe9a8"; ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.textAlign="left"; ctx.fillText("終電", vx0+10, vy0+26);
     person(vx0+vw*0.2, HK_FIGS[7].hair, 1, false);
     const yumeThere= sp.jackpot && (!sp.reachRev || rpr>0.78);
     if(yumeThere){ person(vx0+vw*0.8, HK_FIGS[3].hair, 1, false);
-      ctx.fillStyle="#ff9de2"; ctx.font="bold 15px sans-serif"; ctx.textAlign="center"; ctx.fillText("！", vx0+vw*0.8, gy-52); }
-    else if(sp.jackpot && sp.reachRev && !ended){ ctx.fillStyle="#c9d2ff"; ctx.font="bold 13px sans-serif"; ctx.textAlign="center"; ctx.fillText("…誰もいない？", vx0+vw*0.8, gy-40); }
+      ctx.fillStyle="#ff9de2"; ctx.font="bold 15px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("！", vx0+vw*0.8, gy-52); }
+    else if(sp.jackpot && sp.reachRev && !ended){ ctx.fillStyle="#c9d2ff"; ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.textAlign="center"; ctx.fillText("…誰もいない？", vx0+vw*0.8, gy-40); }
     if(ended){ caption= sp.jackpot? "夢が待っていた！" : "終電…… なくなっちゃった…"; capCol= sp.jackpot? "#ffd76a" : "#9fb4d8"; }
     else caption="向かいのホームは…";
   }
@@ -21118,10 +21241,10 @@ function hkDrawReach(sp, px0, pw, py0, ph, tierCol){
     ctx.fillStyle="rgba(24,6,34,.95)"; ctx.fillRect(bx2, vy0+20, bw2, 34);
     ctx.strokeStyle="#c792ff"; ctx.lineWidth=1.4; ctx.strokeRect(bx2, vy0+20, bw2, 34);
     hkDrawFigure(2, bx2+4, vy0+22, 26, 30, false);
-    ctx.fillStyle="#e6ccff"; ctx.font="bold 12px sans-serif"; ctx.textAlign="left";
+    ctx.fillStyle="#e6ccff"; ctx.font="bold 12px 'DotGothic16',sans-serif"; ctx.textAlign="left";
     ctx.fillText("天ノ川小百合", bx2+38, vy0+42);
     ctx.restore(); }
-  if(caption){ ctx.textAlign="center"; ctx.font="bold 13px sans-serif"; ctx.fillStyle=capCol;
+  if(caption){ ctx.textAlign="center"; ctx.font="bold 13px 'DotGothic16',sans-serif"; ctx.fillStyle=capCol;
     ctx.fillText(caption, cx, vy0+vh-7); }
   ctx.restore();
 }
@@ -21180,12 +21303,12 @@ function drawHakariFront(){
     const stTx= modeTx+" ・ "+(P.hkSpinCount||0)+"回転 ・ 天井あと"+Math.max(0,HAKARI_TECH.pity-(P.hkSpinCount||0))+" ・ 呪力 "+Math.floor(P.gauge);
     const lampW= 30 + P.hkHoldMax*15;
     ctx.textAlign="left"; ctx.fillStyle="#ffe9a8";
-    let stSize=11; ctx.font="bold "+stSize+"px sans-serif";
-    while(stSize>9.5 && ctx.measureText(stTx).width > pw-lampW-14){ stSize-=0.5; ctx.font="bold "+stSize+"px sans-serif"; }
+    let stSize=11; ctx.font="bold "+stSize+"px 'DotGothic16',sans-serif";
+    while(stSize>9.5 && ctx.measureText(stTx).width > pw-lampW-14){ stSize-=0.5; ctx.font="bold "+stSize+"px 'DotGothic16',sans-serif"; }
     ctx.fillText(stTx, px0+8, py0+15);
     // 保留ランプ: ステータス行の右端（ストックした玉の色がそのまま「次の熱さ」になる）
     const lampY=py0+11, lampX0=px0+pw-lampW+2;
-    ctx.font="bold 9px sans-serif"; ctx.fillStyle="#ffe9a8"; ctx.textAlign="left";
+    ctx.font="bold 9px 'DotGothic16',sans-serif"; ctx.fillStyle="#ffe9a8"; ctx.textAlign="left";
     ctx.fillText("保留", lampX0, lampY+3);
     for(let li=0;li<P.hkHoldMax;li++){
       const lx=lampX0+27+li*15, stocked= li<P.hkStock.length;
@@ -21209,10 +21332,10 @@ function drawHakariFront(){
     }
     /* 疑似連とリワインドは帯の下隅の小さなバッジ（ステータス行には混ぜない ― 1行の読みやすさを守る） */
     if(sp && sp.chain>0){ const cs2=Math.min(sp.chain, 1+Math.floor(spr*sp.chain));
-      if(cs2>0){ ctx.textAlign="left"; ctx.font="bold 10.5px sans-serif"; ctx.lineWidth=3; ctx.strokeStyle="rgba(5,3,10,.85)";
+      if(cs2>0){ ctx.textAlign="left"; ctx.font="bold 10.5px 'DotGothic16',sans-serif"; ctx.lineWidth=3; ctx.strokeStyle="rgba(5,3,10,.85)";
         const chTx="疑似連×"+cs2+(cs2>=4? " 確定！" : "");
         ctx.strokeText(chTx, px0+7, py0+ph-5); ctx.fillStyle="#ff9de2"; ctx.fillText(chTx, px0+7, py0+ph-5); } }
-    if((P.hkRewind||0)>0){ ctx.textAlign="right"; ctx.font="bold 9.5px sans-serif"; ctx.lineWidth=3; ctx.strokeStyle="rgba(5,3,10,.85)";
+    if((P.hkRewind||0)>0){ ctx.textAlign="right"; ctx.font="bold 9.5px 'DotGothic16',sans-serif"; ctx.lineWidth=3; ctx.strokeStyle="rgba(5,3,10,.85)";
       const rwTx="リワインド×"+P.hkRewind;
       ctx.strokeText(rwTx, px0+pw-7, py0+ph-5); ctx.fillStyle="#ffd76a"; ctx.fillText(rwTx, px0+pw-7, py0+ph-5); }
     if(sp && (sp.tier==="gold"||sp.tier==="rainbow")){ // 金・虹の回転は画面の縁が燃える（中央は空ける）
@@ -21226,7 +21349,7 @@ function drawHakariFront(){
     ctx.fillStyle="rgba(12,8,2,.85)"; ctx.fillRect(px0,py0,pw,52);
     const cols=["#ff5a5a","#ffb03a","#fff26a","#57e389","#6db1ff","#c792ff"];
     ctx.strokeStyle=cols[Math.floor(G.time*3)%cols.length]; ctx.lineWidth=3; ctx.strokeRect(px0,py0,pw,52);
-    ctx.textAlign="center"; ctx.fillStyle="#ffe9a8"; ctx.font="bold 11px sans-serif";
+    ctx.textAlign="center"; ctx.fillStyle="#ffe9a8"; ctx.font="bold 11px 'DotGothic16',sans-serif";
     ctx.fillText("ボーナスラウンド ― 自動反転 発動中（不死）", VW/2, py0+17);
     ctx.fillStyle="#ffd76a"; ctx.font="bold 26px monospace";
     ctx.fillText(fmtTime(disp), VW/2, py0+44);
@@ -21238,13 +21361,13 @@ function drawHakariFront(){
     ctx.save(); ctx.globalAlpha=Math.min(1,fadeIn)*Math.min(1,a*3);
     ctx.fillStyle="rgba(60,40,2,.82)"; ctx.fillRect(0,0,VW,VH);
     ctx.textAlign="center";
-    ctx.fillStyle="#ffd76a"; ctx.font="bold 54px serif";
+    ctx.fillStyle="#ffd76a"; ctx.font="bold 54px 'DotGothic16',serif";
     ctx.fillText("大当たり", VW/2, VH/2-30);
     if(P.hkCelebFigs){ ctx.font="bold 40px monospace"; ctx.fillStyle= P.hkCelebOdd? "#ff5a5a":"#6db1ff";
       ctx.fillText(P.hkCelebFigs.join(" "), VW/2, VH/2+22); }
-    ctx.fillStyle="#fff3cf"; ctx.font="bold 30px sans-serif";
+    ctx.fillStyle="#fff3cf"; ctx.font="bold 30px 'DotGothic16',sans-serif";
     ctx.fillText("飛ぶぜ！！", VW/2, VH/2+66);
-    ctx.font="bold 14px sans-serif"; ctx.fillStyle="#ffe9a8";
+    ctx.font="bold 14px 'DotGothic16',sans-serif"; ctx.fillStyle="#ffe9a8";
     ctx.fillText(P.hkCelebSenpuku? "潜伏確変だった！ ― 次の領域は 1/8" : (P.hkCelebOdd? "確変突入 ― 次の領域は 1/8" : "時短突入 ― 次の領域は"+(P.hkJitanSpins||30)+"回転が高速"), VW/2, VH/2+94);
     ctx.restore();
   }
@@ -21254,7 +21377,7 @@ function drawHakariFront(){
     pixRing(cx,cy,40+pr*180,3,"#eaf6ff",0.8*al);
     for(let ck=0;ck<7;ck++){ const a2=ck*TAU/7+0.3;
       pixChain(cx,cy, cx+Math.cos(a2)*(60+pr*220), cy+Math.sin(a2)*(60+pr*220), 2.6, "#ffffff", 0.7*al); }
-    ctx.font="bold 20px serif"; ctx.textAlign="center"; ctx.fillStyle="rgba(255,240,200,"+al+")";
+    ctx.font="bold 20px 'DotGothic16',serif"; ctx.textAlign="center"; ctx.fillStyle="rgba(255,240,200,"+al+")";
     ctx.fillText("疑似連", cx, cy-14);
     ctx.restore();
   }
@@ -21279,10 +21402,10 @@ function drawHakariFront(){
     hkHand(cx+190-150*slide, cy+120-84*slide, -1);
     ctx.strokeStyle="#ffd76a"; ctx.lineWidth=3; // 触れ合う指先の印（三角）
     ctx.beginPath(); ctx.moveTo(cx-16,cy+14); ctx.lineTo(cx,cy-20); ctx.lineTo(cx+16,cy+14); ctx.closePath(); ctx.stroke();
-    ctx.fillStyle="#f4ead8"; ctx.font="bold 34px serif"; ctx.textAlign="center";
+    ctx.fillStyle="#f4ead8"; ctx.font="bold 34px 'DotGothic16',serif"; ctx.textAlign="center";
     const moji="領域展開";
     for(let mi=0;mi<moji.length;mi++) ctx.fillText(moji[mi], VW-52, 70+mi*40);
-    ctx.fillStyle="#ffd76a"; ctx.font="bold 30px serif";
+    ctx.fillStyle="#ffd76a"; ctx.font="bold 30px 'DotGothic16',serif";
     ctx.fillText("坐殺博徒", cx, VH-56);
     if(pr>0.8){ ctx.fillStyle="rgba(255,230,150,"+((pr-0.8)*3)+")"; ctx.fillRect(0,0,VW,VH); } // 金の閃光で弾けて台の世界へ
     ctx.restore();
