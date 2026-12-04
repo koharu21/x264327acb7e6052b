@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>WebGL描画テスト</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; background:#0a0e1e; overflow:hidden; font-family:sans-serif; }
+  #bar { position:fixed; top:0; left:0; right:0; z-index:10; display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+         padding:8px 10px; background:rgba(8,10,24,.88); color:#dfe6ff; box-sizing:border-box; }
+  #bar button { background:#1c2447; color:#dfe6ff; border:1px solid #3a4a8a; border-radius:8px; padding:7px 12px; font-size:14px; }
+  #bar button.on { background:#3a5bd9; border-color:#7ea0ff; color:#fff; }
+  #fps { font-size:20px; font-weight:bold; margin-left:auto; color:#8ef0a0; white-space:nowrap; }
+  #count { font-size:13px; color:#aebfff; white-space:nowrap; }
+  #note { position:fixed; left:0; right:0; bottom:0; z-index:10; padding:6px 10px; color:#8fa3d9; font-size:12px;
+          background:rgba(8,10,24,.7); box-sizing:border-box; }
+  #err { position:fixed; inset:0; display:none; place-items:center; color:#fff; background:#0a0e1e; z-index:20;
+         text-align:center; padding:20px; box-sizing:border-box; }
+  canvas { display:block; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <button data-n="200">200体</button>
+  <button data-n="400" class="on">400体</button>
+  <button data-n="800">800体</button>
+  <button id="fxBtn" class="on">演出 ON</button>
+  <span id="count"></span>
+  <span id="fps">-- FPS</span>
+</div>
+<div id="note">本編のCanvas版と比べて、動きの滑らかさを体感するためのテストです（WebGL / PixiJS）</div>
+<div id="err"><div><h2 id="errTitle">読み込みに失敗しました</h2><p id="errMsg"></p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.4.2/pixi.min.js"></script>
+<script>
+"use strict";
+function showErr(title, msg) {
+  document.getElementById("errTitle").textContent = title;
+  document.getElementById("errMsg").textContent = msg;
+  document.getElementById("err").style.display = "grid";
+}
+window.addEventListener("load", () => {
+  if (typeof PIXI === "undefined") { showErr("ライブラリを読み込めませんでした", "PixiJSのCDNに接続できませんでした。通信環境を確認して再読み込みしてください。"); return; }
+  const probe = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
+  if (!probe) { showErr("WebGLが使えません", "このブラウザ・端末ではWebGLが利用できないため、描画テストを開始できませんでした。"); return; }
+  try { start(); } catch (e) { showErr("初期化に失敗しました", String(e && e.message || e)); }
+});
+
+const GRIDS = {
+  yuji: {"w":37,"h":48,"palette":{"0":"#a07c70","1":"#6e5755","2":"#e0b0a0","3":"#365061","4":"#543f46","5":"#363e4f","6":"#292d39","7":"#2e384c","8":"#232937","9":"#212935","a":"#262b37","b":"#1d2228","c":"#4a2928"},"rows":[".....................................","................0001.................","...............222201................","..............2222221................","..............020020.................","..............000200.................","..............102220.................","......222.....1022210................","......222.....11000022...............","......220...331141102203.............","......1215.33353111102215............","......5565335535331434015............",".......5775775533333356675...........",".......57667557755735577675..........","........777557777777775.777..........",".........75..666666667...............",".............777776866...............",".............357768676...............",".............33998773a...............",".............635777576...............",".............7733686866..............",".............7868888866..............","............57888888885..............","............9a8888966973............","............6888998668a35............","............7788998998877............","...........a86899889998886...........","...........a999989..9a88967..........","..........a89999a....aa9886..........",".........a689988......aa98aa.........",".........a88986........aa98a.........","........a68886a........aa986.........","........a88869.........9a886.........",".......6688aa..........9a88a.........",".......79886...........9a996.........","......569886...........98997.........","......598967...........98997.........",".....359886............96987.........",".....66a86a.............abb..........",".....bbaa9..............cbb..........","....cab.................cccc.........","...cccc.................cccb.........","...accc.................ccccc........","..ccccc...................cccc.......","c4cc6.......................b........",".....................................",".....................................","....................................."]},
+  gojo: {"w":13,"h":48,"palette":{"0":"#7e7e81","1":"#e2e0d9","2":"#4e4b5b","3":"#3d3d57","4":"#31313f","5":"#37373d","6":"#36364f","7":"#2b2d3d","8":"#282a39","9":"#302e3a","a":"#292836","b":"#2b2a35","c":"#2a2830","d":"#1d1c1e"},"rows":["...00........","..1110.......",".111111......",".111111......",".234200......",".53010.......","..11104......","..00022......","..233322.....","..3333332....","..22333332...","..336666622..","..333646632..","..664774443..","..4777777763.","..4777887743.","..4447777746.","..46477779446","..64878875775",".544778745745",".53a88874475.",".4648885676..",".487a8a2045..","39b888a52....","698a88876....","59aaaa843....","59caaaa9.....","97aaaa74.....","97aaaa9......","4baaac4......","9bbbba4......","9aabab4......","baccab9......","bbcbcbc......",".baccbc......",".bbbbbc......","..9cccc......","..59ccc......","...8bcb......","....9cb......","....4bb......","....bbb......","....9bcc.....","....9bcd.....","..bbbddd.....","..bbbdddd....","ddddddd......","ddddddd......"]},
+  mahoraga: {"w":24,"h":48,"palette":{"0":"#273036","1":"#181c1f","2":"#49555d","3":"#8c99a2","4":"#323b40","5":"#a0acb4","6":"#becbd1","7":"#abbfc3","8":"#717b85","9":"#000011","a":"#000000","b":"#cbd7d7","c":"#e3eef4","d":"#2a353b","e":"#2d383e","f":"#d8a840"},"rows":[".......fffffffffff......",".......f.........f......",".......f.........f......",".......fffffffffff......","...............01.......","............23...000....","........4355675829a23...",".......57b6666666323....","577666ccbbb776666b88....","677777536666bb777733....","558....3b66bbb6555......","......5cbbbb6b655b5.....","......cbbbbbb7667b67....","....56cbb67b653757cc6...","...7cb66656bbc537bbcb...","...bbb63356bcc76bbbc7...","..bbbc735b576757666c3...",".7bb5..357b6b776736c....",".6bb....36bbb6bb67bc....",".6763...36c6b66b77cc....","85778...3ccbccbb33cb....",".575....8bcb776b88cc....",".573....87c3838b82ccb...",".558....57556335527cc...",".37....2538853835227c6..",".832...0dd04858ded02bc..",".3c5..10dde4368dee00855.",".5b5..0dddd4363eeed007c.",".578..ddddd45654eeedd5b7","..73.1dddd0456540eee0257","...5.1d0dd02565ededded2.","....10d0ded25754ddddde1.","....0ddde4d26552000ddd0.","...00edee4d23244d00dd00.","...0dddeeee40dee4e0d0d0.","...0dddee444e44444eedd0.","...dddee44444444444e0e4.","....44ed444e444ee4e235..","....38220de444444486b6..","....888400e44444448b65..","....882000d4eeee4e267...","....224000d4eeee4e265...","....2.0000dddddded265...","....e.e4ee44e4ee4e28....","....cccdddddd0dddccc8...","....ccc1111111111ccc3...","...4ccc..........ccc38..","...cccc..........cccc22."]}
+};
+
+function gridTexture(g) {
+  const cv = document.createElement("canvas");
+  cv.width = g.w; cv.height = g.h;
+  const cx = cv.getContext("2d");
+  for (let y = 0; y < g.h; y++) {
+    const row = g.rows[y] || "";
+    for (let x = 0; x < g.w && x < row.length; x++) {
+      const c = row[x];
+      if (c !== "." && g.palette[c]) { cx.fillStyle = g.palette[c]; cx.fillRect(x, y, 1, 1); }
+    }
+  }
+  const tex = PIXI.Texture.from(cv);
+  tex.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
+  return tex;
+}
+function dotTexture(color) {
+  const cv = document.createElement("canvas");
+  cv.width = 6; cv.height = 6;
+  const cx = cv.getContext("2d");
+  cx.fillStyle = color; cx.fillRect(0, 0, 6, 6);
+  const tex = PIXI.Texture.from(cv);
+  tex.baseTexture.scaleMode = PIXI.SCALE_MODES.NEAREST;
+  return tex;
+}
+
+function start() {
+  const app = new PIXI.Application({ resizeTo: window, backgroundColor: 0x0d1330, antialias: false, powerPreference: "high-performance" });
+  document.body.appendChild(app.view);
+
+  // background grid lines
+  const bg = new PIXI.Graphics();
+  app.stage.addChild(bg);
+  function drawBg() {
+    bg.clear();
+    bg.lineStyle(1, 0x1d2a5e, 0.5);
+    const W = app.screen.width, H = app.screen.height, step = 64;
+    for (let x = 0; x <= W; x += step) { bg.moveTo(x, 0); bg.lineTo(x, H); }
+    for (let y = 0; y <= H; y += step) { bg.moveTo(0, y); bg.lineTo(W, y); }
+  }
+  drawBg();
+
+  const texes = [gridTexture(GRIDS.yuji), gridTexture(GRIDS.gojo), gridTexture(GRIDS.mahoraga)];
+  const world = new PIXI.Container();
+  app.stage.addChild(world);
+  const fxLayer = new PIXI.Container();
+  app.stage.addChild(fxLayer);
+
+  const DISPLAY_H = 92;
+  let units = [];
+  let target = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  let pointerActive = false, pointerT = 0;
+  window.addEventListener("pointermove", e => { target.x = e.clientX; target.y = e.clientY; pointerActive = true; pointerT = 0; });
+  window.addEventListener("pointerdown", e => { target.x = e.clientX; target.y = e.clientY; pointerActive = true; pointerT = 0; });
+
+  function buildUnits(n) {
+    for (const u of units) { world.removeChild(u.sp); u.sp.destroy(); }
+    units = [];
+    const W = app.screen.width, H = app.screen.height;
+    for (let i = 0; i < n; i++) {
+      const tex = texes[i % texes.length];
+      const sp = new PIXI.Sprite(tex);
+      sp.anchor.set(0.5, 0.5);
+      const s = DISPLAY_H / tex.height;
+      sp.scale.set(s, s);
+      sp.x = Math.random() * W; sp.y = Math.random() * H;
+      world.addChild(sp);
+      units.push({ sp, vx: (Math.random() - 0.5) * 40, vy: (Math.random() - 0.5) * 40,
+                   ph: Math.random() * Math.PI * 2, wob: 0.6 + Math.random() * 0.9, baseS: s });
+    }
+    document.getElementById("count").textContent = n + "体";
+  }
+
+  // particles
+  const pTexes = [dotTexture("#ffd76a"), dotTexture("#7ec8ff"), dotTexture("#ff8a7a"), dotTexture("#e8ecff")];
+  let parts = [];
+  function burst(x, y) {
+    for (let i = 0; i < 42; i++) {
+      const sp = new PIXI.Sprite(pTexes[i % pTexes.length]);
+      sp.anchor.set(0.5, 0.5);
+      sp.x = x; sp.y = y;
+      const sc = 0.7 + Math.random() * 1.6; sp.scale.set(sc, sc);
+      fxLayer.addChild(sp);
+      const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 320;
+      parts.push({ sp, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: 0.5 + Math.random() * 0.5, kind: "dot" });
+    }
+    const ring = new PIXI.Graphics();
+    ring.lineStyle(4, 0xbfe0ff, 0.9);
+    ring.drawCircle(0, 0, 10);
+    ring.x = x; ring.y = y;
+    fxLayer.addChild(ring);
+    parts.push({ sp: ring, vx: 0, vy: 0, life: 0, max: 0.45, kind: "ring" });
+  }
+
+  let fxOn = true, burstT = 0;
+  const fpsEl = document.getElementById("fps");
+  let frames = [], lastFpsShow = 0;
+
+  app.ticker.add(() => {
+    const dt = Math.min(app.ticker.deltaMS / 1000, 0.05);
+    const t = performance.now() / 1000;
+    frames.push(t); while (frames.length > 2 && frames[0] < t - 1.2) frames.shift();
+    if (t - lastFpsShow > 0.5 && frames.length > 10) {
+      lastFpsShow = t;
+      const span = frames[frames.length - 1] - frames[0];
+      const fps = span > 0 ? Math.round((frames.length - 1) / span * 10) / 10 : 0;
+      fpsEl.textContent = fps + " FPS";
+      fpsEl.style.color = fps >= 50 ? "#8ef0a0" : (fps >= 30 ? "#ffd76a" : "#ff8a7a");
+    }
+    pointerT += dt;
+    if (!pointerActive || pointerT > 4) {
+      target.x = app.screen.width / 2 + Math.cos(t * 0.23) * app.screen.width * 0.32;
+      target.y = app.screen.height / 2 + Math.sin(t * 0.31) * app.screen.height * 0.28;
+    }
+    const W = app.screen.width, H = app.screen.height;
+    for (const u of units) {
+      const dx = target.x - u.sp.x, dy = target.y - u.sp.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const pull = d > 130 ? 26 : 4;
+      u.vx += (dx / d * pull + (Math.random() - 0.5) * 30) * dt;
+      u.vy += (dy / d * pull + (Math.random() - 0.5) * 30) * dt;
+      const sp2 = Math.hypot(u.vx, u.vy), maxV = 120;
+      if (sp2 > maxV) { u.vx = u.vx / sp2 * maxV; u.vy = u.vy / sp2 * maxV; }
+      u.sp.x += u.vx * dt; u.sp.y += u.vy * dt;
+      if (u.sp.x < 20) { u.sp.x = 20; u.vx = Math.abs(u.vx); }
+      if (u.sp.x > W - 20) { u.sp.x = W - 20; u.vx = -Math.abs(u.vx); }
+      if (u.sp.y < 60) { u.sp.y = 60; u.vy = Math.abs(u.vy); }
+      if (u.sp.y > H - 30) { u.sp.y = H - 30; u.vy = -Math.abs(u.vy); }
+      u.sp.y += Math.sin(t * 6 * u.wob + u.ph) * 0.35;
+      if (Math.abs(u.vx) > 6) u.sp.scale.x = u.baseS * (u.vx > 0 ? 1 : -1);
+    }
+    if (fxOn) {
+      burstT += dt;
+      if (burstT > 1.2) { burstT = 0; burst(60 + Math.random() * (W - 120), 100 + Math.random() * (H - 160)); }
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.life += dt;
+      const k = p.life / p.max;
+      if (k >= 1) { fxLayer.removeChild(p.sp); p.sp.destroy(); parts.splice(i, 1); continue; }
+      if (p.kind === "dot") {
+        p.sp.x += p.vx * dt; p.sp.y += p.vy * dt;
+        p.vx *= (1 - 1.8 * dt); p.vy *= (1 - 1.8 * dt);
+        p.sp.alpha = 1 - k;
+      } else {
+        const r = 10 + k * 150;
+        p.sp.clear(); p.sp.lineStyle(4, 0xbfe0ff, 0.9 * (1 - k)); p.sp.drawCircle(0, 0, r);
+      }
+    }
+  });
+
+  window.addEventListener("resize", drawBg);
+  document.querySelectorAll("#bar button[data-n]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#bar button[data-n]").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      buildUnits(parseInt(btn.dataset.n, 10));
+    });
+  });
+  const fxBtn = document.getElementById("fxBtn");
+  fxBtn.addEventListener("click", () => {
+    fxOn = !fxOn;
+    fxBtn.textContent = fxOn ? "演出 ON" : "演出 OFF";
+    fxBtn.classList.toggle("on", fxOn);
+    if (!fxOn) { for (const p of parts) { fxLayer.removeChild(p.sp); p.sp.destroy(); } parts = []; }
+  });
+  buildUnits(400);
+}
+</script>
+</body>
+</html>
