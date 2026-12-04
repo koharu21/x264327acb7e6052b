@@ -5857,7 +5857,7 @@ function startGame(appr){
     domainR:330, domainDur: (kit==="megumi"||kit==="kenjaku")?8:6, domainDps:55,
     fingers:1, trueForm:false, kamutoke:false, kamutokeT:2.2, kamutokeCd:2.6, kamutokeDmg:95, kamutokeCount:1,
     bfChain:0, bfT:0, bfCount:0, _recordSaved:false, igniteT:0, slowT:0, kaiAlt:1,
-    lungeCd:2.1, lungeT:1.2, lungeBoost:0,
+    lungeCd:2.1, lungeT:1.2, lungeMoveT:0, lungeMoveDone:0,
     // yuta: 刀（打撃・黒閃可）/ 呪力放出 / リカ（自動顕現）/ 純愛砲 / 真贋相愛 / 模倣（呪言）
     katanaDmg:40, katanaRange:126, katanaArc:1.02, katanaAlt:1, katanaKB:330,
     blastDmg:58, blastR:172, blastCd:6.5, blastT:0, blastKB:540,
@@ -12619,17 +12619,29 @@ function update(dt){
     }
   } else {
     // sukuna: aggressive lunge steps（乙骨は刀の踏み込みが別にあるので対象外）
-    if(P.lungeBoost>0){ // 踏み込みの前進44pxは1フレームで飛ばさず数フレームに分けて滑らかに進む。カメラがプレイヤーに固定されているため、瞬間移動だと画面全体が一瞬飛んで「時間がスキップした」ように見えた
-      if(moving){ const d2=Math.hypot(P.vx,P.vy)||1, step=Math.min(P.lungeBoost,380*dt);
-        P.x+=P.vx/d2*step; P.y+=P.vy/d2*step; P.lungeBoost-=step; }
-      else P.lungeBoost=0; // 立ち止まったら残りの前進は捨てる（意図しない滑り出し防止）
+    /* 踏み込みの前進44pxは「一定速度380px/sの塊」で足してはいけない: 開始・終了の瞬間に
+       速度が段になって跳ねるうえ、フレームが重い局面では dt に比例して1フレームの移動量が
+       通常の3倍近く（実測21px）まで膨らみ、カメラ固定の画面では「一瞬瞬間移動した」ように
+       見えた。前進量そのものをコサインイーズの累積カーブで配り、追加速度が0から滑らかに
+       立ち上がって0へ戻るようにする。通常移動と同じく dt 比例なので、重いフレームでも
+       周囲との比率は崩れない。総前進量（44px）と周期（2.1秒）は従来通り */
+    if(P.lungeMoveT>0){
+      if(moving){
+        P.lungeMoveT+=dt;
+        const lp=Math.min(1,P.lungeMoveT/0.3);
+        const le=(0.5-0.5*Math.cos(Math.PI*lp))*44;
+        const lstep=le-P.lungeMoveDone;
+        if(lstep>0){ const d2=Math.hypot(P.vx,P.vy)||1; P.x+=P.vx/d2*lstep; P.y+=P.vy/d2*lstep; P.lungeMoveDone=le; }
+        if(lp>=1){ P.lungeMoveT=0; P.lungeMoveDone=0; }
+      }
+      else { P.lungeMoveT=0; P.lungeMoveDone=0; } // 立ち止まったら残りの前進は捨てる（意図しない滑り出し防止）
     }
     if(moving && P.kit!=="yuta"){
       P.lungeT-=dt;
       if(P.lungeT<=0){
         P.lungeT=P.lungeCd;
         G.afters.push({x:P.x,y:P.y,t:0,dur:0.22,kit:P.kit,face:P.face});
-        P.lungeBoost=44;
+        P.lungeMoveT=0.0001; P.lungeMoveDone=0;
         if(P.kit==="sukuna") spawnSlashFx(P.x,P.y,false,"rgba(255,120,90,.8)");
       }
     }
