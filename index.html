@@ -3887,6 +3887,39 @@ function tryUnlockStage(id){ // 新規解放なら保存して true。既に解�
     l.innerHTML='<div class="qmark serif">？</div><div class="nm">？？？</div><span class="soon-badge">COMING SOON</span><div class="fl">まだ帳の向こう側にいる。</div>';
     grid.appendChild(l);
   }
+  /* iOS Safari の canvas 破棄対策（再発防止の多重化）:
+     WebGLラン直後などのメモリ圧迫時、iOSは「画面外に出た canvas」のビットマップを破棄し、二度と戻さない。
+     詳細バーは固定表示で画面外に出ないため生き残るが、#char-scroll の中をスクロールで出入りする
+     カード絵だけが全滅する（＝今回の症状）。showSelect の一括描き直しだけでは、表示後にスクロールで
+     破棄された分を復旧できないので、(1) カードが画面内へ戻るたび (2) スクロールが止まるたび
+     (3) タブ復帰・bfcache復帰のたび に描き直す。描画は冪等で軽い（40×44ドットの fillRect）。 */
+  function repaintOneCard(cp){ drawPortrait(cp.kit, cp.port); drawCharIcon(cp.kit, cp.icon); }
+  if("IntersectionObserver" in window){
+    const cardIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        for(let i=0;i<cardPainters.length;i++){ if(cardPainters[i].port===en.target || cardPainters[i].icon===en.target){ repaintOneCard(cardPainters[i]); break; } }
+      });
+    },{root:document.getElementById("char-scroll"), rootMargin:"120px"});
+    cardPainters.forEach(function(cp){ cardIO.observe(cp.port); cardIO.observe(cp.icon); });
+  }
+  (function(){
+    const sc=document.getElementById("char-scroll"); if(!sc) return;
+    let t=0, last=0;
+    sc.addEventListener("scroll",function(){
+      if(t) clearTimeout(t);
+      t=setTimeout(function(){
+        const now=Date.now(); if(now-last<350) return; last=now;
+        if(document.getElementById("screen-select").classList.contains("show")) redrawCharCards();
+      },160);
+    },{passive:true});
+  })();
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden && document.getElementById("screen-select").classList.contains("show")) redrawCharCards();
+  });
+  window.addEventListener("pageshow",function(){
+    if(document.getElementById("screen-select").classList.contains("show")) redrawCharCards();
+  });
   document.getElementById("start-btn").addEventListener("click",startSelected);
   /* タイトル ⇔ キャラ選択 の画面遷移 */
   function showSelect(){
@@ -4061,6 +4094,28 @@ function tryUnlockStage(id){ // 新規解放なら保存して true。既に解�
   if(modeStageBtn) modeStageBtn.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showStage(); });
   const modeArcadeBtn=document.getElementById("mode-arcade-btn");
   if(modeArcadeBtn) modeArcadeBtn.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); chooseArcade(); });
+  /* ステージカードのプレビューも同じ iOS canvas 破棄の対象なので、キャラカードと同じ作法で守る:
+     画面内へ戻るたび／スクロールが止まるたびに描き直す */
+  if("IntersectionObserver" in window){
+    const stageIO=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        for(let i=0;i<stagePainters.length;i++){ if(stagePainters[i].cv===en.target){ drawStagePreview(stagePainters[i].cv, stagePainters[i].id); break; } }
+      });
+    },{root:document.getElementById("stage-scroll"), rootMargin:"120px"});
+    stagePainters.forEach(function(sp){ stageIO.observe(sp.cv); });
+  }
+  (function(){
+    const sc=document.getElementById("stage-scroll"); if(!sc) return;
+    let t=0, last=0;
+    sc.addEventListener("scroll",function(){
+      if(t) clearTimeout(t);
+      t=setTimeout(function(){
+        const now=Date.now(); if(now-last<350) return; last=now;
+        if(document.getElementById("screen-stage").classList.contains("show")) stagePainters.forEach(function(sp){ drawStagePreview(sp.cv, sp.id); });
+      },160);
+    },{passive:true});
+  })();
   window.__showStageScreen=showStage;
   window.__refreshStageLocks=refreshStageLocks;
   refreshStageLocks();
