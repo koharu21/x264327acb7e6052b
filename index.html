@@ -5612,7 +5612,7 @@ function startGame(appr){
     limitR:82,
     // gojo 本気／覚醒: ゲージ→手印カットイン＋0.2秒の領域→操作を奪う20秒の鏖殺ランページ→覚醒（無下限なし）
     awakenCharge:0, awakened:false, awakenT:0, awakenSeqT:0, awakenAfterRampage:false, domainCastOnce:false,
-    rampage:null, eyesRevealed:false, gravBall:null, gravCd:0, gravAng:0, hollow:null, hollowCd:0, hollowTrailTickT:0, cannonT:0, _infBreakCd:0,
+    rampage:null, eyesRevealed:false, gravBalls:[], gravCd:0, hollow:null, hollowCd:0, hollowTrailTickT:0, cannonT:0, _infBreakCd:0,
     // sukuna: 解=横薙ぎの波（貫通・幅広い斬撃前線） / 捌=接触DoT / 開=直線の炎 / 領域=持続サークル
     // 解の大きさ倍率（強化段階で積む。指倍率は kaiFingerMul() で別途掛かる）と、常備の反転術式の現在値
     kaiSizeMul:1,
@@ -6044,10 +6044,10 @@ const GOJO_TUNING={ blueBaseDps:56, blueImplodeBase:86, redBaseDmg:106, redInter
      群れから群れへ最高速で駆け、雑魚は接触で即死、強敵は通過ごとに大ダメージ。ランページ中は無敵で、
      その間はレベルアップ／宝箱などの割り込みを一切出さず、終わってから順に提示する */
   rampageDur:20, rampageSpd:1420, rampageToughMul:0.055, rampageToughBase:520,
-  /* 覚醒中の通常攻撃＝大砲級の赫: 太い閃光の軌跡＋着弾点で範囲爆裂（ダメージ本体は爆風） */
-  cannonInterval:0.48, cannonDmgMul:2.15, cannonBlastR:126, cannonShellSpd:1560, cannonKB:760,
-  /* 覚醒・蒼＝重力球: 地面をえぐりながら巨大な軌跡を描いて暴れる（時間制限あり） */
-  gravDur:14, gravCd:4, gravR:178, gravCoreR:96, gravDpsMul:2.3, gravPull:430, gravSpd:560,
+  /* 覚醒中の通常攻撃＝覚醒赫（大砲級の赫）: 太い閃光の軌跡＋着弾点で範囲爆裂（ダメージ本体は爆風）。第15便: 爆発半径 126→170（約1.35倍）、他の数値は不変 */
+  cannonInterval:0.48, cannonDmgMul:2.15, cannonBlastR:170, cannonShellSpd:1560, cannonKB:760,
+  /* 覚醒蒼＝重力球: 地面をえぐりながら巨大な軌跡を描いて暴れる（時間制限あり）。第15便: 半径 178→231・核半径 96→125（約1.3倍）、威力倍率 2.3→3.0、引き寄せ 430→560、同時展開の上限 1個→2個（gravMax） */
+  gravDur:14, gravCd:4, gravR:231, gravCoreR:125, gravDpsMul:3.0, gravPull:560, gravSpd:560, gravMax:2,
   /* 覚醒・茈＝虚式「茈」: 左右から画面級の赫と蒼が融合し、一方向へ画面外（3000px）まで撃ち抜く。
      通り過ぎた後は紫の軌道だけが残り、残存中はその上にいる敵を控えめな継続ダメージで蒸発させる */
   hollowConvergeDur:1.15, hollowCd:9, hollowR:138, hollowDpsBase:760, hollowToughMul:0.07,
@@ -6849,7 +6849,7 @@ function enterAwakened(){
 }
 function endAwakened(){
   P.awakened=false; P.awakenT=0;
-  P.gravBall=null; P.hollow=null;
+  P.gravBalls.length=0; P.hollow=null;
   P.inf=Math.max(P.inf||0, Math.round(P.infMax*0.5)); P.infT=0; // 無下限は半分から立て直す
   showBanner("無下限 復活","#9fd0ff","rgba(20,30,90,.88)");
   spawnParticles(P.x,P.y-14,16,"#9fd0ff",200,3.4,0.4);
@@ -6892,14 +6892,13 @@ function explodeCannon(pr){ // 大砲級・赫の着弾爆裂: 範囲ダメー�
   P.purpleCharge=Math.min(100,P.purpleCharge+4*P.purpleGainMul);
   G.shake=Math.max(G.shake,7);
 }
-function castGravBall(){ // 覚醒・蒼: 小玉の周回ではない ― 地面をえぐる重力球が巨大な軌跡で暴れ回る
+function castGravBall(){ // 覚醒蒼: 小玉の周回ではない ― 地面をえぐる重力球が巨大な軌跡で暴れ回る（第15便: 同時に2個まで展開できる）
   if(!gojoAwakened() || P.rampage) return;
-  if(!hasUnlock("blue")){ spawnText(P.x,P.y-42,"蒼 ― 未解放（蒼を解放せよ）","#7cc4ff",13); return; }
-  if(P.gravBall){ spawnText(P.x,P.y-42,"重力球 ― 展開中（あと "+Math.ceil(P.gravBall.t)+"秒）","#7cc4ff",12); return; }
+  if(!hasUnlock("blue")){ spawnText(P.x,P.y-42,"覚醒蒼 ― 未解放（蒼を解放せよ）","#7cc4ff",13); return; }
+  if(P.gravBalls.length>=GOJO_TUNING.gravMax){ spawnText(P.x,P.y-42,"覚醒蒼 ― 重力球は2個まで","#7cc4ff",12); return; }
   if(P.gravCd>0) return;
-  P.gravAng=Math.random()*TAU;
-  P.gravBall={ x:P.x, y:P.y, vx:0, vy:0, t:GOJO_TUNING.gravDur, dur:GOJO_TUNING.gravDur, scarT:0, fxT:0 };
-  showBanner("蒼 ― 重力球","#7cc4ff","rgba(10,36,90,.9)");
+  P.gravBalls.push({ x:P.x, y:P.y, vx:0, vy:0, t:GOJO_TUNING.gravDur, dur:GOJO_TUNING.gravDur, scarT:0, fxT:0, ang:Math.random()*TAU });
+  showBanner("覚醒蒼 ― 重力球","#7cc4ff","rgba(10,36,90,.9)");
   spawnParticles(P.x,P.y,22,"#4db2ff",300,4.4,0.5);
   G.shake=Math.max(G.shake,5);
   updateHUD(true);
@@ -6993,11 +6992,11 @@ function updateGojoAwaken(dt){
   if(P.gravCd>0) P.gravCd-=dt;
   if(P.hollowCd>0) P.hollowCd-=dt;
   /* --- 重力球: プレイヤーの周りを大きく回るのではなく、戦場を横切る巨大な軌跡で暴れる --- */
-  if(P.gravBall){
-    const gb=P.gravBall; gb.t-=dt;
-    P.gravAng+=dt*0.85;
-    const orbitR=250+Math.sin(G.time*0.6)*95;
-    const dx=P.x+Math.cos(P.gravAng)*orbitR, dy=P.y+Math.sin(P.gravAng)*orbitR*0.82;
+  for(let gbi=P.gravBalls.length-1; gbi>=0; gbi--){ // 第15便: 重力球は最大2個 ― それぞれ独立した軌道で暴れる
+    const gb=P.gravBalls[gbi]; gb.t-=dt;
+    gb.ang+=dt*0.85;
+    const orbitR=250+Math.sin(G.time*0.6+gbi*2.1)*95;
+    const dx=P.x+Math.cos(gb.ang)*orbitR, dy=P.y+Math.sin(gb.ang)*orbitR*0.82;
     const ddx=dx-gb.x, ddy=dy-gb.y, dd=Math.hypot(ddx,ddy)||1;
     const want=Math.min(GOJO_TUNING.gravSpd, dd*3.2);
     gb.vx=lerp(gb.vx, ddx/dd*want, 1-Math.exp(-5*dt)); gb.vy=lerp(gb.vy, ddy/dd*want, 1-Math.exp(-5*dt));
@@ -7016,7 +7015,7 @@ function updateGojoAwaken(dt){
         if(d < GOJO_TUNING.gravCoreR+e.r) rawDamage(e, P.blueImplode*1.6*dt, "blue");
       } }
     for(let i=G.eprojs.length-1;i>=0;i--){ const ep=G.eprojs[i]; if(dist2(ep.x,ep.y,gb.x,gb.y)<100*100) (releaseEProj(G.eprojs[i]),G.eprojs.splice(i,1)); }
-    if(gb.t<=0){ P.gravBall=null; P.gravCd=GOJO_TUNING.gravCd; spawnText(P.x,P.y-46,"重力球 ― 消滅","#7cc4ff",12); updateHUD(true); }
+    if(gb.t<=0){ P.gravBalls.splice(gbi,1); if(!P.gravBalls.length) P.gravCd=GOJO_TUNING.gravCd; spawnText(P.x,P.y-46,"重力球 ― 消滅","#7cc4ff",12); updateHUD(true); }
   }
   /* --- 虚式「茈」: 融合 → 一方向へ画面外まで撃ち抜く。通り過ぎた後に残るのは軌道だけ --- */
   if(P.hollow){
@@ -11722,9 +11721,9 @@ function updateHUD(force){
       bb.firstChild.textContent="虚式「茈」";
       document.querySelector("#big-btn small").textContent= !hasUnlock("purple")? "未解放" : (P.hollow? (P.hollow.phase==="converge"?"収束中…":"茈 ― 撃進中") : (P.hollowCd>0? ("あと "+Math.ceil(P.hollowCd)+"秒 / J") : "融合させろ / J"));
       db.style.display="none"; db.classList.remove("awaken-ready","awk-ousatsu","ready","ready-domain");
-      if(gbG){ gbG.style.display="flex"; gbG.classList.add("awk-blue"); gbG.classList.toggle("ready", hasUnlock("blue") && !P.gravBall && P.gravCd<=0 && !P.rampage);
-        gbG.firstChild.textContent="蒼";
-        gbG.querySelector("small").textContent= !hasUnlock("blue")? "未解放" : (P.gravBall? ("重力球 "+Math.ceil(P.gravBall.t)+"秒") : (P.gravCd>0? ("あと "+Math.ceil(P.gravCd)+"秒") : "重力球 / U")); }
+      if(gbG){ gbG.style.display="flex"; gbG.classList.add("awk-blue"); gbG.classList.toggle("ready", hasUnlock("blue") && P.gravBalls.length<GOJO_TUNING.gravMax && P.gravCd<=0 && !P.rampage);
+        gbG.firstChild.textContent="覚醒蒼";
+        gbG.querySelector("small").textContent= !hasUnlock("blue")? "未解放" : (P.gravBalls.length? ("重力球×"+P.gravBalls.length+" あと "+Math.ceil(P.gravBalls.reduce(function(mn,b){ return Math.min(mn,b.t); },999))+"秒") : (P.gravCd>0? ("あと "+Math.ceil(P.gravCd)+"秒") : "重力球 / U")); }
     } else {
       document.getElementById("inf-wrap").style.display="block";
       document.getElementById("infbar").style.width=clamp(P.inf/P.infMax*100,0,100)+"%";
@@ -15033,64 +15032,6 @@ function drawYujiGrid(x,y,alpha,ghost){
    最終決戦のボス五条など敵側は drawEnemy 描画なので対象外（従来描画のまま）。
    全員差し替え便: 宿儺（器）・秤（通常形態）もグリッド化し、羂索は夏油グリッドのコピーを kenjaku として登録。新宿のボス宿儺とボス羂索は drawSorcererGridBoss で同じグリッドを描く。完全顕現の宿儺・伏黒宿儺・秤の上着なし形態（領域／大当たり中）は従来描画のまま。 */
 const BODY_GRIDS={
-  gojo:{
-  pal:{
-    "0":"#a39790", "1":"#f0eeee", "2":"#e2c6b2", "3":"#575659",
-    "4":"#33344a", "5":"#414559", "6":"#3b3a4c", "7":"#30303e",
-    "8":"#2b2d3b", "9":"#33333c", "a":"#2b2b35", "b":"#433e42",
-    "c":"#312e33", "d":"#222124"
-  },
-  rows:[
-    ".......00..............",
-    "......1111.............",
-    ".....111111............",
-    ".....111111............",
-    "......11112............",
-    ".......11134...........",
-    ".......21255...........",
-    ".......536555..........",
-    ".......55555533........",
-    "......3556556553.......",
-    "......5555544665.......",
-    "......5666777445.......",
-    "......6544788886.......",
-    "......64888888846......",
-    "......77888888846......",
-    "......7888887.864......",
-    "......7448887.749......",
-    "......7488887..77......",
-    ".....44774877.777......",
-    ".....46a88a46.977......",
-    ".....944a8875..44......",
-    "....6787a8876.749......",
-    "....578aa8876.b3b......",
-    "....5778aaa86.010......",
-    "....5778aaa77.010......",
-    "....97aaaaa8...00......",
-    "....978a.8a8...0.......",
-    "....678a.aa88..........",
-    "....67ac.a889..........",
-    ".....78c.aaa9..........",
-    ".....88...aaa..........",
-    ".....aa...aaa..........",
-    ".....aaa...aa..........",
-    ".....a8a...aaa.........",
-    ".....aaa...aaa.........",
-    ".....aaa....aac........",
-    ".....caa....aac........",
-    ".....97a....9ac........",
-    ".....97a....99c........",
-    ".....bca.....aa........",
-    ".....b9a.....aa........",
-    ".....97a.....ccd.......",
-    ".....caa......cd.......",
-    "....99dd......ac.......",
-    "..cca.........c9c......",
-    "..............99c......",
-    ".......................",
-    "......................."
-  ]
-},
   megumi:{
   pal:{
     "0":"#3c4657", "1":"#3d5770", "2":"#35363c", "3":"#2b354a",
@@ -15963,6 +15904,14 @@ const BODY_GRIDS={
 };
 /* 羂索: 夏油傑グリッドのコピーを kenjaku 用グリッドとして登録する（夏油側の登録・描画は無変更）。紫オーラは drawGridFigure 側の羂索分岐で従来通り付ける */
 BODY_GRIDS.kenjaku={ pal:Object.assign({},BODY_GRIDS.geto.pal), rows:BODY_GRIDS.geto.rows.slice() };
+/* 第15便: 五条悟の二形態グリッド（ファンパレ原画から起こしたドット絵データ ― 指定JSONをそのまま埋め込み）。
+   通常形態 GOJO_NORMAL = ポケットに手を入れた目隠し姿（13×48）／本気形態 GOJO_SERIOUS = 目を出した立ち姿（21×48）。
+   どちらも現行五条と同じ左向き素材。BODY_GRIDS へは既存形式（pal／rows）で登録し、本体の描き分けは drawFigure の五条分岐が gridKey で行う */
+const GOJO_NORMAL={"w":13,"h":48,"palette":{"0":"#7e7e81","1":"#e2e0d9","2":"#4e4b5b","3":"#3d3d57","4":"#31313f","5":"#37373d","6":"#36364f","7":"#2b2d3d","8":"#282a39","9":"#302e3a","a":"#292836","b":"#2b2a35","c":"#2a2830","d":"#1d1c1e"},"rows":["...00........","..1110.......",".111111......",".111111......",".234200......",".53010.......","..11104......","..00022......","..233322.....","..3333332....","..22333332...","..336666622..","..333646632..","..664774443..","..4777777763.","..4777887743.","..4447777746.","..46477779446","..64878875775",".544778745745",".53a88874475.",".4648885676..",".487a8a2045..","39b888a52....","698a88876....","59aaaa843....","59caaaa9.....","97aaaa74.....","97aaaa9......","4baaac4......","9bbbba4......","9aabab4......","baccab9......","bbcbcbc......",".baccbc......",".bbbbbc......","..9cccc......","..59ccc......","...8bcb......","....9cb......","....4bb......","....bbb......","....9bcc.....","....9bcd.....","..bbbddd.....","..bbbdddd....","ddddddd......","ddddddd......"]};
+const GOJO_SERIOUS={"w":21,"h":48,"palette":{"0":"#f2f0e1","1":"#aba09e","2":"#595857","3":"#3d3b4a","4":"#4a4961","5":"#353546","6":"#303140","7":"#2b2e3f","8":"#302e34","9":"#2c2c35","a":"#2b2a34","b":"#3f3f48","c":"#242328"},"rows":[".....00..............","....00000............","...000000............","...000000............","....00001............",".....00023...........",".....10244...........",".....443444..........",".....44433442........","....4443343344.......","....4444455334.......","....4333666554.......","....3336777773.......","....55777777753......","....67777777763......","....57777768935......","....6667777.655......","....5579776..66......","...55576776..66......","...55955a56.666......","...537aaa6b..65......","..b665a7a6b.535......","..36799aa6b.676......","..b67999a73.212......","..466999a75.101......","..36799aa68..01......","..669aa9a9...11......","..677a.9a7...........","..3699.9a96..........","..3698.9996..........","..8698.8996..........","...99...aa9..........","...9a...aaa..........","...9a....a9..........","...a9a...a9c.........","...a9a...aaa.........","...a9a...aa98........","...89a....9a8........","...68a....698........","...86a....588........","...58a.....8a........","...58a.....aa........","...38a.....88c.......","...a9a.....88c.......","..66ac......aa.......",".88cc.......a8a......","8cc.........568......",".............8a......"]};
+BODY_GRIDS.GOJO_NORMAL={ pal:GOJO_NORMAL.palette, rows:GOJO_NORMAL.rows };
+BODY_GRIDS.GOJO_SERIOUS={ pal:GOJO_SERIOUS.palette, rows:GOJO_SERIOUS.rows };
+BODY_GRIDS.gojo=BODY_GRIDS.GOJO_NORMAL; // 旧・五条体グリッドは廃止 ― 他の用途で BODY_GRIDS.gojo を参照する箇所は通常形態に寄せる
 /* 完全体宿儺（真の姿）: フィギュア写真から起こした 38×48 グリッド。器形態（sukuna）とは別登録で、drawFigure の完全体分岐からのみ使う */
 BODY_GRIDS.SUKUNA_TRUE={
   pal:{
@@ -16032,6 +15981,7 @@ const gridFaceDir={gojo:1,megumi:1,nobara:1,yuta:1,choso:1,toji:1,nanami:1,geto:
    procFaceDir の反転がそのまま効くためムーンウォークは起きず対象外。 */
 const GRID_NATIVE={gojo:-1,megumi:-1,nobara:-1,yuta:-1,choso:-1,toji:-1,nanami:-1,geto:-1,kenjaku:-1,todo:-1,inumaki:-1,maki:-1,sukuna:-1,panda:-1,panda_gorilla:-1}; // 左向き素材: 五条／伏黒／釘崎／乙骨／脹相／甚爾／七海／夏油／羂索／東堂／狗巻／真希／宿儺（器）／パンダ通常核／パンダ・ゴリラ核
 GRID_NATIVE.SUKUNA_TRUE=1; // 完全体宿儺（真の姿）は正面素材 ― 通常反転で移動方向を向く
+GRID_NATIVE.GOJO_NORMAL=-1; GRID_NATIVE.GOJO_SERIOUS=-1; // 第15便: 五条の二形態も現行五条と同じ左向き素材 ― 反転の扱いは gojo と同じ
 const ENEMY_NATIVE={jogo:-1,mahito:-1,hanami:-1}; // 左向き素材の敵: 漏瑚／真人／花御（魔虚羅／陀艮・両形態は正面素材＝通常反転）
 let AFT_FACE=0; // 残像が生成時に引き継いだ向き（角度）。残像の描画直前に呼び出し側が代入し、残像は本体と同じ向きで描く
 let procFaceDir=1; // 手続き描画の形態（お姉ちゃん核／秤の領域・大当たり形態）の向き。グリッドと同じルールで更新する
@@ -16042,9 +15992,10 @@ let procFaceDir=1; // 手続き描画の形態（お姉ちゃん核／秤の領�
    ・グリッドキー = 実際に描くグリッドの識別子（kit 名／panda_gorilla／SUKUNA_TRUE／yuji）。
      パンダの核交代はグリッドキー自体が切り替わる（panda↔panda_gorilla、お姉ちゃん核は
      手続き描画へ抜ける）ため、状態が変われば必ず別のキャッシュが選ばれ、古い見た目は残らない。
-     閻魔天の交代は P.kit が yuji↔sukuna に変わる＝グリッドキーが変わる。五条の覚醒は
-     従来通り同一グリッド共用（目・光輪などの差分は描画側の動的オーバーレイが担い、
-     キャッシュには含めない）。宿儺の完全顕現は SUKUNA_TRUE キーへ切り替わる。
+     閻魔天の交代は P.kit が yuji↔sukuna に変わる＝グリッドキーが変わる。五条は第15便で
+     二形態化し、通常形態 GOJO_NORMAL／本気形態 GOJO_SERIOUS の別キーへ切り替わる
+     （本気形態の目の発光は描画側の動的オーバーレイが担い、キャッシュには含めない）。
+     宿儺の完全顕現は SUKUNA_TRUE キーへ切り替わる。
    ・反転符号は左右バリアントを別々に事前描画する（素材向き GRID_NATIVE を織り込み済みの
      最終符号でキーにする）。
    ・白シルエットは被弾フラッシュ専用の別バリアント（透明度は描画時に掛ける）。
@@ -16154,6 +16105,19 @@ function drawGridFigure(kit,x,y,alpha,ghost,gridKey){
     ctx.strokeStyle="rgba(255,240,180,.9)"; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.moveTo(-7,-11); ctx.lineTo(-3.4,-12.6); ctx.lineTo(-6.4,-16.4); ctx.stroke();
     ctx.restore();
+    ctx.restore();
+  }
+  if(gridKey==="GOJO_SERIOUS"&&isPlayer){ // 第15便・追加: 本気形態だけの六眼の発光 ― 目の位置へ水色〜シアンのハロー（脈打ち）＋明るい芯を重ねる動的オーバーレイ（本体キャッシュには含めない）。覚醒が終わって通常形態へ戻れば gridKey が変わり、発光も同時に消える
+    ctx.save(); ctx.translate(x,0); ctx.scale(flipSign,1); ctx.translate(-x,0);
+    const pulse=0.82+0.18*Math.sin(G.time*5.0);
+    const egx=ox+7.1*CELL, egy=oy+6.9*CELL;
+    const eg=ctx.createRadialGradient(egx,egy,0.5,egx,egy,9.5);
+    eg.addColorStop(0,"rgba(120,215,255,"+(0.66*pulse)+")"); eg.addColorStop(0.45,"rgba(77,178,255,"+(0.32*pulse)+")"); eg.addColorStop(1,"rgba(77,178,255,0)");
+    ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(egx,egy,9.5,0,TAU); ctx.fill();
+    ctx.fillStyle="rgba(223,244,255,"+(0.95*pulse)+")";
+    ctx.beginPath(); ctx.arc(ox+5.9*CELL,egy,1.55,0,TAU); ctx.arc(ox+8.3*CELL,egy,1.55,0,TAU); ctx.fill();
+    ctx.fillStyle="rgba(47,155,232,"+(0.9*pulse)+")";
+    ctx.beginPath(); ctx.arc(ox+5.9*CELL,egy,0.95,0,TAU); ctx.arc(ox+8.3*CELL,egy,0.95,0,TAU); ctx.fill();
     ctx.restore();
   }
   ctx.restore();
@@ -16551,6 +16515,9 @@ function drawFigure(kit,x,y,alpha,ghost){ // 本体はドット絵パスで描�
     ctx.save(); ctx.translate(x,y); ctx.scale(1.3,1.3); ctx.translate(-x,-y);
     drawGridFigure(kit,x,y,alpha,ghost,"SUKUNA_TRUE");
     ctx.restore(); return; }
+  if(kit==="gojo"){ // 第15便: 五条は二形態グリッドで描く ― 本気解放（0.2秒の領域〜鏖殺ランページ）から覚醒終了まで本気形態 GOJO_SERIOUS、それ以外（領域展開のみ等を含む）は通常形態 GOJO_NORMAL
+    const gojoSerious= !!(P && P.kit==="gojo" && (P.awakened || P.rampage || (P.awakenSeqT||0)>0));
+    drawGridFigure(kit,x,y,alpha,ghost, gojoSerious? "GOJO_SERIOUS" : "GOJO_NORMAL"); return; }
   if(BODY_GRIDS[kit] && !(kit==="panda" && P && P.kit==="panda" && P.core!=="panda") && !(kit==="sukuna" && P && P.trueForm) && !(kit==="hakari" && P && P.kit==="hakari" && (P.hkDomain || P.hkBonusT>0))){ drawGridFigure(kit,x,y,alpha,ghost); return; } // 第1便・第2便＋全員差し替え便はマス目方式: 同じく低解像パスを通さず、そのまま描く。パンダは通常核＋ゴリラ核がグリッド ― お姉ちゃん核は従来の手続き描画。宿儺は器形態のみグリッド（完全顕現は上の SUKUNA_TRUE 分岐）、秤は通常形態のみ（領域／大当たり中の上着なし形態は従来のスプライト差し替え）
   // 手続き形態（パンダお姉ちゃん核／秤の領域・大当たり形態など）: グリッドと同じ向きルール（突進中は攻撃方向＞水平移動、静止時は保持）。反転は低解像パスの貼り付け側へ掛ける
   if(!ghost&&P){ if(P.poseT>0&&P.poseKind&&Math.abs(Math.cos(P.poseAng))>0.35) procFaceDir=Math.cos(P.poseAng)>0?1:-1; else if(Math.abs(P.vx)>25) procFaceDir=P.vx>0?1:-1; }
@@ -19423,15 +19390,15 @@ function render(){
     }
   }
   // gojo 覚醒・蒼: 重力球 ― 地面をえぐる巨大な球。渦巻く引力の弧と、潰れた地面の影を伴う
-  if(P.kit==="gojo" && P.gravBall){
-    const gb=P.gravBall, gx=gb.x-camX, gy=gb.y-camY;
+  if(P.kit==="gojo" && P.gravBalls.length){ for(let gbi2=0; gbi2<P.gravBalls.length; gbi2++){
+    const gb=P.gravBalls[gbi2], gx=gb.x-camX, gy=gb.y-camY;
     pixDisc(gx,gy+18,52,"#000000",0.35); // 潰れた地面の影
     pixRingDash(gx,gy,GOJO_TUNING.gravR,2.6,"#5aa0ff",0.22,-G.time*36); // 引力の届く範囲
     pixDisc(gx,gy,58,"#1c46a8",0.4); pixDisc(gx,gy,40,"#2c6fe8",0.55);
     pixDisc(gx,gy,27,"#0a1030",0.92); pixDisc(gx,gy,15,"#05060e",0.98); // 重力の核は黒く沈む
     for(let k=0;k<3;k++){ const a0=-G.time*7+k*TAU/3; pixArc(gx,gy,34+k*9,a0,a0+1.9,3.6,"#aedcff",0.9); }
     pixArc(gx,gy,20,G.time*11,G.time*11+2.6,3,"#eaf7ff",0.95);
-  }
+  } }
   // gojo 覚醒・茈の軌道: 撃ち抜いた後に残る紫の焦げ跡 ― 数秒かけて薄れて消える（ダメージ判定は updateGojoAwaken 側）
   if(P.kit==="gojo" && G.hollowTrails) for(let i=0;i<G.hollowTrails.length;i++){ const tr=G.hollowTrails[i];
     const fx1=tr.x1-camX, fy1=tr.y1-camY, fx2=tr.x2-camX, fy2=tr.y2-camY;
