@@ -90,7 +90,27 @@
       .char-card::after{ content:""; position:absolute; left:0; right:0; top:0; height:4px;
         background:linear-gradient(90deg,#e01a2b 0 34%, transparent 34%); opacity:.55; }
       .char-card canvas.port{ width:84px; height:84px; flex:none; align-self:center; border:1px solid #33333e; image-rendering:pixelated;
-        background:radial-gradient(circle at 50% 32%, rgba(224,26,43,.14), rgba(8,8,12,.55) 72%); }
+        background:
+          radial-gradient(circle at 50% 30%, rgba(255,251,235,.72) 0%, rgba(255,251,235,.24) 30%, rgba(255,251,235,0) 58%),
+          radial-gradient(circle at 50% 34%, var(--port-glow,#9a8d86) 0%, var(--port-bg,#574e4a) 76%); }
+      /* キャラごとのテーマ色（淡め・中明度）: カードと下部詳細バーで共用。黒髪が溶けないよう中心を明るくする */
+      .char-card[data-kit="yuji"], #ap-portrait[data-kit="yuji"]{ --port-glow:#d9a08c; --port-bg:#7a5248; }
+      .char-card[data-kit="sukuna"], #ap-portrait[data-kit="sukuna"]{ --port-glow:#cf8f8f; --port-bg:#743e44; }
+      .char-card[data-kit="gojo"], #ap-portrait[data-kit="gojo"]{ --port-glow:#aebfe6; --port-bg:#5a6184; }
+      .char-card[data-kit="yuta"], #ap-portrait[data-kit="yuta"]{ --port-glow:#bcc6d2; --port-bg:#626d7d; }
+      .char-card[data-kit="geto"], #ap-portrait[data-kit="geto"]{ --port-glow:#b7a6c9; --port-bg:#635672; }
+      .char-card[data-kit="kenjaku"], #ap-portrait[data-kit="kenjaku"]{ --port-glow:#c0a0ae; --port-bg:#6d5462; }
+      .char-card[data-kit="takaba"], #ap-portrait[data-kit="takaba"]{ --port-glow:#d6bc7d; --port-bg:#7d6c40; }
+      .char-card[data-kit="hakari"], #ap-portrait[data-kit="hakari"]{ --port-glow:#cfc48f; --port-bg:#716a45; }
+      .char-card[data-kit="megumi"], #ap-portrait[data-kit="megumi"]{ --port-glow:#93a9d1; --port-bg:#49587e; }
+      .char-card[data-kit="maki"], #ap-portrait[data-kit="maki"]{ --port-glow:#a3c6a8; --port-bg:#51705a; }
+      .char-card[data-kit="todo"], #ap-portrait[data-kit="todo"]{ --port-glow:#d1ad84; --port-bg:#7a5f42; }
+      .char-card[data-kit="nobara"], #ap-portrait[data-kit="nobara"]{ --port-glow:#d8ae86; --port-bg:#7d5a3e; }
+      .char-card[data-kit="nanami"], #ap-portrait[data-kit="nanami"]{ --port-glow:#cec096; --port-bg:#71664c; }
+      .char-card[data-kit="choso"], #ap-portrait[data-kit="choso"]{ --port-glow:#c79aa2; --port-bg:#70474f; }
+      .char-card[data-kit="toji"], #ap-portrait[data-kit="toji"]{ --port-glow:#b2bcc4; --port-bg:#5c666f; }
+      .char-card[data-kit="inumaki"], #ap-portrait[data-kit="inumaki"]{ --port-glow:#c6b8de; --port-bg:#6e6188; }
+      .char-card[data-kit="panda"], #ap-portrait[data-kit="panda"]{ --port-glow:#cfcfcf; --port-bg:#6f6f6f; }
       .char-card .nm{ font-weight:900; font-size:15px; letter-spacing:.03em; line-height:1.3; }
       .char-card .icon-badge{ position:absolute; right:6px; bottom:6px; width:34px; height:34px; border:2px solid #c9c9d4;
         background:#0a0a0e; display:flex; align-items:center; justify-content:center; }
@@ -148,7 +168,10 @@
       .kit-banner{ border-radius:6px; padding:7px 10px; font-size:13px; line-height:1.55;
         display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
       #ap-portrait{ width:92px; height:92px; flex:0 0 92px; align-self:center; border:2px solid #e01a2b; image-rendering:pixelated;
-        background:radial-gradient(circle at 50% 32%, rgba(224,26,43,.16), rgba(8,8,12,.55) 72%); box-shadow:0 0 18px rgba(224,26,43,.35); }
+        background:
+          radial-gradient(circle at 50% 30%, rgba(255,251,235,.72) 0%, rgba(255,251,235,.24) 30%, rgba(255,251,235,0) 58%),
+          radial-gradient(circle at 50% 34%, var(--port-glow,#9a8d86) 0%, var(--port-bg,#574e4a) 76%);
+        box-shadow:0 0 18px rgba(224,26,43,.35); }
       @media (max-width:560px){ #ap-portrait{ width:76px; height:76px; flex-basis:76px; align-self:center; } }
       @media (orientation:landscape) and (max-height:600px){
         #ap-portrait{ width:76px; height:76px; flex-basis:76px; }
@@ -1956,12 +1979,18 @@ function drawPortrait(kit,target){
     c.fillStyle="rgba(122,110,200,.3)"; c.beginPath(); c.ellipse(X-10,BY+8,12,16,0,0,Math.PI*2); c.fill();
     c.fillStyle="#23264a"; c.fillRect(X-15,HY+12,30,15); c.strokeRect(X-15,HY+12,30,15); // high collar to the chin
   } else if(kit==="yuji"){
-    c.fillStyle="#b81f2d"; c.beginPath(); c.ellipse(X,BY-14,32,13,0,0,Math.PI*2); c.fill();
-    c.fillStyle="#1d2438"; c.strokeStyle="#39466a"; c.lineWidth=2;
+    // 虎杖: 黒いフード付きジップジャケット ― フード内側は灰色、胸元に赤い紐とU字留め具
+    c.fillStyle="#14161f"; c.beginPath(); c.ellipse(X,BY-14,32,13,0,0,Math.PI*2); c.fill(); // フード（外側・黒）
+    c.fillStyle="#6a707c"; c.beginPath(); c.ellipse(X,BY-15,25,9.5,0,0,Math.PI*2); c.fill(); // フード内側（灰色）
+    c.fillStyle="#191d29"; c.strokeStyle="#39466a"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle="#d92b3a"; c.beginPath(); c.ellipse(X,BY-13,24,9,0,0,Math.PI*2); c.fill();
+    c.strokeStyle="rgba(0,0,0,.6)"; c.lineWidth=1.6; c.beginPath(); c.moveTo(X,BY-10); c.lineTo(X,BY+16); c.stroke(); // ジップの線
+    c.strokeStyle="#d92b3a"; c.lineWidth=2.2; c.lineCap="round"; // 赤い紐
+    c.beginPath(); c.moveTo(X-5,BY-11); c.lineTo(X-3.4,BY+1); c.moveTo(X+5,BY-11); c.lineTo(X+3.4,BY+1); c.stroke();
+    c.strokeStyle="#c8ccd4"; c.lineWidth=2.2;
+    c.beginPath(); c.arc(X,BY+3.4,3.6,0.1*Math.PI,0.9*Math.PI); c.stroke(); // U字留め具
     c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2;
-    [[X-9,BY-14],[X+9,BY-14],[X+11,BY+2]].forEach(function(bp){ c.beginPath(); c.arc(bp[0],bp[1],3.1,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(bp[0],bp[1],1.6,0.4,4.4); c.stroke(); });
+    [[X-10,BY+4],[X+11,BY+6]].forEach(function(bp){ c.beginPath(); c.arc(bp[0],bp[1],3,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(bp[0],bp[1],1.55,0.4,4.4); c.stroke(); });
   } else if(kit==="yuta"){
     // 乙骨: 白いハイネック制服＋金の渦ボタン（参考プロフィール）
     c.fillStyle="#e9e9f0"; c.strokeStyle="#9a9ab0"; c.lineWidth=2;
@@ -1969,8 +1998,10 @@ function drawPortrait(kit,target){
     c.fillStyle="#e9e9f0"; c.fillRect(X-14,HY+12,28,14); c.strokeRect(X-14,HY+12,28,14); // 高い襟
     c.strokeStyle="rgba(90,90,120,.5)"; c.lineWidth=1.4;
     c.beginPath(); c.moveTo(X-14,BY-12); c.lineTo(X+2,BY+16); c.stroke(); // 前立ての斜めライン
-    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2;
-    c.beginPath(); c.arc(X+11,BY-2,3.4,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(X+11,BY-2,1.8,0.4,4.4); c.stroke();
+    c.strokeStyle="#2c2c38"; c.lineWidth=5; c.lineCap="round"; // 刀の紐: 右肩から斜め掛け
+    c.beginPath(); c.moveTo(X-18,BY-13); c.lineTo(X+16,BY+14); c.stroke();
+    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2; // 金のボタン2つ（斜め）
+    [[X+6,BY-9],[X+11,BY+4]].forEach(function(bp){ c.beginPath(); c.arc(bp[0],bp[1],3.3,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(bp[0],bp[1],1.75,0.4,4.4); c.stroke(); });
   } else if(kit==="megumi"){
     // 伏黒: 濃紺のハイネック制服＋金の渦ボタン（襟と胸）
     c.fillStyle="#1d2440"; c.strokeStyle="#46538c"; c.lineWidth=2;
@@ -1989,23 +2020,26 @@ function drawPortrait(kit,target){
     c.fillStyle="#2e5d43"; c.fillRect(X+2,BY-2,30,44); // 緑の袈裟パネル
     c.strokeStyle="#c9a227"; c.lineWidth=2.4; c.strokeRect(X+2,BY-2,30,44);
     c.restore();
+    c.fillStyle="#c9a227"; c.fillRect(X-26,BY+16,52,5); // 腰の金の帯
+    c.fillStyle="rgba(120,85,10,.7)"; c.fillRect(X-26,BY+18.8,52,1.2);
   } else if(kit==="todo"){
-    // 東堂: 筋肉質で幅広い体格 ― 濃紺の制服を大きく開き、逞しい胸元を見せる
-    c.fillStyle="#232a38"; c.strokeStyle="#4a5a75"; c.lineWidth=2;
+    // 東堂: 素肌の筋肉質な上半身＋白い腰布（さらし状）＋黒いズボン。黒紐のネックレスに青い小さなペンダント
+    c.fillStyle="#f0c8a0"; c.strokeStyle="#c07a56"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-42,112); c.quadraticCurveTo(X-40,BY-18,X-19,BY-13); c.lineTo(X+19,BY-13); c.quadraticCurveTo(X+40,BY-18,X+42,112); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle="#f0c8a0"; c.beginPath(); c.moveTo(X-8,BY-13); c.lineTo(X+8,BY-13); c.lineTo(X,BY+7); c.closePath(); c.fill(); // 開いた胸元
     c.strokeStyle="rgba(160,90,60,.65)"; c.lineWidth=1.6;
-    c.beginPath(); c.moveTo(X-7,BY+1); c.quadraticCurveTo(X-3,BY+4,X,BY+1); c.moveTo(X,BY+1); c.quadraticCurveTo(X+3,BY+4,X+7,BY+1); c.stroke(); // 胸筋のライン
-    // ペンダント: 首から下がる紐＋金枠の小箱（中はブラザーと高田ちゃんの写真）
-    c.strokeStyle="#2a2118"; c.lineWidth=1.6;
-    c.beginPath(); c.moveTo(X-7,BY-12); c.lineTo(X,BY+3); c.moveTo(X+7,BY-12); c.lineTo(X,BY+3); c.stroke();
-    c.fillStyle="#c9a227"; c.fillRect(X-3.6,BY+2.4,7.2,8.6);
-    c.fillStyle="#f6e7c8"; c.fillRect(X-2.2,BY+3.8,4.4,5.8);
-    c.fillStyle="#b81f2d"; c.fillRect(X-2.2,BY+3.8,2.2,5.8); // 写真の色味（左半分）
-    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2;
-    [[X-13,BY+2],[X+13,BY+2]].forEach(function(bp){ c.beginPath(); c.arc(bp[0],bp[1],3.1,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(bp[0],bp[1],1.6,0.4,4.4); c.stroke(); });
+    c.beginPath(); c.moveTo(X-13,BY-2); c.quadraticCurveTo(X-6,BY+1.5,X,BY-2); c.moveTo(X,BY-2); c.quadraticCurveTo(X+6,BY+1.5,X+13,BY-2); c.stroke(); // 胸筋のライン
+    c.beginPath(); c.moveTo(X,BY+0.5); c.lineTo(X,BY+6); c.moveTo(X-6,BY+3.4); c.lineTo(X+6,BY+3.4); c.stroke(); // 腹筋のライン
+    c.fillStyle="#f4f1ea"; c.fillRect(X-40,BY+8,80,9); // 白い腰布（さらし）
+    c.strokeStyle="rgba(120,115,105,.6)"; c.lineWidth=1.2;
+    c.beginPath(); c.moveTo(X-40,BY+11); c.lineTo(X+40,BY+11); c.moveTo(X-40,BY+14); c.lineTo(X+40,BY+14); c.stroke(); // 巻き目
+    c.fillStyle="#17181f"; c.fillRect(X-40,BY+17,80,95); // 黒いズボン
+    // ネックレス: 黒い紐＋青い小さなペンダント
+    c.strokeStyle="#14100e"; c.lineWidth=1.6;
+    c.beginPath(); c.moveTo(X-7,BY-12); c.lineTo(X,BY+1); c.moveTo(X+7,BY-12); c.lineTo(X,BY+1); c.stroke();
+    c.fillStyle="#2e6fd8"; c.strokeStyle="#123a75"; c.lineWidth=1.1;
+    c.beginPath(); c.moveTo(X,BY+0.6); c.lineTo(X+3,BY+4); c.lineTo(X,BY+8.4); c.lineTo(X-3,BY+4); c.closePath(); c.fill(); c.stroke();
   } else if(kit==="maki"){
-    // 真希（覚醒後）: ノースリーブの濃い制服＋鍛えた腕（火傷の痕が残る）＋革ベルト。髪は渋谷で焼け落ちて短い
+    // 真希（渋谷事変後）: 黒タートルネック＋肩に金のボタンの開いた羽織状の上衣＋革ベルト。鍛えた腕に火傷の痕
     c.fillStyle="#f0c8a0"; // 鍛えた腕（両肩から）
     c.beginPath(); c.ellipse(X-30,BY-2,7.5,15,-0.25,0,Math.PI*2); c.ellipse(X+30,BY-2,7.5,15,0.25,0,Math.PI*2); c.fill();
     c.strokeStyle="rgba(160,90,60,.55)"; c.lineWidth=1.4;
@@ -2016,6 +2050,12 @@ function drawPortrait(kit,target){
     c.beginPath(); c.arc(X-29,BY-2,1.7,0,Math.PI*2); c.arc(X-33,BY+8,1.4,0,Math.PI*2); c.arc(X+28,BY+1,1.5,0,Math.PI*2); c.arc(X+31,BY+11,1.3,0,Math.PI*2); c.fill();
     c.fillStyle="#22262f"; c.strokeStyle="#55606e"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle="#101014"; c.fillRect(X-9,HY+13,18,9); // 黒タートルネックの襟
+    c.fillStyle="#1a1d26"; // 開いた羽織状の上衣: 両脇のパネル
+    c.beginPath(); c.moveTo(X-30,112); c.quadraticCurveTo(X-29,BY-14,X-17,BY-11); c.lineTo(X-7,BY+12); c.lineTo(X-13,112); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(X+30,112); c.quadraticCurveTo(X+29,BY-14,X+17,BY-11); c.lineTo(X+7,BY+12); c.lineTo(X+13,112); c.closePath(); c.fill();
+    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.1;
+    c.beginPath(); c.arc(X-19,BY-9,3,0,Math.PI*2); c.fill(); c.stroke(); // 肩の金のボタン
     c.strokeStyle="rgba(10,10,16,.6)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(X,BY-12); c.lineTo(X,BY+14); c.stroke(); // 前立て
     c.fillStyle="#5a4632"; c.fillRect(X-30,BY+8,60,6); // 革ベルト
     c.fillStyle="#c9a227"; c.fillRect(X-4,BY+8,8,6); // バックル
@@ -2047,41 +2087,52 @@ function drawPortrait(kit,target){
     // 七海: ベージュのスーツ＋白シャツ＋水玉のネクタイ。襟元はきっちり、懐に鈍刀の柄が覗く
     c.fillStyle="#b3a284"; c.strokeStyle="#6e6250"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle="#f2efe8"; c.beginPath(); c.moveTo(X-8,BY-13); c.lineTo(X+8,BY-13); c.lineTo(X,BY+4); c.closePath(); c.fill(); // シャツのV
+    c.fillStyle="#33507e"; c.beginPath(); c.moveTo(X-8,BY-13); c.lineTo(X+8,BY-13); c.lineTo(X,BY+4); c.closePath(); c.fill(); // 青いシャツのV
     c.strokeStyle="#8a7c62"; c.lineWidth=1.6; // ジャケットのラペル
     c.beginPath(); c.moveTo(X-16,BY-12); c.lineTo(X-3,BY+2); c.moveTo(X+16,BY-12); c.lineTo(X+3,BY+2); c.stroke();
-    c.fillStyle="#274b4f"; c.beginPath(); c.moveTo(X-3.4,BY-11); c.lineTo(X+3.4,BY-11); c.lineTo(X+2.2,BY+16); c.lineTo(X,BY+20); c.lineTo(X-2.2,BY+16); c.closePath(); c.fill(); // ネクタイ
-    c.fillStyle="#d8cfae"; // 水玉
+    c.fillStyle="#e8c832"; c.beginPath(); c.moveTo(X-3.4,BY-11); c.lineTo(X+3.4,BY-11); c.lineTo(X+2.2,BY+16); c.lineTo(X,BY+20); c.lineTo(X-2.2,BY+16); c.closePath(); c.fill(); // 黄色いネクタイ
+    c.fillStyle="#14100c"; // 黒い斑点
     [[-1.4,-4],[1.6,1],[-1.2,6],[1.4,11]].forEach(function(dp){ c.beginPath(); c.arc(X+dp[0],BY+dp[1],0.95,0,Math.PI*2); c.fill(); });
+    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.1; // ジャケットの金のボタン1つ
+    c.beginPath(); c.arc(X-12,BY+8,3,0,Math.PI*2); c.fill(); c.stroke();
     c.strokeStyle="#4a4234"; c.lineWidth=3.4; c.lineCap="round"; // 鈍刀の柄（包帯巻きが斜めに覗く）
     c.beginPath(); c.moveTo(X+24,BY+16); c.lineTo(X+33,BY+2); c.stroke();
     c.strokeStyle="#d9c9a8"; c.lineWidth=1.1;
     c.beginPath(); c.moveTo(X+26,BY+11); c.lineTo(X+29.5,BY+13.5); c.moveTo(X+28.5,BY+7); c.lineTo(X+32,BY+9.5); c.stroke();
   } else if(kit==="choso"){
-    // 脹相: 淡色の着物風上衣＋濃紺〜紫の袴＋深紅紫のマフラー状の布。後ろで二つに分けた長髪が覗く
-    c.fillStyle="#14101c"; c.beginPath(); c.ellipse(X-27,BY-24,6,19,0.18,0,Math.PI*2); c.ellipse(X+27,BY-24,6,19,-0.18,0,Math.PI*2); c.fill(); // 二つ分けの長髪
-    c.fillStyle="#ece4d0"; c.strokeStyle="#9a8d76"; c.lineWidth=2;
+    // 脹相: 濃紫の高襟ベスト状の上衣（肩にプリーツ状の襞）＋下に白いゆったりした長袖（和服風）
+    c.fillStyle="#ece4d0"; c.strokeStyle="#9a8d76"; c.lineWidth=2; // 白い長袖（両脇にゆったり垂れる）
+    c.beginPath(); c.ellipse(X-29,BY+2,9.5,17,0.15,0,Math.PI*2); c.ellipse(X+29,BY+2,9.5,17,-0.15,0,Math.PI*2); c.fill();
+    c.fillStyle="#3a2448"; c.strokeStyle="#5c4070"; c.lineWidth=2; // 濃紫のベスト（胴）
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle="#2c2440"; c.beginPath(); c.moveTo(X-9,BY-13); c.lineTo(X+9,BY-13); c.lineTo(X,BY+5); c.closePath(); c.fill(); // 内衣のV
-    c.fillStyle="#17171d"; c.fillRect(X-34,BY+16,68,96); // 袴（黒 ― 白と黒の僧衣風の装い）
-    c.strokeStyle="rgba(200,200,215,.3)"; c.lineWidth=1.4;
-    c.beginPath(); c.moveTo(X-12,BY+18); c.lineTo(X-14,BY+40); c.moveTo(X+12,BY+18); c.lineTo(X+14,BY+40); c.stroke(); // 袴の襞
-    c.strokeStyle="#7a2440"; c.lineWidth=6; c.lineCap="round"; // たすき状の斜め紐
-    c.beginPath(); c.moveTo(X-22,BY+10); c.lineTo(X+22,BY-12); c.stroke();
-    c.fillStyle="#5c1f38"; c.beginPath(); c.ellipse(X,BY-13,17,6.5,0,0,Math.PI*2); c.fill(); // マフラー状の布（首元）
-    c.fillRect(X+9,BY-13,7,22); // 垂れる端
-    c.strokeStyle="#8a2c4c"; c.lineWidth=1.4; c.beginPath(); c.moveTo(X-15,BY-15); c.lineTo(X+15,BY-15); c.stroke();
+    c.fillStyle="#3a2448"; c.fillRect(X-11,HY+12,22,13); c.strokeRect(X-11,HY+12,22,13); // 高い襟
+    c.strokeStyle="rgba(190,160,220,.45)"; c.lineWidth=1.3; // 肩のプリーツ状の襞
+    c.beginPath(); c.moveTo(X-24,BY-13); c.lineTo(X-21,BY+2); c.moveTo(X-19,BY-14); c.lineTo(X-16.5,BY+1); c.moveTo(X+24,BY-13); c.lineTo(X+21,BY+2); c.moveTo(X+19,BY-14); c.lineTo(X+16.5,BY+1); c.stroke();
+    c.strokeStyle="rgba(0,0,0,.5)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(X,BY-11); c.lineTo(X,BY+14); c.stroke(); // 前立て
+    c.fillStyle="#241631"; c.fillRect(X-32,BY+13,64,5); // 腰の帯
   } else if(kit==="toji"){
-    // 甚爾: 筋肉質な広い肩と太い腕、シンプルな濃色シャツ＋ズボン。体に巻き付く呪霊（収納）と、背負った太刀
+    // 甚爾（現役版）: 黒いタイトな半袖Tシャツ（筋肉質な上半身が目立つ）＋淡灰色の袈状のズボン＋黒い腰紐を前で結ぶ。体に巻き付く呪霊（収納）と、背負った太刀
     c.fillStyle="#f0c8a0"; // 鍛え抜かれた太い腕（両肩から）
     c.beginPath(); c.ellipse(X-33,BY-2,9,17,-0.22,0,Math.PI*2); c.ellipse(X+33,BY-2,9,17,0.22,0,Math.PI*2); c.fill();
     c.strokeStyle="rgba(160,90,60,.6)"; c.lineWidth=1.6;
     c.beginPath(); c.moveTo(X-36,BY-8); c.quadraticCurveTo(X-31,BY-4,X-27,BY-8); c.moveTo(X+36,BY-8); c.quadraticCurveTo(X+31,BY-4,X+27,BY-8); c.stroke(); // 上腕と肩の筋肉ライン
     c.beginPath(); c.moveTo(X-30,BY+6); c.quadraticCurveTo(X-27,BY+9,X-24,BY+6); c.moveTo(X+30,BY+6); c.quadraticCurveTo(X+27,BY+9,X+24,BY+6); c.stroke(); // 前腕の筋
-    c.fillStyle="#2b2e35"; c.strokeStyle="#565d68"; c.lineWidth=2; // シンプルなシャツ（幅広い胴）
+    c.fillStyle="#14151a"; c.strokeStyle="#3f444e"; c.lineWidth=2; // 黒いタイトなTシャツ（幅広い胴に張り付く）
     c.beginPath(); c.moveTo(X-40,112); c.quadraticCurveTo(X-38,BY-18,X-19,BY-13); c.lineTo(X+19,BY-13); c.quadraticCurveTo(X+38,BY-18,X+40,112); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle="#23252c"; c.fillRect(X-40,BY+26,80,86); // ズボン（濃色）
-    c.strokeStyle="rgba(0,0,0,.5)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(X,BY-13); c.lineTo(X,BY+10); c.stroke(); // シャツの前立て
+    c.fillStyle="#14151a"; // 半袖の袖: 上腕の上部だけを黒い袖が覆い、太い腕が下に覗く
+    c.beginPath(); c.ellipse(X-33,BY-9,9.6,8.5,-0.22,0,Math.PI*2); c.ellipse(X+33,BY-9,9.6,8.5,0.22,0,Math.PI*2); c.fill();
+    c.strokeStyle="rgba(0,0,0,.55)"; c.lineWidth=1.3; // 袖口の境目
+    c.beginPath(); c.moveTo(X-40,BY-3.4); c.quadraticCurveTo(X-33,BY-1.4,X-26,BY-3.4); c.moveTo(X+40,BY-3.4); c.quadraticCurveTo(X+33,BY-1.4,X+26,BY-3.4); c.stroke();
+    c.strokeStyle="rgba(70,76,90,.5)"; c.lineWidth=1.2; // Tシャツ越しの胸筋の起伏
+    c.beginPath(); c.moveTo(X-12,BY-2); c.quadraticCurveTo(X-6,BY+0.5,X,BY-2); c.moveTo(X,BY-2); c.quadraticCurveTo(X+6,BY+0.5,X+12,BY-2); c.stroke();
+    // 袈状のズボン（淡灰色）: 画面下端に覗く下半身＋黒い腰紐を前で結ぶ
+    c.fillStyle="#b4b7be"; c.fillRect(X-38,BY+17,76,95);
+    c.strokeStyle="rgba(90,94,104,.55)"; c.lineWidth=1.3; // 袈の縦襞
+    c.beginPath(); c.moveTo(X-24,BY+19); c.lineTo(X-26,BY+24); c.moveTo(X-8,BY+19); c.lineTo(X-9,BY+24); c.moveTo(X+8,BY+19); c.lineTo(X+9,BY+24); c.moveTo(X+24,BY+19); c.lineTo(X+26,BY+24); c.stroke();
+    c.fillStyle="#14100e"; c.fillRect(X-38,BY+14.6,76,3.6); // 黒い腰紐の帯
+    c.beginPath(); c.arc(X,BY+16.4,2.6,0,Math.PI*2); c.fill(); // 前結びの結び目
+    c.strokeStyle="#14100e"; c.lineWidth=2.4; c.lineCap="round"; // 垂れる紐の端
+    c.beginPath(); c.moveTo(X-1,BY+18); c.lineTo(X-3.4,BY+23.5); c.moveTo(X+1.2,BY+18); c.lineTo(X+3.8,BY+23); c.stroke();
     // 収納の呪霊: 胸から腹へ斜めに巻き付く芋虫状の帯（節のある胴＋頭）
     c.strokeStyle="#8d8296"; c.lineWidth=11; c.lineCap="round";
     c.beginPath(); c.moveTo(X-24,BY-6); c.quadraticCurveTo(X,BY+4,X+22,BY+16); c.stroke();
@@ -2123,39 +2174,45 @@ function drawPortrait(kit,target){
     c.fillStyle="#c8ccd4"; c.fillRect(X-11,HY+14,22,4.4);
     c.fillStyle="#ffd92e"; c.strokeStyle="#a88400"; c.lineWidth=1; c.beginPath(); c.arc(X,HY+20.6,2.6,0,Math.PI*2); c.fill(); c.stroke();
   } else if(kit==="hakari"){
-    // 秤: 黒のハイネックジャケット ― 高い襟＋金のボタン。重い布の垂れと前立て
-    c.fillStyle="#17171f"; c.strokeStyle="#45455c"; c.lineWidth=2;
+    // 秤: 黒〜濃緑のフード付きロングコート ― 首元に金のボタン
+    c.fillStyle="#101a14"; c.beginPath(); c.ellipse(X,BY-15,30,12,0,0,Math.PI*2); c.fill(); // 後ろに垂れるフード
+    c.fillStyle="#15211b"; c.strokeStyle="#3f5a4a"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle="#17171f"; c.fillRect(X-13,HY+11,26,15); c.strokeRect(X-13,HY+11,26,15); // 高い襟（顎下まで）
+    c.fillStyle="#15211b"; c.fillRect(X-13,HY+11,26,15); c.strokeRect(X-13,HY+11,26,15); // 高い襟（顎下まで）
     c.strokeStyle="rgba(0,0,0,.55)"; c.lineWidth=1.4; c.beginPath(); c.moveTo(X,BY-12); c.lineTo(X,BY+16); c.stroke(); // 前立て
     c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2;
-    c.beginPath(); c.arc(X+8,BY-4,3.2,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(X+8,BY-4,1.7,0.4,4.4); c.stroke(); // 金のボタン
+    c.beginPath(); c.arc(X+6,BY-10,3.2,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(X+6,BY-10,1.7,0.4,4.4); c.stroke(); // 首元の金のボタン
   } else if(kit==="inumaki"){
-    // 狗巻: 口元まで覆う高い襟の濃紺制服＋金の渦ボタン。襟が顔の下半分を隠すのが彼の輪郭
+    // 狗巻: 鼻・口元まで覆う高い襟の濃紺制服＋中央ジッパー＋左胸に金の渦ボタン1つ。襟が顔の下半分を隠すのが彼の輪郭
     c.fillStyle="#1f2432"; c.strokeStyle="#4b5872"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
     c.fillStyle="#1f2432"; c.fillRect(X-15,HY+8,30,20); c.strokeRect(X-15,HY+8,30,20); // 口元まで届く襟
     c.strokeStyle="rgba(140,160,200,.5)"; c.lineWidth=1.3; c.beginPath(); c.moveTo(X-15,HY+14); c.lineTo(X+15,HY+14); c.stroke(); // 襟の縫い目
-    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2;
+    c.strokeStyle="rgba(165,180,210,.7)"; c.lineWidth=1.6; c.beginPath(); c.moveTo(X,BY-12); c.lineTo(X,BY+16); c.stroke(); // 中央のジッパー
+    c.strokeStyle="rgba(165,180,210,.45)"; c.lineWidth=1;
+    c.beginPath(); for(let zy=BY-9;zy<BY+15;zy+=4){ c.moveTo(X-1.8,zy); c.lineTo(X+1.8,zy); } c.stroke(); // ジッパーの歯
+    c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=1.2; // 左胸の金のボタン1つ
     c.beginPath(); c.arc(X+10,BY+2,3.2,0,Math.PI*2); c.fill(); c.stroke(); c.beginPath(); c.arc(X+10,BY+2,1.7,0.4,4.4); c.stroke();
   } else if(kit==="panda"){
-    // パンダ: がっしりした直立体型 ― 白い顔と大きな白い腹、黒い腕と脚。拳には水色のナックルガード（髑髏マーク）
+    // パンダ: がっしりした直立体型 ― 白い顔と大きな白い腹、黒い腕と脚。装飾なし
     c.fillStyle="#2a2a33"; // 太い黒い腕（両肩から）
     c.beginPath(); c.ellipse(X-33,BY-2,9.5,17,-0.2,0,Math.PI*2); c.ellipse(X+33,BY-2,9.5,17,0.2,0,Math.PI*2); c.fill();
     c.fillStyle="#ece9e2"; c.strokeStyle="#4a4a55"; c.lineWidth=2; // 白い胴（幅広い大きな腹）
     c.beginPath(); c.moveTo(X-40,112); c.quadraticCurveTo(X-38,BY-18,X-19,BY-13); c.lineTo(X+19,BY-13); c.quadraticCurveTo(X+38,BY-18,X+40,112); c.closePath(); c.fill(); c.stroke();
     c.fillStyle="#f6f3ec"; c.beginPath(); c.ellipse(X,BY+16,17,20,0,0,Math.PI*2); c.fill(); // 腹のハイライト
     c.strokeStyle="rgba(120,115,105,.5)"; c.lineWidth=1.2; c.beginPath(); c.arc(X,BY+20,3,0.3*Math.PI,0.7*Math.PI); c.stroke(); // へそ
-    // 水色のナックルガード＋小さな髑髏マーク
-    [-30,30].forEach(function(fx){ c.fillStyle="#79cfe6"; c.strokeStyle="#3f8aa5"; c.lineWidth=1.4; c.beginPath(); c.arc(X+fx,BY+10,6.4,0,Math.PI*2); c.fill(); c.stroke();
-      c.fillStyle="#f6f3ec"; c.beginPath(); c.arc(X+fx,BY+9,2.6,0,Math.PI*2); c.fill();
-      c.fillStyle="#26262e"; c.beginPath(); c.arc(X+fx-1,BY+8.6,0.75,0,Math.PI*2); c.arc(X+fx+1,BY+8.6,0.75,0,Math.PI*2); c.fill(); c.fillRect(X+fx-1.1,BY+10.6,2.2,1.1); });
+    // 装飾なし: 素のパンダのまま（黒い腕・白い腹）
   } else {
+    // 宿儺（器）: 白い着物＋紺の斜め襟＋紺の三角模様の帯＋黒い首巻き
     c.fillStyle="#e9e2d4"; c.strokeStyle="#9a8d76"; c.lineWidth=2;
     c.beginPath(); c.moveTo(X-34,112); c.quadraticCurveTo(X-32,BY-16,X-16,BY-12); c.lineTo(X+16,BY-12); c.quadraticCurveTo(X+32,BY-16,X+34,112); c.closePath(); c.fill(); c.stroke();
-    c.fillStyle="#2b2436"; c.beginPath(); c.moveTo(X-9,BY-13); c.lineTo(X+9,BY-13); c.lineTo(X,BY+6); c.closePath(); c.fill();
-    c.strokeStyle="#33283e"; c.lineWidth=6; c.beginPath(); c.moveTo(X-24,BY+18); c.lineTo(X+24,BY-6); c.stroke();
-    c.fillStyle="#16121a"; c.beginPath(); c.ellipse(X,BY-15,26,9.5,0,0,Math.PI*2); c.fill();
+    c.fillStyle="#1d2440"; c.beginPath(); c.moveTo(X-9,BY-13); c.lineTo(X+9,BY-13); c.lineTo(X,BY+6); c.closePath(); c.fill(); // 内衣
+    c.strokeStyle="#26305c"; c.lineWidth=5; c.lineCap="round"; // 紺の斜め襟（合わせ）
+    c.beginPath(); c.moveTo(X-13,BY-12); c.lineTo(X+4,BY+8); c.moveTo(X+13,BY-12); c.lineTo(X-2,BY+6); c.stroke();
+    c.lineWidth=7; c.beginPath(); c.moveTo(X-24,BY+18); c.lineTo(X+24,BY-6); c.stroke(); // 紺の帯
+    c.fillStyle="#cfd6ee"; // 帯の三角模様
+    [[-16,12.5],[-6,8],[4,3.5],[14,-1]].forEach(function(tp){ c.beginPath(); c.moveTo(X+tp[0]-3,BY+tp[1]+2.4); c.lineTo(X+tp[0]+3,BY+tp[1]+2.4); c.lineTo(X+tp[0],BY+tp[1]-2.6); c.closePath(); c.fill(); });
+    c.fillStyle="#16121a"; c.beginPath(); c.ellipse(X,BY-15,26,9.5,0,0,Math.PI*2); c.fill(); // 黒い首巻き
     c.fillRect(X+12,BY-15,8,20);
     c.fillStyle="#241d2c"; c.beginPath(); c.ellipse(X,BY-17,23,7.5,0,0,Math.PI*2); c.fill();
   }
@@ -2174,16 +2231,18 @@ function drawPortrait(kit,target){
     c.fillStyle="#7a3f0e"; c.beginPath(); c.arc(X-6.8,HY-1.4,3.3,0,Math.PI*2); c.arc(X+6.8,HY-1.4,3.3,0,Math.PI*2); c.fill();
     c.fillStyle="#2b1503"; c.beginPath(); c.arc(X-6.8,HY-1.4,1.7,0,Math.PI*2); c.arc(X+6.8,HY-1.4,1.7,0,Math.PI*2); c.fill();
     c.fillStyle="#fff6e8"; c.beginPath(); c.arc(X-7.9,HY-2.6,1.1,0,Math.PI*2); c.arc(X+5.7,HY-2.6,1.1,0,Math.PI*2); c.fill();
-    c.strokeStyle="#c07a56"; c.lineWidth=2;
-    c.beginPath(); c.moveTo(X+1.8,HY+1.4); c.lineTo(X+10.2,HY+5.4); c.moveTo(X+6.8,HY+1.8); c.lineTo(X+6.2,HY+5.8); c.stroke();
+    c.strokeStyle="#c07a56"; c.lineWidth=1.8; // 左目の下の小さな傷
+    c.beginPath(); c.moveTo(X+5.2,HY+3.4); c.lineTo(X+8.6,HY+5.6); c.stroke();
     c.strokeStyle="#8a4a34"; c.lineWidth=1.8;
     c.beginPath(); c.arc(X-1,HY+7.2,3.8,0.15*Math.PI,0.85*Math.PI); c.stroke();
   } else if(kit==="yuta"){
-    // 乙骨: 黒いくしゃくしゃのツンツン髪＋伏し目がちな濃い目（参考プロフィール）
+    // 乙骨: 黒い短髪（前髪が分かれる）＋青灰色の目
     spikes([-17,-11,-5,1,6.5,12,17],[20,27,24,29,25,27,19],9,"#0c0d14","#1d1f2a",-1.5);
+    c.fillStyle="#f0c8a0"; c.beginPath(); c.moveTo(X-1.8,HY-10); c.lineTo(X+2.2,HY-10); c.lineTo(X+0.2,HY-4.5); c.closePath(); c.fill(); // 前髪の分け目
     c.strokeStyle="#3a2c22"; c.lineWidth=2; c.lineCap="round";
     c.beginPath(); c.moveTo(X-10.5,HY-6); c.lineTo(X-3.5,HY-6.8); c.moveTo(X+10.5,HY-6); c.lineTo(X+3.5,HY-6.8); c.stroke();
-    c.fillStyle="#241a20"; c.beginPath(); c.arc(X-6.8,HY-1,3.1,0,Math.PI*2); c.arc(X+6.8,HY-1,3.1,0,Math.PI*2); c.fill();
+    c.fillStyle="#5f749c"; c.beginPath(); c.arc(X-6.8,HY-1,3.1,0,Math.PI*2); c.arc(X+6.8,HY-1,3.1,0,Math.PI*2); c.fill(); // 青灰色の目
+    c.fillStyle="#131c2e"; c.beginPath(); c.arc(X-6.8,HY-1,1.6,0,Math.PI*2); c.arc(X+6.8,HY-1,1.6,0,Math.PI*2); c.fill();
     c.fillStyle="#fff6e8"; c.beginPath(); c.arc(X-7.8,HY-2.2,1,0,Math.PI*2); c.arc(X+5.8,HY-2.2,1,0,Math.PI*2); c.fill();
     c.strokeStyle="rgba(90,60,60,.55)"; c.lineWidth=1.6; // 目の下のクマ
     c.beginPath(); c.arc(X-6.8,HY+2.6,3,0.25*Math.PI,0.75*Math.PI); c.arc(X+6.8,HY+2.6,3,0.25*Math.PI,0.75*Math.PI); c.stroke();
@@ -2192,6 +2251,8 @@ function drawPortrait(kit,target){
   } else if(kit==="megumi"){
     // 伏黒: ひときわ高く広い黒のトゲ髪（全キャラ最長）、青灰の目、真顔の平たい口
     spikes([-20,-14,-7,0,7,14,20],[30,38,43,46,43,38,30],9,"#05060c","#141926",2.2);
+    c.fillStyle="#141926"; // 額に垂れる長い前髪（束ごとに額へ落ちる）
+    [[-11,6],[-4,8],[3,7],[10,5]].forEach(function(bn){ c.beginPath(); c.moveTo(X+bn[0]-3.4,HY-10); c.lineTo(X+bn[0]+3.4,HY-10); c.lineTo(X+bn[0]+0.6,HY-10+bn[1]); c.closePath(); c.fill(); });
     c.strokeStyle="#2c2018"; c.lineWidth=2; c.lineCap="round";
     c.beginPath(); c.moveTo(X-10.5,HY-6); c.lineTo(X-3.5,HY-6.4); c.moveTo(X+10.5,HY-6); c.lineTo(X+3.5,HY-6.4); c.stroke();
     c.fillStyle="#5f749c"; c.beginPath(); c.arc(X-6.8,HY-1,3.1,0,Math.PI*2); c.arc(X+6.8,HY-1,3.1,0,Math.PI*2); c.fill();
@@ -2202,12 +2263,12 @@ function drawPortrait(kit,target){
   } else if(kit==="geto"){
     // 夏油: 長い黒髪を半分結い上げたお団子＋垂れる毛束、細い糸目と穏やかな笑み、濃紺のイヤリング
     c.fillStyle="#101018";
-    c.beginPath(); c.ellipse(X-19,HY+16,5.5,20,0.12,0,Math.PI*2); c.ellipse(X+19,HY+16,5.5,20,-0.12,0,Math.PI*2); c.fill(); // 両脇に垂れる長い毛束
+    c.beginPath(); c.ellipse(X-19,HY+20,5.5,26,0.12,0,Math.PI*2); c.ellipse(X+19,HY+20,5.5,26,-0.12,0,Math.PI*2); c.fill(); // 肩を過ぎて垂れる長い毛束
     c.beginPath(); c.arc(X,HY-9,18.5,Math.PI,Math.PI*2); c.fill(); // 頭頂の髪
     c.beginPath(); c.arc(X+3,HY-30,6.4,0,Math.PI*2); c.fill(); // お団子（トップノット）
     c.strokeStyle="#101018"; c.lineWidth=3; c.lineCap="round";
     c.beginPath(); c.moveTo(X-14,HY-12); c.lineTo(X-20,HY+8); c.moveTo(X+15,HY-13); c.lineTo(X+21,HY+6); c.stroke(); // loose strands
-    c.fillStyle="#23233a"; c.beginPath(); c.arc(X-18.6,HY+7,2.8,0,Math.PI*2); c.arc(X+18.6,HY+7,2.8,0,Math.PI*2); c.fill(); // イヤリング
+    c.fillStyle="#0a0a0e"; c.beginPath(); c.arc(X-18.6,HY+7,2.8,0,Math.PI*2); c.arc(X+18.6,HY+7,2.8,0,Math.PI*2); c.fill(); // 黒いピアス
     c.strokeStyle="#2c2018"; c.lineWidth=2.2; c.lineCap="round"; // 細く伏せた糸目（弧）
     c.beginPath(); c.arc(X-6.8,HY-0.5,3.4,0.15*Math.PI,0.85*Math.PI); c.arc(X+6.8,HY-0.5,3.4,0.15*Math.PI,0.85*Math.PI); c.stroke();
     c.strokeStyle="#3a2c22"; c.lineWidth=1.8;
@@ -2217,33 +2278,35 @@ function drawPortrait(kit,target){
   } else if(kit==="kenjaku"){
     // 羂索: 夏油の髪・お団子・垂れ毛束・イヤリングはそのまま。差は額を横切る縫い目と、少し広い不気味な笑みだけ
     c.fillStyle="#101018";
-    c.beginPath(); c.ellipse(X-19,HY+16,5.5,20,0.12,0,Math.PI*2); c.ellipse(X+19,HY+16,5.5,20,-0.12,0,Math.PI*2); c.fill();
+    c.beginPath(); c.ellipse(X-19,HY+20,5.5,26,0.12,0,Math.PI*2); c.ellipse(X+19,HY+20,5.5,26,-0.12,0,Math.PI*2); c.fill();
     c.beginPath(); c.arc(X,HY-9,18.5,Math.PI,Math.PI*2); c.fill();
     c.beginPath(); c.arc(X+3,HY-30,6.4,0,Math.PI*2); c.fill();
     c.strokeStyle="#101018"; c.lineWidth=3; c.lineCap="round";
     c.beginPath(); c.moveTo(X-14,HY-12); c.lineTo(X-20,HY+8); c.moveTo(X+15,HY-13); c.lineTo(X+21,HY+6); c.stroke();
-    c.fillStyle="#23233a"; c.beginPath(); c.arc(X-18.6,HY+7,2.8,0,Math.PI*2); c.arc(X+18.6,HY+7,2.8,0,Math.PI*2); c.fill();
+    c.fillStyle="#0a0a0e"; c.beginPath(); c.arc(X-18.6,HY+7,2.8,0,Math.PI*2); c.arc(X+18.6,HY+7,2.8,0,Math.PI*2); c.fill();
     c.strokeStyle="#2c2018"; c.lineWidth=2.2; c.lineCap="round";
     c.beginPath(); c.arc(X-6.8,HY-0.5,3.4,0.15*Math.PI,0.85*Math.PI); c.arc(X+6.8,HY-0.5,3.4,0.15*Math.PI,0.85*Math.PI); c.stroke();
     c.strokeStyle="#3a2c22"; c.lineWidth=1.8;
     c.beginPath(); c.moveTo(X-10.5,HY-5.5); c.lineTo(X-3.5,HY-4.6); c.moveTo(X+10.5,HY-5.5); c.lineTo(X+3.5,HY-4.6); c.stroke();
-    // 額の縫い目: 横一文字の縫合線＋小さい縦のステッチ（羂索の証）
-    c.strokeStyle="#caa08e"; c.lineWidth=1.7; c.setLineDash([3.4,2.4]);
+    // 額の縫い目: 横一文字の黒い縫合線＋小さい縦のステッチ（羂索の証）
+    c.strokeStyle="#3a2c26"; c.lineWidth=1.7; c.setLineDash([3.4,2.4]);
     c.beginPath(); c.moveTo(X-13.5,HY-11.5); c.lineTo(X+13.5,HY-11.5); c.stroke(); c.setLineDash([]);
-    c.strokeStyle="#7a4636"; c.lineWidth=1.3;
+    c.strokeStyle="#17110d"; c.lineWidth=1.3;
     c.beginPath(); for(let sx2=-11;sx2<=11;sx2+=5.5){ c.moveTo(X+sx2,HY-13.6); c.lineTo(X+sx2,HY-9.4); } c.stroke();
     c.strokeStyle="#6e2a20"; c.lineWidth=2.1;
     c.beginPath(); c.arc(X,HY+4.6,7.4,0.18*Math.PI,0.82*Math.PI); c.stroke();
   } else if(kit==="todo"){
-    // 東堂: ドレッドヘア（太い毛束を後ろで束ね、両脇にも垂れる）＋太い眉、左頬から額へ走る大きな傷、不敵な笑み
+    // 東堂: 黒髪を頭頂で結んだ髷＋後ろに流した長髪＋太い眉、額へ走る大きな傷、不敵な笑み
     c.strokeStyle="#14100e"; c.lineWidth=5.2; c.lineCap="round";
-    c.beginPath(); c.moveTo(X-16,HY-4); c.quadraticCurveTo(X-19,HY+6,X-17,HY+15); c.moveTo(X+16,HY-4); c.quadraticCurveTo(X+19,HY+6,X+17,HY+15); c.stroke(); // 両脇に垂れる毛束
+    c.beginPath(); c.moveTo(X-16,HY-4); c.quadraticCurveTo(X-20,HY+8,X-18,HY+19); c.moveTo(X+16,HY-4); c.quadraticCurveTo(X+20,HY+8,X+18,HY+19); c.stroke(); // 後ろへ流れる長い毛束（両脇）
     c.beginPath(); c.moveTo(X-11,HY-10); c.quadraticCurveTo(X-13,HY-2,X-12,HY+8); c.moveTo(X+11,HY-10); c.quadraticCurveTo(X+13,HY-2,X+12,HY+8); c.stroke();
-    c.strokeStyle="#1d1713";
-    c.beginPath(); c.moveTo(X-13,HY-13); c.quadraticCurveTo(X-4,HY-20,X+9,HY-24); c.moveTo(X-4,HY-15); c.quadraticCurveTo(X+3,HY-20,X+11,HY-23); c.moveTo(X+4,HY-15); c.quadraticCurveTo(X+9,HY-18,X+13,HY-20); c.stroke(); // 後ろへ流れる毛束
-    c.strokeStyle="rgba(90,70,55,.8)"; c.lineWidth=1.3; // 編み目の陰影
-    c.beginPath(); c.moveTo(X-16.5,HY+1); c.lineTo(X-15,HY+4); c.moveTo(X+16.5,HY+1); c.lineTo(X+15,HY+4); c.moveTo(X-7,HY-16); c.lineTo(X-2,HY-19); c.stroke();
-    c.fillStyle="#14100e"; c.beginPath(); c.arc(X+13,HY-25,4.6,0,Math.PI*2); c.fill(); // 束ねた結び目
+    c.fillStyle="#14100e";
+    c.beginPath(); c.ellipse(X,HY-3,18.2,15.5,0,Math.PI*0.95,Math.PI*2.05); c.closePath(); c.fill(); // 頭頂の髪（髷へ集まる）
+    c.beginPath(); c.arc(X,HY-23,5.2,0,Math.PI*2); c.fill(); // 頭頂の髷
+    c.strokeStyle="#14100e"; c.lineWidth=3.2;
+    c.beginPath(); c.moveTo(X-3,HY-20); c.quadraticCurveTo(X-9,HY-13,X-14,HY-11); c.moveTo(X+3,HY-20); c.quadraticCurveTo(X+9,HY-13,X+14,HY-11); c.stroke(); // 髷から横へ流れる毛束
+    c.strokeStyle="rgba(90,70,55,.8)"; c.lineWidth=1.3; // 毛流れの陰影
+    c.beginPath(); c.moveTo(X-16.5,HY+1); c.lineTo(X-15,HY+4); c.moveTo(X+16.5,HY+1); c.lineTo(X+15,HY+4); c.stroke();
     c.fillRect(X-19,HY-6,4.4,10); c.fillRect(X+14.6,HY-6,4.4,10); // 刈り上げた両サイド
     c.strokeStyle="#2c2018"; c.lineWidth=2.6; c.lineCap="round";
     c.beginPath(); c.moveTo(X-11,HY-6.4); c.lineTo(X-3.4,HY-7.2); c.moveTo(X+11,HY-6.4); c.lineTo(X+3.4,HY-7.2); c.stroke(); // 太い眉
@@ -2256,22 +2319,35 @@ function drawPortrait(kit,target){
     c.strokeStyle="rgba(255,246,232,.85)"; c.lineWidth=1.2;
     c.beginPath(); c.moveTo(X-4.4,HY+7.6); c.lineTo(X+4.4,HY+7.6); c.stroke();
   } else if(kit==="maki"){
-    // 真希（覚醒後）: 焼け落ちて短くなった黒緑髪＋鋭い目＋顔に広がる火傷の痕＋縁なしの丸眼鏡、決意の平たい口
-    spikes([-17,-11,-5,1,7,13,18],[9,12,13,13,12,10,8],7,"#1a2617","#2c4a2c",4);
-    c.fillStyle="#22301f"; c.fillRect(X-19,HY-5,4.2,8); c.fillRect(X+14.8,HY-5,4.2,8); // 短い両サイド
+    // 真希（渋谷事変後）: 濃緑の顎までの直毛・センター分け＋丸眼鏡＋右目の白い包帯＋顔に広がる火傷の痕、決意の平たい口
+    c.fillStyle="#22301f";
+    c.beginPath(); c.arc(X,HY-2,18.6,Math.PI*0.95,Math.PI*2.05); c.closePath(); c.fill(); // 頭頂
+    c.fillRect(X-19.5,HY-6,5.6,24); c.fillRect(X+13.9,HY-6,5.6,24); // 顎まで垂れる両脇の直毛
+    c.fillStyle="#2c4a2c";
+    c.beginPath(); c.arc(X,HY-3.4,17.4,Math.PI*1.03,Math.PI*1.97); c.closePath(); c.fill();
+    c.fillRect(X-18.2,HY-6,3.4,22); c.fillRect(X+14.8,HY-6,3.4,22);
+    c.beginPath(); // 前髪: センター分けで両側へ流れる
+    c.moveTo(X-16,HY-8); c.lineTo(X-1,HY-12.5); c.lineTo(X-0.4,HY-5); c.lineTo(X-8,HY-3.4); c.lineTo(X-16,HY-4); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(X+16,HY-8); c.lineTo(X+1,HY-12.5); c.lineTo(X+0.4,HY-5); c.lineTo(X+8,HY-3.4); c.lineTo(X+16,HY-4); c.closePath(); c.fill();
+    c.strokeStyle="#f0c8a0"; c.lineWidth=1.6; c.beginPath(); c.moveTo(X,HY-13.5); c.lineTo(X,HY-6); c.stroke(); // 分け目
     c.strokeStyle="#241a12"; c.lineWidth=2.4; c.lineCap="round";
     c.beginPath(); c.moveTo(X-11,HY-6.2); c.lineTo(X-3.4,HY-7); c.moveTo(X+11,HY-6.2); c.lineTo(X+3.4,HY-7); c.stroke(); // きつい眉
-    c.fillStyle="#6e4a12"; c.beginPath(); c.arc(X-6.8,HY-1,3,0,Math.PI*2); c.arc(X+6.8,HY-1,3,0,Math.PI*2); c.fill(); // 琥珀の目
-    c.fillStyle="#180e02"; c.beginPath(); c.arc(X-6.8,HY-1,1.5,0,Math.PI*2); c.arc(X+6.8,HY-1,1.5,0,Math.PI*2); c.fill();
-    c.fillStyle="#fff6e8"; c.beginPath(); c.arc(X-7.8,HY-2.2,1,0,Math.PI*2); c.arc(X+5.8,HY-2.2,1,0,Math.PI*2); c.fill();
+    c.fillStyle="#6e4a12"; c.beginPath(); c.arc(X+6.8,HY-1,3,0,Math.PI*2); c.fill(); // 左目（琥珀）
+    c.fillStyle="#180e02"; c.beginPath(); c.arc(X+6.8,HY-1,1.5,0,Math.PI*2); c.fill();
+    c.fillStyle="#fff6e8"; c.beginPath(); c.arc(X+5.8,HY-2.2,1,0,Math.PI*2); c.fill();
+    // 右目は白い包帯／眼帯: 目の上に白い当て布＋巻き目の線
+    c.fillStyle="#f2efe8"; c.beginPath(); c.ellipse(X-6.8,HY-1,5.6,4.6,0,0,Math.PI*2); c.fill();
+    c.strokeStyle="#c9c2b2"; c.lineWidth=1.1; c.beginPath(); c.ellipse(X-6.8,HY-1,5.6,4.6,0,0,Math.PI*2); c.stroke();
+    c.strokeStyle="rgba(180,170,150,.8)"; c.lineWidth=1;
+    c.beginPath(); c.moveTo(X-11,HY-3.4); c.lineTo(X-2.6,HY+1.4); c.moveTo(X-11,HY+1.4); c.lineTo(X-2.6,HY-3.4); c.stroke();
     c.fillStyle="rgba(198,110,80,.42)"; // 顔の火傷痕: 左の額から頬へ広がり、右の顎にも斑が残る
     c.beginPath(); c.ellipse(X-12,HY-3,4.6,7.6,0.25,0,Math.PI*2); c.ellipse(X-11.5,HY+6,4,4.6,0.2,0,Math.PI*2); c.ellipse(X+12.5,HY+7.5,3.2,3.8,-0.2,0,Math.PI*2); c.fill();
     c.fillStyle="rgba(150,70,50,.4)";
     c.beginPath(); c.arc(X-14.5,HY+1,1.8,0,Math.PI*2); c.arc(X-9,HY-8.5,1.5,0,Math.PI*2); c.arc(X+13.5,HY+4,1.3,0,Math.PI*2); c.fill();
     c.strokeStyle="#b06a4a"; c.lineWidth=1.5; // 額から頬へ走る傷
     c.beginPath(); c.moveTo(X-13,HY-8); c.lineTo(X-9.5,HY+0.5); c.lineTo(X-11.5,HY+7.5); c.stroke();
-    // 縁なしの丸眼鏡: 細い銀のブリッジとテンプルだけが光る
-    c.strokeStyle="rgba(215,224,236,.9)"; c.lineWidth=1.3;
+    // 丸眼鏡: 黒い縁の丸レンズ＋ブリッジとテンプル
+    c.strokeStyle="#33363e"; c.lineWidth=1.5;
     c.beginPath(); c.arc(X-6.8,HY-1,5.8,0,Math.PI*2); c.arc(X+6.8,HY-1,5.8,0,Math.PI*2); c.stroke();
     c.beginPath(); c.moveTo(X-1,HY-1.8); c.lineTo(X+1,HY-1.8); c.moveTo(X-12.6,HY-1.6); c.lineTo(X-18,HY-2.6); c.moveTo(X+12.6,HY-1.6); c.lineTo(X+18,HY-2.6); c.stroke();
     c.strokeStyle="rgba(255,255,255,.35)"; c.lineWidth=1.1;
@@ -2280,10 +2356,10 @@ function drawPortrait(kit,target){
     c.beginPath(); c.moveTo(X-3,HY+7.6); c.lineTo(X+3,HY+7.6); c.stroke(); // 決意の口
   } else if(kit==="nobara"){
     // 野薔薇: 染めた明るいオレンジ茶のボブ（地毛はもっと暗い茶）― 両脇に垂れる毛束＋頭頂の丸み＋斜めの前髪。鋭い目と自信家の笑み
-    c.fillStyle="#9c6633";
+    c.fillStyle="#a8703a";
     c.beginPath(); c.ellipse(X-16.5,HY+7,5.6,13,0.08,0,Math.PI*2); c.ellipse(X+16.5,HY+7,5.6,13,-0.08,0,Math.PI*2); c.fill(); // 両脇の毛束
     c.beginPath(); c.arc(X,HY-1,18.6,Math.PI*0.98,Math.PI*2.02); c.closePath(); c.fill(); // 頭頂
-    c.fillStyle="#c08347";
+    c.fillStyle="#d1914f";
     c.beginPath(); c.arc(X,HY-2.5,17.6,Math.PI*1.02,Math.PI*1.98); c.closePath(); c.fill();
     c.beginPath(); // 斜め前髪: 左から右へ流れる短い束
     c.moveTo(X-17,HY-8); c.lineTo(X-6,HY-13.5); c.lineTo(X-4,HY-6.5); c.lineTo(X+5,HY-13); c.lineTo(X+8,HY-6); c.lineTo(X+17,HY-10); c.lineTo(X+17,HY-3); c.lineTo(X-17,HY-3); c.closePath(); c.fill();
@@ -2295,46 +2371,41 @@ function drawPortrait(kit,target){
     c.strokeStyle="#8a4a34"; c.lineWidth=2; // 片側の口角が上がる自信家の笑み
     c.beginPath(); c.arc(X+1,HY+4.6,5.6,0.25*Math.PI,0.92*Math.PI); c.stroke();
   } else if(kit==="nanami"){
-    // 七海: きっちり7:3に分けた短いアッシュブロンド＋ゴーグル風サングラス、真一文字の口。無駄のない大人の顔
+    // 七海: 金髪の短髪をセンター分けで後ろに流す＋緑色の楕円ゴーグル（黒い縁）、真一文字の口。無駄のない大人の顔
     spikes([-16,-10,-4,2,8,14],[13,16,17,17,15,12],7,"#a68d5f","#cbb37e",6.5);
-    c.strokeStyle="#7d6540"; c.lineWidth=2; c.lineCap="round"; // 7:3の分け目: 顔幅の7割の位置に深い溝
-    c.beginPath(); c.moveTo(X+7,HY-24); c.lineTo(X+7.8,HY-9); c.stroke();
+    c.strokeStyle="#7d6540"; c.lineWidth=2; c.lineCap="round"; // センター分けの溝
+    c.beginPath(); c.moveTo(X,HY-24.5); c.lineTo(X+0.6,HY-9); c.stroke();
     c.strokeStyle="rgba(240,200,160,.5)"; c.lineWidth=1;
-    c.beginPath(); c.moveTo(X+8.4,HY-23); c.lineTo(X+9,HY-10); c.stroke();
+    c.beginPath(); c.moveTo(X+1.4,HY-23.5); c.lineTo(X+1.9,HY-10); c.stroke();
     c.fillStyle="#cbb37e"; c.fillRect(X-18,HY-4,3.6,9); c.fillRect(X+14.4,HY-4,3.6,9); // 短く刈った両サイド
-    // ゴーグル風サングラス: 顔を横切る暗い帯＋丸みのあるレンズ＋テンプル
-    c.fillStyle="#14161c"; c.strokeStyle="#3c4048"; c.lineWidth=1.4;
-    c.beginPath(); c.moveTo(X-19,HY-4.5); c.lineTo(X+19,HY-4.5); c.lineTo(X+19,HY+3.5); c.quadraticCurveTo(X+10,HY+6,X,HY+5); c.quadraticCurveTo(X-10,HY+6,X-19,HY+3.5); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle="rgba(190,215,235,.5)"; c.lineWidth=1.2; // レンズの映り込み
-    c.beginPath(); c.moveTo(X-12,HY-2.6); c.lineTo(X-5,HY-2.6); c.moveTo(X+5,HY-2.6); c.lineTo(X+12,HY-2.6); c.stroke();
-    c.fillStyle="#14161c"; c.fillRect(X-21,HY-3.6,3,3); c.fillRect(X+18,HY-3.6,3,3); // テンプル
+    // 緑色の楕円ゴーグル（黒い縁）: 2つの楕円レンズ＋ブリッジ＋テンプル
+    c.fillStyle="#101216";
+    c.beginPath(); c.ellipse(X-7,HY-0.5,7.6,5.6,0,0,Math.PI*2); c.ellipse(X+7,HY-0.5,7.6,5.6,0,0,Math.PI*2); c.fill(); // 黒い縁
+    c.fillStyle="#3f7a4e";
+    c.beginPath(); c.ellipse(X-7,HY-0.5,6,4.2,0,0,Math.PI*2); c.ellipse(X+7,HY-0.5,6,4.2,0,0,Math.PI*2); c.fill(); // 緑のレンズ
+    c.fillStyle="rgba(210,255,220,.55)";
+    c.beginPath(); c.ellipse(X-8.6,HY-2,2.2,1.2,-0.5,0,Math.PI*2); c.ellipse(X+5.4,HY-2,2.2,1.2,-0.5,0,Math.PI*2); c.fill(); // 映り込み
+    c.fillStyle="#101216"; c.fillRect(X-1.6,HY-1.6,3.2,2); // ブリッジ
+    c.fillRect(X-21,HY-2.4,4,2.6); c.fillRect(X+17,HY-2.4,4,2.6); // テンプル
     c.strokeStyle="#8a4a34"; c.lineWidth=2; c.lineCap="round"; // 真一文字の口
     c.beginPath(); c.moveTo(X-3.2,HY+9.4); c.lineTo(X+3.2,HY+9.4); c.stroke();
     c.strokeStyle="rgba(160,110,80,.6)"; c.lineWidth=1.3; // 顎のライン
     c.beginPath(); c.moveTo(X-9,HY+11); c.quadraticCurveTo(X,HY+15.5,X+9,HY+11); c.stroke();
   } else if(kit==="choso"){
-    // 脹相: 黒い長髪を頭頂左右で小さく束ねた二つ結び＋垂れる毛束。顔には鼻筋から横へ伸びる血の刻印線、憂いを帯びた目
-    c.fillStyle="#100d16";
-    c.beginPath(); c.ellipse(X-17.5,HY+13,5.2,17,0.1,0,Math.PI*2); c.ellipse(X+17.5,HY+13,5.2,17,-0.1,0,Math.PI*2); c.fill(); // 両脇に垂れる長髪
-    c.beginPath(); c.arc(X,HY-2,18.2,Math.PI*0.98,Math.PI*2.02); c.closePath(); c.fill(); // 頭頂の髪
-    c.beginPath(); c.arc(X-11,HY-19,4.6,0,Math.PI*2); c.arc(X+11,HY-19,4.6,0,Math.PI*2); c.fill(); // 二つ結びの小さな束
-    c.fillStyle="#1d1826";
-    c.beginPath(); c.arc(X,HY-3.5,17.2,Math.PI*1.04,Math.PI*1.96); c.closePath(); c.fill();
-    c.beginPath(); // 前髪: 中央で分かれて額へ垂れる束
-    c.moveTo(X-16,HY-7); c.lineTo(X-5,HY-12); c.lineTo(X-3.4,HY-5.5); c.lineTo(X,HY-11); c.lineTo(X+3.4,HY-5.5); c.lineTo(X+5,HY-12); c.lineTo(X+16,HY-7); c.lineTo(X+16,HY-2.5); c.lineTo(X-16,HY-2.5); c.closePath(); c.fill();
+    // 脹相: 黒褐色の短いトゲ髪に直毛の前髪、赤い目、目の下の隈、鼻筋に黒い横線の印
+    spikes([-16,-10,-4,2,8,14],[15,19,21,20,17,13],8,"#17100d","#2b1c16",1);
+    c.fillStyle="#2b1c16"; // 直毛の前髪（額へ真っ直ぐ垂れる束）
+    c.beginPath(); c.moveTo(X-15,HY-9); c.lineTo(X+15,HY-9); c.lineTo(X+13,HY-3.4); c.lineTo(X+6,HY-5.4); c.lineTo(X+2,HY-3.2); c.lineTo(X-3,HY-5.6); c.lineTo(X-8,HY-3.4); c.lineTo(X-13,HY-5.2); c.closePath(); c.fill();
     c.strokeStyle="#241a12"; c.lineWidth=2.2; c.lineCap="round";
-    c.beginPath(); c.moveTo(X-11,HY-5.4); c.lineTo(X-3.6,HY-6.4); c.moveTo(X+11,HY-5.4); c.lineTo(X+3.6,HY-6.4); c.stroke(); // 眉
-    c.fillStyle="rgba(122,84,168,.32)"; c.beginPath(); c.ellipse(X-6.8,HY+0.4,5.2,3.8,0,0,Math.PI*2); c.ellipse(X+6.8,HY+0.4,5.2,3.8,0,0,Math.PI*2); c.fill(); // 目の周りの紫の陰
-    c.fillStyle="#2a1418"; c.beginPath(); c.arc(X-6.8,HY-0.8,3,0,Math.PI*2); c.arc(X+6.8,HY-0.8,3,0,Math.PI*2); c.fill(); // 伏し目がちな濃い目
+    c.beginPath(); c.moveTo(X-11,HY-4.6); c.lineTo(X-3.6,HY-5.4); c.moveTo(X+11,HY-4.6); c.lineTo(X+3.6,HY-5.4); c.stroke(); // 眉
+    c.fillStyle="rgba(40,30,50,.45)"; c.beginPath(); c.ellipse(X-6.8,HY+2.2,4.6,2.2,0,0,Math.PI*2); c.ellipse(X+6.8,HY+2.2,4.6,2.2,0,0,Math.PI*2); c.fill(); // 目の下の隈
+    c.fillStyle="#b3122a"; c.beginPath(); c.arc(X-6.8,HY-0.8,3,0,Math.PI*2); c.arc(X+6.8,HY-0.8,3,0,Math.PI*2); c.fill(); // 赤い目
+    c.fillStyle="#2b0508"; c.beginPath(); c.arc(X-6.8,HY-0.8,1.5,0,Math.PI*2); c.arc(X+6.8,HY-0.8,1.5,0,Math.PI*2); c.fill();
     c.fillStyle="#fff6e8"; c.beginPath(); c.arc(X-7.8,HY-2,1,0,Math.PI*2); c.arc(X+5.8,HY-2,1,0,Math.PI*2); c.fill();
-    // 血の刻印: 鼻筋の縦線＋目の下を横切る一文字の線
-    c.strokeStyle="#a31226"; c.lineWidth=2.3;
-    c.beginPath(); c.moveTo(X,HY-3.4); c.lineTo(X,HY+3.4); c.stroke(); // 鼻筋
-    c.beginPath(); c.moveTo(X-13.5,HY+3); c.lineTo(X+13.5,HY+3); c.stroke(); // 横一文字
-    c.strokeStyle="rgba(163,18,38,.55)"; c.lineWidth=1.2;
-    c.beginPath(); c.moveTo(X-13.5,HY+5); c.lineTo(X+13.5,HY+5); c.stroke();
+    c.strokeStyle="#14100e"; c.lineWidth=2.2; // 鼻筋に黒い横線の印
+    c.beginPath(); c.moveTo(X-4.6,HY+2.6); c.lineTo(X+4.6,HY+2.6); c.stroke();
     c.strokeStyle="#8a4a34"; c.lineWidth=1.9; // 憂いを帯びた平たい口
-    c.beginPath(); c.moveTo(X-2.8,HY+9.6); c.lineTo(X+2.8,HY+9.6); c.stroke();
+    c.beginPath(); c.moveTo(X-2.8,HY+9.4); c.lineTo(X+2.8,HY+9.4); c.stroke();
   } else if(kit==="toji"){
     // 甚爾: 真っ直ぐな黒髪（切り下げた前髪）、太い眉と鋭い目、右の口元の傷、余裕の笑み。顎は角ばって太い
     c.fillStyle="#0b0b10"; c.beginPath(); c.arc(X,HY-2,18.8,Math.PI*0.95,Math.PI*2.05); c.closePath(); c.fill(); // 頭頂の髪
@@ -2350,8 +2421,10 @@ function drawPortrait(kit,target){
     c.beginPath(); c.moveTo(X-9.6,HY+2.2); c.lineTo(X-4,HY+2.2); c.moveTo(X+4,HY+2.2); c.lineTo(X+9.6,HY+2.2); c.stroke();
     c.strokeStyle="#8a4a34"; c.lineWidth=2; // 片側の口角が上がる笑み
     c.beginPath(); c.arc(X-1,HY+4.8,6,0.3*Math.PI,0.95*Math.PI); c.stroke();
+    c.fillStyle="#fff6e8"; // 歯を見せた笑み: 弧の下に覗く歯
+    c.beginPath(); c.moveTo(X-5.2,HY+7.4); c.lineTo(X+1.2,HY+9.2); c.lineTo(X+0.2,HY+10.8); c.lineTo(X-4.4,HY+9.2); c.closePath(); c.fill();
     c.strokeStyle="#c07a56"; c.lineWidth=1.8; // 口元の傷: 右の口角から頬へ伸びる小さな一線
-    c.beginPath(); c.moveTo(X+5.2,HY+6.6); c.lineTo(X+9.8,HY+9.2); c.stroke();
+    c.beginPath(); c.moveTo(X-5.2,HY+6.6); c.lineTo(X-9.8,HY+9.2); c.stroke();
     c.strokeStyle="rgba(160,110,80,.55)"; c.lineWidth=1.4; // 角ばった顎のライン
     c.beginPath(); c.moveTo(X-10,HY+10); c.quadraticCurveTo(X,HY+16.5,X+10,HY+10); c.stroke();
   } else if(kit==="takaba"){
@@ -2374,7 +2447,7 @@ function drawPortrait(kit,target){
     c.fillStyle="#c9a24a";
     c.beginPath(); c.arc(X,HY-6,18.6,Math.PI*0.95,Math.PI*2.05); c.closePath(); c.fill(); // ポンパの土台
     c.fillStyle="#eed284"; // 波打つ前髪の塊（重なる丸みでウェーブを作る）
-    [[-12,-12.5,6.4],[-4,-16,7.2],[4.5,-15.5,7],[12,-12,6.2],[0,-10.5,7.4]].forEach(function(bm){ c.beginPath(); c.arc(X+bm[0],HY+bm[1],bm[2],0,Math.PI*2); c.fill(); });
+    [[-13,-13,7.2],[-5,-17.5,8.2],[4,-17,8],[12.5,-13,7],[0,-12,8.4],[-8,-15,6.6],[8,-15.5,6.4]].forEach(function(bm){ c.beginPath(); c.arc(X+bm[0],HY+bm[1],bm[2],0,Math.PI*2); c.fill(); });
     c.fillStyle="#c9a24a"; c.fillRect(X-18,HY-8,3.8,9); c.fillRect(X+14.2,HY-8,3.8,9); // 両サイドは短く刈る
     c.strokeStyle="#8a6a1e"; c.lineWidth=1.3; c.lineCap="round"; // 波の陰影
     c.beginPath(); c.arc(X-6,HY-12.5,4.6,0.3,2.4); c.arc(X+5,HY-13.5,4.2,0.5,2.6); c.stroke();
@@ -2382,7 +2455,8 @@ function drawPortrait(kit,target){
     c.beginPath(); c.moveTo(X-10.5,HY-4.6); c.lineTo(X-3.6,HY-5.8); c.moveTo(X+10.5,HY-4.6); c.lineTo(X+3.6,HY-5.8); c.stroke();
     // 細い目: 白目の細いスリット＋小さい瞳（余裕の目つき）
     c.fillStyle="#f4f2ec"; c.beginPath(); c.ellipse(X-6.6,HY-0.6,3.4,1.7,0,0,Math.PI*2); c.ellipse(X+6.6,HY-0.6,3.4,1.7,0,0,Math.PI*2); c.fill();
-    c.fillStyle="#241a10"; c.beginPath(); c.arc(X-6.6,HY-0.6,1.5,0,Math.PI*2); c.arc(X+6.6,HY-0.6,1.5,0,Math.PI*2); c.fill();
+    c.fillStyle="#2e5aa8"; c.beginPath(); c.arc(X-6.6,HY-0.6,1.5,0,Math.PI*2); c.arc(X+6.6,HY-0.6,1.5,0,Math.PI*2); c.fill(); // 青い瞳
+    c.fillStyle="#0e1c38"; c.beginPath(); c.arc(X-6.6,HY-0.6,0.7,0,Math.PI*2); c.arc(X+6.6,HY-0.6,0.7,0,Math.PI*2); c.fill();
     // 歯を見せる鋭い笑み: 大きく開いた口＋白い歯の列＋犬歯
     c.fillStyle="#7a2418"; c.beginPath(); c.ellipse(X,HY+7.2,7,3.9,0,0,Math.PI*2); c.fill();
     c.fillStyle="#fff6e8"; c.fillRect(X-6.6,HY+4.3,13.2,2.7);
@@ -2390,27 +2464,35 @@ function drawPortrait(kit,target){
     c.beginPath(); c.moveTo(X-3.3,HY+4.3); c.lineTo(X-3.3,HY+7); c.moveTo(X,HY+4.3); c.lineTo(X,HY+7); c.moveTo(X+3.3,HY+4.3); c.lineTo(X+3.3,HY+7); c.stroke();
     c.fillStyle="#fff6e8"; c.beginPath(); c.moveTo(X-5.6,HY+7); c.lineTo(X-4.2,HY+7); c.lineTo(X-4.9,HY+8.9); c.closePath(); c.fill(); // 犬歯
     c.strokeStyle="#8a4a34"; c.lineWidth=1.5; c.beginPath(); c.arc(X,HY+4.8,7.2,0.1*Math.PI,0.9*Math.PI); c.stroke();
+    // 頬の髭と傷: 顎周りの点描の無精髭＋頬の小さな傷
+    c.fillStyle="rgba(60,45,30,.5)";
+    [[-9,8.6],[-5,10.4],[-1,11.2],[3,10.6],[7,9],[9.6,6.4],[-10.4,5.6]].forEach(function(st){ c.beginPath(); c.arc(X+st[0],HY+st[1],0.75,0,Math.PI*2); c.fill(); });
+    c.strokeStyle="#c07a56"; c.lineWidth=1.4;
+    c.beginPath(); c.moveTo(X-11.5,HY+2.5); c.lineTo(X-8.8,HY+5.6); c.stroke();
     c.fillStyle="#eec25e"; c.strokeStyle="#8a6414"; c.lineWidth=0.8; c.beginPath(); c.arc(X-17.8,HY+3.4,1.8,0,Math.PI*2); c.fill(); c.stroke(); // 小さなピアス
   } else if(kit==="inumaki"){
-    // 狗巻: 灰色のマッシュルームカット（前髪は下ろして耳まで覆う ― 五条の純白の逆毛とは正反対の輪郭）＋紫の目。口元は高い襟に隠れ、両頬に蛇の目と牙の刻印
-    c.fillStyle="#868c96"; c.strokeStyle="#5b6068"; c.lineWidth=1.6;
-    c.beginPath(); c.moveTo(X-19,HY+7); c.lineTo(X-19,HY-3); c.quadraticCurveTo(X-19,HY-19.5,X,HY-20); c.quadraticCurveTo(X+19,HY-19.5,X+19,HY-3); c.lineTo(X+19,HY+7); c.lineTo(X+13.5,HY+7); c.lineTo(X+13.5,HY-5.6); c.lineTo(X-13.5,HY-5.6); c.lineTo(X-13.5,HY+7); c.closePath(); c.fill(); c.stroke();
-    c.strokeStyle="rgba(66,70,78,.6)"; c.lineWidth=1.1;
-    c.beginPath(); c.moveTo(X-8,HY-5.6); c.lineTo(X-8,HY-11); c.moveTo(X,HY-5.6); c.lineTo(X,HY-12); c.moveTo(X+8,HY-5.6); c.lineTo(X+8,HY-11); c.stroke(); // 前髪の毛流れ
+    // 狗巻: プラチナブロンドの短いボブ（直毛の前髪で額を覆う ― 五条の純白の逆毛とは正反対の輪郭）＋紫の目。鼻・口元は高い襟に隠れて目だけが見え、口角に蛇の目と牙の刻印
+    c.fillStyle="#eadfc6"; c.strokeStyle="#b3a67f"; c.lineWidth=1.6;
+    c.beginPath(); c.moveTo(X-19,HY+8.5); c.lineTo(X-19,HY-3); c.quadraticCurveTo(X-19,HY-19.5,X,HY-20); c.quadraticCurveTo(X+19,HY-19.5,X+19,HY-3); c.lineTo(X+19,HY+8.5); c.lineTo(X+13.5,HY+8.5); c.lineTo(X+13.5,HY-5.2); c.lineTo(X-13.5,HY-5.2); c.lineTo(X-13.5,HY+8.5); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle="rgba(122,106,70,.55)"; c.lineWidth=1.1;
+    c.beginPath(); c.moveTo(X-8,HY-5.2); c.lineTo(X-8,HY-11); c.moveTo(X,HY-5.2); c.lineTo(X,HY-12); c.moveTo(X+8,HY-5.2); c.lineTo(X+8,HY-11); c.stroke(); // 前髪の毛流れ
     c.strokeStyle="#3a2c22"; c.lineWidth=2; c.lineCap="round";
     c.beginPath(); c.moveTo(X-10.5,HY-6); c.lineTo(X-3.5,HY-6.8); c.moveTo(X+10.5,HY-6); c.lineTo(X+3.5,HY-6.8); c.stroke(); // 眉
     c.fillStyle="#5b3a9e"; c.beginPath(); c.arc(X-6.8,HY-1,3.2,0,Math.PI*2); c.arc(X+6.8,HY-1,3.2,0,Math.PI*2); c.fill(); // 紫の目
     c.fillStyle="#1c1030"; c.beginPath(); c.arc(X-6.8,HY-1,1.6,0,Math.PI*2); c.arc(X+6.8,HY-1,1.6,0,Math.PI*2); c.fill();
     c.fillStyle="#fff6e8"; c.beginPath(); c.arc(X-7.8,HY-2.2,1,0,Math.PI*2); c.arc(X+5.8,HY-2.2,1,0,Math.PI*2); c.fill();
-    // 頬の刻印: 蛇の目（丸＋縦線）と牙の印 ― 両頬に小さく
+    // 高い襟: 鼻・口元まで覆い、目だけが見える。中央にジッパー
+    c.fillStyle="#1f2432"; c.fillRect(X-15.5,HY+2.4,31,16.2);
+    c.strokeStyle="#4b5872"; c.lineWidth=1.6; c.beginPath(); c.moveTo(X-15.5,HY+2.4); c.lineTo(X+15.5,HY+2.4); c.stroke();
+    c.strokeStyle="rgba(165,180,210,.75)"; c.lineWidth=1.5; c.beginPath(); c.moveTo(X,HY+2.4); c.lineTo(X,HY+18.6); c.stroke(); // 中央のジッパー
+    c.fillStyle="#9aa7c4"; c.fillRect(X-1.3,HY+3.2,2.6,3.4); // ジッパーの引き手
+    // 口角の刻印: 蛇の目（丸＋縦線）と牙の印 ― 襟の上端から覗く位置に
     c.strokeStyle="#2c2438"; c.lineWidth=1.7;
-    c.beginPath(); c.arc(X-12.6,HY+2.6,2.3,0,Math.PI*2); c.stroke();
-    c.beginPath(); c.moveTo(X-12.6,HY+0.6); c.lineTo(X-12.6,HY+4.6); c.stroke();
-    c.beginPath(); c.moveTo(X+10.6,HY+4.4); c.lineTo(X+11.8,HY+7.6); c.lineTo(X+13.4,HY+4.6); c.stroke(); // 牙の印
-    c.fillStyle="#1f2432"; c.fillRect(X-15.5,HY+8.6,31,10); // 口元を覆う襟（顔の下半分）
-    c.strokeStyle="#4b5872"; c.lineWidth=1.6; c.beginPath(); c.moveTo(X-15.5,HY+8.6); c.lineTo(X+15.5,HY+8.6); c.stroke();
+    c.beginPath(); c.arc(X-12.8,HY+0.2,2.2,0,Math.PI*2); c.stroke();
+    c.beginPath(); c.moveTo(X-12.8,HY-1.8); c.lineTo(X-12.8,HY+2.2); c.stroke();
+    c.beginPath(); c.moveTo(X+10.8,HY+0.8); c.lineTo(X+12,HY+3.6); c.lineTo(X+13.6,HY+1); c.stroke(); // 牙の印
   } else if(kit==="panda"){
-    // パンダ: 白い顔＋黒い耳＋目の周りの黒い隈取り＋黒い鼻。呪骸の縫い目が頬に残る
+    // パンダ: 白い顔＋黒い耳＋目の周りの黒い隈取り＋黒い鼻＋白い口元。装飾なし
     c.fillStyle="#ece9e2"; c.beginPath(); c.arc(X,HY,17.8,0,Math.PI*2); c.fill(); // 白い顔（少し大きめ）
     c.fillStyle="#26262e"; c.beginPath(); c.arc(X-14.5,HY-13.5,6,0,Math.PI*2); c.arc(X+14.5,HY-13.5,6,0,Math.PI*2); c.fill(); // 黒い丸耳
     c.fillStyle="#ece9e2"; c.beginPath(); c.arc(X-14.5,HY-13.5,2.6,0,Math.PI*2); c.arc(X+14.5,HY-13.5,2.6,0,Math.PI*2); c.fill(); // 耳の内側
@@ -2423,8 +2505,6 @@ function drawPortrait(kit,target){
     c.fillStyle="#1c1c22"; c.beginPath(); c.ellipse(X,HY+3.6,3.6,2.4,0,0,Math.PI*2); c.fill(); // 黒い鼻
     c.strokeStyle="#4a4038"; c.lineWidth=1.8; c.lineCap="round";
     c.beginPath(); c.moveTo(X,HY+6); c.lineTo(X,HY+7.8); c.moveTo(X,HY+7.8); c.quadraticCurveTo(X-3.4,HY+10.4,X-6,HY+8.8); c.moveTo(X,HY+7.8); c.quadraticCurveTo(X+3.4,HY+10.4,X+6,HY+8.8); c.stroke(); // 口
-    c.strokeStyle="rgba(90,80,70,.6)"; c.lineWidth=1.2; c.setLineDash([2.6,2]);
-    c.beginPath(); c.moveTo(X+11,HY+8); c.quadraticCurveTo(X+14,HY+11,X+13,HY+15); c.stroke(); c.setLineDash([]); // 頬の縫い目（呪骸）
   } else {
     spikes([-17,-10,-3.5,3,10,17],[26,33,36,34,30,23],9,"#d96f5f","#f09a82",4.5);
     c.strokeStyle="#180a0e"; c.lineWidth=2.4; c.lineCap="round"; c.lineJoin="round";
@@ -2444,6 +2524,11 @@ function drawPortrait(kit,target){
     c.stroke();
     c.strokeStyle="#5c1a12"; c.lineWidth=2.2;
     c.beginPath(); c.arc(X,HY+5.4,7,0.14*Math.PI,0.86*Math.PI); c.lineTo(X+9.2,HY+4.2); c.stroke();
+    // 歯を見せた笑み: 弧の内側に白い歯列
+    c.fillStyle="#fff6e8";
+    c.beginPath(); c.moveTo(X-5,HY+8.8); c.lineTo(X+5,HY+8.8); c.lineTo(X+3.6,HY+11.4); c.lineTo(X-3.6,HY+11.4); c.closePath(); c.fill();
+    c.strokeStyle="rgba(92,26,18,.55)"; c.lineWidth=0.9;
+    c.beginPath(); c.moveTo(X-1.7,HY+8.8); c.lineTo(X-1.7,HY+11.2); c.moveTo(X+1.7,HY+8.8); c.lineTo(X+1.7,HY+11.2); c.stroke();
   }
   // ドット絵化: 低解像へ落として最近傍で拡大し直す。カードの文字・数値はHTML側なのでクッキリしたまま
   const lc=_portraitLow.getContext("2d"); lc.clearRect(0,0,47,47); lc.drawImage(_portraitTmp,0,0,47,47);
@@ -2605,6 +2690,7 @@ function tryUnlockStage(id){ // 新規解放なら保存して true。既に解�
     const banner=document.getElementById("ap-kit");
     banner.className="kit-banner "+(ch.kit==="gojo"?"kit-gojo":(ch.kit==="yuji"?"kit-yuji":(ch.kit==="yuta"?"kit-yuta":(ch.kit==="geto"?"kit-geto":(ch.kit==="kenjaku"?"kit-kenjaku":(ch.kit==="megumi"?"kit-megumi":(ch.kit==="todo"?"kit-todo":(ch.kit==="maki"?"kit-maki":(ch.kit==="nobara"?"kit-nobara":(ch.kit==="nanami"?"kit-nanami":(ch.kit==="choso"?"kit-choso":(ch.kit==="toji"?"kit-toji":(ch.kit==="takaba"?"kit-takaba":(ch.kit==="hakari"?"kit-hakari":(ch.kit==="inumaki"?"kit-inumaki":(ch.kit==="panda"?"kit-panda":"kit-sukuna"))))))))))))))));
     banner.textContent=ch.kitText;
+    const apPort=document.getElementById("ap-portrait"); if(apPort) apPort.dataset.kit=ch.kit;
     drawPortrait(ch.kit);
     drawCharIcon(ch.kit, document.getElementById("ap-icon"));
     const detail=document.getElementById("char-detail");
@@ -12889,6 +12975,9 @@ function drawFigure(kit,x,y,alpha,ghost){ // 本体はドット絵パスで描�
 }
 function drawFigureBody(kit,x,y,alpha,ghost){
   ctx.save(); ctx.globalAlpha=alpha;
+  const CHIBI4=(kit==="yuji"||kit==="gojo"||kit==="nobara"||kit==="megumi"); // 頭身リメイク試験: この4人だけ約4頭身に作り替える（他の13人・式神・敵・ボスは従来通り）
+  const CHIBI_SQ=0.79; // CHIBI4の胴・脚の縦圧縮率（足元を支点に詰める。頭の拡大と相殺して全体の背丈・表示サイズは不変）
+  const CHIBI_HS=(kit==="gojo")?0.88:0.97; // CHIBI4の頭の倍率（五条は髪が縦に長い分だけ控えめにして背丈を揃える）
   ctx.translate(x,y); ctx.scale(SPRITE_SCALE,SPRITE_SCALE); ctx.translate(-x,-y); // 全体スケール（判定・射程は不変）
   if(!ghost && kit==="sukuna" && P && P.trueForm){ ctx.translate(x,y); ctx.scale(1.3,1.3); ctx.translate(-x,-y); }
   if(kit==="panda" && P){ const ps= P.core==="gorilla"?1.25:(P.core==="onee"?1.15:1); // 形態の大きさは見た目だけ ― 当たり判定・射程は不変
@@ -12939,9 +13028,10 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     // shadow
     ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+16,13,4.5,0,0,TAU); ctx.fill();
   }
-  const by=y+3+bob, hy=y-17.6+bob; // 頭は1.4下げて肩へ座らせる（首を長く見せない）。背丈は首ではなく胴と脚で作る
+  const by=y+3+bob, hy= CHIBI4? y-11.6+bob : y-17.6+bob; // 頭は1.4下げて肩へ座らせる（首を長く見せない）。背丈は首ではなく胴と脚で作る。CHIBI4は圧縮した胴の肩へ大きな頭を座らせる位置
   // コントラポスト: 胴を腰を支点に僅かに傾け、片肩が1〜2px上がる非対称を作る（棒立ちの真っ直ぐさを崩す）。揺れは呼吸の分だけ
   ctx.save(); ctx.translate(x,by+9); ctx.rotate(0.058+Math.sin(G.time*1.15)*0.007); ctx.translate(-x,-(by+9));
+  if(CHIBI4){ ctx.translate(x,y+25); ctx.scale(1,CHIBI_SQ); ctx.translate(-x,-(y+25)); } // CHIBI4: 胴・脚・腕・ポーズだけを足元支点で縦圧縮する（頭は後段で圧縮を解除して大きく描く。足元の着地点は動かない）
   if(!ghost && kit==="sukuna" && P && P.trueForm){
     // 本当の姿: 四本腕 ― 外側の一対が大きく、内側の一対は領域の印を結ぶ。裸腕に黒の帯（上腕・手首）
     const sw1=3, sw2=-3; // 余分な二腕も固定の構えで静止させる（滑らかに伸縮・揺動させない ― ドット絵の作法）
@@ -12982,18 +13072,18 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   }
   // body — outfits from the reference art:
   //  Gojo: dark navy/purple high-collar jacket (collar up to the chin)
-  //  Yuji / vessel Sukuna: dark navy uniform + bright RED HOOD + gold swirl buttons
+  //  Yuji / vessel Sukuna: dark navy uniform + BLACK HOOD (grey inner) + red drawstring + gold swirl buttons
   //  Released Sukuna: white kimono + BLACK scarf + dark sash
   const vesselSukuna= (kit==="sukuna" && P && P.baseKit==="yuji" && !P.liberated);
   const hoodForm= (kit==="yuji" || vesselSukuna);
-  if(!ghost && hoodForm){ // red hood mass behind the neck/shoulders
-    ctx.fillStyle="#b81f2d"; ctx.beginPath(); ctx.ellipse(x,by-7.5,13.5,7.6,0,0,TAU); ctx.fill();
-    ctx.fillStyle="#e0313f"; ctx.beginPath(); ctx.ellipse(x,by-8.6,11.5,5.8,0,0,TAU); ctx.fill();
+  if(!ghost && hoodForm){ // 黒いフードの塊（内側は灰色）が首の後ろに
+    ctx.fillStyle="#14161f"; ctx.beginPath(); ctx.ellipse(x,by-7.5,13.5,7.6,0,0,TAU); ctx.fill();
+    ctx.fillStyle="#5c626e"; ctx.beginPath(); ctx.ellipse(x,by-8.6,11.5,5.8,0,0,TAU); ctx.fill();
   }
-  ctx.fillStyle= ghost? (kit==="gojo"?"rgba(120,190,255,.5)":(kit==="yuta"?"rgba(190,150,255,.5)":((kit==="geto"||kit==="kenjaku")?"rgba(170,110,255,.5)":(kit==="megumi"?"rgba(110,140,230,.5)":(kit==="todo"?"rgba(255,190,100,.5)":(kit==="maki"?"rgba(140,230,180,.5)":(kit==="nobara"?"rgba(255,180,120,.5)":(kit==="nanami"?"rgba(225,200,140,.5)":(kit==="choso"?"rgba(255,120,130,.5)":(kit==="toji"?"rgba(220,190,130,.5)":(kit==="inumaki"?"rgba(170,160,230,.5)":(kit==="panda"?"rgba(240,238,230,.5)":"rgba(255,110,80,.5)")))))))))))) : (kit==="gojo"?"#23264a":(hoodForm?"#1d2438":(kit==="sukuna"?"#e9e2d4":(kit==="yuta"?"#e9e9f0":((kit==="geto"||kit==="kenjaku")?"#252a4a":(kit==="megumi"?"#1d2440":(kit==="todo"?"#232a38":(kit==="maki"?"#22262f":(kit==="nobara"?"#262038":(kit==="nanami"?"#b3a284":(kit==="choso"?"#ece4d0":(kit==="toji"?"#2b2e35":(kit==="takaba"?"#2456c8":(kit==="hakari"?((P&&(P.hkDomain||P.hkBonusT>0))?"#101014":"#17171f"):(kit==="inumaki"?"#1f2432":(kit==="panda"?"#ece9e2":"#221118"))))))))))))))));
-  ctx.strokeStyle= ghost? "transparent" : (kit==="gojo"?"#4d5590":(hoodForm?"#39466a":(kit==="sukuna"?"#9a8d76":(kit==="yuta"?"#9a9ab0":((kit==="geto"||kit==="kenjaku")?"#46538c":(kit==="megumi"?"#46538c":(kit==="todo"?"#4a5a75":(kit==="maki"?"#55606e":(kit==="nobara"?"#574e7a":(kit==="nanami"?"#6e6250":(kit==="choso"?"#9a8d76":(kit==="toji"?"#565d68":(kit==="takaba"?"#16367c":(kit==="hakari"?"#45455c":(kit==="inumaki"?"#4b5872":(kit==="panda"?"#4a4a55":"#7a3030"))))))))))))))));
+  ctx.fillStyle= ghost? (kit==="gojo"?"rgba(120,190,255,.5)":(kit==="yuta"?"rgba(190,150,255,.5)":((kit==="geto"||kit==="kenjaku")?"rgba(170,110,255,.5)":(kit==="megumi"?"rgba(110,140,230,.5)":(kit==="todo"?"rgba(255,190,100,.5)":(kit==="maki"?"rgba(140,230,180,.5)":(kit==="nobara"?"rgba(255,180,120,.5)":(kit==="nanami"?"rgba(225,200,140,.5)":(kit==="choso"?"rgba(255,120,130,.5)":(kit==="toji"?"rgba(220,190,130,.5)":(kit==="inumaki"?"rgba(170,160,230,.5)":(kit==="panda"?"rgba(240,238,230,.5)":"rgba(255,110,80,.5)")))))))))))) : (kit==="gojo"?"#101016":(hoodForm?"#1d2438":(kit==="sukuna"?"#e9e2d4":(kit==="yuta"?"#e9e9f0":((kit==="geto"||kit==="kenjaku")?"#252a4a":(kit==="megumi"?"#1d2440":(kit==="todo"?"#232a38":(kit==="maki"?"#22262f":(kit==="nobara"?"#262038":(kit==="nanami"?"#b3a284":(kit==="choso"?"#ece4d0":(kit==="toji"?"#14151a":(kit==="takaba"?"#2456c8":(kit==="hakari"?((P&&(P.hkDomain||P.hkBonusT>0))?"#101014":"#15211b"):(kit==="inumaki"?"#1f2432":(kit==="panda"?"#ece9e2":"#221118"))))))))))))))));
+  ctx.strokeStyle= ghost? "transparent" : (kit==="gojo"?"#3d3d4c":(hoodForm?"#39466a":(kit==="sukuna"?"#9a8d76":(kit==="yuta"?"#9a9ab0":((kit==="geto"||kit==="kenjaku")?"#46538c":(kit==="megumi"?"#46538c":(kit==="todo"?"#4a5a75":(kit==="maki"?"#55606e":(kit==="nobara"?"#574e7a":(kit==="nanami"?"#6e6250":(kit==="choso"?"#9a8d76":(kit==="toji"?"#3f444e":(kit==="takaba"?"#16367c":(kit==="hakari"?"#3f5a4a":(kit==="inumaki"?"#4b5872":(kit==="panda"?"#4a4a55":"#7a3030"))))))))))))))));
   ctx.lineWidth=1.6;
-  const legCol= ghost? "rgba(120,120,160,.5)" : (kit==="nanami" ? "#8a7c62" : (kit==="choso" ? "#17171d" : (kit==="hakari" ? "#26262f" : ((kit==="sukuna" && P && P.trueForm) ? "#a9bccb" : ((kit==="sukuna" && !vesselSukuna) ? "#cfc4ae" : "#141a2c")))));
+  const legCol= ghost? "rgba(120,120,160,.5)" : (kit==="nanami" ? "#8a7c62" : (kit==="yuta" ? "#101016" : (kit==="toji" ? "#b4b7be" : (kit==="choso" ? "#17171d" : (kit==="hakari" ? "#26262f" : ((kit==="sukuna" && P && P.trueForm) ? "#a9bccb" : ((kit==="sukuna" && !vesselSukuna) ? "#cfc4ae" : "#141a2c")))))));
   { // 脚: コントラポスト ― 左脚に体重を預けて真っ直ぐ着地、右脚は膝で小さく折れて足が僅かに浮く。歩行時は従来の僅かな交互（基本は滑走）
     const stepA=(!ghost&&P&&spdA>30)? Math.sin(P.walkPhase)*2 : 0;
     const walking=Math.abs(stepA)>0.15;
@@ -13065,7 +13155,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=1;
     ctx.beginPath(); ctx.arc(x+4.6,by-4,1.9,0,TAU); ctx.fill(); ctx.stroke();
   }
-  if(!ghost && kit==="hakari"){ // 秤: 通常は黒のハイネックジャケット＋金ボタン。領域／ボーナス中はジャケットを脱ぎ、黒のノースリーブ＋剥き出しの太い腕（原作の戦闘形態）
+  if(!ghost && kit==="hakari"){ // 秤: 通常は黒〜濃緑のフード付きロングコート＋金のボタン。領域／ボーナス中はコートを脱ぎ、黒のノースリーブ＋剥き出しの太い腕（原作の戦闘形態）
     const hkOpen= P && (P.hkDomain || P.hkBonusT>0);
     if(hkOpen){
       ctx.fillStyle="#f0c8a0"; // 肩の肌
@@ -13077,11 +13167,14 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="rgba(240,200,160,.55)"; ctx.lineWidth=1.1; // 胸筋のライン
       ctx.beginPath(); ctx.moveTo(x-6,by+1); ctx.quadraticCurveTo(x,by+3,x+6,by+1); ctx.stroke();
     } else {
-      ctx.fillStyle="#17171f"; ctx.fillRect(x-6.5,hy+9.5,13,7.5); // ハイネックの襟（顎下まで）
-      ctx.strokeStyle="#45455c"; ctx.lineWidth=1.1; ctx.strokeRect(x-6.5,hy+9.5,13,7.5);
-      ctx.fillStyle="#ffd76a"; ctx.beginPath(); ctx.arc(x,by-2.5,1.9,0,TAU); ctx.fill(); // 金ボタン
+      // 黒〜濃緑のフード付きロングコート: 首の後ろに垂れるフード＋高い襟＋前立ての金のボタン
+      ctx.fillStyle="#101a14"; ctx.beginPath(); ctx.ellipse(x,by-13.6,10.5,4.6,0,0,TAU); ctx.fill(); // フード
+      ctx.fillStyle="#15211b"; ctx.fillRect(x-6.5,hy+9.5,13,7.5); // 高い襟（顎下まで）
+      ctx.strokeStyle="#3f5a4a"; ctx.lineWidth=1.1; ctx.strokeRect(x-6.5,hy+9.5,13,7.5);
       ctx.strokeStyle="#0c0c12"; ctx.lineWidth=1.4;
       ctx.beginPath(); ctx.moveTo(x,by-1); ctx.lineTo(x,by+11); ctx.stroke(); // 前立て
+      ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=0.7; // 金のボタン
+      [[3.4,-6],[3.6,-0.5],[3.4,5]].forEach(function(bp){ ctx.beginPath(); ctx.arc(x+bp[0],by+bp[1],1.5,0,TAU); ctx.fill(); ctx.stroke(); });
     }
   }
   if(!ghost && kit==="takaba"){ // 分割ヒーロースーツ: 向かって左半分は素肌、右半分は青。胸のスマイリー、白ベルト、チョーカー
@@ -13116,7 +13209,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   }
   if(!ghost && P && !(P.poseT>0) && !(P.domainPoseT>0) && !(kit==="sukuna"&&P.trueForm) && kit!=="maki" && kit!=="toji" && kit!=="choso" && kit!=="takaba" && kit!=="panda"){
     // 待機の腕: 攻撃していない時は、肩から自然に垂らして肘で僅かに折り、手を体から離す固定ポーズ。左肩だけ1px高い非対称つき（武器持ちは構え側の絵が別にある）
-    const armCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? "#e9e2d4" : (kit==="yuta" ? "#e9e9f0" : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="hakari" ? ((P&&(P.hkDomain||P.hkBonusT>0))?"#f0c8a0":"#17171f") : (kit==="inumaki" ? "#1f2432" : "#f0c8a0"))))))))));
+    const armCol= kit==="gojo" ? "#101016" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? "#e9e2d4" : (kit==="yuta" ? "#e9e9f0" : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#f0c8a0" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="hakari" ? ((P&&(P.hkDomain||P.hkBonusT>0))?"#f0c8a0":"#15211b") : (kit==="inumaki" ? "#1f2432" : "#f0c8a0"))))))))));
     const shX= kit==="todo"? 13.4 : 10.6;
     ctx.strokeStyle=armCol; ctx.lineWidth=4.6; ctx.lineCap="round";
     ctx.beginPath();
@@ -13125,6 +13218,10 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.stroke();
     ctx.fillStyle="#f0c8a0";
     ctx.beginPath(); ctx.arc(x-shX-1.8,by+9.4,2.5,0,TAU); ctx.arc(x+shX+2,by+10.2,2.5,0,TAU); ctx.fill(); // 手
+  }
+  if(!ghost && kit==="sukuna" && P && !P.trueForm && !vesselSukuna && !(P.poseT>0) && !(P.domainPoseT>0)){
+    ctx.strokeStyle="#14100e"; ctx.lineWidth=2.2; // 左手首の黒いバンド
+    ctx.beginPath(); ctx.arc(x-12.4,by+9.4,2.9,0,TAU); ctx.stroke();
   }
   if(!ghost && kit==="sukuna" && P && P.trueForm){
     // 本当の姿の胴: 筋骨隆々の裸の胸腹＋薄青灰の袴（着物ではない）。胸の黒帯と、腹の第二の口
@@ -13159,6 +13256,15 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=0.8;
     ctx.beginPath(); ctx.arc(x+5.4,by-1,1.8,0,TAU); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.arc(x+5.4,by-1,0.95,0.4,4.4); ctx.stroke();
+    ctx.strokeStyle="#2c2c38"; ctx.lineWidth=2.2; ctx.lineCap="round"; // 刀の紐: 右肩から斜め掛け
+    ctx.beginPath(); ctx.moveTo(x+7.5,by-13.5); ctx.lineTo(x-8,by+9); ctx.stroke();
+    // 袖は肘までまくる: 待機の腕の上から、折り返しの袖口と素肌の前腕を重ねる
+    ctx.strokeStyle="#e9e9f0"; ctx.lineWidth=5.4;
+    ctx.beginPath(); ctx.moveTo(x-13.4,by+0.6); ctx.lineTo(x-13.1,by+3.2); ctx.moveTo(x+13.6,by+2); ctx.lineTo(x+13.3,by+4.6); ctx.stroke(); // 折り返した袖口
+    ctx.strokeStyle="#f0c8a0"; ctx.lineWidth=4.6;
+    ctx.beginPath(); ctx.moveTo(x-13.1,by+3.2); ctx.lineTo(x-12.4,by+8.8); ctx.moveTo(x+13.3,by+4.6); ctx.lineTo(x+12.6,by+9.6); ctx.stroke(); // 素肌の前腕
+    ctx.strokeStyle="#f2f2f0"; ctx.lineWidth=1.3; // 黒いズボンの白い紐（腰前で結ぶ）
+    ctx.beginPath(); ctx.moveTo(x-1.8,by+13.8); ctx.lineTo(x+1.8,by+15.6); ctx.moveTo(x+1.8,by+13.8); ctx.lineTo(x-1.6,by+15.8); ctx.stroke();
     // 刀: 普段は斜めに構え、振る時はポーズに連動して大きく薙ぐ（赤巻きの柄）
     const swinging= P.poseT>0 && P.poseKind==="swipe";
     ctx.save(); ctx.translate(x,by);
@@ -13183,7 +13289,10 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.strokeStyle="rgba(120,85,10,.55)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x-13,by+5.4); ctx.lineTo(x+13,by-14.6); ctx.moveTo(x-13,by+12.6); ctx.lineTo(x+13,by-7.4); ctx.stroke();
     ctx.fillStyle="#2e5d43"; ctx.fillRect(x+1.5,by+0.5,12,13);
     ctx.strokeStyle="#c9a227"; ctx.lineWidth=1.2; ctx.strokeRect(x+1.5,by+0.5,12,13);
-    ctx.fillStyle="#f0ead8"; ctx.beginPath(); ctx.moveTo(x-3.4,by-12.6); ctx.lineTo(x+3.4,by-12.6); ctx.lineTo(x,by-7.6); ctx.closePath(); ctx.fill(); // 襦袢のV
+    ctx.fillStyle="#2e5d43"; ctx.fillRect(x-12,by+9.5,24,6.5); // 下部は濃緑
+    ctx.fillStyle="#c9a227"; ctx.fillRect(x-12,by+6.8,24,2.7); // 腰の金の帯
+    ctx.fillStyle="rgba(120,85,10,.7)"; ctx.fillRect(x-12,by+8.6,24,0.9);
+    ctx.fillStyle="#f0ead8"; ctx.beginPath(); ctx.moveTo(x-3.4,by-12.6); ctx.lineTo(x+3.4,by-12.6); ctx.lineTo(x,by-7.6); ctx.closePath(); ctx.fill(); // 白いV字の襟元（襦袢）
     ctx.restore();
     // 遊雲（三節棍）: 赤黒の三節。普段は斜めに構え、振る時はポーズに連動（夏油のみ ― 羂索は素手で呪霊を放つ）
     if(kit==="geto"){
@@ -13205,6 +13314,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.fillStyle="rgba(4,6,16,.5)"; ctx.beginPath(); ctx.ellipse(x,by+13.5,15,5,0,0,TAU); ctx.fill();
     ctx.fillStyle="#1d2440"; ctx.strokeStyle="#46538c"; ctx.lineWidth=1.3;
     ctx.fillRect(x-7.6,by-14.6,15.2,8.6); ctx.strokeRect(x-7.6,by-14.6,15.2,8.6);
+    ctx.strokeStyle="rgba(130,150,210,.45)"; ctx.lineWidth=1; // 非対称の襟: 前立てが斜めに落ちる縫い目
+    ctx.beginPath(); ctx.moveTo(x-4.5,by-7); ctx.lineTo(x+2.5,by+3); ctx.stroke();
     ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=0.8;
     [[4.6,-10.6],[5.4,-0.5]].forEach(function(bp){ ctx.beginPath(); ctx.arc(x+bp[0],by+bp[1],1.7,0,TAU); ctx.fill(); ctx.stroke();
       ctx.strokeStyle="#8a6414"; ctx.beginPath(); ctx.arc(x+bp[0],by+bp[1],0.85,0.4,4.4); ctx.stroke(); });
@@ -13221,22 +13332,28 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.restore();
   }
   if(!ghost && kit==="todo"){
-    // 東堂: 全キャラ一の体格 ― 広い肩と厚い胸。制服を大きく開き、胸元は肌
-    ctx.fillStyle="#232a38"; ctx.strokeStyle="#4a5a75"; ctx.lineWidth=1.5;
-    ctx.beginPath(); ctx.ellipse(x,by+1.5,14.5,13.5,0,0,TAU); ctx.fill(); ctx.stroke(); // 東堂: 体格は最大級のまま、縦にも伸ばす
-    ctx.fillStyle="#f0c8a0"; ctx.beginPath(); ctx.moveTo(x-4.6,by-9.5); ctx.lineTo(x+4.6,by-9.5); ctx.lineTo(x,by+1.5); ctx.closePath(); ctx.fill(); // 開いた胸元
-    ctx.strokeStyle="rgba(160,90,60,.6)"; ctx.lineWidth=1.1;
-    ctx.beginPath(); ctx.moveTo(x-4,by-1.5); ctx.quadraticCurveTo(x-2,by+0.5,x,by-1.5); ctx.moveTo(x,by-1.5); ctx.quadraticCurveTo(x+2,by+0.5,x+4,by-1.5); ctx.stroke(); // 胸筋
-    ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=0.7;
-    ctx.beginPath(); ctx.arc(x-7.5,by+3.5,1.5,0,TAU); ctx.fill(); ctx.stroke(); // 金の渦ボタン
-    // ペンダント: 紐＋小さな金枠（中はブラザーと高田ちゃんの写真）
-    ctx.strokeStyle="#2a2118"; ctx.lineWidth=0.8;
-    ctx.beginPath(); ctx.moveTo(x-3.6,by-8.6); ctx.lineTo(x,by-0.6); ctx.moveTo(x+3.6,by-8.6); ctx.lineTo(x,by-0.6); ctx.stroke();
-    ctx.fillStyle="#c9a227"; ctx.fillRect(x-1.9,by-0.8,3.8,4.6);
-    ctx.fillStyle="#f6e7c8"; ctx.fillRect(x-1.1,by-0.1,2.2,3.2);
+    // 東堂: 全キャラ一の体格 ― 素肌の筋肉質な上半身、白いさらしの腰布、黒いズボン。黒い紐のネックレスに青い小さなペンダント
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(x,by+1.5,14.5,13.5,0,0,TAU); ctx.clip(); // 東堂: 体格は最大級のまま、縦にも伸ばす
+    ctx.fillStyle="#f0c8a0"; ctx.fillRect(x-15,by-12,30,27); // 素肌の上半身
+    ctx.fillStyle="#17181f"; ctx.fillRect(x-15,by+11.5,30,4); // 黒いズボンの上端
+    ctx.fillStyle="#f4f1ea"; ctx.fillRect(x-15,by+6,30,5.5); // 白いさらしの腰布
+    ctx.strokeStyle="rgba(120,115,105,.6)"; ctx.lineWidth=0.9; // さらしの巻き目
+    ctx.beginPath(); ctx.moveTo(x-15,by+7.8); ctx.lineTo(x+15,by+7.8); ctx.moveTo(x-15,by+9.8); ctx.lineTo(x+15,by+9.8); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle="#c07a56"; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.ellipse(x,by+1.5,14.5,13.5,0,0,TAU); ctx.stroke(); // 体格の輪郭
+    ctx.strokeStyle="rgba(160,90,60,.65)"; ctx.lineWidth=1.1; // 胸筋と腹筋のライン
+    ctx.beginPath(); ctx.moveTo(x-6.5,by-2); ctx.quadraticCurveTo(x-3,by-0.2,x,by-2); ctx.moveTo(x,by-2); ctx.quadraticCurveTo(x+3,by-0.2,x+6.5,by-2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x,by+0.2); ctx.lineTo(x,by+4.6); ctx.moveTo(x-3.4,by+2.6); ctx.lineTo(x+3.4,by+2.6); ctx.stroke();
+    // ネックレス: 黒い紐＋青い小さなペンダント
+    ctx.strokeStyle="#14100e"; ctx.lineWidth=0.9;
+    ctx.beginPath(); ctx.moveTo(x-3.8,by-9); ctx.lineTo(x,by-1.2); ctx.moveTo(x+3.8,by-9); ctx.lineTo(x,by-1.2); ctx.stroke();
+    ctx.fillStyle="#2e6fd8"; ctx.strokeStyle="#123a75"; ctx.lineWidth=0.8;
+    ctx.beginPath(); ctx.moveTo(x,by-1.4); ctx.lineTo(x+1.9,by+0.8); ctx.lineTo(x,by+3.4); ctx.lineTo(x-1.9,by+0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   if(!ghost && kit==="maki"){
-    // 真希: ノースリーブの濃い制服 ― 鍛えた素腕と革ベルト。龍骨を構え（釈魂刀があれば二刀）、刀身が飛んでいる間は拳で戦う
+    // 真希（渋谷事変後）: 黒タートルネック＋開いた羽織状の上衣 ― 鍛えた腕には火傷痕、革ベルト。龍骨を構え（釈魂刀があれば二刀）、刀身が飛んでいる間は拳で戦う
     ctx.fillStyle="#f0c8a0"; // 素腕（両肩）
     ctx.beginPath(); ctx.ellipse(x-13.5,by+1,3.6,7,-0.3,0,TAU); ctx.ellipse(x+13.5,by+1,3.6,7,0.3,0,TAU); ctx.fill();
     ctx.strokeStyle="rgba(160,90,60,.55)"; ctx.lineWidth=0.9;
@@ -13245,6 +13362,15 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.beginPath(); ctx.ellipse(x-13.8,by+3.4,2.5,4.2,-0.3,0,TAU); ctx.ellipse(x+13.2,by-1.5,2.2,3.4,0.3,0,TAU); ctx.ellipse(x+14.2,by+5,1.9,2.8,0.3,0,TAU); ctx.fill();
     ctx.fillStyle="rgba(150,70,50,.4)";
     ctx.beginPath(); ctx.arc(x-12.6,by+0.5,0.9,0,TAU); ctx.arc(x+12.4,by+2.6,0.8,0,TAU); ctx.fill();
+    // 黒いタートルネック＋肩に金のボタンの黒い開いた羽織状の上衣（渋谷事変後の正装）
+    ctx.fillStyle="#101014"; ctx.fillRect(x-6.8,by-13.5,13.6,21); // タートルネックの胴
+    ctx.fillRect(x-5.2,by-15.2,10.4,4.6); // 首元まで詰まった襟
+    ctx.fillStyle="#1a1d26"; ctx.strokeStyle="#55606e"; ctx.lineWidth=1.1; // 開いた羽織: 両脇のパネル
+    ctx.beginPath(); ctx.moveTo(x-12.2,by+10); ctx.lineTo(x-11.4,by-11); ctx.lineTo(x-6.2,by-12.5); ctx.lineTo(x-4.6,by+10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x+12.2,by+10); ctx.lineTo(x+11.4,by-11); ctx.lineTo(x+6.2,by-12.5); ctx.lineTo(x+4.6,by+10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=0.7; // 肩の金のボタン
+    ctx.beginPath(); ctx.arc(x-9.6,by-10.4,1.6,0,TAU); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x+9.6,by-10.4,1.6,0,TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle="#5a4632"; ctx.fillRect(x-11,by+6.5,22,3); // 革ベルト
     ctx.fillStyle="#c9a227"; ctx.fillRect(x-1.8,by+6.5,3.6,3); // バックル
     const soulM=hasUnlock("shakukon"), ryuHot= P.ryuCharge>=P.ryuMin;
@@ -13300,14 +13426,25 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     }
   }
   if(!ghost && kit==="toji"){
-    // 甚爾: シンプルな濃色シャツ＋鍛え抜かれた太い素腕。体に巻き付く収納の呪霊と、装備中の呪具を構える（振る時はポーズ連動）
+    // 甚爾（現役版）: 黒いタイトな半袖Tシャツ＋淡灰色の袈状のズボン＋黒い腰紐。鍛え抜かれた太い腕は袖口から覗く。体に巻き付く収納の呪霊と、装備中の呪具を構える（振る時はポーズ連動）
     ctx.fillStyle="#f0c8a0"; // 太い素腕（両肩）
     ctx.beginPath(); ctx.ellipse(x-14.5,by+1,4.4,7.6,-0.3,0,TAU); ctx.ellipse(x+14.5,by+1,4.4,7.6,0.3,0,TAU); ctx.fill();
     ctx.strokeStyle="rgba(160,90,60,.6)"; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(x-15.5,by-1.5); ctx.quadraticCurveTo(x-14,by+1,x-12.5,by-1.5); ctx.moveTo(x+15.5,by-1.5); ctx.quadraticCurveTo(x+14,by+1,x+12.5,by-1.5); ctx.stroke(); // 上腕の筋
     ctx.beginPath(); ctx.moveTo(x-13.5,by+5); ctx.quadraticCurveTo(x-12,by+7,x-10.5,by+5); ctx.moveTo(x+13.5,by+5); ctx.quadraticCurveTo(x+12,by+7,x+10.5,by+5); ctx.stroke(); // 前腕の筋
-    ctx.strokeStyle="rgba(0,0,0,.45)"; ctx.lineWidth=1.1;
-    ctx.beginPath(); ctx.moveTo(x,by-11); ctx.lineTo(x,by+2); ctx.stroke(); // シャツの前立て
+    ctx.fillStyle="#14151a"; // 半袖の袖口: 上腕の上部だけを黒い袖が覆う
+    ctx.beginPath(); ctx.ellipse(x-14.3,by-3.4,4.7,5,-0.3,0,TAU); ctx.ellipse(x+14.3,by-3.4,4.7,5,0.3,0,TAU); ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.5)"; ctx.lineWidth=0.9; // 袖口の境目
+    ctx.beginPath(); ctx.moveTo(x-17.5,by-0.4); ctx.quadraticCurveTo(x-14,by+1.2,x-11,by-0.4); ctx.moveTo(x+17.5,by-0.4); ctx.quadraticCurveTo(x+14,by+1.2,x+11,by-0.4); ctx.stroke();
+    ctx.strokeStyle="rgba(70,76,90,.45)"; ctx.lineWidth=0.9; // Tシャツ越しの胸筋の起伏
+    ctx.beginPath(); ctx.moveTo(x-6,by-3); ctx.quadraticCurveTo(x-3,by-1.6,x,by-3); ctx.moveTo(x,by-3); ctx.quadraticCurveTo(x+3,by-1.6,x+6,by-3); ctx.stroke();
+    // 袈状のズボンの腰回り（淡灰色）＋黒い腰紐を前で結ぶ
+    ctx.fillStyle="#b4b7be"; ctx.fillRect(x-8,by+9.8,16,2.8);
+    ctx.strokeStyle="#14100e"; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(x-8,by+10.8); ctx.lineTo(x+8,by+10.8); ctx.stroke(); // 腰紐の帯
+    ctx.fillStyle="#14100e"; ctx.beginPath(); ctx.arc(x,by+11.2,1.3,0,TAU); ctx.fill(); // 前結びの結び目
+    ctx.strokeStyle="#14100e"; ctx.lineWidth=1.2; ctx.lineCap="round"; // 垂れる紐の端
+    ctx.beginPath(); ctx.moveTo(x-0.8,by+12.2); ctx.lineTo(x-2.2,by+15); ctx.moveTo(x+1,by+12.2); ctx.lineTo(x+2.6,by+14.8); ctx.stroke();
     // 格納呪霊: 拾って初めて体に巻き付く（胸を斜めに横切る芋虫状の帯 ― 節のある胴＋小さな頭）
     if(P.hasStorage){
       ctx.strokeStyle="#8d8296"; ctx.lineWidth=6.4; ctx.lineCap="round";
@@ -13399,11 +13536,18 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     }
   }
   if(!ghost && kit==="nobara"){
-    // 野薔薇: 濃色の制服＋茶色のベルト＋金のボタン。腰に藁人形を吊るし、金槌を構える
+    // 野薔薇: 濃紺の高襟ジャケット（前立てに金のボタン3つ）＋茶色のベルト（金バックル）＋濃いプリーツスカート。腰に藁人形を吊るし、金の金槌を構える
+    ctx.strokeStyle="rgba(140,130,190,.5)"; ctx.lineWidth=1; // 前立て
+    ctx.beginPath(); ctx.moveTo(x+3.4,by-11); ctx.lineTo(x+3.4,by+5); ctx.stroke();
+    ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=0.7; // 前立ての金のボタン3つ
+    [[-7],[-1.5],[4]].forEach(function(bp){ ctx.beginPath(); ctx.arc(x+3.4,by+bp[0],1.5,0,TAU); ctx.fill(); ctx.stroke(); });
     ctx.fillStyle="#6e4a26"; ctx.fillRect(x-11,by+5.5,22,2.8); // ベルト
     ctx.fillStyle="#c9a227"; ctx.fillRect(x-1.6,by+5.5,3.2,2.8); // バックル
-    ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=0.7;
-    ctx.beginPath(); ctx.arc(x+4.8,by-0.5,1.6,0,TAU); ctx.fill(); ctx.stroke(); // 金のボタン
+    // 濃いプリーツスカート: ベルト下から広がる台形＋縦の襞
+    ctx.fillStyle="#1c1830"; ctx.strokeStyle="#574e7a"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(x-11,by+8.3); ctx.lineTo(x+11,by+8.3); ctx.lineTo(x+13.6,by+15.8); ctx.lineTo(x-13.6,by+15.8); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle="rgba(140,130,190,.35)"; ctx.lineWidth=0.9;
+    ctx.beginPath(); ctx.moveTo(x-7.5,by+8.8); ctx.lineTo(x-8.6,by+15.2); ctx.moveTo(x-2.5,by+8.8); ctx.lineTo(x-2.9,by+15.2); ctx.moveTo(x+2.5,by+8.8); ctx.lineTo(x+2.9,by+15.2); ctx.moveTo(x+7.5,by+8.8); ctx.lineTo(x+8.6,by+15.2); ctx.stroke();
     // 藁人形（左腰）: 藁色の小さい人形＋赤い紐。歩行で少し揺れる
     const dollSway=Math.sin(G.time*3.4)*1.2;
     ctx.save(); ctx.translate(x-12.5+dollSway*0.4,by+8.5); ctx.rotate(dollSway*0.05); ctx.lineCap="round";
@@ -13421,8 +13565,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.strokeStyle="#8a6a45"; ctx.lineWidth=2.8; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(-4,7); ctx.lineTo(13,-3); ctx.stroke(); // 柄
     ctx.save(); ctx.translate(15,-4); ctx.rotate(-0.42);
-    ctx.fillStyle="#9aa3b5"; ctx.fillRect(-6.5,-3.4,13,6); ctx.strokeStyle="#5c6577"; ctx.lineWidth=1.1; ctx.strokeRect(-6.5,-3.4,13,6); // 頭
-    ctx.strokeStyle="#9aa3b5"; ctx.lineWidth=2.4;
+    ctx.fillStyle="#d9a83c"; ctx.fillRect(-6.5,-3.4,13,6); ctx.strokeStyle="#8a6414"; ctx.lineWidth=1.1; ctx.strokeRect(-6.5,-3.4,13,6); // 金の頭
+    ctx.strokeStyle="#d9a83c"; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.moveTo(6,-2); ctx.quadraticCurveTo(10.5,-2.6,11.5,-6); ctx.stroke(); // 爪（釘抜き側）
     ctx.restore();
     ctx.restore();
@@ -13433,13 +13577,13 @@ function drawFigureBody(kit,x,y,alpha,ghost){
   }
   if(!ghost && kit==="nanami"){
     // 七海: ベージュのスーツ ― 白シャツのV＋水玉ネクタイ＋ラペル。鈍刀は文様の布を巻いた刃で、振る時はポーズに連動
-    ctx.fillStyle="#f2efe8"; ctx.beginPath(); ctx.moveTo(x-4.2,by-11); ctx.lineTo(x+4.2,by-11); ctx.lineTo(x,by-2); ctx.closePath(); ctx.fill(); // シャツ
+    ctx.fillStyle="#33507e"; ctx.beginPath(); ctx.moveTo(x-4.2,by-11); ctx.lineTo(x+4.2,by-11); ctx.lineTo(x,by-2); ctx.closePath(); ctx.fill(); // 青いシャツのV
     ctx.strokeStyle="#8a7c62"; ctx.lineWidth=1.1;
     ctx.beginPath(); ctx.moveTo(x-8.5,by-10); ctx.lineTo(x-1.6,by-1); ctx.moveTo(x+8.5,by-10); ctx.lineTo(x+1.6,by-1); ctx.stroke(); // ラペル
     if(!nanamiTieOn()){ // ネクタイ（縛りを解くと外して右手に巻く ― 鈍刀の柄側で描く）
-      ctx.fillStyle="#274b4f"; ctx.beginPath(); ctx.moveTo(x-1.8,by-10.4); ctx.lineTo(x+1.8,by-10.4); ctx.lineTo(x+1.2,by+1); ctx.lineTo(x,by+3); ctx.lineTo(x-1.2,by+1); ctx.closePath(); ctx.fill();
-      ctx.fillStyle="#d8cfae";
-      [[-0.7,-6],[0.8,-2.6]].forEach(function(dp){ ctx.beginPath(); ctx.arc(x+dp[0],by+dp[1],0.55,0,TAU); ctx.fill(); }); // 水玉
+      ctx.fillStyle="#e8c832"; ctx.beginPath(); ctx.moveTo(x-1.8,by-10.4); ctx.lineTo(x+1.8,by-10.4); ctx.lineTo(x+1.2,by+1); ctx.lineTo(x,by+3); ctx.lineTo(x-1.2,by+1); ctx.closePath(); ctx.fill(); // 黄色いネクタイ
+      ctx.fillStyle="#14100c"; // 黒い斑点
+      [[-0.7,-6],[0.8,-2.6],[-0.6,0.6],[0.5,-4.4]].forEach(function(dp){ ctx.beginPath(); ctx.arc(x+dp[0],by+dp[1],0.55,0,TAU); ctx.fill(); });
     }
     ctx.fillStyle="#5a4632"; ctx.fillRect(x-11,by+7.5,22,2.6); // ベルト
     ctx.fillStyle="#c9a227"; ctx.fillRect(x-1.6,by+7.5,3.2,2.6); // バックル
@@ -13462,10 +13606,10 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.strokeStyle="#d9c9a8"; ctx.lineWidth=1.1; // 布の巻き目
     ctx.beginPath(); ctx.moveTo(3.6,4.6); ctx.lineTo(1,7.6); ctx.moveTo(1.8,5.8); ctx.lineTo(-0.8,8.8); ctx.stroke();
     if(nanamiTieOn()){ // 時間外労働／解除: ネクタイを右手（柄を握る手）に巻き付け、端が垂れる
-      ctx.strokeStyle="#274b4f"; ctx.lineWidth=4.3;
+      ctx.strokeStyle="#e8c832"; ctx.lineWidth=4.3;
       ctx.beginPath(); ctx.moveTo(5.2,3.9); ctx.lineTo(2.4,6.3); ctx.stroke();
-      ctx.fillStyle="#d8cfae"; ctx.beginPath(); ctx.arc(4.4,4.6,0.7,0,TAU); ctx.arc(3.2,5.6,0.7,0,TAU); ctx.fill(); // 水玉
-      ctx.fillStyle="#274b4f"; ctx.beginPath(); ctx.moveTo(1.2,7.6); ctx.lineTo(3.6,8.3); ctx.lineTo(2.2,11.8); ctx.closePath(); ctx.fill(); // 垂れる端
+      ctx.fillStyle="#14100c"; ctx.beginPath(); ctx.arc(4.4,4.6,0.7,0,TAU); ctx.arc(3.2,5.6,0.7,0,TAU); ctx.fill(); // 黒い斑点
+      ctx.fillStyle="#e8c832"; ctx.beginPath(); ctx.moveTo(1.2,7.6); ctx.lineTo(3.6,8.3); ctx.lineTo(2.2,11.8); ctx.closePath(); ctx.fill(); // 垂れる端
     }
     ctx.restore();
   }
@@ -13485,14 +13629,17 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.restore();
   }
   if(!ghost && kit==="choso"){
-    // 脹相: 淡色の着物風上衣 ― 内衣のV＋たすき状の斜め紐＋首元のマフラー状の布＋袴の襞。後ろで二つに分けた長髪が両脇に垂れる
-    ctx.fillStyle="#14101c";
-    ctx.beginPath(); ctx.ellipse(x-13.8,by+4,2.9,8.6,0.14,0,TAU); ctx.ellipse(x+13.8,by+4,2.9,8.6,-0.14,0,TAU); ctx.fill(); // 二つ分けの長髪（歩行で揺れる hairSway 連動は頭部側）
-    ctx.fillStyle="#2c2440"; ctx.beginPath(); ctx.moveTo(x-4.6,by-11); ctx.lineTo(x+4.6,by-11); ctx.lineTo(x,by-2.5); ctx.closePath(); ctx.fill(); // 内衣
-    ctx.strokeStyle="#7a2440"; ctx.lineWidth=2.6; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(x-10.5,by+6.5); ctx.lineTo(x+10.5,by-7.5); ctx.stroke(); // たすき
-    ctx.fillStyle="#5c1f38"; ctx.beginPath(); ctx.ellipse(x,by-10.6,9.6,4.4,0,0,TAU); ctx.fill(); // マフラー状の布
-    ctx.fillRect(x+5.2,by-10.5,3.6,9.5); // 垂れる端（揺れは時間で微振動）
+    // 脹相: 濃紫の高襟ベスト（肩にプリーツ状の襞）＋白いゆったりした長袖＋袴の襞
+    ctx.save(); ctx.beginPath(); ctx.ellipse(x,by+0.1,12.3,14.9,0,0,TAU); ctx.clip();
+    ctx.fillStyle="#3a2448"; ctx.fillRect(x-12.5,by-15,25,24); // 濃紫のベスト（胴）
+    ctx.strokeStyle="rgba(190,160,220,.45)"; ctx.lineWidth=1; // 肩のプリーツ状の襞
+    ctx.beginPath(); ctx.moveTo(x-10.5,by-12); ctx.lineTo(x-9,by-3); ctx.moveTo(x-8,by-12.6); ctx.lineTo(x-6.8,by-3.6); ctx.moveTo(x+10.5,by-12); ctx.lineTo(x+9,by-3); ctx.moveTo(x+8,by-12.6); ctx.lineTo(x+6.8,by-3.6); ctx.stroke();
+    ctx.strokeStyle="rgba(0,0,0,.5)"; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(x,by-11); ctx.lineTo(x,by+8); ctx.stroke(); // 前立て
+    ctx.restore();
+    ctx.fillStyle="#3a2448"; ctx.strokeStyle="#5c4070"; ctx.lineWidth=1.1; // 高い襟
+    ctx.fillRect(x-6,by-15,12,6.4); ctx.strokeRect(x-6,by-15,12,6.4);
+    ctx.fillStyle="#ece4d0"; ctx.strokeStyle="#9a8d76"; ctx.lineWidth=1; // 白いゆったりした長袖（両肩に膨らむ）
+    ctx.beginPath(); ctx.ellipse(x-12.6,by-1,4.4,8,0.15,0,TAU); ctx.ellipse(x+12.6,by-1,4.4,8,-0.15,0,TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle="#17171d"; ctx.fillRect(x-10.5,by+8,21,4.6); // 袴の上端（黒）
     ctx.strokeStyle="rgba(190,175,220,.4)"; ctx.lineWidth=0.9;
     ctx.beginPath(); ctx.moveTo(x-5,by+8.4); ctx.lineTo(x-5.6,by+12.2); ctx.moveTo(x+5,by+8.4); ctx.lineTo(x+5.6,by+12.2); ctx.stroke();
@@ -13535,34 +13682,52 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     }
   }
   if(!ghost && kit==="gojo"){
-    // jacket shading + centre zip + HIGH COLLAR up to the chin
-    ctx.fillStyle="rgba(122,110,200,.28)"; ctx.beginPath(); ctx.arc(x-4.5,by+2,7.6,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(10,10,22,.65)"; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x,by-4); ctx.lineTo(x,by+12); ctx.stroke();
-    ctx.fillStyle="#23264a"; ctx.strokeStyle="#4d5590"; ctx.lineWidth=1.3;
+    // 黒い高襟のロングコート状の制服: 裾が脚の付け根まで垂れ、中央に縦のジッパー／ボタンの線。目隠しは頭側で維持
+    ctx.fillStyle="#101016"; ctx.strokeStyle="#3d3d4c"; ctx.lineWidth=1.2; // コートの裾（胴より僅かに広がって垂れる）
+    ctx.beginPath(); ctx.moveTo(x-11.8,by+3); ctx.lineTo(x+11.8,by+3); ctx.lineTo(x+13.6,by+16.5); ctx.lineTo(x-13.6,by+16.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="rgba(96,96,150,.22)"; ctx.beginPath(); ctx.arc(x-4.5,by+2,7.6,0,TAU); ctx.fill(); // 布の陰影
+    ctx.strokeStyle="rgba(190,195,220,.55)"; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(x,by-4); ctx.lineTo(x,by+16); ctx.stroke(); // 中央のジッパー線
+    ctx.fillStyle="#c8ccd8"; // ジッパー脇の小さなボタン
+    ctx.beginPath(); ctx.arc(x+2.2,by+1,0.85,0,TAU); ctx.arc(x+2.2,by+7,0.85,0,TAU); ctx.arc(x+2.2,by+13,0.85,0,TAU); ctx.fill();
+    ctx.fillStyle="#101016"; ctx.strokeStyle="#3d3d4c"; ctx.lineWidth=1.3; // 顎まで届く高い襟
     ctx.fillRect(x-7.6,by-14.6,15.2,8.6); ctx.strokeRect(x-7.6,by-14.6,15.2,8.6);
   }
   if(!ghost && hoodForm){
-    // red hood collar wrapping the neck + red inner cuffs at the sides
-    ctx.fillStyle="#d92b3a"; ctx.beginPath(); ctx.ellipse(x,by-8.2,10.6,5.2,0,0,TAU); ctx.fill();
-    ctx.fillStyle="#a31622"; ctx.beginPath(); ctx.ellipse(x,by-6.4,10.6,3.4,0,Math.PI,TAU); ctx.fill();
-    ctx.fillStyle="#d92b3a"; ctx.fillRect(x-13.2,by+3.4,3.2,5.6); ctx.fillRect(x+10,by+3.4,3.2,5.6);
-    // gold swirl buttons: two on the hood collar, one on the chest
+    // 黒フードの襟元（内側は灰色）＋胸元の赤い紐とU字留め具＋まくった袖口
+    ctx.fillStyle="#191d29"; ctx.beginPath(); ctx.ellipse(x,by-8.2,10.6,5.2,0,0,TAU); ctx.fill();
+    ctx.fillStyle="#5c626e"; ctx.beginPath(); ctx.ellipse(x,by-6.9,10.6,3.4,0,Math.PI,TAU); ctx.fill();
+    ctx.fillStyle="#2c3038"; ctx.fillRect(x-13.2,by+3.4,3.2,5.6); ctx.fillRect(x+10,by+3.4,3.2,5.6); // まくった袖口（濃灰）
+    ctx.strokeStyle="#d92b3a"; ctx.lineWidth=1.35; ctx.lineCap="round"; // 赤い紐（ゲーム内でも読めるよう少し太く）
+    ctx.beginPath(); ctx.moveTo(x-2.6,by-7.6); ctx.lineTo(x-1.8,by-3.4); ctx.moveTo(x+2.6,by-7.6); ctx.lineTo(x+1.8,by-3.4); ctx.stroke();
+    ctx.strokeStyle="#c8ccd4"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(x,by-2.6,1.9,0.15*Math.PI,0.85*Math.PI); ctx.stroke(); // U字留め具
+    // gold swirl buttons: two on the collar, one on the chest
     ctx.fillStyle="#eec25e"; ctx.strokeStyle="#8a6414"; ctx.lineWidth=0.8;
     [[-4.6,-8.6],[4.6,-8.6],[5.2,0.5]].forEach(function(bp){ ctx.beginPath(); ctx.arc(x+bp[0],by+bp[1],1.7,0,TAU); ctx.fill(); ctx.stroke();
       ctx.strokeStyle="#8a6414"; ctx.beginPath(); ctx.arc(x+bp[0],by+bp[1],0.85,0.4,4.4); ctx.stroke(); });
   }
+  if(!ghost && kit==="sukuna" && vesselSukuna && !(P && P.trueForm)){
+    // 器の宿儺: 制服姿でも黒い首巻きが読めるように（巻き＋垂れ）― 解放後の着物姿と同じ首元
+    ctx.fillStyle="#16121a"; ctx.beginPath(); ctx.ellipse(x,by-9.4,11,5,0,0,TAU); ctx.fill();
+    ctx.fillRect(x+5.4,by-9.2,4.4,10);
+    ctx.fillStyle="#241d2c"; ctx.beginPath(); ctx.ellipse(x,by-10.4,9.8,3.9,0,0,TAU); ctx.fill();
+  }
   if(!ghost && kit==="sukuna" && !vesselSukuna && !(P && P.trueForm)){
-    // white kimono: dark V opening, BLACK scarf (wrap + hanging tail), dark sash diagonal
-    ctx.fillStyle="#2b2436"; ctx.beginPath(); ctx.moveTo(x-5,by-8); ctx.lineTo(x+5,by-8); ctx.lineTo(x,by+4); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle="#33283e"; ctx.lineWidth=3.4; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(x-10.5,by+8.5); ctx.lineTo(x+10.5,by-5.5); ctx.stroke();
-    ctx.fillStyle="#16121a"; ctx.beginPath(); ctx.ellipse(x,by-9.2,11.4,5.4,0,0,TAU); ctx.fill();
+    // white kimono: 紺の斜め襟＋黒い首巻き（巻き＋垂れ）＋紺の帯（三角模様）
+    ctx.fillStyle="#1d2440"; ctx.beginPath(); ctx.moveTo(x-5,by-8); ctx.lineTo(x+5,by-8); ctx.lineTo(x,by+4); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="#26305c"; ctx.lineWidth=2.2; ctx.lineCap="round"; // 紺の斜め襟（合わせ）
+    ctx.beginPath(); ctx.moveTo(x-6.5,by-7.5); ctx.lineTo(x+1.5,by+3.5); ctx.moveTo(x+6.5,by-7.5); ctx.lineTo(x-1,by+2.5); ctx.stroke();
+    ctx.lineWidth=3.6;
+    ctx.beginPath(); ctx.moveTo(x-10.5,by+8.5); ctx.lineTo(x+10.5,by-5.5); ctx.stroke(); // 紺の帯
+    ctx.fillStyle="#cfd6ee"; // 帯の三角模様
+    [[-6,5.6],[0,2.1],[6,-1.4]].forEach(function(tp){ ctx.beginPath(); ctx.moveTo(x+tp[0]-1.5,by+tp[1]+1.1); ctx.lineTo(x+tp[0]+1.5,by+tp[1]+1.1); ctx.lineTo(x+tp[0],by+tp[1]-1.3); ctx.closePath(); ctx.fill(); });
+    ctx.fillStyle="#16121a"; ctx.beginPath(); ctx.ellipse(x,by-9.2,11.4,5.4,0,0,TAU); ctx.fill(); // 黒い首巻き
     ctx.fillRect(x+5.6,by-9,4.6,10.5);
     ctx.fillStyle="#241d2c"; ctx.beginPath(); ctx.ellipse(x,by-10.2,10.2,4.2,0,0,TAU); ctx.fill();
   }
   // attack / domain poses: arm extends with anticipation & follow-through (sin curve)
   if(!ghost && P){
-    const sleeveCol= kit==="gojo" ? "#23264a" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? ((P && P.trueForm) ? "#eec39c" : "#e9e2d4") : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#232a38" : (kit==="maki" ? "#f0c8a0" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="choso" ? "#ece4d0" : (kit==="toji" ? "#2b2e35" : (kit==="inumaki" ? "#1f2432" : (kit==="panda" ? ((P&&P.core==="onee")?"#d9c4ae":"#26262e") : "#f0c8a0"))))))))))));
+    const sleeveCol= kit==="gojo" ? "#101016" : (hoodForm ? "#1d2438" : (kit==="sukuna" ? ((P && P.trueForm) ? "#eec39c" : "#e9e2d4") : ((kit==="geto"||kit==="kenjaku") ? "#252a4a" : (kit==="megumi" ? "#1d2440" : (kit==="todo" ? "#f0c8a0" : (kit==="maki" ? "#f0c8a0" : (kit==="nobara" ? "#262038" : (kit==="nanami" ? "#b3a284" : (kit==="choso" ? "#ece4d0" : (kit==="toji" ? "#14151a" : (kit==="inumaki" ? "#1f2432" : (kit==="panda" ? ((P&&P.core==="onee")?"#d9c4ae":"#26262e") : "#f0c8a0"))))))))))));
     ctx.lineCap="round";
     if(P.domainPoseT>0){
       if(kit==="sukuna" && !P.trueForm){
@@ -13598,12 +13763,12 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       const sx2=x+Math.cos(pa)*7, sy2=by-2+Math.sin(pa)*5;
       const mx2=sx2+(hx2-sx2)*0.55, my2=sy2+(hy2-sy2)*0.55;
       ctx.strokeStyle=sleeveCol; ctx.lineWidth=5.6; ctx.beginPath(); ctx.moveTo(sx2,sy2); ctx.lineTo(mx2,my2); ctx.stroke();
-      if(hoodForm){ ctx.strokeStyle="#d92b3a"; ctx.lineWidth=5.6; ctx.beginPath(); ctx.moveTo(mx2,my2); ctx.lineTo(mx2+(hx2-mx2)*0.3,my2+(hy2-my2)*0.3); ctx.stroke(); } // red inner cuff
+      if(hoodForm){ ctx.strokeStyle="#3a3f4a"; ctx.lineWidth=5.6; ctx.beginPath(); ctx.moveTo(mx2,my2); ctx.lineTo(mx2+(hx2-mx2)*0.3,my2+(hy2-my2)*0.3); ctx.stroke(); } // まくった袖口（濃灰）
       ctx.strokeStyle="#f0c8a0"; ctx.lineWidth=4.4; ctx.beginPath(); ctx.moveTo(mx2,my2); ctx.lineTo(hx2,hy2); ctx.stroke();
       ctx.fillStyle="#f0c8a0"; ctx.beginPath(); ctx.arc(hx2,hy2,3.4,0,TAU); ctx.fill();
       if(kit==="nanami" && nanamiTieOn()){ // 縛りを解いた後は拳にネクタイを巻いている（原作再現）
-        ctx.strokeStyle="#274b4f"; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(hx2,hy2,3.1,0.3,3.6); ctx.stroke();
-        ctx.fillStyle="#d8cfae"; ctx.beginPath(); ctx.arc(hx2-1.6,hy2-1.8,0.7,0,TAU); ctx.arc(hx2+1.4,hy2+1.2,0.7,0,TAU); ctx.fill();
+        ctx.strokeStyle="#e8c832"; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(hx2,hy2,3.1,0.3,3.6); ctx.stroke();
+        ctx.fillStyle="#14100c"; ctx.beginPath(); ctx.arc(hx2-1.6,hy2-1.8,0.7,0,TAU); ctx.arc(hx2+1.4,hy2+1.2,0.7,0,TAU); ctx.fill();
       }
       if(P.poseKind==="flick" && kit==="gojo"){
         // 赫: one finger pointed forward, small RED ORB at the fingertip (reference Red art)
@@ -13644,9 +13809,10 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       }
     }
   }
-  // head — 6〜7頭身: 首を立て、頭部全体を HEAD_SCALE で小さく描く（髪型・顔の特徴はそのまま縮む）
+  // head — 6〜7頭身: 首を立て、頭部全体を HEAD_SCALE で小さく描く（髪型・顔の特徴はそのまま縮む）。CHIBI4の4人だけ胴の圧縮をここで解除し、頭を CHIBI_HS で大きく描く（約4頭身。目隠し・傷・髪型などの原作要素がドットでも読める大きさになる）
+  if(CHIBI4){ ctx.translate(x,y+25); ctx.scale(1,1/CHIBI_SQ); ctx.translate(-x,-(y+25)); }
   if(!ghost && kit!=="gojo" && kit!=="yuta" && kit!=="megumi"){ ctx.fillStyle="#f0c8a0"; ctx.fillRect(x-1.9,by-12.4,3.8,3.1); } // 首は短く太く（頭が肩に座る ― ハイネック勢は襟が担う）
-  ctx.save(); ctx.translate(x,hy); ctx.scale(HEAD_SCALE,HEAD_SCALE); ctx.translate(-x,-hy);
+  ctx.save(); ctx.translate(x,hy); const _hs= CHIBI4? CHIBI_HS : HEAD_SCALE; ctx.scale(_hs,_hs); ctx.translate(-x,-hy);
   ctx.fillStyle= ghost? (kit==="gojo"?"rgba(160,210,255,.55)":"rgba(255,140,110,.55)") : "#f0c8a0";
   ctx.beginPath(); ctx.arc(x,hy,8.6,0,TAU); ctx.fill();
   if(!ghost){
@@ -13711,9 +13877,9 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.beginPath(); ctx.arc(x-3.4,hy-0.7,0.85,0,TAU); ctx.arc(x+3.4,hy-0.7,0.85,0,TAU); ctx.fill();
       ctx.fillStyle="#fff6e8";
       ctx.beginPath(); ctx.arc(x-3.9,hy-1.3,0.55,0,TAU); ctx.arc(x+2.9,hy-1.3,0.55,0,TAU); ctx.fill();
-      // small scar line across the nose bridge toward the right cheek
-      ctx.strokeStyle="#c07a56"; ctx.lineWidth=1.1;
-      ctx.beginPath(); ctx.moveTo(x+0.9,hy+0.7); ctx.lineTo(x+5.1,hy+2.7); ctx.moveTo(x+3.4,hy+0.9); ctx.lineTo(x+3.1,hy+2.9); ctx.stroke();
+      // 左目の下の小さな傷（ゲーム内でも読めるよう少し強める）
+      ctx.strokeStyle="#b06a48"; ctx.lineWidth=1.35;
+      ctx.beginPath(); ctx.moveTo(x+2.9,hy+1.3); ctx.lineTo(x+5.6,hy+3.5); ctx.stroke();
       // open, earnest mouth
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.1;
       ctx.beginPath(); ctx.arc(x-0.6,hy+3.6,1.9,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
@@ -13742,7 +13908,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.beginPath(); ctx.arc(x+1.6,hy-13.4,3.1,0,TAU); ctx.fill(); // お団子
       ctx.strokeStyle="#101018"; ctx.lineWidth=1.7; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-6.8,hy-6.4); ctx.lineTo(x-9.8,hy+1.5); ctx.moveTo(x+7.4,hy-6.8); ctx.lineTo(x+10.2,hy+0.5); ctx.stroke(); // loose strands
-      ctx.fillStyle="#23233a"; ctx.beginPath(); ctx.arc(x-9.2,hy+3.4,1.5,0,TAU); ctx.arc(x+9.2,hy+3.4,1.5,0,TAU); ctx.fill(); // 濃紺のイヤリング
+      ctx.fillStyle="#0a0a0e"; ctx.beginPath(); ctx.arc(x-9.2,hy+3.4,1.5,0,TAU); ctx.arc(x+9.2,hy+3.4,1.5,0,TAU); ctx.fill(); // 黒いピアス（両耳）
       // 細い糸目（伏せた弧）＋穏やかな笑み
       ctx.strokeStyle="#2c2018"; ctx.lineWidth=1.25;
       ctx.beginPath(); ctx.arc(x-3.4,hy-0.4,1.75,0.15*Math.PI,0.85*Math.PI); ctx.arc(x+3.4,hy-0.4,1.75,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
@@ -13758,7 +13924,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.beginPath(); ctx.arc(x+1.6,hy-13.4,3.1,0,TAU); ctx.fill();
       ctx.strokeStyle="#101018"; ctx.lineWidth=1.7; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-6.8,hy-6.4); ctx.lineTo(x-9.8,hy+1.5); ctx.moveTo(x+7.4,hy-6.8); ctx.lineTo(x+10.2,hy+0.5); ctx.stroke();
-      ctx.fillStyle="#23233a"; ctx.beginPath(); ctx.arc(x-9.2,hy+3.4,1.5,0,TAU); ctx.arc(x+9.2,hy+3.4,1.5,0,TAU); ctx.fill();
+      ctx.fillStyle="#0a0a0e"; ctx.beginPath(); ctx.arc(x-9.2,hy+3.4,1.5,0,TAU); ctx.arc(x+9.2,hy+3.4,1.5,0,TAU); ctx.fill(); // 黒いピアス（両耳）
       ctx.strokeStyle="#2c2018"; ctx.lineWidth=1.25;
       ctx.beginPath(); ctx.arc(x-3.4,hy-0.4,1.75,0.15*Math.PI,0.85*Math.PI); ctx.arc(x+3.4,hy-0.4,1.75,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
       ctx.strokeStyle="#3a2c22"; ctx.lineWidth=1.05;
@@ -13786,7 +13952,10 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.1;
       ctx.beginPath(); ctx.moveTo(x-1.5,hy+3.9); ctx.lineTo(x+1.5,hy+3.9); ctx.stroke();
     } else if(kit==="todo"){
-      // 東堂: ドレッドヘア（太い毛束を後ろで束ね、両脇にも垂れる）、太い眉、左頬から額へ走る傷、不敵な笑み
+      // 東堂: 頭頂の髷＋後ろに流した長髪、太い眉、左頬から額へ走る傷、不敵な笑み
+      ctx.fillStyle="#14100e";
+      ctx.beginPath(); ctx.arc(x,hy-2.2,9.1,Math.PI*0.95,Math.PI*2.05); ctx.closePath(); ctx.fill(); // 後ろへ流れる髪の土台
+      ctx.beginPath(); ctx.arc(x+1.5,hy-11.6,2.5,0,TAU); ctx.fill(); // 頭頂の髷
       ctx.strokeStyle="#14100e"; ctx.lineWidth=2.9; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-8.2,hy-2); ctx.quadraticCurveTo(x-9.8,hy+3,x-8.6,hy+7.6); ctx.moveTo(x+8.2,hy-2); ctx.quadraticCurveTo(x+9.8,hy+3,x+8.6,hy+7.6); ctx.stroke(); // 両脇の毛束
       ctx.beginPath(); ctx.moveTo(x-5.6,hy-5); ctx.quadraticCurveTo(x-6.6,hy+1,x-5.8,hy+5); ctx.moveTo(x+5.6,hy-5); ctx.quadraticCurveTo(x+6.6,hy+1,x+5.8,hy+5); ctx.stroke();
@@ -13805,39 +13974,50 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.15; // 不敵な笑み
       ctx.beginPath(); ctx.arc(x,hy+2.4,3.3,0.15*Math.PI,0.85*Math.PI); ctx.stroke();
     } else if(kit==="maki"){
-      // 真希（覚醒後）: 焼け落ちて短くなった黒緑髪、きつい眉、琥珀の目、顔に広がる火傷痕と縁なし丸眼鏡、決意の口
-      const kOffs=[-8.6,-5.4,-2,1.6,5,8.4], kH=[5.5,7.5,8.5,8,7,5];
-      ctx.fillStyle="#1a2617";
-      for(let i=0;i<6;i++){ const hx=x+kOffs[i]+hairSway*(1-Math.abs(kOffs[i])*0.06)+1.5; ctx.beginPath(); ctx.moveTo(hx-2.7,hy-4.4); ctx.lineTo(hx+2.6,hy-4.4-kH[i]); ctx.lineTo(hx+3.1,hy-4.4); ctx.closePath(); ctx.fill(); }
+      // 真希（渋谷事変後）: 濃緑の顎丈直毛・センター分け、丸眼鏡、右目の白い包帯、顔に広がる火傷痕、決意の口
+      ctx.fillStyle="#22301f";
+      ctx.beginPath(); ctx.arc(x,hy-1,9.9,Math.PI,Math.PI*2); ctx.closePath(); ctx.fill(); // 頭頂
+      ctx.fillRect(x-9.9,hy-2,3.1,10.8); ctx.fillRect(x+6.8,hy-2,3.1,10.8); // 顎まで垂れる両脇の直毛
       ctx.fillStyle="#2c4a2c";
-      for(let i=0;i<6;i++){ const hx=x+kOffs[i]+hairSway*(1-Math.abs(kOffs[i])*0.06); ctx.beginPath(); ctx.moveTo(hx-2.6,hy-5); ctx.lineTo(hx+2,hy-5-kH[i]); ctx.lineTo(hx+3,hy-5); ctx.closePath(); ctx.fill(); }
-      ctx.fillStyle="#22301f"; ctx.fillRect(x-9.6,hy-3,2.4,6); // 左サイドの毛束
+      ctx.beginPath(); ctx.arc(x,hy-1.8,9.2,Math.PI*1.04,Math.PI*1.96); ctx.closePath(); ctx.fill();
+      ctx.fillRect(x-9.2,hy-2,2.2,10.2); ctx.fillRect(x+7,hy-2,2.2,10.2);
+      ctx.beginPath(); // センター分けの前髪: 分け目から両側へ流れる
+      ctx.moveTo(x-8.8,hy-5.5); ctx.lineTo(x-0.8,hy-8.6); ctx.lineTo(x-0.3,hy-3.6); ctx.lineTo(x-4.5,hy-2.6); ctx.lineTo(x-8.8,hy-3.2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x+8.8,hy-5.5); ctx.lineTo(x+0.8,hy-8.6); ctx.lineTo(x+0.3,hy-3.6); ctx.lineTo(x+4.5,hy-2.6); ctx.lineTo(x+8.8,hy-3.2); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle="#f0c8a0"; ctx.lineWidth=0.9; ctx.beginPath(); ctx.moveTo(x,hy-9.6); ctx.lineTo(x,hy-4.6); ctx.stroke(); // 分け目
       ctx.strokeStyle="#241a12"; ctx.lineWidth=1.4; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-5.4,hy-3.3); ctx.lineTo(x-1.7,hy-3.8); ctx.moveTo(x+5.4,hy-3.3); ctx.lineTo(x+1.7,hy-3.8); ctx.stroke(); // きつい眉
-      ctx.fillStyle="#6e4a12";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.6,1.5,0,TAU); ctx.arc(x+3.4,hy-0.6,1.5,0,TAU); ctx.fill();
+      ctx.fillStyle="#6e4a12"; // 左目（琥珀）
+      ctx.beginPath(); ctx.arc(x+3.4,hy-0.6,1.5,0,TAU); ctx.fill();
       ctx.fillStyle="#180e02";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.6,0.75,0,TAU); ctx.arc(x+3.4,hy-0.6,0.75,0,TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(x+3.4,hy-0.6,0.75,0,TAU); ctx.fill();
+      ctx.fillStyle="#fff6e8"; ctx.beginPath(); ctx.arc(x+2.9,hy-1.2,0.5,0,TAU); ctx.fill();
+      // 右目は白い包帯: 目の上に白い当て布＋巻き目の線
+      ctx.fillStyle="#f2efe8"; ctx.beginPath(); ctx.ellipse(x-3.4,hy-0.6,3.3,2.6,0,0,TAU); ctx.fill();
+      ctx.strokeStyle="#c9c2b2"; ctx.lineWidth=0.7; ctx.beginPath(); ctx.ellipse(x-3.4,hy-0.6,3.3,2.6,0,0,TAU); ctx.stroke();
+      ctx.strokeStyle="rgba(180,170,150,.8)"; ctx.lineWidth=0.6;
+      ctx.beginPath(); ctx.moveTo(x-5.8,hy-2); ctx.lineTo(x-1,hy+0.8); ctx.moveTo(x-5.8,hy+0.8); ctx.lineTo(x-1,hy-2); ctx.stroke();
       ctx.fillStyle="rgba(198,110,80,.42)"; // 顔の火傷痕: 左の額から頬へ広がり、右の顎にも斑が残る
       ctx.beginPath(); ctx.ellipse(x-6.2,hy-0.6,2.3,3.9,0.25,0,TAU); ctx.ellipse(x+6.4,hy+3.6,1.6,2,-0.2,0,TAU); ctx.fill();
       ctx.fillStyle="rgba(150,70,50,.4)"; ctx.beginPath(); ctx.arc(x-7.6,hy+1.6,0.9,0,TAU); ctx.arc(x-4.4,hy-4.2,0.75,0,TAU); ctx.fill();
       ctx.strokeStyle="#b06a4a"; ctx.lineWidth=1; // 額から頬への傷
       ctx.beginPath(); ctx.moveTo(x-6.6,hy-4.4); ctx.lineTo(x-4.8,hy+0.4); ctx.lineTo(x-5.8,hy+3.8); ctx.stroke();
-      // 縁なしの丸眼鏡: 細い銀の輪とブリッジ
-      ctx.strokeStyle="rgba(215,224,236,.85)"; ctx.lineWidth=0.75;
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.6,2.95,0,TAU); ctx.arc(x+3.4,hy-0.6,2.95,0,TAU); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x-0.45,hy-1); ctx.lineTo(x+0.45,hy-1); ctx.moveTo(x-6.35,hy-0.9); ctx.lineTo(x-8.8,hy-1.3); ctx.moveTo(x+6.35,hy-0.9); ctx.lineTo(x+8.8,hy-1.3); ctx.stroke();
+      // 丸眼鏡: 黒い縁の丸レンズ＋ブリッジ（包帯の上から掛ける）
+      ctx.strokeStyle="#33363e"; ctx.lineWidth=0.85;
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.6,3.15,0,TAU); ctx.arc(x+3.4,hy-0.6,3.15,0,TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x-0.25,hy-1); ctx.lineTo(x+0.25,hy-1); ctx.moveTo(x-6.55,hy-0.9); ctx.lineTo(x-8.8,hy-1.3); ctx.moveTo(x+6.55,hy-0.9); ctx.lineTo(x+8.8,hy-1.3); ctx.stroke();
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.1;
       ctx.beginPath(); ctx.moveTo(x-1.5,hy+3.9); ctx.lineTo(x+1.5,hy+3.9); ctx.stroke(); // 決意の口
     } else if(kit==="nobara"){
-      // 野薔薇: 染めた明るいオレンジ茶のボブ ― 両脇に垂れる毛束＋斜め前髪。鋭い琥珀の目、きつい眉、片側が上がる自信家の笑み
+      // 野薔薇: 染めた明るいオレンジ茶の顎丈ボブ・センター分け ― 両脇に垂れる毛束＋分け目から流れる前髪。鋭い琥珀の目、きつい眉、片側が上がる自信家の笑み
       ctx.fillStyle="#9c6633";
       ctx.beginPath(); ctx.ellipse(x-8.6,hy+3.4,2.9,6.4,0.1,0,TAU); ctx.ellipse(x+8.6,hy+3.4,2.9,6.4,-0.1,0,TAU); ctx.fill(); // 両脇の毛束
       ctx.beginPath(); ctx.arc(x,hy-1.2,9.2,Math.PI,Math.PI*2); ctx.closePath(); ctx.fill(); // 頭頂
       ctx.fillStyle="#c08347";
       ctx.beginPath(); ctx.arc(x,hy-1.8,8.6,Math.PI*1.05,Math.PI*1.95); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); // 斜め前髪
-      ctx.moveTo(x-8.6,hy-4.2); ctx.lineTo(x-3,hy-7); ctx.lineTo(x-1.6,hy-3.4); ctx.lineTo(x+2.6,hy-6.6); ctx.lineTo(x+4.2,hy-3.2); ctx.lineTo(x+8.6,hy-5); ctx.lineTo(x+8.6,hy-1.6); ctx.lineTo(x-8.6,hy-1.6); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); // センター分けの前髪: 分け目から両側へ流れる
+      ctx.moveTo(x-8.6,hy-4.4); ctx.lineTo(x-0.8,hy-7.2); ctx.lineTo(x-0.3,hy-3.2); ctx.lineTo(x-4.2,hy-2.4); ctx.lineTo(x-8.6,hy-1.8); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x+8.6,hy-4.4); ctx.lineTo(x+0.8,hy-7.2); ctx.lineTo(x+0.3,hy-3.2); ctx.lineTo(x+4.2,hy-2.4); ctx.lineTo(x+8.6,hy-1.8); ctx.closePath(); ctx.fill();
       ctx.strokeStyle="#3a2410"; ctx.lineWidth=1.3; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-5.5,hy-2.9); ctx.lineTo(x-1.8,hy-3.5); ctx.moveTo(x+5.5,hy-2.9); ctx.lineTo(x+1.8,hy-3.5); ctx.stroke(); // きつい眉
       ctx.fillStyle="#7a4416";
@@ -13849,44 +14029,48 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.1; // 自信家の笑み
       ctx.beginPath(); ctx.arc(x+0.5,hy+2.2,2.9,0.25*Math.PI,0.92*Math.PI); ctx.stroke();
     } else if(kit==="nanami"){
-      // 七海: 7:3に分けた短いアッシュブロンド＋ゴーグル風サングラス、真一文字の口。きっちりした大人の術師
+      // 七海: 金髪をセンター分けで後ろに流す＋緑色の楕円ゴーグル（黒い縁）、真一文字の口。きっちりした大人の術師
       const nOffs=[-8.4,-5.2,-1.8,1.8,5.2,8.4], nH=[7.5,9.5,10.5,10.5,9,7];
       ctx.fillStyle="#a68d5f";
       for(let i=0;i<6;i++){ const hx=x+nOffs[i]+hairSway*(1-Math.abs(nOffs[i])*0.06)+2.2; ctx.beginPath(); ctx.moveTo(hx-2.7,hy-4.2); ctx.lineTo(hx+2.6,hy-4.2-nH[i]); ctx.lineTo(hx+3.1,hy-4.2); ctx.closePath(); ctx.fill(); }
       ctx.fillStyle="#cbb37e";
       for(let i=0;i<6;i++){ const hx=x+nOffs[i]+hairSway*(1-Math.abs(nOffs[i])*0.06); ctx.beginPath(); ctx.moveTo(hx-2.6,hy-4.8); ctx.lineTo(hx+2.2,hy-4.8-nH[i]); ctx.lineTo(hx+3,hy-4.8); ctx.closePath(); ctx.fill(); }
       ctx.fillStyle="#cbb37e"; ctx.fillRect(x-9.6,hy-2.6,2.4,5.4); ctx.fillRect(x+7.2,hy-2.6,2.4,5.4); // 短い両サイド
-      ctx.strokeStyle="#7d6540"; ctx.lineWidth=0.9; // 7:3の分け目（頭幅の7割の位置）
-      ctx.beginPath(); ctx.moveTo(x+3,hy-13.8); ctx.lineTo(x+3.5,hy-5.4); ctx.stroke();
-      // ゴーグル風サングラス: 目元を横切る暗い帯
-      ctx.fillStyle="#14161c"; ctx.strokeStyle="#3c4048"; ctx.lineWidth=0.9;
-      ctx.beginPath(); ctx.moveTo(x-9.8,hy-2.2); ctx.lineTo(x+9.8,hy-2.2); ctx.lineTo(x+9.8,hy+1.6); ctx.quadraticCurveTo(x,hy+3.4,x-9.8,hy+1.6); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle="rgba(190,215,235,.55)"; ctx.lineWidth=0.8;
-      ctx.beginPath(); ctx.moveTo(x-6.4,hy-1.3); ctx.lineTo(x-2.6,hy-1.3); ctx.moveTo(x+2.6,hy-1.3); ctx.lineTo(x+6.4,hy-1.3); ctx.stroke();
+      ctx.strokeStyle="#7d6540"; ctx.lineWidth=0.9; // センター分けの溝
+      ctx.beginPath(); ctx.moveTo(x+0.2,hy-13.8); ctx.lineTo(x+0.4,hy-5.4); ctx.stroke();
+      // 緑色の楕円ゴーグル（黒い縁）: 2つの楕円レンズ＋ブリッジ＋テンプル
+      ctx.fillStyle="#101216";
+      ctx.beginPath(); ctx.ellipse(x-3.5,hy-0.5,3.7,2.8,0,0,TAU); ctx.ellipse(x+3.5,hy-0.5,3.7,2.8,0,0,TAU); ctx.fill(); // 黒い縁
+      ctx.fillStyle="#3f7a4e";
+      ctx.beginPath(); ctx.ellipse(x-3.5,hy-0.5,2.8,1.95,0,0,TAU); ctx.ellipse(x+3.5,hy-0.5,2.8,1.95,0,0,TAU); ctx.fill(); // 緑のレンズ
+      ctx.fillStyle="rgba(210,255,220,.55)";
+      ctx.beginPath(); ctx.ellipse(x-4.3,hy-1.2,1.1,0.6,-0.5,0,TAU); ctx.ellipse(x+2.7,hy-1.2,1.1,0.6,-0.5,0,TAU); ctx.fill(); // 映り込み
+      ctx.fillStyle="#101216"; ctx.fillRect(x-0.8,hy-1,1.6,1.1); // ブリッジ
+      ctx.fillRect(x-9.9,hy-1.2,2.2,1.3); ctx.fillRect(x+7.7,hy-1.2,2.2,1.3); // テンプル
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.1; ctx.lineCap="round"; // 真一文字の口
       ctx.beginPath(); ctx.moveTo(x-1.7,hy+4.9); ctx.lineTo(x+1.7,hy+4.9); ctx.stroke();
     } else if(kit==="choso"){
-      // 脹相: 黒い長髪を頭頂左右で小さく束ねた二つ結び＋両脇に垂れる毛束。鼻筋の縦線と目の下の横一文字＝血の刻印
-      ctx.fillStyle="#100d16";
-      ctx.beginPath(); ctx.ellipse(x-9.3,hy+4.6,2.7,7.6,0.1,0,TAU); ctx.ellipse(x+9.3,hy+4.6,2.7,7.6,-0.1,0,TAU); ctx.fill(); // 垂れる毛束（hairSwayで遅れて揺れる）
-      ctx.beginPath(); ctx.arc(x,hy-1.4,9,Math.PI,Math.PI*2); ctx.closePath(); ctx.fill(); // 頭頂
-      ctx.beginPath(); ctx.arc(x-5.8+hairSway*0.4,hy-10.6,2.4,0,TAU); ctx.arc(x+5.8+hairSway*0.4,hy-10.6,2.4,0,TAU); ctx.fill(); // 二つ結び
-      ctx.fillStyle="#1d1826";
-      ctx.beginPath(); ctx.arc(x,hy-1.9,8.5,Math.PI*1.05,Math.PI*1.95); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); // 中央分けの前髪
-      ctx.moveTo(x-8.4,hy-3.6); ctx.lineTo(x-2.6,hy-6.2); ctx.lineTo(x-1.7,hy-2.8); ctx.lineTo(x,hy-5.8); ctx.lineTo(x+1.7,hy-2.8); ctx.lineTo(x+2.6,hy-6.2); ctx.lineTo(x+8.4,hy-3.6); ctx.lineTo(x+8.4,hy-0.8); ctx.lineTo(x-8.4,hy-0.8); ctx.closePath(); ctx.fill();
+      // 脹相: 黒褐色の短いトゲ髪＋直毛の前髪、赤い目と目の下の隈、鼻筋に黒い横線の印
+      const cOffs=[-8.6,-5.4,-2,1.6,5,8.4], cH=[10,13,14.5,13.5,12,9.5];
+      ctx.fillStyle="#17100d";
+      for(let i=0;i<6;i++){ const hx=x+cOffs[i]+hairSway*(1-Math.abs(cOffs[i])*0.06)+1.2; ctx.beginPath(); ctx.moveTo(hx-2.7,hy-4.2); ctx.lineTo(hx+2.4,hy-4.2-cH[i]); ctx.lineTo(hx+3,hy-4.2); ctx.closePath(); ctx.fill(); }
+      ctx.fillStyle="#2b1c16";
+      for(let i=0;i<6;i++){ const hx=x+cOffs[i]+hairSway*(1-Math.abs(cOffs[i])*0.06); ctx.beginPath(); ctx.moveTo(hx-2.6,hy-4.8); ctx.lineTo(hx+1.8,hy-4.8-cH[i]); ctx.lineTo(hx+2.9,hy-4.8); ctx.closePath(); ctx.fill(); }
+      ctx.beginPath(); // 直毛の前髪: 額へ真っ直ぐ垂れる束
+      ctx.moveTo(x-8.6,hy-3.6); ctx.lineTo(x+8.6,hy-3.6); ctx.lineTo(x+8.2,hy-0.4); ctx.lineTo(x+5,hy-1.7); ctx.lineTo(x+2.5,hy-0.2); ctx.lineTo(x,hy-1.8); ctx.lineTo(x-2.5,hy-0.2); ctx.lineTo(x-5.5,hy-1.7); ctx.lineTo(x-8.2,hy-0.4); ctx.closePath(); ctx.fill();
       ctx.strokeStyle="#241a12"; ctx.lineWidth=1.2; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-5.4,hy-2.8); ctx.lineTo(x-1.8,hy-3.3); ctx.moveTo(x+5.4,hy-2.8); ctx.lineTo(x+1.8,hy-3.3); ctx.stroke(); // 眉
-      ctx.fillStyle="rgba(122,84,168,.42)"; // 目の周りの紫の陰
-      ctx.beginPath(); ctx.ellipse(x-3.4,hy+0.3,2.7,1.9,0,0,TAU); ctx.ellipse(x+3.4,hy+0.3,2.7,1.9,0,0,TAU); ctx.fill();
-      ctx.fillStyle="#2a1418";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,1.5,0,TAU); ctx.arc(x+3.4,hy-0.5,1.5,0,TAU); ctx.fill(); // 伏し目がちな目
+      ctx.fillStyle="rgba(40,30,50,.45)"; // 目の下の隈
+      ctx.beginPath(); ctx.ellipse(x-3.4,hy+1.1,2.5,1.3,0,0,TAU); ctx.ellipse(x+3.4,hy+1.1,2.5,1.3,0,0,TAU); ctx.fill();
+      ctx.fillStyle="#b3122a";
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,1.5,0,TAU); ctx.arc(x+3.4,hy-0.5,1.5,0,TAU); ctx.fill(); // 赤い目
+      ctx.fillStyle="#2b0508";
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,0.75,0,TAU); ctx.arc(x+3.4,hy-0.5,0.75,0,TAU); ctx.fill();
       ctx.fillStyle="#fff6e8";
       ctx.beginPath(); ctx.arc(x-3.9,hy-1.1,0.5,0,TAU); ctx.arc(x+2.9,hy-1.1,0.5,0,TAU); ctx.fill();
-      // 血の刻印: 鼻筋の縦線＋目の下を横切る一文字
-      ctx.strokeStyle="#a31226"; ctx.lineWidth=1.25;
-      ctx.beginPath(); ctx.moveTo(x,hy-1.8); ctx.lineTo(x,hy+1.8); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x-7,hy+1.6); ctx.lineTo(x+7,hy+1.6); ctx.stroke();
+      // 鼻筋の黒い横線の印
+      ctx.strokeStyle="#14100e"; ctx.lineWidth=1.3;
+      ctx.beginPath(); ctx.moveTo(x-4.4,hy+1.9); ctx.lineTo(x+4.4,hy+1.9); ctx.stroke();
       if(P.sekiranT>0){ // 赤鱗躍動: 発動中は額から頬へ縦の線が走る（刻印の変化）。載では先端が矢じり状に伸びる
         ctx.strokeStyle="#c21725"; ctx.lineWidth=1.05;
         ctx.beginPath(); ctx.moveTo(x-3.6,hy-5.8); ctx.lineTo(x-3.9,hy+3.6); ctx.moveTo(x+3.6,hy-5.8); ctx.lineTo(x+3.9,hy+3.6); ctx.moveTo(x,hy-6.4); ctx.lineTo(x,hy-2.4); ctx.stroke();
@@ -13955,8 +14139,8 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.beginPath(); ctx.moveTo(x-5.6,hy-2.8); ctx.lineTo(x-1.7,hy-3.2); ctx.moveTo(x+5.6,hy-2.8); ctx.lineTo(x+1.7,hy-3.2); ctx.stroke(); // 眉
       ctx.strokeStyle="#241610"; ctx.lineWidth=1.5; // 細い目（切れ長 ― 瞼の線で読ませる）
       ctx.beginPath(); ctx.moveTo(x-5.2,hy-0.2); ctx.lineTo(x-1.8,hy-0.5); ctx.moveTo(x+5.2,hy-0.2); ctx.lineTo(x+1.8,hy-0.5); ctx.stroke();
-      ctx.fillStyle="#241610";
-      ctx.beginPath(); ctx.arc(x-3.4,hy-0.3,0.8,0,TAU); ctx.arc(x+3.4,hy-0.3,0.8,0,TAU); ctx.fill(); // 小さい瞳
+      ctx.fillStyle="#2e5aa8";
+      ctx.beginPath(); ctx.arc(x-3.4,hy-0.3,0.85,0,TAU); ctx.arc(x+3.4,hy-0.3,0.85,0,TAU); ctx.fill(); // 青い瞳
       // 歯を見せる笑み（犬歯つき）
       ctx.fillStyle="#7a2418"; ctx.beginPath(); ctx.ellipse(x,hy+4.4,3.4,1.8,0,0,TAU); ctx.fill();
       ctx.fillStyle="#fff6e8"; ctx.fillRect(x-3.1,hy+3.1,6.2,1.3); // 上の歯
@@ -13964,33 +14148,39 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.strokeStyle="#8a4a34"; ctx.lineWidth=1.05;
       ctx.beginPath(); ctx.arc(x,hy+3.3,3.5,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
       ctx.fillStyle="#ffd76a"; ctx.beginPath(); ctx.arc(x-8.6,hy+3.6,1.1,0,TAU); ctx.fill(); // 金のピアス
+      // 頬の傷と無精髭: 小さな傷一筋＋顎周りの点描
+      ctx.strokeStyle="#c07a56"; ctx.lineWidth=0.9;
+      ctx.beginPath(); ctx.moveTo(x-6.4,hy+1.6); ctx.lineTo(x-4.8,hy+4.2); ctx.stroke();
+      ctx.fillStyle="rgba(60,45,30,.5)";
+      [[-4.6,6.2],[-1.5,7],[1.8,6.8],[4.8,5.8],[-6.8,4.4],[6.9,4]].forEach(function(st){ ctx.beginPath(); ctx.arc(x+st[0],hy+st[1],0.55,0,TAU); ctx.fill(); });
     } else if(kit==="inumaki"){
-      // 狗巻: 灰色のマッシュルームカット ― 前髪は真っ直ぐ下ろし、耳まで覆う（五条の純白の逆毛とは正反対）。
-      // 普段は高い襟の筒が口元を覆う。言葉を発つ瞬間だけ襟が下がり、頬と舌の刻印が覗く
+      // 狗巻: プラチナブロンドの短いボブ ― 直毛の前髪で額を覆い、耳まで届く（五条の純白の逆毛とは正反対）。
+      // 普段は高い襟の筒が鼻・口元を覆う。言葉を発つ瞬間だけ襟が下がり、頬と舌の刻印が覗く
       const speaking= P && (P.speakT||0)>0;
-      ctx.fillStyle="#868c96"; ctx.strokeStyle="#5b6068"; ctx.lineWidth=1.1;
+      ctx.fillStyle="#e9dfc4"; ctx.strokeStyle="#b3a67f"; ctx.lineWidth=1.1;
       ctx.beginPath(); ctx.moveTo(x-9.2,hy+4.6); ctx.lineTo(x-9.2,hy-1.5); ctx.quadraticCurveTo(x-9.2,hy-9.6,x,hy-9.8); ctx.quadraticCurveTo(x+9.2,hy-9.6,x+9.2,hy-1.5); ctx.lineTo(x+9.2,hy+4.6); ctx.lineTo(x+6.6,hy+4.6); ctx.lineTo(x+6.6,hy-2.7); ctx.lineTo(x-6.6,hy-2.7); ctx.lineTo(x-6.6,hy+4.6); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle="rgba(66,70,78,.6)"; ctx.lineWidth=0.8;
+      ctx.strokeStyle="rgba(122,106,70,.55)"; ctx.lineWidth=0.8;
       ctx.beginPath(); ctx.moveTo(x-3.3,hy-2.7); ctx.lineTo(x-3.3,hy-6); ctx.moveTo(x,hy-2.7); ctx.lineTo(x,hy-6.4); ctx.moveTo(x+3.3,hy-2.7); ctx.lineTo(x+3.3,hy-6); ctx.stroke(); // 前髪の毛流れ
       ctx.strokeStyle="#3a2c22"; ctx.lineWidth=1.05; ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x-5.2,hy-2.2); ctx.lineTo(x-1.8,hy-2.6); ctx.moveTo(x+5.2,hy-2.2); ctx.lineTo(x+1.8,hy-2.6); ctx.stroke(); // 眉
       ctx.fillStyle="#5b3a9e"; ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,1.6,0,TAU); ctx.arc(x+3.4,hy-0.5,1.6,0,TAU); ctx.fill(); // 紫の目
       ctx.fillStyle="#1c1030"; ctx.beginPath(); ctx.arc(x-3.4,hy-0.5,0.8,0,TAU); ctx.arc(x+3.4,hy-0.5,0.8,0,TAU); ctx.fill();
       ctx.fillStyle="#fff6e8"; ctx.beginPath(); ctx.arc(x-3.9,hy-1.1,0.5,0,TAU); ctx.arc(x+2.9,hy-1.1,0.5,0,TAU); ctx.fill();
-      // 頬の刻印: 蛇の目（丸＋縦線）と牙の印 ― 襟の上端から覗く位置に
+      // 口角の刻印: 蛇の目（丸＋縦線）と牙の印 ― 襟の上端から覗く位置に
       ctx.strokeStyle="#2c2438"; ctx.lineWidth=1;
-      ctx.beginPath(); ctx.arc(x-6.3,hy+1.6,1.15,0,TAU); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x-6.3,hy+0.6); ctx.lineTo(x-6.3,hy+2.6); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x+5.4,hy+2.2); ctx.lineTo(x+6.1,hy+3.6); ctx.lineTo(x+6.9,hy+2.3); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x-6.3,hy+0.7,1.15,0,TAU); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x-6.3,hy-0.3); ctx.lineTo(x-6.3,hy+1.7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x+5.5,hy+0.3); ctx.lineTo(x+6.2,hy+1.5); ctx.lineTo(x+7,hy+0.4); ctx.stroke();
       if(speaking){ // 発声: 襟が下がり、開いた口と舌の刻印が見える
         ctx.fillStyle="#7a2418"; ctx.beginPath(); ctx.ellipse(x,hy+4.3,2.2,1.5,0,0,TAU); ctx.fill();
         ctx.fillStyle="#d98a94"; ctx.beginPath(); ctx.ellipse(x,hy+4.9,1.4,0.8,0,0,TAU); ctx.fill(); // 舌
         ctx.strokeStyle="#2c2438"; ctx.lineWidth=0.8; ctx.beginPath(); ctx.arc(x,hy+4.9,0.62,0,TAU); ctx.stroke(); // 舌の刻印
         ctx.fillStyle="#1f2432"; ctx.fillRect(x-7.6,hy+6.2,15.2,3.6); // 下がった襟
         ctx.strokeStyle="#4b5872"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x-7.6,hy+6.2); ctx.lineTo(x+7.6,hy+6.2); ctx.stroke();
-      } else { // 普段: 口元まで覆う襟の筒
-        ctx.fillStyle="#1f2432"; ctx.fillRect(x-7.8,hy+3.3,15.6,6.4);
-        ctx.strokeStyle="#4b5872"; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(x-7.8,hy+3.3); ctx.lineTo(x+7.8,hy+3.3); ctx.stroke();
+      } else { // 普段: 鼻・口元まで覆う襟の筒（目だけが見える）＋中央のジッパー
+        ctx.fillStyle="#1f2432"; ctx.fillRect(x-7.8,hy+1.7,15.6,8);
+        ctx.strokeStyle="#4b5872"; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(x-7.8,hy+1.7); ctx.lineTo(x+7.8,hy+1.7); ctx.stroke();
+        ctx.strokeStyle="rgba(165,180,210,.7)"; ctx.lineWidth=0.9; ctx.beginPath(); ctx.moveTo(x,hy+1.7); ctx.lineTo(x,hy+9.7); ctx.stroke(); // 中央のジッパー
         ctx.strokeStyle="rgba(140,160,200,.45)"; ctx.lineWidth=0.8; ctx.beginPath(); ctx.moveTo(x-7.8,hy+6.2); ctx.lineTo(x+7.8,hy+6.2); ctx.stroke();
       }
     } else if(kit==="panda"){
@@ -14104,9 +14294,11 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.beginPath(); ctx.arc(x-3.5,hy-1,1.6,0,TAU); ctx.arc(x+3.5,hy-1,1.6,0,TAU); ctx.fill();
       ctx.fillStyle="#2b0508";
       ctx.beginPath(); ctx.arc(x-3.5,hy-1,0.8,0,TAU); ctx.arc(x+3.5,hy-1,0.8,0,TAU); ctx.fill();
-      // SECOND pair of small eyes under the main eyes + cheek marks feeding into them
-      ctx.fillStyle="#7a0d1c";
-      ctx.beginPath(); ctx.arc(x-3.7,hy+2.3,0.95,0,TAU); ctx.arc(x+3.7,hy+2.3,0.95,0,TAU); ctx.fill();
+      // SECOND pair of small eyes under the main eyes + cheek marks feeding into them（第2の目も主目と同じ赤で読ませる）
+      ctx.fillStyle="#b3122a";
+      ctx.beginPath(); ctx.arc(x-3.7,hy+2.3,1.2,0,TAU); ctx.arc(x+3.7,hy+2.3,1.2,0,TAU); ctx.fill();
+      ctx.fillStyle="#2b0508";
+      ctx.beginPath(); ctx.arc(x-3.7,hy+2.3,0.55,0,TAU); ctx.arc(x+3.7,hy+2.3,0.55,0,TAU); ctx.fill();
       ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.15;
       ctx.beginPath(); ctx.moveTo(x-6.4,hy+0.4); ctx.lineTo(x-4.9,hy+2); ctx.moveTo(x+6.4,hy+0.4); ctx.lineTo(x+4.9,hy+2); ctx.stroke();
       // angular jaw / cheek lines running down to the chin + chin mark
@@ -14119,6 +14311,7 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       // sly grin
       ctx.strokeStyle="#5c1a12"; ctx.lineWidth=1.25;
       ctx.beginPath(); ctx.arc(x,hy+2.7,3.5,0.14*Math.PI,0.86*Math.PI); ctx.lineTo(x+4.6,hy+2.1); ctx.stroke();
+      ctx.fillStyle="#fff6e8"; ctx.fillRect(x-1.6,hy+4.6,3.2,1.1); // 笑みに覗く歯
       }
     }
   }
@@ -14509,10 +14702,10 @@ function drawEnemyBody(e,camX,camY){
     ctx.strokeStyle="#274a75"; ctx.lineWidth=1.2;
     ctx.beginPath(); for(let i=-2;i<=2;i++){ ctx.moveTo(i*r*0.11,-r*0.48); ctx.lineTo(i*r*0.11,-r*0.25); } ctx.stroke();
   }
-  else if(v==="jogo"){ // 漏瑚（特級）: 灰白の肌・火山の笠・一つ目・黒歯の笑み・黄色い斑点マント
-    ctx.fillStyle="#e3c832"; ctx.beginPath(); ctx.arc(0,-r*0.18,r*0.98,0,TAU); ctx.fill();
-    ctx.fillStyle="#1d1a14";
-    [[-0.5,-0.5],[0.15,-0.78],[0.55,-0.3],[-0.15,-0.12],[0.42,0.28],[-0.62,0.2]].forEach(function(s){ ctx.beginPath(); ctx.arc(s[0]*r,s[1]*r,r*0.1,0,TAU); ctx.fill(); });
+  else if(v==="jogo"){ // 漏瑚（特級）: 茶色い火山状の頭頂・白灰色の顔に茶の斑点・中央の大きな一つ目・白い毛皮状の襟・黄緑の長衣に紺黒の大きな斑点と中央のジッパー線
+    ctx.fillStyle="#a8b84a"; ctx.beginPath(); ctx.arc(0,-r*0.18,r*0.98,0,TAU); ctx.fill();
+    ctx.fillStyle="#1c2233";
+    [[-0.5,-0.5],[0.15,-0.78],[0.55,-0.3],[-0.15,-0.12],[0.42,0.28],[-0.62,0.2]].forEach(function(s){ ctx.beginPath(); ctx.arc(s[0]*r,s[1]*r,r*0.15,0,TAU); ctx.fill(); });
     ctx.fillStyle=flashFill||"#3a3230"; ctx.beginPath(); ctx.arc(0,r*0.22,r*0.92,0,TAU); ctx.fill();
     ctx.fillStyle="#d8d5cc"; ctx.beginPath(); // 尖った耳
     ctx.moveTo(-r*0.42,-r*0.62); ctx.lineTo(-r*0.72,-r*0.78); ctx.lineTo(-r*0.44,-r*0.34); ctx.closePath(); ctx.fill();
@@ -14522,13 +14715,27 @@ function drawEnemyBody(e,camX,camY){
     ctx.fillStyle="#7a4a28"; ctx.beginPath(); ctx.moveTo(-r*0.36,-r*0.88); ctx.lineTo(-r*0.19,-r*1.24); ctx.lineTo(r*0.19,-r*1.24); ctx.lineTo(r*0.36,-r*0.88); ctx.closePath(); ctx.fill();
     ctx.fillStyle="#3d2413"; ctx.beginPath(); ctx.ellipse(0,-r*1.24,r*0.19,r*0.07,0,0,TAU); ctx.fill();
     ctx.fillStyle="rgba(255,120,40,"+(0.55+Math.sin(tt*9)*0.35)+")"; ctx.beginPath(); ctx.ellipse(0,-r*1.24,r*0.1,r*0.04,0,0,TAU); ctx.fill();
-    eye(0,-r*0.52,r*0.25,"#8c2f16");
+    eye(0,-r*0.52,r*0.3,"#8c2f16");
     // 黒歯の笑み
     ctx.fillStyle="#e8e4da"; ctx.beginPath(); ctx.ellipse(0,-r*0.2,r*0.3,r*0.13,0,0,Math.PI); ctx.fill();
     ctx.fillStyle="#14100c";
     for(let i=-2;i<=2;i++) ctx.fillRect(i*r*0.11-1.6,-r*0.2,r*0.07,r*0.12);
     ctx.strokeStyle="rgba(20,16,12,.8)"; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.arc(0,-r*0.22,r*0.3,0.1*Math.PI,0.9*Math.PI); ctx.stroke();
+    // 顔の茶の斑点
+    ctx.fillStyle="rgba(122,74,40,.75)";
+    [[-0.32,-0.6],[0.36,-0.64],[-0.24,-0.24],[0.3,-0.28]].forEach(function(s){ ctx.beginPath(); ctx.arc(s[0]*r,s[1]*r,r*0.055,0,TAU); ctx.fill(); });
+    // 白い毛皮状の襟: 首元にギザギザの下端を持つ白い帯
+    ctx.fillStyle="#f0ead8";
+    ctx.beginPath();
+    ctx.moveTo(-r*0.58,-r*0.12);
+    for(let fz=0;fz<=6;fz++){ const fx2=-r*0.58+fz*(r*1.16/6); ctx.lineTo(fx2,-r*0.12+(fz%2? r*0.15 : r*0.04)); }
+    ctx.lineTo(r*0.58,-r*0.12); ctx.closePath(); ctx.fill();
+    // 長衣の中央ジッパー状の線
+    ctx.strokeStyle="#14161c"; ctx.lineWidth=2.2;
+    ctx.beginPath(); ctx.moveTo(0,r*0.02); ctx.lineTo(0,r*0.84); ctx.stroke();
+    ctx.strokeStyle="rgba(230,230,220,.5)"; ctx.lineWidth=1;
+    ctx.beginPath(); for(let zz=0;zz<5;zz++){ ctx.moveTo(-r*0.045,r*0.1+zz*r*0.16); ctx.lineTo(r*0.045,r*0.1+zz*r*0.16); } ctx.stroke();
     // 漂う火の粉
     ctx.fillStyle="rgba(255,150,60,.85)";
     for(let i=0;i<3;i++){ const aa=tt*1.4+i*2.1; ctx.beginPath(); ctx.arc(Math.cos(aa)*r*0.95,-r*0.4+Math.sin(aa*1.7)*r*0.4,2.1,0,TAU); ctx.fill(); }
@@ -14553,21 +14760,24 @@ function drawEnemyBody(e,camX,camY){
     ctx.beginPath(); ctx.moveTo(r*0.48,-r*0.2); ctx.lineTo(r*0.48,-r*0.34); ctx.moveTo(r*0.62,-r*0.2); ctx.lineTo(r*0.62,-r*0.34); ctx.stroke();
     ctx.fillStyle="#101c30"; ctx.beginPath(); ctx.ellipse(r*0.56,r*0.62,r*0.2,r*0.28,0,0,TAU); ctx.fill(); // 大きく開いた口
   }
-  else if(v==="mahito"){ // 真人（特級）: 水色灰の長髪＋低い三つ編み・顔と体の縫い目・暗いパッチワークの着物
-    ctx.fillStyle="#2e2a3e"; ctx.beginPath(); ctx.arc(0,r*0.1,r*0.95,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(190,200,220,.4)"; ctx.lineWidth=1.3; ctx.setLineDash([4,3]);
-    ctx.beginPath(); ctx.moveTo(-r*0.7,-r*0.2); ctx.lineTo(r*0.6,r*0.35); ctx.moveTo(-r*0.5,r*0.45); ctx.lineTo(r*0.75,-r*0.05); ctx.stroke(); ctx.setLineDash([]);
-    ctx.strokeStyle="#aebfd2"; ctx.lineWidth=r*0.14; ctx.lineCap="round"; // 三つ編み（片側に垂れる）
-    ctx.beginPath(); ctx.moveTo(-r*0.62,-r*0.5); ctx.quadraticCurveTo(-r*1.05,-r*0.05,-r*0.88,r*0.62); ctx.stroke();
-    ctx.fillStyle="#c3d2e2"; ctx.beginPath(); ctx.arc(-r*0.9,r*0.3,r*0.13,0,TAU); ctx.arc(-r*0.84,r*0.52,r*0.11,0,TAU); ctx.fill();
-    ctx.fillStyle="#cfd8dc"; ctx.beginPath(); ctx.arc(0,-r*0.42,r*0.56,0,TAU); ctx.fill(); // 顔
-    ctx.fillStyle="#b9c9d9"; // 長髪: 頭を包む水色灰の髪
-    ctx.beginPath(); ctx.arc(0,-r*0.52,r*0.6,Math.PI*0.95,Math.PI*2.05); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(-r*0.58,-r*0.5); ctx.lineTo(-r*0.66,r*0.05); ctx.lineTo(-r*0.4,-r*0.28); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(r*0.58,-r*0.5); ctx.lineTo(r*0.66,r*0.05); ctx.lineTo(r*0.4,-r*0.28); ctx.closePath(); ctx.fill();
-    // 縫い目: 顔を横切る破線＋縦の継ぎ目
-    ctx.strokeStyle="#5a4a52"; ctx.lineWidth=1.7; ctx.setLineDash([3.4,2.6]);
-    ctx.beginPath(); ctx.moveTo(-r*0.5,-r*0.34); ctx.lineTo(r*0.5,-r*0.3); ctx.moveTo(r*0.08,-r*0.95); ctx.lineTo(r*0.05,-r*0.05); ctx.stroke(); ctx.setLineDash([]);
+  else if(v==="mahito"){ // 真人（特級）: 青灰の長髪を胸元で一束に結ぶ・青白い肌・顔/首/腕の黒い縫い目・片肩が出る黒い上衣
+    ctx.fillStyle="#1c1a22"; ctx.beginPath(); ctx.arc(0,r*0.1,r*0.95,0,TAU); ctx.fill(); // 黒い上衣
+    ctx.fillStyle="#cfd8dc"; ctx.beginPath(); ctx.ellipse(r*0.62,-r*0.28,r*0.3,r*0.24,0.4,0,TAU); ctx.fill(); // 片肩（肌）
+    // 縫い目（腕）: 体の両脇に黒い破線
+    ctx.strokeStyle="#0e0c10"; ctx.lineWidth=1.6; ctx.setLineDash([3.2,2.4]);
+    ctx.beginPath(); ctx.moveTo(-r*0.78,-r*0.1); ctx.lineTo(-r*0.6,r*0.5); ctx.moveTo(r*0.8,r*0.15); ctx.lineTo(r*0.62,r*0.62); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#cfd8dc"; ctx.beginPath(); ctx.arc(0,-r*0.42,r*0.56,0,TAU); ctx.fill(); // 顔（青白い肌）
+    ctx.fillStyle="#b9c9d9"; // 青灰の長髪: 頭を包み、胸元で一束に結んで垂れる
+    ctx.beginPath(); ctx.arc(0,-r*0.52,r*0.62,Math.PI*0.92,Math.PI*2.08); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-r*0.58,-r*0.5); ctx.lineTo(-r*0.68,r*0.1); ctx.lineTo(-r*0.4,-r*0.26); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(r*0.58,-r*0.5); ctx.lineTo(r*0.68,r*0.1); ctx.lineTo(r*0.4,-r*0.26); ctx.closePath(); ctx.fill();
+    // 胸元の一束: 結び目＋垂れる毛束
+    ctx.fillStyle="#aebfd2"; ctx.beginPath(); ctx.ellipse(-r*0.3,r*0.36,r*0.13,r*0.42,0.18,0,TAU); ctx.fill();
+    ctx.fillStyle="#5a6a7d"; ctx.fillRect(-r*0.43,r*0.04,r*0.25,r*0.09); // 結び目
+    ctx.fillStyle="#c3d2e2"; ctx.beginPath(); ctx.ellipse(-r*0.33,r*0.64,r*0.1,r*0.18,0.15,0,TAU); ctx.fill();
+    // 縫い目: 顔を横切る黒い破線＋縦の継ぎ目＋首の一文字
+    ctx.strokeStyle="#0e0c10"; ctx.lineWidth=1.7; ctx.setLineDash([3.4,2.6]);
+    ctx.beginPath(); ctx.moveTo(-r*0.5,-r*0.34); ctx.lineTo(r*0.5,-r*0.3); ctx.moveTo(r*0.08,-r*0.95); ctx.lineTo(r*0.05,-r*0.05); ctx.moveTo(-r*0.34,-r*0.08); ctx.lineTo(r*0.36,-r*0.1); ctx.stroke(); ctx.setLineDash([]);
     // 目（左右で色が違う）＋薄い笑み
     ctx.fillStyle="#26303c"; ctx.beginPath(); ctx.arc(-r*0.22,-r*0.42,r*0.1,0,TAU); ctx.fill();
     ctx.fillStyle="#9fb4c4"; ctx.beginPath(); ctx.arc(r*0.24,-r*0.42,r*0.1,0,TAU); ctx.fill();
@@ -14575,24 +14785,33 @@ function drawEnemyBody(e,camX,camY){
     ctx.strokeStyle="#5c4a42"; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.arc(r*0.04,-r*0.14,r*0.2,0.15*Math.PI,0.8*Math.PI); ctx.stroke();
   }
-  else if(v==="hanami"){ // 花御（特級）: 筋肉質な淡茶の体・黒い線紋・枝角・黒目・左肩の大きな白い花の蕾・白い帯と黒袴
-    ctx.fillStyle="#221e24"; ctx.beginPath(); ctx.ellipse(0,r*0.45,r*0.95,r*0.6,0,0,Math.PI); ctx.fill(); // 黒袴
-    ctx.fillStyle=flashFill||"#c8a37e"; ctx.beginPath(); ctx.arc(0,-r*0.05,r*0.98,0,TAU); ctx.fill();
-    ctx.fillStyle="#efe6da"; ctx.beginPath(); ctx.ellipse(0,r*0.28,r*0.99,r*0.2,0,0,TAU); ctx.fill(); // 白い帯
-    ctx.strokeStyle="rgba(30,22,18,.65)"; ctx.lineWidth=2.2; ctx.lineCap="round"; // 黒い線紋
+  else if(v==="hanami"){ // 花御（特級）: 淡いベージュの肌に黒い枝状・ひび割れ模様と胸の縫い目・白く目がない顔に歯の並ぶ大きな口・頭の両側に茶金色の角状の枝・左肩から白い布を斜めに掛けて腰で結ぶ・下は黒い衣
+    ctx.fillStyle="#221e24"; ctx.beginPath(); ctx.ellipse(0,r*0.45,r*0.95,r*0.6,0,0,Math.PI); ctx.fill(); // 黒い下衣
+    ctx.fillStyle=flashFill||"#d9c6a5"; ctx.beginPath(); ctx.arc(0,-r*0.05,r*0.98,0,TAU); ctx.fill();
+    ctx.strokeStyle="rgba(30,22,18,.65)"; ctx.lineWidth=2.2; ctx.lineCap="round"; // 黒い枝状・ひび割れ模様
     ctx.beginPath(); ctx.arc(-r*0.42,-r*0.3,r*0.3,0.3,2.4); ctx.arc(r*0.45,-r*0.42,r*0.24,0.8,3); ctx.arc(0,r*0.02,r*0.36,0.2,1.6); ctx.stroke();
-    // 左肩の大きな白い花の蕾
-    ctx.fillStyle="#f2ead8"; ctx.beginPath(); ctx.moveTo(-r*0.98,-r*0.18); ctx.quadraticCurveTo(-r*1.2,-r*0.85,-r*0.72,-r*1.05); ctx.quadraticCurveTo(-r*0.42,-r*0.6,-r*0.6,-r*0.14); ctx.closePath(); ctx.fill();
-    ctx.fillStyle="#e8a8bf"; ctx.beginPath(); ctx.ellipse(-r*0.74,-r*0.98,r*0.13,r*0.09,0,0,TAU); ctx.fill();
-    ctx.strokeStyle="#b09a72"; ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(-r*0.8,-r*0.3); ctx.quadraticCurveTo(-r*0.86,-r*0.65,-r*0.74,-r*0.95); ctx.stroke();
-    // 頭: 禿頭＋枝角＋黒目
-    ctx.fillStyle="#c8a37e"; ctx.beginPath(); ctx.arc(r*0.12,-r*0.78,r*0.4,0,TAU); ctx.fill();
-    ctx.strokeStyle="#6e4f30"; ctx.lineWidth=3; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(-r*0.62,-r*0.52); ctx.lineTo(-r*0.42,-r*0.36); ctx.lineTo(-r*0.46,-r*0.2); ctx.moveTo(r*0.64,-r*0.22); ctx.lineTo(r*0.46,-r*0.1); ctx.lineTo(r*0.52,r*0.06); ctx.moveTo(-r*0.2,r*0.3); ctx.lineTo(-r*0.08,r*0.44); ctx.stroke();
+    ctx.strokeStyle="rgba(20,16,14,.8)"; ctx.lineWidth=1.6; ctx.setLineDash([3.4,2.6]); // 胸の縫い目
+    ctx.beginPath(); ctx.moveTo(-r*0.28,r*0.14); ctx.lineTo(r*0.3,r*0.2); ctx.stroke(); ctx.setLineDash([]);
+    // 左肩から斜めに掛けて腰で結ぶ白い布
+    ctx.save(); ctx.beginPath(); ctx.arc(0,-r*0.05,r*0.98,0,TAU); ctx.clip();
+    ctx.strokeStyle="#f2eee2"; ctx.lineWidth=r*0.3; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(-r*0.85,-r*0.55); ctx.lineTo(r*0.55,r*0.62); ctx.stroke();
+    ctx.strokeStyle="rgba(120,110,90,.5)"; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(-r*0.85,-r*0.38); ctx.lineTo(r*0.55,r*0.79); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="#f2eee2"; ctx.beginPath(); ctx.arc(r*0.58,r*0.66,r*0.11,0,TAU); ctx.fill(); // 腰の結び目
+    // 頭: 白く目がない顔＋歯の並ぶ大きな口＋両側の茶金色の角状の枝
+    ctx.fillStyle="#f2eee4"; ctx.beginPath(); ctx.arc(r*0.12,-r*0.78,r*0.4,0,TAU); ctx.fill();
+    ctx.strokeStyle="#8a6a34"; ctx.lineWidth=3; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(-r*0.05,-r*1.05); ctx.lineTo(-r*0.22,-r*1.42); ctx.lineTo(-r*0.4,-r*1.52); ctx.moveTo(-r*0.22,-r*1.42); ctx.lineTo(-r*0.14,-r*1.6); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(r*0.3,-r*1.05); ctx.lineTo(r*0.42,-r*1.4); ctx.lineTo(r*0.58,-r*1.48); ctx.moveTo(r*0.42,-r*1.4); ctx.lineTo(r*0.34,-r*1.58); ctx.stroke();
-    ctx.fillStyle="#0c0c10"; ctx.beginPath(); ctx.ellipse(-r*0.02,-r*0.78,r*0.09,r*0.13,0,0,TAU); ctx.ellipse(r*0.28,-r*0.78,r*0.09,r*0.13,0,0,TAU); ctx.fill();
-    ctx.strokeStyle="rgba(30,22,18,.7)"; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.moveTo(r*0.02,-r*0.5); ctx.lineTo(r*0.26,-r*0.5); ctx.stroke();
+    ctx.fillStyle="#2a1214"; ctx.beginPath(); ctx.ellipse(r*0.13,-r*0.56,r*0.21,r*0.1,0,0,TAU); ctx.fill(); // 大きな口
+    ctx.fillStyle="#f6f3ea"; // 歯列
+    for(let ti=0;ti<4;ti++){ ctx.fillRect(r*(0.0+ti*0.085),-r*0.635,r*0.055,r*0.075); }
+    for(let ti=0;ti<4;ti++){ ctx.fillRect(r*(0.0+ti*0.085),-r*0.545,r*0.055,r*0.06); }
+    ctx.strokeStyle="rgba(30,22,18,.55)"; ctx.lineWidth=1.3; // 顔のひび割れ
+    ctx.beginPath(); ctx.moveTo(-r*0.08,-r*0.98); ctx.lineTo(r*0.02,-r*0.84); ctx.lineTo(-r*0.03,-r*0.72); ctx.stroke();
   }
   else if(v==="fishblob"){ // 巨大魚ブロブ（中ボス）: 淡青灰の巨体・歯だらけの大口・黄緑の眼柄・紫のアザ・長い腕
     ctx.strokeStyle="#9fb2b8"; ctx.lineWidth=r*0.16; ctx.lineCap="round";
@@ -14826,20 +15045,26 @@ function drawEnemyBody(e,camX,camY){
       ctx.fillStyle="rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(ex+lookX*er*0.32-er*0.16,ey+lookY*er*0.32-er*0.2,er*0.1,0,TAU); ctx.fill();
     });
   }
-  else if(v==="dagon"){ // 陀艮（特級）: 赤い巨体・タコ頭と垂れる触手・クリーム色の胴・黒い前掛け
+  else if(v==="dagon"){ // 陀艮・変態後（特級）: 斑点のある赤いタコ頭・口元から垂れる赤い触手・赤い筋肉質の肩腕・ベージュの胴側面と下半身・中央に黒い胴当て
     ctx.fillStyle="#a52a20";
     ctx.beginPath(); ctx.ellipse(-r*0.95,r*0.3,r*0.26,r*0.55,0.25,0,TAU); ctx.ellipse(r*0.95,r*0.3,r*0.26,r*0.55,-0.25,0,TAU); ctx.fill(); // 太い腕
     ctx.fillStyle=flashFill||"#c93a2e"; ctx.beginPath(); ctx.ellipse(0,r*0.1,r*0.98,r*0.92,0,0,TAU); ctx.fill();
-    ctx.fillStyle="#e8dcc4"; ctx.beginPath(); ctx.ellipse(0,r*0.22,r*0.58,r*0.62,0,0,TAU); ctx.fill(); // クリーム色の胴
-    ctx.fillStyle="#17141c"; ctx.beginPath(); ctx.moveTo(-r*0.34,r*0.08); ctx.lineTo(r*0.34,r*0.08); ctx.lineTo(r*0.44,r*0.92); ctx.lineTo(-r*0.44,r*0.92); ctx.closePath(); ctx.fill(); // 黒い前掛け
+    ctx.fillStyle="#e8dcc4"; // ベージュの胴側面＋下半身
+    ctx.beginPath(); ctx.ellipse(-r*0.52,r*0.3,r*0.3,r*0.5,0.15,0,TAU); ctx.ellipse(r*0.52,r*0.3,r*0.3,r*0.5,-0.15,0,TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0,r*0.78,r*0.8,r*0.24,0,0,TAU); ctx.fill();
+    ctx.fillStyle="#17141c"; ctx.beginPath(); ctx.moveTo(-r*0.3,-r*0.02); ctx.lineTo(r*0.3,-r*0.02); ctx.lineTo(r*0.38,r*0.8); ctx.lineTo(-r*0.38,r*0.8); ctx.closePath(); ctx.fill(); // 中央の黒い胴当て
+    ctx.strokeStyle="rgba(220,210,190,.4)"; ctx.lineWidth=1.4;
+    ctx.beginPath(); ctx.moveTo(-r*0.3,r*0.14); ctx.lineTo(r*0.3,r*0.14); ctx.stroke(); // 胴当ての縁
     ctx.strokeStyle="rgba(60,10,8,.5)"; ctx.lineWidth=1.8;
     ctx.beginPath(); ctx.arc(-r*0.5,-r*0.15,r*0.3,0.4,2.3); ctx.arc(r*0.52,-r*0.2,r*0.26,0.8,2.9); ctx.stroke();
-    // タコ頭: 赤いドーム＋顔に垂れる触手
+    // タコ頭: 斑点のある赤いドーム＋口元から垂れる触手
     ctx.fillStyle="#c93a2e"; ctx.beginPath(); ctx.ellipse(0,-r*0.68,r*0.52,r*0.44,0,Math.PI,TAU); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.ellipse(0,-r*0.68,r*0.52,r*0.4,0,0,TAU); ctx.fill();
+    ctx.fillStyle="rgba(232,220,196,.55)"; // 頭の斑点
+    [[-0.24,-0.92],[0.1,-1.0],[0.3,-0.84],[-0.02,-0.8],[0.22,-0.68]].forEach(function(s){ ctx.beginPath(); ctx.arc(s[0]*r,s[1]*r,r*0.06,0,TAU); ctx.fill(); });
     ctx.fillStyle="#b03226";
     for(let i=-2;i<=2;i++){ const tx2=i*r*0.19, len=r*(0.5+((i+2)%2)*0.16);
-      ctx.beginPath(); ctx.ellipse(tx2,-r*0.68+len*0.5,r*0.075,len*0.55,0,0,TAU); ctx.fill(); }
+      ctx.beginPath(); ctx.ellipse(tx2,-r*0.6+len*0.5,r*0.075,len*0.55,0,0,TAU); ctx.fill(); }
     ctx.fillStyle="#2c0d0a"; ctx.beginPath(); ctx.arc(-r*0.2,-r*0.6,r*0.05,0,TAU); ctx.arc(r*0.22,-r*0.58,r*0.05,0,TAU); ctx.fill(); // 触手の隙間の目
     ctx.fillStyle="rgba(124,196,255,.85)";
     for(let i=0;i<3;i++){ const aa=tt*1.8+i*2.1; ctx.beginPath(); ctx.arc(Math.cos(aa)*r*0.9,-r*0.2+Math.sin(aa*1.6)*r*0.35,2,0,TAU); ctx.fill(); } // 水滴
