@@ -5914,7 +5914,7 @@ function startGame(appr){
     redDmg:GOJO_TUNING.redBaseDmg, redR:74,
     purpleDmg:400, purpleCharge:0, purpleGainMul:GOJO_TUNING.purpleBaseGain, purpleW:GOJO_TUNING.purpleBaseW,
     inf: kit==="gojo"?55:100, infMax: kit==="gojo"?55:100, infT:99, infRegen: kit==="gojo"?GOJO_TUNING.infRegenBase:13, infDrainMul:1,
-    blueOrbs:2, orbitR:76, orbitSpd:2.6, orbitAng:0,
+    blueOrbs:2, orbitR:76, orbitSpd:2.6, orbitAng:0, overlapHits:0,
     redKB:620, dashCharges: kit==="gojo"?1:((kit==="maki"||kit==="toji")?3:2), dashMax: kit==="gojo"?1:((kit==="maki"||kit==="toji")?3:2), dashRecharge: kit==="toji"?2.0:(kit==="maki"?2.2:2.6), dashT:0, counterT:0.3, rctFullHeal:0,
     limitR:82,
     // gojo 本気／覚醒: ゲージ→手印カットイン＋0.2秒の領域→操作を奪う20秒の鏖殺ランページ→覚醒（無下限なし）
@@ -6209,6 +6209,25 @@ function spawnCurseCoat(x,y,ang,r){ // 二層呪力の炎: 振りの位置に一
   if(G.coats.length>36) G.coats.splice(0,G.coats.length-36);
   G.coats.push({x:x,y:y,ang:ang,r:r,t:0,dur:0.15,seed:Math.random()*10});
 }
+function spawnPullStreak(x,y,tx,ty){ // 蒼の収束の筋: 引き寄せられる敵から焦点へ、青い粒子が吸い込まれるように流れる
+  if(!G || !G.parts) return;
+  const dx=tx-x, dy=ty-y, d=Math.hypot(dx,dy)||1, ux=dx/d, uy=dy/d;
+  for(let i=0;i<3;i++){ if(G.parts.length>420) break;
+    const pt=allocPart(), off=i*10+Math.random()*6;
+    pt.x=x+ux*off; pt.y=y+uy*off; pt.vx=ux*360; pt.vy=uy*360; pt.t=0;
+    pt.dur=0.2; pt.color= i===0? "#cfeaff" : "#4db2ff"; pt.size= i===0? 3.4 : 2.8;
+    G.parts.push(pt);
+  }
+}
+function gojoInOrbZone(ex,ey){ // 蒼オーブの圏内か: いずれかの蒼の玉から blueR（半径104）以内
+  if(!P || P.kit!=="gojo" || !hasUnlock("blue")) return false;
+  for(let oi=0; oi<P.blueOrbs; oi++){
+    const a=P.orbitAng + oi*TAU/P.blueOrbs;
+    const ox=P.x+Math.cos(a)*P.orbitR, oy=P.y+Math.sin(a)*P.orbitR;
+    if(dist2(ex,ey,ox,oy) < P.blueR*P.blueR) return true;
+  }
+  return false;
+}
 function spawnMahitoCracks(x,y){ // 真人・無為転変の着弾: 紫の稲妻状の亀裂が放射状に走る
   const branches=[], nB=6+Math.floor(Math.random()*2);
   for(let b=0;b<nB;b++){
@@ -6340,7 +6359,15 @@ const GOJO_TUNING={ blueBaseDps:56, blueImplodeBase:86, redBaseDmg:106, redInter
   purpleBaseGain:1.4, purpleBaseW:1.18, meleeBaseDmg:46, infRegenBase:10.5,
   crushRadius:56, crushMinPack:3, crushPerPacked:0.28, crushMaxExtra:9,
   redDetonateR:118, redDetonateMin:3, redDetonateMul:0.85,
-  meleePullR:92, meleePullStep:18,
+  meleePullR:132, meleePullStep:46,
+  /* 蒼重ね打撃（通常時の攻めの循環の中核）: 拳の引力で敵を正面・至近（焦点は overlapFocusDist 先）へ固め、
+     蒼オーブ圏内への打撃を「重なり」として数える。重なりは茈チャージ生成が overlapMul 倍になり、
+     overlapNeed 回溜まるごとに集団の中心で小さな蒼の爆縮（blueImplode 相当・半径 overlapImplodeR）が起きる。
+     至近の赫: 発射時に半径 closeRedR 以内に敵がいれば、赫はダメ closeRedMul 倍・吹き飛ばし増で本領を出す */
+  overlapFocusDist:58, overlapMul:1.5, overlapPurpleBase:2, overlapNeed:5, overlapImplodeR:68,
+  closeRedR:130, closeRedMul:1.5, closeRedKbMul:1.45,
+  /* 鏖殺のキル判定半径: 鏖殺中に描かれる血色の輪は limitR × rampageRingMul で描かれている ― 判定を見た目の輪に一致させる */
+  rampageRingMul:1.25,
   uvRedInterval:0.30, uvPurpleFill:30, uvPurpleDelay:0.18,
   sixFullCdMul:0.80,
   /* 本気／覚醒: 本気ゲージは与ダメージと撃破で溜まり、無下限が割れると大きく溜まる。溜まりは遅く、初回解放は6〜8分頃が目安
@@ -7027,15 +7054,26 @@ function castRed(){ // 赫: 短く太い衝撃波。密集方向へ。超ノッ�
   for(let i=0;i<sample;i++){ let s=0; for(let j=0;j<ts.length;j++){ if(dist2(ts[i].x,ts[i].y,ts[j].x,ts[j].y)<150*150) s++; } if(s>bestScore){ bestScore=s; best=ts[i]; } }
   const ang=Math.atan2(best.y-P.y,best.x-P.x);
   const len=345, w=68;
+  /* 至近の赫: 発射時、半径 closeRedR 以内に敵がいれば赫は本領を出す（ダメ・吹き飛ばし増、閃光は濃く） */
+  let closeRed=false;
+  for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
+    if(dist2(e.x,e.y,P.x,P.y)<GOJO_TUNING.closeRedR*GOJO_TUNING.closeRedR){ closeRed=true; break; } }
+  const redMul= closeRed? GOJO_TUNING.closeRedMul : 1;
+  const redKB= closeRed? P.redKB*GOJO_TUNING.closeRedKbMul : P.redKB;
   P.poseKind="flick"; P.poseT=0.22; P.poseDur=0.22; P.poseAng=ang;
   G.beams.push({x:P.x,y:P.y,ang:ang,len:len,w:w,t:0,dur:0.26,kind:"red"});
+  if(closeRed){ // 至近: 太く濃い閃光を重ね、銃口に赤い輪を残す
+    G.beams.push({x:P.x,y:P.y,ang:ang,len:len*0.92,w:w*1.55,t:0,dur:0.3,kind:"red"});
+    G.rings.push({x:P.x+Math.cos(ang)*44,y:P.y+Math.sin(ang)*44,r:10,t:0,dur:0.3,max:96,color:"255,77,94"});
+    spawnText(P.x,P.y-52,"至近・赫","#ff8296",14);
+  }
   const x2=P.x+Math.cos(ang)*len, y2=P.y+Math.sin(ang)*len;
   let clumped=0;
   for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
     const vx=x2-P.x, vy=y2-P.y, wx=e.x-P.x, wy=e.y-P.y;
     const tt=clamp((wx*vx+wy*vy)/(len*len),0,1);
     const px=P.x+vx*tt, py=P.y+vy*tt;
-    if(Math.hypot(e.x-px,e.y-py)<w/2+e.r){ hitEnemy(e,P.redDmg,{cat:"red",kb:P.redKB,dirX:Math.cos(ang),dirY:Math.sin(ang),heavy:true}); if(e.pulledT>0) clumped++; }
+    if(Math.hypot(e.x-px,e.y-py)<w/2+e.r){ hitEnemy(e,P.redDmg*redMul,{cat:"red",kb:redKB,dirX:Math.cos(ang),dirY:Math.sin(ang),heavy:true}); if(e.pulledT>0) clumped++; }
   }
   // 赫 × 蒼の圧縮塊: 蒼に引き寄せられて固まった塊へ赫を撃ち込むと、塊ごと起爆する（追加AoE）
   let detonateN=0;
@@ -7046,7 +7084,7 @@ function castRed(){ // 赫: 短く太い衝撃波。密集方向へ。超ノッ�
       const bx=best.x, by=best.y;
       for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
         if(dist2(e.x,e.y,bx,by)<(GOJO_TUNING.redDetonateR+e.r)*(GOJO_TUNING.redDetonateR+e.r))
-          hitEnemy(e,P.redDmg*GOJO_TUNING.redDetonateMul,{cat:"red",kb:340,srcX:bx,srcY:by,heavy:true}); }
+          hitEnemy(e,P.redDmg*redMul*GOJO_TUNING.redDetonateMul,{cat:"red",kb:340,srcX:bx,srcY:by,heavy:true}); }
       G.rings.push({x:bx,y:by,r:14,t:0,dur:0.36,max:GOJO_TUNING.redDetonateR,color:"255,77,94"});
       G.rings.push({x:bx,y:by,r:8,t:0,dur:0.3,max:GOJO_TUNING.redDetonateR*0.62,color:"77,178,255"});
       spawnParticles(bx,by,20,"#ff4d5e",320,4.4,0.45);
@@ -7265,9 +7303,11 @@ function updateGojoAwaken(dt){
   if(P.rampage){
     const rp=P.rampage; rp.t-=dt; rp.retarget-=dt; rp.trailT-=dt;
     if(rp.trailT<=0){ rp.trailT=0.032*Perf.fxAfterMul(); G.afters.push({x:P.x,y:P.y,t:0,dur:0.3,kit:"gojo",face:P.face}); }
-    // 接触した呪霊を血しぶきと共に屠る（雑魚は即死級、強敵は特大ダメージ＋間隔）
+    // 周りの円に触れた呪霊を血しぶきと共に屠る（雑魚は即死級、強敵は特大ダメージ＋間隔）。
+    // 判定半径は鏖殺中に描かれる血色の輪（limitR × rampageRingMul）＋敵の半径 ― 見た目の円と判定を一致させる（覚醒フェーズには適用しない）
+    const rampKillR=P.limitR*GOJO_TUNING.rampageRingMul;
     for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead||e.inactive) continue;
-      if(dist2(e.x,e.y,P.x,P.y) < (P.r+e.r+22)*(P.r+e.r+22)){
+      if(dist2(e.x,e.y,P.x,P.y) < (rampKillR+e.r)*(rampKillR+e.r)){
         if(gojoTough(e)){
           if((e.rampHitT||0)>0) continue;
           e.rampHitT=0.5;
@@ -12770,14 +12810,50 @@ function update(dt){
           spawnParticles(e.x,e.y,7,"#cfe6ff",180,3.2,0.3);
           spawnSwingArc(P.x,P.y,P.poseAng,P.meleeRange+24,false); // Poncle式の白弧（五条の拳にも ― 前便の対象漏れ分）
           spawnCurseCoat(P.x+Math.cos(P.poseAng)*36,P.y+Math.sin(P.poseAng)*36,P.poseAng,25); // 蒼を纏った拳にも二層呪力（外側=黒〜濃紺／内側=水色〜青）
-          // 蒼を纏った拳: 着弾点の周りの軽い敵を一歩引き寄せる（蒼の圧縮塊の餌になる）
+          // 蒼重ね打撃: 拳に蒼の引力を本格的に重ねる ― 殴った敵と、パンチの弧の範囲内の敵を、
+          // 五条の正面・至近（焦点）へ引き寄せて固める。引き寄せは青い収束の筋で読めるようにする
+          const fx=P.x+Math.cos(P.poseAng)*GOJO_TUNING.overlapFocusDist, fy=P.y+Math.sin(P.poseAng)*GOJO_TUNING.overlapFocusDist;
+          (function(){
+            const eResist=KB_RESIST[e.type]!==undefined?KB_RESIST[e.type]:0.85;
+            const ed=Math.hypot(fx-e.x,fy-e.y);
+            if(ed>1){ const estep=Math.min(GOJO_TUNING.meleePullStep*Math.max(0.3,eResist), ed*0.8);
+              e.x+=(fx-e.x)/ed*estep; e.y+=(fy-e.y)/ed*estep; e.pulledT=Math.max(e.pulledT||0,0.3); spawnPullStreak(e.x,e.y,fx,fy); }
+          })();
           for(let j=0;j<G.enemies.length;j++){ const o=G.enemies[j]; if(o.dead||o===e) continue;
             const resist=KB_RESIST[o.type]!==undefined?KB_RESIST[o.type]:0.85;
             if(resist<0.7) continue; // 重い相手は引き寄せない（軽い敵だけが吸われる）
             const od=Math.hypot(o.x-e.x,o.y-e.y);
             if(od>GOJO_TUNING.meleePullR+o.r || od<1) continue;
-            const step=Math.min(GOJO_TUNING.meleePullStep, od*0.6);
-            o.x+=(e.x-o.x)/od*step; o.y+=(e.y-o.y)/od*step; o.pulledT=Math.max(o.pulledT||0,0.25);
+            // パンチの弧の範囲内だけ: 焦点の方向から大きく外れた敵は巻き込まない
+            const fang=Math.atan2(o.y-P.y,o.x-P.x); let fdiff=fang-P.poseAng;
+            while(fdiff>Math.PI) fdiff-=TAU; while(fdiff<-Math.PI) fdiff+=TAU;
+            if(Math.abs(fdiff)>1.25) continue;
+            const fd=Math.hypot(fx-o.x,fy-o.y); if(fd<1) continue;
+            const step=Math.min(GOJO_TUNING.meleePullStep, fd*0.8);
+            o.x+=(fx-o.x)/fd*step; o.y+=(fy-o.y)/fd*step; o.pulledT=Math.max(o.pulledT||0,0.3);
+            spawnPullStreak(o.x,o.y,fx,fy);
+          }
+          // 重なりボーナス: 蒼オーブ圏内への打撃は「重なり」― 茈のチャージ生成が増え、溜まれば集団の中心で蒼が爆縮する
+          if(gojoInOrbZone(e.x,e.y)){
+            P.purpleCharge=Math.min(100, P.purpleCharge + GOJO_TUNING.overlapPurpleBase*GOJO_TUNING.overlapMul*P.purpleGainMul);
+            P.overlapHits=(P.overlapHits||0)+1;
+            if(P.overlapHits>=GOJO_TUNING.overlapNeed){
+              P.overlapHits=0;
+              // 爆縮の中心: いま蒼オーブ圏内にいる敵の重心（いなければ殴った敵の位置）
+              let cx=0, cy=0, cn=0;
+              for(let j=0;j<G.enemies.length;j++){ const o=G.enemies[j]; if(o.dead) continue;
+                if(gojoInOrbZone(o.x,o.y)){ cx+=o.x; cy+=o.y; cn++; } }
+              if(cn>0){ cx/=cn; cy/=cn; } else { cx=e.x; cy=e.y; }
+              const iR=GOJO_TUNING.overlapImplodeR;
+              for(let j=0;j<G.enemies.length;j++){ const o=G.enemies[j]; if(o.dead) continue;
+                if(dist2(o.x,o.y,cx,cy)<(iR+o.r)*(iR+o.r)) hitEnemy(o,P.blueImplode,{cat:"blue",kb:170,srcX:cx,srcY:cy,heavy:true}); }
+              G.rings.push({x:cx,y:cy,r:12,t:0,dur:0.34,max:iR,color:"77,178,255"});
+              G.rings.push({x:cx,y:cy,r:6,t:0,dur:0.26,max:iR*0.6,color:"207,234,255"});
+              spawnParticles(cx,cy,16,"#4db2ff",280,3.8,0.4);
+              spawnParticles(cx,cy,8,"#cfeaff",200,3,0.32);
+              spawnText(cx,cy-30,"収束","#7cc4ff",14);
+              G.shake=Math.max(G.shake,3);
+            }
           }
         } }
       P.counterT= struck? P.meleeInterval*(P.bfT>0?0.85:1) : 0.12;
