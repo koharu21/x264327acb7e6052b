@@ -4986,21 +4986,21 @@ function spawnStageBossMahito(){
 const pos=pickSpawnPos(110);
 const e=spawnEnemy("special",pos.x,pos.y); if(!e) return false;
 const ts=stageBossTimeScale();
-e.stageBoss="mahito"; e.variant="mahito"; e.name="真人"; e.color="#a9c6de";
+e.stageBoss="mahito"; e.variant="mahito"; e.name="真人"; e.color="#8a5cff";
 e.hp=Math.floor(30000*ts); e.maxHp=e.hp; e.spd=99; e.dmg=30; e.xpVal=110;
 e.patT=2.2; e.sumT=3.0; e.touchT=5.5; e.phase2=false; e.cloneUsed=false;
-stageBossAnnounce(e,"大ボス ― 真人（特級呪霊）","大ボス ― 真人 顕現","#bcd6f2","rgba(24,36,70,.92)");
+stageBossAnnounce(e,"大ボス ― 真人（特級呪霊）","大ボス ― 真人 顕現","#d9c2ff","rgba(24,36,70,.92)");
 spawnMahitoClone(e); // 登場と同時に分身を1体だけ伴う
 return true;
 }
 function spawnMahitoClone(boss){
 if(!boss || boss.dead) return null;
 const m=spawnEnemy("special", boss.x+72, boss.y+42); if(!m) return null;
-m.stageBoss="mahitoClone"; m.variant="mahito"; m.name="真人（分身）"; m.color="#a9c6de";
+m.stageBoss="mahitoClone"; m.variant="mahito"; m.name="真人（分身）"; m.color="#8a5cff";
 m.hp=Math.floor(boss.maxHp*0.22); m.maxHp=m.hp; m.spd=104; m.dmg=20; m.r=44; m.noReward=true; m.xpVal=10; m.poiseMul=0.7;
 m.patT=1.8; m.sumT=6;
-spawnText(m.x,m.y-m.r-18,"分身","#bcd6f2",13);
-spawnParticles(m.x,m.y,16,"#a9c6de",220,3.6,0.45);
+spawnText(m.x,m.y-m.r-18,"分身","#d9c2ff",13);
+spawnParticles(m.x,m.y,16,"#9d6bff",220,3.6,0.45);
 return m;
 }
 /* ---------- 新宿決戦の大ボス: 両面宿儺（器の姿） ----------
@@ -5647,6 +5647,134 @@ function spawnBlackFlash(x,y){
     branches.push(pts);
   }
   G.bolts.push({kind:"bf", branches:branches, x:x, y:y, t:0, dur:0.3});
+  G.bfVin=0.1; // 黒閃の瞬間だけ画面の縁が暗く落ちる（1〜2フレームのビネット・フラッシュ。描画は drawWorld のUI層）
+  spawnParticles(x,y,5,"#a01218",235,3,0.3); // 赤黒い火花（暗赤）
+  spawnParticles(x,y,4,"#40060a",190,3.8,0.34); // 赤黒い火花（黒寄り）
+}
+/* ================= エフェクト強化便（見た目のみ ― 数値・発生条件・挙動は一切変更しない） =================
+   ■1 Poncle式の斬撃弧: 近接の振りの瞬間に、キャラより大きく太い白い三日月を約0.08秒だけ重ねる。
+   ■2/A 呪力コーティング: 外側シルエット＝黒〜濃紺、内側〜先端＝水色〜青の二層の炎を、基本攻撃の振りと飛翔する釘に一瞬まとわせる。
+   ■3 真人の紫亀裂: 暗紫の幹＋明るい紫の縁の稲妻状亀裂が着弾点から放射状に走る（bolts に相乗り）。
+   ■B 七海の会心: 7:3点で弾ける赤い放射バースト（血しぶき状）。■C 伏魔御厨子は drawShrineFigure で描き直す。 */
+function spawnSwingArc(x,y,ang,r,spin){ // 白い三日月状の斬撃弧（ドット絵の階段状の輪郭は pixArc が担う）
+  if(!G.swingArcs) G.swingArcs=[];
+  if(G.swingArcs.length>36) G.swingArcs.splice(0,G.swingArcs.length-36);
+  G.swingArcs.push({x:x,y:y,ang:ang,r:r,t:0,dur:0.08,spin:!!spin});
+}
+function spawnCurseCoat(x,y,ang,r){ // 二層呪力の炎: 振りの位置に一瞬だけまとう
+  if(!G.coats) G.coats=[];
+  if(G.coats.length>36) G.coats.splice(0,G.coats.length-36);
+  G.coats.push({x:x,y:y,ang:ang,r:r,t:0,dur:0.15,seed:Math.random()*10});
+}
+function spawnMahitoCracks(x,y){ // 真人・無為転変の着弾: 紫の稲妻状の亀裂が放射状に走る
+  const branches=[], nB=6+Math.floor(Math.random()*2);
+  for(let b=0;b<nB;b++){
+    const baseA=(b/nB)*TAU+Math.random()*0.6, len=42+Math.random()*30;
+    const pts=[[x,y]]; let cx=x, cy=y, a=baseA;
+    const segs=3+Math.floor(Math.random()*2);
+    for(let s=0;s<segs;s++){ a+=(Math.random()*0.8-0.4); const st=len/segs*(0.7+Math.random()*0.6); cx+=Math.cos(a)*st; cy+=Math.sin(a)*st; pts.push([cx,cy]);
+      if(s===1 && Math.random()<0.55){ const bp=[[cx,cy]]; let bx=cx, by2=cy, ba=a+(Math.random()<0.5?0.95:-0.95);
+        for(let k=0;k<2;k++){ bx+=Math.cos(ba)*13; by2+=Math.sin(ba)*13; ba+=(Math.random()*0.6-0.3); bp.push([bx,by2]); }
+        branches.push(bp); } }
+    branches.push(pts);
+  }
+  if(G.bolts.length>60) G.bolts.splice(0,G.bolts.length-60);
+  G.bolts.push({kind:"mcrack", branches:branches, x:x, y:y, t:0, dur:0.32});
+}
+function drawSwingArcFx(camX,camY){ // Poncle式の白弧: 半径の違う pixArc を重ね、中央が太く両端が細い三日月に読ませる
+  if(!G.swingArcs) return;
+  for(let i=0;i<G.swingArcs.length;i++){ const s=G.swingArcs[i]; const x=s.x-camX, y=s.y-camY;
+    if(x<-s.r-40||y<-s.r-40||x>VW+s.r+40||y>VH+s.r+40) continue;
+    const pr=s.t/s.dur, fade=1-pr, midA= s.spin? s.ang+pr*TAU : s.ang, half= s.spin? Math.PI*0.92 : 1.02;
+    pixArc(x,y,s.r*1.04, midA-half, midA+half, 4.6, "#ffffff", fade*0.5);
+    pixArc(x,y,s.r*0.93, midA-half*0.82, midA+half*0.82, 9.5, "#ffffff", fade*0.9);
+    pixArc(x,y,s.r*0.81, midA-half*0.56, midA+half*0.56, 6.5, "#ffffff", fade*0.65);
+  }
+}
+function drawCoatFx(camX,camY){ // 二層呪力: 外側＝黒〜濃紺のシルエット、内側〜先端＝鮮やかな水色〜青。単色ベタにはしない
+  if(!G.coats) return;
+  for(let i=0;i<G.coats.length;i++){ const c=G.coats[i]; const x=c.x-camX, y=c.y-camY;
+    if(x<-80||y<-80||x>VW+80||y>VH+80) continue;
+    const pr=c.t/c.dur, fade=1-pr, ca=Math.cos(c.ang), sa=Math.sin(c.ang);
+    const fl=Math.sin(G.time*44+c.seed*7)*1.6; // 炎の揺らぎ（ドット単位の震え）
+    pixDisc(x-ca*c.r*0.3, y-sa*c.r*0.3, c.r*0.68, "#0a0e22", fade*0.88); // 外層: 黒
+    pixDisc(x+ca*c.r*0.34, y+sa*c.r*0.34, c.r*0.52, "#0d1738", fade*0.85); // 外層: 濃紺
+    pixChain(x,y, x+ca*c.r*1.06-fl*sa, y+sa*c.r*1.06+fl*ca, 5.5, "#0d1738", fade*0.75); // 炎の舌（外層）
+    pixDisc(x-ca*c.r*0.1, y-sa*c.r*0.1, c.r*0.45, "#1f8fe0", fade*0.92); // 内層: 青
+    pixDisc(x+ca*c.r*0.42, y+sa*c.r*0.42, c.r*0.3+fl*0.4, "#63d8ff", fade*0.95); // 先端: 水色
+    pixChain(x,y, x+ca*c.r*0.94-fl*sa*0.6, y+sa*c.r*0.94+fl*ca*0.6, 3, "#8fe8ff", fade*0.9); // 炎の舌（芯）
+  }
+}
+function drawCrackFx(b,camX,camY){ // 真人の紫亀裂: 明るい紫の縁を太く敷き、暗紫の幹を芯に通す
+  const fade=1-b.t/b.dur, bx=b.x-camX, byy=b.y-camY;
+  pixDisc(bx,byy,9*(1-b.t/b.dur)+3,"#7b2ff2",fade*0.38);
+  b.branches.forEach(function(pts){
+    for(let j=0;j<pts.length-1;j++) pixChain(pts[j][0]-camX,pts[j][1]-camY,pts[j+1][0]-camX,pts[j+1][1]-camY,7,"#c07dff",fade);
+    for(let j=0;j<pts.length-1;j++) pixChain(pts[j][0]-camX,pts[j][1]-camY,pts[j+1][0]-camX,pts[j+1][1]-camY,4.2,"#2a0a4a",fade);
+  });
+  ctx.globalAlpha=fade; ctx.fillStyle="#e9d5ff";
+  ctx.fillRect(snapFx(bx)-2.6,snapFx(byy)-2.6,5.2,5.2);
+  ctx.globalAlpha=1;
+}
+function drawRatioBurst(x,y,ang,fa){ // 七海の会心: 7:3の分割点で弾ける赤い放射（血しぶき状のギザギザ＋血滴）
+  if(fa<=0) return;
+  const spikes=11;
+  for(let k=0;k<spikes;k++){ const a=ang+k*(TAU/spikes)+Math.sin(k*7.3)*0.22;
+    const len=(k%3===0? 48: (k%3===1? 31: 20))*(0.75+0.25*Math.sin(k*3.7+1))*(0.55+0.45*fa);
+    const mx=x+Math.cos(a)*len*0.55, my=y+Math.sin(a)*len*0.55;
+    const jx=Math.cos(a+1.57)*4*Math.sin(k*5.1), jy=Math.sin(a+1.57)*4*Math.sin(k*5.1);
+    pixChain(x,y,mx+jx,my+jy,5.2,"#8f0f1d",fa*0.85);
+    pixChain(mx+jx,my+jy,x+Math.cos(a)*len,y+Math.sin(a)*len,3.4,"#e0313f",fa*0.95);
+    pixChain(x,y,x+Math.cos(a)*len*0.8,y+Math.sin(a)*len*0.8,1.9,"#ff5a4e",fa*0.9);
+  }
+  pixDisc(x,y,6.5,"#e0313f",fa); pixDisc(x,y,3.2,"#ffd9d0",fa);
+  for(let k=0;k<8;k++){ const a=ang*1.3+k*2.39, dd=15+((k*37)%26); // 血滴の飛沫（種で決定的に散らす）
+    ctx.save(); ctx.globalAlpha=fa*0.9; ctx.fillStyle= k%2? "#e0313f":"#8f0f1d";
+    pixSq(x+Math.cos(a)*dd, y+Math.sin(a)*dd, k%2?3.4:4.6); ctx.restore(); }
+}
+function drawShrineFigure(edge,bone,body){ // 伏魔御厨子（自前の意匠・線画の複写ではない）: 大きく反った角の屋根／屋根中央の髑髏／口のように開いた黒い開口部と歯並び／基部に積み重なった牛の頭骨／柱に吊るされた髑髏。ローカル座標（中心＝厨子の心）で描く
+  ctx.fillStyle=body; ctx.strokeStyle=edge; ctx.lineWidth=1.6;
+  ctx.fillRect(-40,24,80,6); ctx.strokeRect(-40,24,80,6); // 基台
+  for(let bi=-1;bi<=1;bi++){ const bx=bi*25, by=19+Math.abs(bi)*1.5; // 基部の牛頭骨（3つ積み重なる）
+    ctx.strokeStyle=bone; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(bx-4,by-2); ctx.quadraticCurveTo(bx-13,by-6,bx-15,by+3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx+4,by-2); ctx.quadraticCurveTo(bx+13,by-6,bx+15,by+3); ctx.stroke();
+    ctx.fillStyle=bone; ctx.beginPath(); ctx.ellipse(bx,by,6.4,5.4,0,0,TAU); ctx.fill();
+    ctx.fillRect(bx-3,by+3,6,5);
+    ctx.fillStyle=body; ctx.beginPath(); ctx.arc(bx-2.8,by-0.6,1.5,0,TAU); ctx.arc(bx+2.8,by-0.6,1.5,0,TAU); ctx.fill();
+    ctx.fillRect(bx-0.7,by+3.4,1.4,2.6);
+  }
+  ctx.fillStyle=body; ctx.strokeStyle=edge; ctx.lineWidth=1.6;
+  ctx.fillRect(-33,-4,6,28); ctx.strokeRect(-33,-4,6,28); // 柱（左）
+  ctx.fillRect(27,-4,6,28); ctx.strokeRect(27,-4,6,28); // 柱（右）
+  for(let si=-1;si<=1;si+=2){ const sx=si*30; // 柱に吊るされた髑髏
+    ctx.strokeStyle=bone; ctx.lineWidth=1.1; ctx.beginPath(); ctx.moveTo(sx,-12); ctx.lineTo(sx,-7); ctx.stroke();
+    ctx.fillStyle=bone; ctx.beginPath(); ctx.arc(sx,-3.6,3.6,0,TAU); ctx.fill();
+    ctx.fillRect(sx-2,-0.6,4,2.6);
+    ctx.fillStyle=body; ctx.beginPath(); ctx.arc(sx-1.4,-4,1,0,TAU); ctx.arc(sx+1.4,-4,1,0,TAU); ctx.fill();
+  }
+  ctx.fillStyle="#000000"; ctx.fillRect(-21,-3,42,24); // 口のように開いた黒い開口部
+  ctx.strokeStyle=edge; ctx.lineWidth=1.6; ctx.strokeRect(-21,-3,42,24);
+  ctx.fillStyle=bone;
+  for(let ti=0;ti<5;ti++){ const tx=-17+ti*8.5; ctx.beginPath(); ctx.moveTo(tx,-3); ctx.lineTo(tx+6,-3); ctx.lineTo(tx+3,3.4); ctx.closePath(); ctx.fill(); } // 上の歯並び
+  for(let ti=0;ti<4;ti++){ const tx=-14+ti*9; ctx.beginPath(); ctx.moveTo(tx,21); ctx.lineTo(tx+6,21); ctx.lineTo(tx+3,15.4); ctx.closePath(); ctx.fill(); } // 下の歯並び
+  ctx.fillStyle=body; ctx.strokeStyle=edge; ctx.lineWidth=1.6; // 屋根: 大きく反った棟
+  ctx.beginPath(); ctx.moveTo(-47,-6); ctx.quadraticCurveTo(-24,-17,0,-18); ctx.quadraticCurveTo(24,-17,47,-6);
+  ctx.lineTo(43,-1); ctx.quadraticCurveTo(22,-10,0,-11); ctx.quadraticCurveTo(-22,-10,-43,-1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle=body; ctx.lineWidth=4.6; ctx.lineCap="round"; // 大きく反った角（外の対＋内の対）
+  ctx.beginPath(); ctx.moveTo(-40,-8); ctx.quadraticCurveTo(-50,-20,-44,-33); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(40,-8); ctx.quadraticCurveTo(50,-20,44,-33); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-27,-13); ctx.quadraticCurveTo(-33,-23,-27,-32); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(27,-13); ctx.quadraticCurveTo(33,-23,27,-32); ctx.stroke();
+  ctx.strokeStyle=edge; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(-40,-8); ctx.quadraticCurveTo(-50,-20,-44,-33); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(40,-8); ctx.quadraticCurveTo(50,-20,44,-33); ctx.stroke();
+  ctx.fillStyle=bone; ctx.beginPath(); ctx.arc(0,-19,7.6,0,TAU); ctx.fill(); // 屋根中央の髑髏
+  ctx.fillRect(-4.4,-13.4,8.8,4.6);
+  ctx.fillStyle=body; ctx.beginPath(); ctx.arc(-3,-19.6,1.9,0,TAU); ctx.arc(3,-19.6,1.9,0,TAU); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(0,-17.4); ctx.lineTo(-1.3,-14.8); ctx.lineTo(1.3,-14.8); ctx.closePath(); ctx.fill();
+  ctx.fillRect(-3.4,-10.6,1.3,2); ctx.fillRect(-0.65,-10.6,1.3,2); ctx.fillRect(2.1,-10.6,1.3,2);
+  ctx.strokeStyle=edge; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(0,-19,7.6,0,TAU); ctx.stroke();
 }
 /* ---------- 器／契闊 の判定 ---------- */
 function isVesselRun(){ return !!(P && P.baseKit==="yuji"); }
@@ -7199,6 +7327,8 @@ function updateBrother(dt){
       P.brotherPoseKind="punch"; P.brotherPoseT=0.18; P.brotherPoseAng=P.brotherFace;
       P.brotherX+=Math.cos(P.brotherFace)*8; P.brotherY+=Math.sin(P.brotherFace)*8; // 踏み込み
       G.arcs.push({x:P.brotherX,y:P.brotherY,ang:P.brotherFace,half:0.62,r:BROTHER.range+10,t:0,dur:0.18,color:"255,190,160"});
+      spawnSwingArc(P.brotherX,P.brotherY,P.brotherFace,BROTHER.range+20,false);
+      spawnCurseCoat(P.brotherX+Math.cos(P.brotherFace)*34,P.brotherY+Math.sin(P.brotherFace)*34,P.brotherFace,25); // ブラザー（虎杖）の拳にも二層呪力
       hitEnemy(tgt,P.brotherDmg,{physical:true,critCh:BROTHER.bfCh,critMul:BROTHER.bfMul,kb:BROTHER.kb,dirX:Math.cos(P.brotherFace),dirY:Math.sin(P.brotherFace),srcX:P.brotherX,srcY:P.brotherY});
       spawnParticles(tgt.x,tgt.y,6,"#ffd9d0",170,3.2,0.3);
       G.delayed.push({t:BROTHER.divergentDelay, e:tgt, dmg:P.brotherDmg*BROTHER.divergentMul, x:tgt.x, y:tgt.y, critCh:BROTHER.bfCh, critMul:BROTHER.bfMul, radius:BROTHER.divergentRadius});
@@ -7280,6 +7410,8 @@ function updateRescue(dt){
       P.brotherPoseKind="punch"; P.brotherPoseT=0.18; P.brotherPoseAng=P.brotherFace;
       P.brotherX+=Math.cos(P.brotherFace)*8; P.brotherY+=Math.sin(P.brotherFace)*8; // 踏み込み
       G.arcs.push({x:P.brotherX,y:P.brotherY,ang:P.brotherFace,half:0.62,r:BROTHER.range+10,t:0,dur:0.18,color:"255,190,160"});
+      spawnSwingArc(P.brotherX,P.brotherY,P.brotherFace,BROTHER.range+20,false);
+      spawnCurseCoat(P.brotherX+Math.cos(P.brotherFace)*34,P.brotherY+Math.sin(P.brotherFace)*34,P.brotherFace,25); // 救援の虎杖の拳にも二層呪力
       hitEnemy(tgt,P.brotherDmg,{physical:true,guest:true,critCh:BROTHER.bfCh,critMul:BROTHER.bfMul,kb:BROTHER.kb,dirX:Math.cos(P.brotherFace),dirY:Math.sin(P.brotherFace),srcX:P.brotherX,srcY:P.brotherY});
       spawnParticles(tgt.x,tgt.y,6,"#ffd9d0",170,3.2,0.3);
       G.delayed.push({t:BROTHER.divergentDelay, e:tgt, dmg:P.brotherDmg*BROTHER.divergentMul, x:tgt.x, y:tgt.y, critCh:BROTHER.bfCh, critMul:BROTHER.bfMul, radius:BROTHER.divergentRadius, guest:true});
@@ -8177,7 +8309,7 @@ function endRika(why){
 const YUTA_COPY_DEFS={
   speech:{short:"呪言", name:"呪言「動くな」", color:"#cfd6e8"},
   flame:{short:"火炎", name:"火炎の一撃", color:"#ffb03a"},
-  transfigure:{short:"無為転変", name:"無為転変の一撃", color:"#bcd6f2"},
+  transfigure:{short:"無為転変", name:"無為転変の一撃", color:"#d9c2ff"},
   roots:{short:"根槍", name:"根の槍", color:"#bfe3a8"},
   fish:{short:"魚奔流", name:"魚の奔流", color:"#7cc4ff"},
   blast:{short:"呪力奔流", name:"呪力の奔流", color:"#e3c2ff"},
@@ -8270,8 +8402,9 @@ function fireCopiedTech(entry, sw, powMul){ // 真贋相愛の刀が放つコピ
     const t2=strongestEnemy(1500)||tgt;
     if(t2){ hitEnemy(t2,K*6+t2.maxHp*0.04,{kb:150,srcX:P.x,srcY:P.y,heavy:true});
       if(!t2.dead){ t2.vulnT=Math.max(t2.vulnT||0,4); t2.gravSlowT=Math.max(t2.gravSlowT||0,2.5);
-        spawnText(t2.x,t2.y-t2.r-24,"魂を歪められた","#bcd6f2",12); }
-      spawnParticles(t2.x,t2.y,20,"#a9c6de",260,4,0.45); }
+        spawnText(t2.x,t2.y-t2.r-24,"魂を歪められた","#d9c2ff",12); }
+      spawnParticles(t2.x,t2.y,20,"#9d6bff",260,4,0.45);
+      spawnMahitoCracks(t2.x,t2.y); } // 乙骨のコピー「無為転変」も真人と同じ紫の亀裂でそろえる
   } else if(entry.id==="roots"){ // 根の槍: 近い敵を根で突き上げ、打ち上げる
     const list=nearestEnemies(5,950);
     for(let i=0;i<list.length;i++){ const e=list[i]; if(e.dead) continue;
@@ -8522,15 +8655,16 @@ function castExtractedTech(){
       const tough=(e.type==="special"||e.type==="midboss"||e.type==="grade1"||e.type==="sorcerer"||e.isSorcerer);
       if(tough){ // ボス級は姿までは変えられない ― 重い一撃＋長い強鈍足
         hitEnemy(e, EP.mahitoBossFlat*mul + e.maxHp*0.06, {kb:130, srcX:cx, srcY:cy, heavy:true});
-        if(!e.dead){ e.gravSlowT=Math.max(e.gravSlowT||0, EP.mahitoBossSlow); spawnText(e.x,e.y-e.r-24,"魂を歪められた","#bcd6f2",12); }
+        if(!e.dead){ e.gravSlowT=Math.max(e.gravSlowT||0, EP.mahitoBossSlow); spawnText(e.x,e.y-e.r-24,"魂を歪められた","#d9c2ff",12); }
       } else if(MAHITO_MODE==="deform"){
         e.blobPerm=true; e.blobT=99999; // 変形は恒久的 ― 倒されるまでその姿のまま
         hitEnemy(e, e.hp*EP.mahitoCut*mul, {kb:40, srcX:cx, srcY:cy});
-        if(!e.dead){ e.blobPerm=true; e.blobT=99999; spawnText(e.x,e.y-e.r-16,"無為転変","#bcd6f2",11); }
+        if(!e.dead){ e.blobPerm=true; e.blobT=99999; spawnText(e.x,e.y-e.r-16,"無為転変","#d9c2ff",11); }
       }
     }
-    G.rings.push({x:cx,y:cy,r:16,t:0,dur:0.5,max:R,color:"169,198,222"});
-    spawnParticles(cx,cy,30,"#a9c6de",300,4.2,0.5);
+    G.rings.push({x:cx,y:cy,r:16,t:0,dur:0.5,max:R,color:"157,107,255"});
+    spawnParticles(cx,cy,30,"#9d6bff",300,4.2,0.5);
+    spawnMahitoCracks(cx,cy); // 奪われた無為転変も紫の亀裂で
     G.shake=Math.max(G.shake,5);
     AudioSys.seDomain();
   } else if(held.id==="hanami"){
@@ -11208,9 +11342,9 @@ function spawnSpecialGrade(fromParade){
       bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 漏瑚";
       showBanner("特級呪霊 ― 漏瑚（火山の呪霊）","#ffb03a","rgba(90,30,4,.88)");
     } else if(sv==="mahito"){
-      sp.name="真人"; sp.color="#a9c6de"; sp.spd=97;
+      sp.name="真人"; sp.color="#8a5cff"; sp.spd=97;
       bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 真人";
-      showBanner("特級呪霊 ― 真人（無為転変）","#bcd6f2","rgba(24,36,70,.88)");
+      showBanner("特級呪霊 ― 真人（無為転変）","#d9c2ff","rgba(24,36,70,.88)");
     } else if(sv==="hanami"){
       sp.name="花御"; sp.color="#c8a37e"; sp.hp*=1.25; sp.maxHp=sp.hp; sp.spd=46;
       bw0.querySelector(".bar-label span").textContent="特級呪霊 ― 花御";
@@ -12529,6 +12663,8 @@ function update(dt){
             P.poseKind="swipe"; P.poseT=isG?0.24:0.15; P.poseDur=P.poseT; P.poseAng=aim;
             P.x+=Math.cos(aim)*(isG?4:6); P.y+=Math.sin(aim)*(isG?4:6);
             G.arcs.push({x:P.x,y:P.y,ang:aim,half:pArc*0.62,r:pRange+14,t:0,dur:isG?0.2:0.13,color: isG?"255,176,102":(isO?"255,194,218":"240,238,230")});
+            spawnSwingArc(P.x,P.y,aim,pRange+22,false); // パンダの拳にも白弧
+            spawnCurseCoat(P.x+Math.cos(aim)*36,P.y+Math.sin(aim)*36,aim,25); // パンダの拳に二層呪力
             for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
               const dd=Math.hypot(en.x-P.x,en.y-P.y);
               if(dd > pRange + en.r) continue;
@@ -12555,6 +12691,8 @@ function update(dt){
           P.katanaAlt=-(P.katanaAlt||1);
           P.poseKind="swipe"; P.poseT=0.17; P.poseDur=0.17; P.poseAng=aim;
           P.x+=Math.cos(aim)*7; P.y+=Math.sin(aim)*7; // 斬り込みの踏み込み
+          spawnSwingArc(P.x,P.y,aim,P.katanaRange+22,false); // 乙骨の刀にも白弧
+          spawnCurseCoat(P.x+Math.cos(aim)*46,P.y+Math.sin(aim)*46,aim,24); // 刀身に二層呪力
           for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
             const dd=Math.hypot(en.x-P.x,en.y-P.y);
             if(dd > P.katanaRange + en.r) continue;
@@ -12579,6 +12717,8 @@ function update(dt){
           P.yuunAlt=-(P.yuunAlt||1);
           P.poseKind="swipe"; P.poseT=0.17; P.poseDur=0.17; P.poseAng=aim;
           P.x+=Math.cos(aim)*5; P.y+=Math.sin(aim)*5;
+          spawnSwingArc(P.x,P.y,aim,P.yuunRange+22,false); // 夏油の遊雲にも白弧
+          spawnCurseCoat(P.x+Math.cos(aim)*44,P.y+Math.sin(aim)*44,aim,24); // 遊雲に二層呪力
           for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
             const dd=Math.hypot(en.x-P.x,en.y-P.y);
             if(dd > P.yuunRange + en.r) continue;
@@ -12733,6 +12873,7 @@ function update(dt){
             P.poseKind="spin"; P.poseT=0.3; P.poseDur=0.3; P.poseAng=aim;
             const spinR=P.meleeRange+22;
             G.arcs.push({x:P.x,y:P.y,ang:0,half:Math.PI,r:spinR,t:0,dur:0.3,color:"255,170,140",spin:true});
+            spawnSwingArc(P.x,P.y,0,spinR+10,true); // Poncle式の白弧（回転に追随）
             G.rings.push({x:P.x,y:P.y,r:10,t:0,dur:0.32,max:spinR,color:"255,150,120"});
             for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
               const dd=Math.hypot(en.x-P.x,en.y-P.y);
@@ -12744,6 +12885,8 @@ function update(dt){
             P.poseKind="punch"; P.poseT=0.18; P.poseDur=0.18; P.poseAng=aim;
             P.x+=Math.cos(aim)*10; P.y+=Math.sin(aim)*10; // 踏み込みは前面の敵を少しすり抜ける（群れに体を止められにくい）
             G.arcs.push({x:P.x,y:P.y,ang:aim,half:P.cleaveHalf+0.16,r:P.meleeRange+12,t:0,dur:0.18,color:"255,190,160"});
+            spawnSwingArc(P.x,P.y,aim,P.meleeRange+24,false); // Poncle式の白弧
+            spawnCurseCoat(P.x+Math.cos(aim)*36,P.y+Math.sin(aim)*36,aim,25); // 虎杖の拳に二層呪力
             hitEnemy(e,P.punchDmg,{physical:true,kb:P.punchKB,dirX:Math.cos(aim),dirY:Math.sin(aim)});
             spawnParticles(e.x,e.y,6,"#ffd9d0",170,3.2,0.3);
             // 巻き込み: 弧の中の近い順に最大 cleaveExtra 体へ cleaveMul 倍
@@ -12773,6 +12916,8 @@ function update(dt){
           P.poseKind="punch"; P.poseT=0.2; P.poseDur=0.2; P.poseAng=aim;
           P.x+=Math.cos(aim)*8; P.y+=Math.sin(aim)*8;
           G.arcs.push({x:P.x,y:P.y,ang:aim,half:0.5,r:P.todoRange+10,t:0,dur:0.18,color:"255,196,106"});
+          spawnSwingArc(P.x,P.y,aim,P.todoRange+22,false);
+          spawnCurseCoat(P.x+Math.cos(aim)*32,P.y+Math.sin(aim)*32,aim,26); // 東堂の拳に二層呪力
           hitEnemy(e,P.todoDmg,{physical:true,kb:P.todoKB,dirX:Math.cos(aim),dirY:Math.sin(aim),heavy:true});
           spawnParticles(e.x,e.y,7,"#ffe1b0",190,3.4,0.3);
           // 着弾点の衝撃: 周囲の近い敵にも4割（これも打撃の一部として扱うが、本命以外は控えめ）
@@ -12798,6 +12943,7 @@ function update(dt){
             P.poseKind= soulSlash? "swipe" : "punch"; P.poseT=0.13; P.poseDur=0.13; P.poseAng=aim;
             if(soulSlash){
               G.arcs.push({x:P.x,y:P.y,ang:aim,half:0.85,r:P.brawlRange+16,t:0,dur:0.15,color:"190,255,220"});
+              spawnSwingArc(P.x,P.y,aim,P.brawlRange+24,false); // 釈魂刀の魂斬りにも白弧
               for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
                 const dd=Math.hypot(en.x-P.x,en.y-P.y);
                 if(dd > P.brawlRange+14 + en.r) continue;
@@ -12809,6 +12955,8 @@ function update(dt){
                 } }
             } else {
               G.arcs.push({x:P.x,y:P.y,ang:aim,half:0.42,r:P.brawlRange+4,t:0,dur:0.12,color:"255,214,150"});
+              spawnSwingArc(P.x,P.y,aim,P.brawlRange+16,false); // 真希の拳にも白弧
+              spawnCurseCoat(P.x+Math.cos(aim)*30,P.y+Math.sin(aim)*30,aim,23);
               hitEnemy(e,P.brawlDmg,{cat:"phys",kb:P.brawlKB,dirX:Math.cos(aim),dirY:Math.sin(aim),heavy:true});
               spawnParticles(e.x,e.y,7,"#ffd9a0",210,3.4,0.3);
               for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead||en===e) continue;
@@ -12831,6 +12979,8 @@ function update(dt){
             const swingDmg=P.naginataDmg;
             const hot= P.ryuCharge>=P.ryuMin; // 蓄積が満ちた龍骨は橙く熱を持つ
             G.arcs.push({x:P.x,y:P.y,ang:aim,half:P.naginataArc,r:P.naginataRange+12,t:0,dur:0.17,color: hot?"255,176,58":"150,230,180"});
+            spawnSwingArc(P.x,P.y,aim,P.naginataRange+22,false); // 真希の龍骨にも白弧
+            spawnCurseCoat(P.x+Math.cos(aim)*48,P.y+Math.sin(aim)*48,aim,24);
             for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
               const dd=Math.hypot(en.x-P.x,en.y-P.y);
               if(dd > P.naginataRange + en.r) continue;
@@ -12844,6 +12994,7 @@ function update(dt){
               } }
             if(soul){ // 二刀: 龍骨の薙ぎに釈魂刀の追撃が重なる ― 狭い扇で魂を直接斬る二の太刀
               G.arcs.push({x:P.x,y:P.y,ang:aim+(P.naginataAlt||1)*0.3,half:P.naginataArc*0.62,r:P.naginataRange+2,t:0,dur:0.15,color:"190,255,220"});
+              spawnSwingArc(P.x,P.y,aim+(P.naginataAlt||1)*0.3,P.naginataRange+12,false); // 二の太刀にも白弧
               for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
                 const dd=Math.hypot(en.x-P.x,en.y-P.y);
                 if(dd > P.naginataRange + en.r) continue;
@@ -12870,6 +13021,8 @@ function update(dt){
           P.poseKind="swipe"; P.poseT=0.16; P.poseDur=0.16; P.poseAng=aim;
           P.x+=Math.cos(aim)*5; P.y+=Math.sin(aim)*5; // 小さな踏み込み
           G.arcs.push({x:P.x,y:P.y,ang:aim,half:P.hammerArc,r:P.hammerRange+10,t:0,dur:0.16,color:"255,190,120"});
+          spawnSwingArc(P.x,P.y,aim,P.hammerRange+22,false); // 釘崎のハンマーにも白弧
+          spawnCurseCoat(P.x+Math.cos(aim)*36,P.y+Math.sin(aim)*36,aim,24); // ハンマーに二層呪力
           for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
             const dd=Math.hypot(en.x-P.x,en.y-P.y);
             if(dd > P.hammerRange + en.r) continue;
@@ -12894,6 +13047,8 @@ function update(dt){
           P.x+=Math.cos(aim)*6; P.y+=Math.sin(aim)*6; // 踏み込み
           const otMul= nanamiOutMul(); // 縛り85% ／ 早期解除101% ／ 残業115%
           G.arcs.push({x:P.x,y:P.y,ang:aim,half:P.nanamiArc,r:P.nanamiRange+10,t:0,dur:0.16,color:"235,208,150"});
+          spawnSwingArc(P.x,P.y,aim,P.nanamiRange+22,false); // 七海の鉈にも白弧
+          spawnCurseCoat(P.x+Math.cos(aim)*40,P.y+Math.sin(aim)*40,aim,24); // 鉈と手に二層呪力
           for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
             const dd=Math.hypot(en.x-P.x,en.y-P.y);
             if(dd > P.nanamiRange + en.r) continue;
@@ -12909,7 +13064,8 @@ function update(dt){
               if(wasCrit) P.bfBuffT=NANAMI_TIERS.bfBuffDur; // 黒閃の連鎖: 記録保持者のゾーンが続く
               if(tier===1){ // 会心の瞬間: 対象を横切る7:3の線と、分割点のバーストが閃く
                 G.ratioFx.push({x:en.x,y:en.y,r:Math.max(16,en.r),ang:aim,t:0,dur:0.34});
-                spawnParticles(en.x,en.y,8,"#ffd76a",220,3.2,0.32);
+                spawnParticles(en.x,en.y,8,"#ff3b30",220,3.2,0.32); // 会心の飛沫も赤い放射に合わせる
+                spawnParticles(en.x,en.y,4,"#8f0f1d",180,3.6,0.3);
                 G.shake=Math.max(G.shake,1.6);
               } else if(tier===0){
                 spawnParticles(en.x,en.y,4,"#e8dcc0",150,2.8,0.26);
@@ -12956,6 +13112,8 @@ function update(dt){
             P.poseKind= cfg.fist? "punch" : "swipe"; P.poseT=0.15; P.poseDur=0.15; P.poseAng=aim;
             P.x+=Math.cos(aim)*6; P.y+=Math.sin(aim)*6; // 踏み込み
             G.arcs.push({x:P.x,y:P.y,ang:aim,half:cfg.arc,r:cfg.range+12,t:0,dur:0.16,color:cfg.col});
+            spawnSwingArc(P.x,P.y,aim,cfg.range+22,false); // 甚爾の格闘／武器スイングにも白弧
+            spawnCurseCoat(P.x+Math.cos(aim)*44,P.y+Math.sin(aim)*44,aim,24);
             for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
               const dd=Math.hypot(en.x-P.x,en.y-P.y);
               if(dd > cfg.range + en.r) continue;
@@ -12987,6 +13145,8 @@ function update(dt){
           P.poseKind="swipe"; P.poseT=0.15; P.poseDur=0.15; P.poseAng=aim;
           P.x+=Math.cos(aim)*4; P.y+=Math.sin(aim)*4;
           G.arcs.push({x:P.x,y:P.y,ang:aim,half:0.55,r:P.bladeRange+8,t:0,dur:0.15,color:"150,170,230"});
+          spawnSwingArc(P.x,P.y,aim,P.bladeRange+18,false); // 伏黒の刃にも白弧
+          spawnCurseCoat(P.x+Math.cos(aim)*28,P.y+Math.sin(aim)*28,aim,22); // 刃に二層呪力
           hitEnemy(e,P.bladeDmg,{cat:"phys",kb:P.bladeKB,dirX:Math.cos(aim),dirY:Math.sin(aim)});
           spawnSlashFx(e.x,e.y,false,"rgba(160,180,240,.9)");
         } }
@@ -13002,6 +13162,7 @@ function update(dt){
           P.poseKind="swipe"; P.poseT=0.13; P.poseDur=0.13; P.poseAng=aim;
           P.x+=Math.cos(aim)*4; P.y+=Math.sin(aim)*4;
           G.arcs.push({x:P.x,y:P.y,ang:aim,half:P.edgeArc,r:P.edgeRange+10,t:0,dur:0.13,color:"224,49,63"});
+          spawnSwingArc(P.x,P.y,aim,P.edgeRange+20,false); // 脹相の血刃にも白弧（血の固有色はそのまま ― コーティングは重ねない）
           for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
             const dd=Math.hypot(en.x-P.x,en.y-P.y);
             if(dd > P.edgeRange + en.r) continue;
@@ -13052,6 +13213,8 @@ function update(dt){
       if(mts.length){ const e=mts[0];
         if(Math.hypot(e.x-P.x,e.y-P.y) < P.meleeRange + e.r){
           P.poseKind="punch"; P.poseT=0.18; P.poseDur=0.18; P.poseAng=Math.atan2(e.y-P.y,e.x-P.x);
+          spawnSwingArc(P.x,P.y,P.poseAng,P.meleeRange+24,false); // 宿儺の素殴りにも白弧
+          spawnCurseCoat(P.x+Math.cos(P.poseAng)*36,P.y+Math.sin(P.poseAng)*36,P.poseAng,25); // 宿儺の拳に二層呪力
           hitEnemy(e,P.meleeDmg,{physical:true,kb:P.meleeKB});
           spawnParticles(e.x,e.y,7,"#ffe1d6",190,3.4,0.3);
           done=true;
@@ -13070,6 +13233,7 @@ function update(dt){
         if(dist2(o.x,o.y,cx,cy) < (R+o.r)*(R+o.r)) hitEnemy(o, dl.dmg*0.55, {cat:"phys", kb:140, srcX:cx, srcY:cy}); }
       G.rings.push({x:cx,y:cy,r:4,t:0,dur:0.3,max:R+8,color:"255,160,130"}); // 衝撃の輪で範囲を見せる
       spawnParticles(cx,cy,8,"#ffb3a0",190,3.2,0.32);
+      spawnCurseCoat(cx,cy,Math.random()*TAU,Math.max(20,R*0.5)); // 逕庭拳の第二撃: 着弾点で二層呪力が弾ける
     } }
 
   /* --- blue wells --- */
@@ -13596,35 +13760,35 @@ function update(dt){
           if(e.variant==="mahito"){ // 真人: 改造人間を生み、触手のような速いタッチダッシュを繰り返す
             if(e.stageBoss==="mahito"){ // 大ボス版真人: 改造人間の召喚／分身の維持／無為転変の接触攻撃。HP35%で形態変化し苛烈になる
               if(!e.phase2 && e.hp<e.maxHp*0.35){ e.phase2=true; e.spd*=1.18;
-                showBanner("真人 ― 遍殺即霊体","#bcd6f2","rgba(24,36,70,.92)");
-                spawnText(e.x,e.y-e.r-24,"形態変化 ― 攻撃が苛烈になる","#bcd6f2",14);
-                spawnParticles(e.x,e.y,30,"#a9c6de",300,4.4,0.55); G.shake=Math.max(G.shake,6); }
+                showBanner("真人 ― 遍殺即霊体","#d9c2ff","rgba(24,36,70,.92)");
+                spawnText(e.x,e.y-e.r-24,"形態変化 ― 攻撃が苛烈になる","#d9c2ff",14);
+                spawnParticles(e.x,e.y,30,"#9d6bff",300,4.4,0.55); G.shake=Math.max(G.shake,6); }
               const p2=e.phase2;
               e.sumT-=dt; e.patT-=dt; e.touchT=(e.touchT===undefined?5:e.touchT)-dt;
               if(e.sumT<=0){ e.sumT=p2?4.2:5.6; // 改造人間の召喚
                 if(G.enemies.length<280){ const n=p2?4:3;
                   for(let k=0;k<n;k++){ const m=spawnEnemy("normal", e.x+(Math.random()*90-45), e.y+(Math.random()*90-45));
                     if(m){ m.variant="transfigured"; m.color="#a9c6de"; m.hp*=0.85; m.maxHp=m.hp; m.spd*=1.15; } }
-                  spawnText(e.x,e.y-e.r-16,"無為転変 ― 改造人間","#bcd6f2",13); } }
+                  spawnText(e.x,e.y-e.r-16,"無為転変 ― 改造人間","#d9c2ff",13); } }
               if(e.patT<=0){ e.patT=p2?2.4:3.1; const bA=Math.atan2(dy,dx);
-                for(let s=-2;s<=2;s++){ const a=bA+s*0.12; G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*315,vy:Math.sin(a)*315,r:6,dmg:14,t:0,color:"#bcd6f2"}); } }
+                for(let s=-2;s<=2;s++){ const a=bA+s*0.12; G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*315,vy:Math.sin(a)*315,r:6,dmg:14,t:0,color:"#a678ff"}); } }
               if(e.hp<e.maxHp*0.55 && !e.cloneUsed){ // 分身が倒れ、本体が半分を割ったら一度だけ作り直す（同時に2体は出さない）
                 let cloneAlive=false;
                 for(let j=0;j<G.enemies.length;j++){ if(G.enemies[j].stageBoss==="mahitoClone" && !G.enemies[j].dead){ cloneAlive=true; break; } }
                 if(!cloneAlive){ e.cloneUsed=true; spawnMahitoClone(e); } }
               e.stateT-=dt; // 無為転変の接触攻撃: 突進の終わりに重い一撃を置く
               if(e.state==="chase" && d<(p2?430:380) && e.touchT<=0){ e.state="windup"; e.stateT=0.32; }
-              else if(e.state==="windup"){ spd=12; if(e.stateT<=0){ e.state="dash"; e.stateT=0.3; e.dashX=ux; e.dashY=uy; spawnParticles(e.x,e.y,7,"#a9c6de",130,3,0.3); } }
+              else if(e.state==="windup"){ spd=12; if(e.stateT<=0){ e.state="dash"; e.stateT=0.3; e.dashX=ux; e.dashY=uy; spawnParticles(e.x,e.y,7,"#9d6bff",130,3,0.3); } }
               else if(e.state==="dash"){ mx=e.dashX; my=e.dashY; spd=p2?720:660;
                 if(e.stateT<=0){ e.state="chase"; e.stateT=p2?0.9:1.3; e.touchT=p2?4.2:5.5;
-                  if(d<175){ G.strikes.push({x:P.x,y:P.y,t:0.38,dur:0.38,r:98,dmg:p2?52:44,color:"#bcd6f2",bolt:false,src:e});
-                    spawnText(e.x,e.y-e.r-18,"無為転変 ― 接触","#bcd6f2",14); } } }
+                  if(d<175){ G.strikes.push({x:P.x,y:P.y,t:0.38,dur:0.38,r:98,dmg:p2?52:44,color:"#9d6bff",bolt:false,src:e});
+                    spawnText(e.x,e.y-e.r-18,"無為転変 ― 接触","#d9c2ff",14); } } }
               break;
             }
             if(e.stageBoss==="mahitoClone"){ // 分身: 弱い複製1体 ― 本体より軽い手数で迫る
               e.sumT-=dt; e.patT-=dt;
               if(e.patT<=0){ e.patT=3.6; const bA=Math.atan2(dy,dx);
-                for(let s=-1;s<=1;s++){ const a=bA+s*0.15; G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:6,dmg:12,t:0,color:"#bcd6f2"}); } }
+                for(let s=-1;s<=1;s++){ const a=bA+s*0.15; G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:6,dmg:12,t:0,color:"#a678ff"}); } }
               e.stateT-=dt;
               if(e.state==="chase" && d<360 && e.stateT<=0){ e.state="windup"; e.stateT=0.33; }
               else if(e.state==="windup"){ spd=12; if(e.stateT<=0){ e.state="dash"; e.stateT=0.3; e.dashX=ux; e.dashY=uy; } }
@@ -13635,12 +13799,12 @@ function update(dt){
             if(e.sumT<=0){ e.sumT=6.2;
               if(G.enemies.length<260){ for(let k=0;k<2;k++){ const m=spawnEnemy("normal", e.x+(Math.random()*80-40), e.y+(Math.random()*80-40));
                 if(m){ m.variant="transfigured"; m.color="#a9c6de"; m.hp*=0.75; m.maxHp=m.hp; m.spd*=1.12; } }
-                spawnText(e.x,e.y-e.r-16,"無為転変 ― 改造人間","#bcd6f2",13); } }
+                spawnText(e.x,e.y-e.r-16,"無為転変 ― 改造人間","#d9c2ff",13); } }
             if(e.patT<=0){ e.patT=3.4; const bA=Math.atan2(dy,dx);
-              for(let s=-1;s<=1;s++){ const a=bA+s*0.15; G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:6,dmg:13,t:0,color:"#bcd6f2"}); } }
+              for(let s=-1;s<=1;s++){ const a=bA+s*0.15; G.eprojs.push({x:e.x,y:e.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,r:6,dmg:13,t:0,color:"#a678ff"}); } }
             e.stateT-=dt;
             if(e.state==="chase" && d<380 && e.stateT<=0){ e.state="windup"; e.stateT=0.35; }
-            else if(e.state==="windup"){ spd=12; if(e.stateT<=0){ e.state="dash"; e.stateT=0.3; e.dashX=ux; e.dashY=uy; spawnParticles(e.x,e.y,7,"#a9c6de",130,3,0.3); } }
+            else if(e.state==="windup"){ spd=12; if(e.stateT<=0){ e.state="dash"; e.stateT=0.3; e.dashX=ux; e.dashY=uy; spawnParticles(e.x,e.y,7,"#9d6bff",130,3,0.3); } }
             else if(e.state==="dash"){ mx=e.dashX; my=e.dashY; spd=645; if(e.stateT<=0){ e.state="chase"; e.stateT=1.3; } }
             break;
           }
@@ -14041,6 +14205,7 @@ function update(dt){
       if(dist2(s.x,s.y,P.x,P.y)<s.r*s.r){ damagePlayer(s.dmg, s.src||null);
         if(s.bind){ P.inputFreezeT=Math.max(P.inputFreezeT||0, s.bind); spawnText(P.x,P.y-46,"根に縛られた","#bfe3a8",13); } }
       spawnParticles(s.x,s.y,16,s.color,260,4,0.45);
+      if(s.src && s.src.variant==="mahito") spawnMahitoCracks(s.x,s.y); // 真人の無為転変の接触: 着弾点から紫の稲妻状の亀裂が放射状に走る
       if(s.bolt) spawnBolt(s.x,s.y-12);
       if(s.eruption){ // 漏瑚の噴火: 溶岩の噴出
         spawnParticles(s.x,s.y,36,"#ff7a2a",400,5.2,0.65);
@@ -14140,6 +14305,8 @@ function update(dt){
   if(G.scars) sweepFx(G.scars,dt); // 五条: 重力球と大砲・赫が地面に残すえぐれ跡／血だまり
   if(G.hollowTrails) sweepFx(G.hollowTrails,dt); // 五条・覚醒茈: 撃ち抜いた後に残る紫の軌道（寿命で薄れて消える）
   if(G.arcs) sweepFx(G.arcs,dt);
+  if(G.swingArcs) sweepFx(G.swingArcs,dt); if(G.coats) sweepFx(G.coats,dt); // エフェクト強化便: 白弧と呪力コーティング
+  if(G.bfVin>0) G.bfVin-=dt; // 黒閃のビネット・フラッシュの残り時間
   sweepFx(G.corpses,dt); sweepFx(G.rings,dt);
   if(G.gleams) sweepFx(G.gleams,dt); if(G.cuts) sweepFx(G.cuts,dt); if(G.severs) sweepFx(G.severs,dt);
   if(G.frameFx) sweepFx(G.frameFx,dt); // 直哉のフレーム固定エフェクト
@@ -18003,27 +18170,16 @@ function render(){
     if(!P.openDomain){ // 開放した御厨子に淵（閉じた円の縁）はない ― 壁ではなく開けた空間として読ませる
       pixRingDash(dx,dy,R,4.4,"#ff5a3c",0.8,-G.time*40);
     }
-    // shrine silhouette at the anchored centre （御厨子もドット絵パスで描く）
+    // shrine silhouette at the anchored centre （御厨子もドット絵パスで描く ― 意匠は drawShrineFigure: 反った角の屋根／屋根中央の髑髏／口状の開口部と歯並び／基部の牛頭骨／柱の吊るし髑髏）
     const _shp=pixBegin(dx,dy-40,86);
-    ctx.save(); ctx.translate(dx,dy-64); ctx.fillStyle="#160404"; ctx.strokeStyle="#8f2015"; ctx.lineWidth=1.6;
-    ctx.fillRect(-34,16,68,10); ctx.strokeRect(-34,16,68,10);
-    ctx.beginPath(); ctx.moveTo(-44,16); ctx.lineTo(0,-8); ctx.lineTo(44,16); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0,4,9,0,TAU); ctx.fillStyle="#e8ddcf"; ctx.fill(); // skull
-    ctx.strokeStyle="#e8ddcf"; ctx.beginPath(); ctx.moveTo(-8,0); ctx.quadraticCurveTo(-20,-6,-22,-14); ctx.moveTo(8,0); ctx.quadraticCurveTo(20,-6,22,-14); ctx.stroke();
-    ctx.fillStyle="#160404"; ctx.beginPath(); ctx.arc(-3.4,3,1.7,0,TAU); ctx.arc(3.4,3,1.7,0,TAU); ctx.fill();
-    ctx.restore();
+    ctx.save(); ctx.translate(dx,dy-64); drawShrineFigure("#8f2015","#e8ddcf","#160404"); ctx.restore();
     pixEnd(_shp);
     if(P.shrineManifestT>0){ // 発動の瞬間だけ、御厨子が領域の中心へ大きく顕れる（据わった後は上の通常の祠だけが残る）
       const mpr=1-P.shrineManifestT/1.05, mk=2.0-mpr*0.85, ma=(1-mpr)*0.92;
       const _shp2=pixBegin(dx,dy-64,120);
       ctx.save(); ctx.globalAlpha=ma; ctx.translate(dx,dy-64); ctx.scale(mk,mk);
       ctx.fillStyle="rgba(160,30,16,.30)"; ctx.beginPath(); ctx.arc(0,2,31,0,TAU); ctx.fill();
-      ctx.fillStyle="#0d0203"; ctx.strokeStyle="#c03a24"; ctx.lineWidth=1.6;
-      ctx.fillRect(-34,16,68,10); ctx.strokeRect(-34,16,68,10);
-      ctx.beginPath(); ctx.moveTo(-44,16); ctx.lineTo(0,-8); ctx.lineTo(44,16); ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0,4,9,0,TAU); ctx.fillStyle="#e8ddcf"; ctx.fill();
-      ctx.strokeStyle="#e8ddcf"; ctx.beginPath(); ctx.moveTo(-8,0); ctx.quadraticCurveTo(-20,-6,-22,-14); ctx.moveTo(8,0); ctx.quadraticCurveTo(20,-6,22,-14); ctx.stroke();
-      ctx.fillStyle="#0d0203"; ctx.beginPath(); ctx.arc(-3.4,3,1.7,0,TAU); ctx.arc(3.4,3,1.7,0,TAU); ctx.fill();
+      drawShrineFigure("#c03a24","#e8ddcf","#0d0203"); // 顕現時も同じ意匠で大きく顕れる
       ctx.restore();
       pixEnd(_shp2);
     }
@@ -19131,10 +19287,13 @@ function render(){
       continue;
     }
     if(pr.kind==="nail"){
-      // 釘: 進行方向を向いた細い鉄釘（頭の四角＋光る尾）
+      // 釘: 進行方向を向いた細い鉄釘（頭の四角＋光る尾）。飛翔中は二層呪力（黒〜濃紺の外側＋水色の芯）の炎と尾をまとう
       const na=Math.atan2(pr.vy,pr.vx);
       ctx.save(); ctx.translate(x,y); ctx.rotate(na); ctx.lineCap="round";
-      pixChain(-11,0,-3,0,3.4,"#ffc882",0.5); // 残光の尾
+      const nfl=3+Math.sin(G.time*46+pr.x*0.7+pr.y*0.3)*1.7; // 炎の揺らぎ
+      pixChain(-4,0,-14-nfl,0,5.8,"#0b1128",0.85); // 呪力の尾（外層: 黒〜濃紺）
+      pixChain(-4,0,-11-nfl*0.6,0,2.8,"#5fd4ff",0.9); // 呪力の尾（芯: 水色）
+      pixDisc(-5,0,4.8,"#0d1735",0.85); pixDisc(-5,0,2.7,"#54c8ff",0.92); // 釘の付け根に巻く炎（二層）
       pixChain(-6,0,6,0,3,"#cfd6e8",0.95); // 軸
       ctx.fillStyle="#8a94a8"; ctx.fillRect(4.4,-3,3.2,6); // 釘頭
       ctx.fillStyle="#fff2d8"; ctx.beginPath(); ctx.arc(6.5,0,1.3,0,TAU); ctx.fill(); // 先端の光
@@ -19643,26 +19802,26 @@ function render(){
     ctx.restore(); ctx.globalAlpha=1;
   }
   // slashes
-  // 十劃呪法の会心演出: 対象を横切る目盛り付きの7:3の線と、分割点（7割）のスターバースト
+  // 十劃呪法の会心演出: 一瞬だけ背景が暗転し、斜めに走る白い目盛り線と、7:3の分割点で弾ける赤い放射（アニメ参考の形）
+  if(G.ratioFx && G.ratioFx.length){ let ra=0; for(let i=0;i<G.ratioFx.length;i++) ra=Math.max(ra,1-G.ratioFx[i].t/G.ratioFx[i].dur);
+    if(ra>0){ ctx.fillStyle="rgba(2,2,6,"+(0.44*Math.min(1,ra*1.7))+")"; ctx.fillRect(0,0,VW,VH); } } // 暗転は線より下に敷く（線とバーストは暗転の上に閃く）
   for(let i=0;i<G.ratioFx.length;i++){ const rf=G.ratioFx[i]; const x=rf.x-camX, y=rf.y-camY;
-    if(x<-90||y<-90||x>VW+90||y>VH+90) continue;
-    const fa=1-rf.t/rf.dur, R=rf.r*1.15, dx=Math.cos(rf.ang), dy=Math.sin(rf.ang), px=-dy, py=dx;
+    if(x<-160||y<-160||x>VW+160||y>VH+160) continue;
+    const fa=1-rf.t/rf.dur, R=rf.r*1.9, dx=Math.cos(rf.ang), dy=Math.sin(rf.ang), px=-dy, py=dx;
     ctx.save(); ctx.globalAlpha=Math.min(1,fa*1.7); ctx.lineCap="round";
-    ctx.strokeStyle="rgba(8,8,14,.88)"; ctx.lineWidth=5;
+    ctx.strokeStyle="rgba(8,8,14,.88)"; ctx.lineWidth=7;
     ctx.beginPath(); ctx.moveTo(x-dx*R,y-dy*R); ctx.lineTo(x+dx*R,y+dy*R); ctx.stroke();
-    ctx.strokeStyle="#f5efdd"; ctx.lineWidth=1.6;
+    ctx.strokeStyle="#f5efdd"; ctx.lineWidth=2.4;
     ctx.beginPath(); ctx.moveTo(x-dx*R,y-dy*R); ctx.lineTo(x+dx*R,y+dy*R); ctx.stroke();
-    ctx.lineWidth=1.3; ctx.beginPath();
-    for(let k=0;k<=10;k++){ const f=-R+2*R*k/10, tl= (k===0||k===10)?6.5:((k===7)?5.5:3.4);
+    ctx.lineWidth=1.6; ctx.beginPath();
+    for(let k=0;k<=10;k++){ const f=-R+2*R*k/10, tl= (k===0||k===10)?9:((k===7)?7.5:4.6);
       ctx.moveTo(x+dx*f-px*tl,y+dy*f-py*tl); ctx.lineTo(x+dx*f+px*tl,y+dy*f+py*tl); }
     ctx.stroke();
     const bx=x+dx*R*0.4, by=y+dy*R*0.4; // 直径の7:3の分割点
-    ctx.fillStyle="#ffd76a"; ctx.beginPath();
-    for(let s2=0;s2<8;s2++){ const sa=s2*Math.PI/4+0.4, or2= s2%2? 5:11.5, ix=Math.cos(sa)*or2, iy=Math.sin(sa)*or2;
-      if(s2===0) ctx.moveTo(bx+ix,by+iy); else ctx.lineTo(bx+ix,by+iy); }
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle="#fff3cf"; ctx.beginPath(); ctx.arc(bx,by,2.2,0,TAU); ctx.fill();
-    ctx.fillStyle="#ffd76a"; ctx.font="bold 10px sans-serif"; ctx.textAlign="center"; ctx.fillText("7:3",bx,by-15);
+    ctx.restore();
+    drawRatioBurst(bx,by,rf.ang,Math.min(1,fa*1.6)); // 金色スターに代わる赤い放射バースト（血しぶき状）
+    ctx.save(); ctx.globalAlpha=Math.min(1,fa*1.7);
+    ctx.fillStyle="#ffffff"; ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.fillText("7:3",bx,by-24);
     ctx.restore(); }
   for(let i=0;i<G.slashes.length;i++){ const s=G.slashes[i]; const x=s.x-camX,y=s.y-camY;
     const fade=1-s.t/s.dur, len=s.big?52:34;
@@ -19718,6 +19877,9 @@ function render(){
     pixArc(x,y,a.r*0.97, sweepA-a.half, sweepA+a.half, a.spin?6:5, "rgb("+a.color+")", fade*0.95);
     pixArc(x,y,a.r*1.03, sweepA-a.half*0.92, sweepA+a.half*0.92, 3, "#ffffff", fade*0.8);
   }
+  // エフェクト強化便: Poncle式の白い斬撃弧と、二層呪力のコーティング（既存の弧の上に重ねる）
+  drawSwingArcFx(camX,camY);
+  drawCoatFx(camX,camY);
   // 甚爾の万里ノ鎖: 節リンクの鎖そのものを描く（円盤の範囲表示ではない ― しなる鎖と、先端の分銅／天逆鉾）
   if(P && P.kit==="toji"){
     if(P.chainLash) drawChainLashFx(P.chainLash,camX,camY);
@@ -19726,13 +19888,14 @@ function render(){
   // black flash bolts / lightning
   for(let i=0;i<G.bolts.length;i++){ const b=G.bolts[i]; const fade=1-b.t/b.dur;
     ctx.lineCap="round"; ctx.lineJoin="round";
+    if(b.kind==="mcrack"){ drawCrackFx(b,camX,camY); continue; } // 真人の紫亀裂（暗紫の幹＋明るい紫の縁）
     if(b.kind==="bf"){
       // 黒閃: radiating jagged branches — thick black core edged in red, with a hot centre star
       const bx=b.x-camX, byy=b.y-camY;
       pixDisc(bx,byy,13*(1-b.t/b.dur)+4,"#ff2b2b",fade*0.55); // 黒閃の核もドット円
-      b.branches.forEach(function(pts){ // 稲妻の枝はドットの連なりで（黒芯→赤）
-        for(let j=0;j<pts.length-1;j++) pixChain(pts[j][0]-camX,pts[j][1]-camY,pts[j+1][0]-camX,pts[j+1][1]-camY,6.4,"#0a0a0f",fade);
-        for(let j=0;j<pts.length-1;j++) pixChain(pts[j][0]-camX,pts[j][1]-camY,pts[j+1][0]-camX,pts[j+1][1]-camY,2.8,"#ff2b2b",fade);
+      b.branches.forEach(function(pts){ // 稲妻の枝はドットの連なりで（暗赤の縁取り→黒い幹）
+        for(let j=0;j<pts.length-1;j++) pixChain(pts[j][0]-camX,pts[j][1]-camY,pts[j+1][0]-camX,pts[j+1][1]-camY,7.8,"#7d0f16",fade);
+        for(let j=0;j<pts.length-1;j++) pixChain(pts[j][0]-camX,pts[j][1]-camY,pts[j+1][0]-camX,pts[j+1][1]-camY,4.6,"#0a0a0f",fade);
       });
       ctx.globalAlpha=fade; ctx.fillStyle="#fff1e6";
       ctx.fillRect(snapFx(bx)-3,snapFx(byy)-3,6,6);
@@ -19796,6 +19959,13 @@ function render(){
     }
     ctx.globalAlpha=1; }
   if(useLow) perfEndWorld(); // ここから先（低HP警告・秤の正面・カットイン）はUI層として従来解像度で描く
+  // 黒閃のビネット・フラッシュ: 発生直後の1〜2フレームだけ、画面の縁が階段状に暗く落ちる（グラデーションではなく帯の重ね）
+  if(G.bfVin>0){ const va=clamp(G.bfVin/0.1,0,1);
+    ctx.fillStyle="rgba(6,0,2,"+(0.34*va)+")";
+    ctx.fillRect(0,0,VW,64); ctx.fillRect(0,VH-64,VW,64); ctx.fillRect(0,0,64,VH); ctx.fillRect(VW-64,0,64,VH);
+    ctx.fillStyle="rgba(6,0,2,"+(0.5*va)+")";
+    ctx.fillRect(0,0,VW,30); ctx.fillRect(0,VH-30,VW,30); ctx.fillRect(0,0,30,VH); ctx.fillRect(VW-30,0,30,VH);
+  }
   // low HP warning
   if(P.hp/P.maxHp<0.28 && state==="playing"){
     ctx.strokeStyle="rgba(255,40,60,"+(0.35+Math.sin(G.time*6)*0.2)+")"; ctx.lineWidth=5; ctx.strokeRect(2,2,VW-4,VH-4);
