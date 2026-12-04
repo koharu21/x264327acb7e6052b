@@ -13216,54 +13216,69 @@ function update(dt){
   hudT-=dt; if(hudT<=0){ hudT=0.12; updateHUD(); }
 }
 /* ---------- render ---------- */
-/* ---------- 虎杖悠仁: ドットマス目スプライト（試験便） ----------
-   従来の図形組み合わせ描画ではなく、横26マス×縦30マスの文字マップ＋パレット（12色）で描き起こす。
-   モデルは Poncle 公式コラボの虎杖ドット絵ステッカーの言語（約3.5頭身・太い濃色の輪郭・少ない色数・横向きの格闘構え）。
-   絵そのもののコピーではなく、比率・色数・輪郭の太さ・ポーズの読みだけを借りて、自分でマス目を打った。
-   基本は右向きの横立ち。移動・攻撃の水平方向で左右反転し、上下移動では直前の向きを保持する（ヴァンサバ方式）。
-   対象は虎杖のみ。表示サイズ（背丈・着地点）は従来に揃え、判定・射程・移動の数値は一切変えない。 */
+/* ---------- 虎杖悠仁: ドットマス目スプライト ----------
+   従来の図形組み合わせ描画ではなく、横37マス×縦48マスの文字マップ＋パレット（13色）で描く。
+   ポーズは正面寄りのガード構え1ポーズのみ。攻撃時はグリッドを差し替えず、攻撃方向への短い
+   前進オフセット（踏み込み）＋既存の打撃エフェクトで表現する。
+   移動・攻撃の水平方向で左右反転し、上下移動では直前の向きを保持する（ヴァンサバ方式）。
+   対象は虎杖のみ。表示サイズ（背丈・着地点）は差し替え前のスプライトに揃え、
+   判定・射程・移動の数値は一切変えない。 */
 const YUJI_PAL={
-  K:"#17120e", H:"#f4a48d", h:"#de8268",
-  S:"#f3c69c", s:"#dda26e", E:"#2e1708", X:"#9a5f38",
-  N:"#26304d", n:"#171f33", L:"#66799f",
-  R:"#c12736", G:"#e9b64f"
+  "0":"#a07c70", "1":"#6e5755", "2":"#e0b0a0", "3":"#365061",
+  "4":"#543f46", "5":"#363e4f", "6":"#292d39", "7":"#2e384c",
+  "8":"#232937", "9":"#212935", "a":"#262b37", "b":"#1d2228",
+  "c":"#4a2928"
 };
 const YUJI_IDLE=[
-".......K...K...K..K.......",
-"......KHK.KHK.KHKKHK......",
-".....KHHHHhHHHHhHHHHK.....",
-"....KHHHHHHHHHHHHHHHK.....",
-"....KhhHHHHHHHHHHHHhK.....",
-"....KHHHHSSSSSSHSHSHK.....",
-"....KHHSSSSSSSSSSSSHK.....",
-"....KHHSSSSSSSSXXSSHK.....",
-"....KHHSSSSEESSEEESS......",
-"....KHHSSSSSSSSSXSSSK.....",
-".....HKSSSSSSSXXSXK.......",
-"....KRRRRSSSSSSSK.........",
-"....KRRRRKNNNNNNKNNNKSSK..",
-".....RRKNNNNNLLRKNNNSSsK..",
-"....KSSKKNNNNLLRNNNNKSSK..",
-"....SSsKNNNNNLLGKNN.......",
-"....KSSKKNNNNNNNKNN.......",
-"........KNNNNGNNK.........",
-"........KNNNNNNNK.........",
-"........KNNNNnnnK.........",
-"........KnnnnnnnK.........",
-".......KnnnnnnnnK.........",
-"......KnnnKnnKnnnK........",
-".....KNNnK....KNNnK.......",
-".....KNnK......KNNnK......",
-".....KNnK.......KNnK......",
-".....KnnK.......KnnK......",
-".....KnnK.......KnnK......",
-"..KKKKKKKK......KKKKKKKK..",
-"..KKRRKKKK......KKKKRRKK.."
+".....................................",
+"................0001.................",
+"...............222201................",
+"..............2222221................",
+"..............020020.................",
+"..............000200.................",
+"..............102220.................",
+"......222.....1022210................",
+"......222.....11000022...............",
+"......220...331141102203.............",
+"......1215.33353111102215............",
+"......5565335535331434015............",
+".......5775775533333356675...........",
+".......57667557755735577675..........",
+"........777557777777775.777..........",
+".........75..666666667...............",
+".............777776866...............",
+".............357768676...............",
+".............33998773a...............",
+".............635777576...............",
+".............7733686866..............",
+".............7868888866..............",
+"............57888888885..............",
+"............9a8888966973.............",
+"............6888998668a35............",
+"............7788998998877............",
+"...........a86899889998886...........",
+"...........a999989..9a88967..........",
+"..........a89999a....aa9886..........",
+".........a689988......aa98aa.........",
+"........a68886a........aa986.........",
+"........a68886a........aa986.........",
+"........a88869.........9a886.........",
+".......6688aa..........9a88a.........",
+".......79886...........9a996.........",
+"......569886...........98997.........",
+"......598967...........98997.........",
+".....359886............96987.........",
+".....66a86a.............abb..........",
+".....bbaa9..............cbb..........",
+"....cab.................cccc.........",
+"...cccc.................cccb.........",
+"...accc.................ccccc........",
+"..ccccc...................cccc.......",
+"c4cc6.......................b........",
+".....................................",
+".....................................",
+"....................................."
 ];
-const YUJI_ATK=YUJI_IDLE.slice(); // 攻撃ポーズ: 前腕を真っ直ぐ突き出す差し替え（12〜14行目だけ差し替え）
-YUJI_ATK[12]="....KRRRRKNNNNNNKNNNNNNKSK";
-YUJI_ATK[13]=".....RRKNNNNNLLRKNNNNNNSSK";
-YUJI_ATK[14]="....KSSKKNNNNLLRNNNNNNNKSK";
 let yujiFaceDir=1; // 直前の左右向き（+1=右 / -1=左）。上下移動・静止では保持する
 function drawYujiGrid(x,y,alpha,ghost){
   ctx.save(); ctx.globalAlpha=alpha;
@@ -13282,8 +13297,13 @@ function drawYujiGrid(x,y,alpha,ghost){
     if(P.poseT>0&&P.poseKind&&Math.abs(Math.cos(P.poseAng))>0.35) yujiFaceDir=Math.cos(P.poseAng)>0?1:-1;
     else if(Math.abs(P.vx)>25) yujiFaceDir=P.vx>0?1:-1;
   }
-  const attacking=(!ghost&&P&&((P.poseT>0&&P.poseKind)||P.domainPoseT>0));
-  const grid=attacking?YUJI_ATK:YUJI_IDLE;
+  const grid=YUJI_IDLE; // ガード構え1ポーズのみ。攻撃時はグリッドを差し替えず、下の踏み込みオフセットで表現する
+  let lx=0, ly=0; // 攻撃時の踏み込み: 攻撃方向（poseAng）へ短く前進するオフセット。ポーズ中盤で最大になり、終わりに戻る
+  if(!ghost&&P&&P.poseT>0&&P.poseKind){
+    const pr=clamp(1-P.poseT/Math.max(0.01,P.poseDur),0,1);
+    const amt=Math.sin(pr*Math.PI)*7;
+    lx=Math.cos(P.poseAng)*amt; ly=Math.sin(P.poseAng)*amt;
+  }
   ctx.save();
   if(!ghost&&P){ // 傾き・呼吸・被弾スカッシュ・回転ポーズは従来の本体描画と同じ変換をグリッドにも効かせる
     const lean=clamp(P.vx*0.00045,-0.17,0.17)+Math.sin(G.time*1.4)*0.018;
@@ -13295,16 +13315,17 @@ function drawYujiGrid(x,y,alpha,ghost){
     if(P.poseKind==="slam"&&P.poseT>0) ctx.scale(1.10,0.82); // 叩き込みの沈み
     ctx.translate(-x,-y);
   }
-  const CELL=2.05, GW=26*CELL, GH=30*CELL;
-  const ox=x-GW/2, oy=y+28.3+bob-GH; // 足元の着地点と背丈は従来スプライトに揃える
+  const CELL=61.5/48, GW=37*CELL, GH=48*CELL; // 表示の背丈は差し替え前（縦30マス×2.05＝61.5）と同一に保つ
+  const ox=x-GW/2, oy=y+28.3+bob-GH; // 足元の着地点は従来スプライトに揃える
+  ctx.translate(lx,ly); // 踏み込みオフセット（反転の外側＝画面座標で攻撃方向へ寄せる）
   ctx.translate(x,0); ctx.scale(yujiFaceDir,1); ctx.translate(-x,0); // 左右反転（残像も同じ向きで追随）
-  for(let r=0;r<30;r++){ const row=grid[r];
-    for(let c=0;c<26;c++){ const col=YUJI_PAL[row[c]]; if(!col) continue;
+  for(let r=0;r<48;r++){ const row=grid[r];
+    for(let c=0;c<37;c++){ const col=YUJI_PAL[row[c]]; if(!col) continue;
       ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
   if(!ghost&&P&&(P.flinchT||0)>0){ // 被弾時: パレットフラッシュ（全マスへ白を重ねる）
     ctx.globalAlpha=alpha*clamp((P.flinchT||0)/0.2,0,1)*0.55; ctx.fillStyle="#ffffff";
-    for(let r=0;r<30;r++){ const row=grid[r];
-      for(let c=0;c<26;c++){ if(!YUJI_PAL[row[c]]) continue;
+    for(let r=0;r<48;r++){ const row=grid[r];
+      for(let c=0;c<37;c++){ if(!YUJI_PAL[row[c]]) continue;
         ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
     ctx.globalAlpha=alpha;
   }
@@ -13312,7 +13333,7 @@ function drawYujiGrid(x,y,alpha,ghost){
   ctx.restore();
 }
 function drawFigure(kit,x,y,alpha,ghost){ // 本体はドット絵パスで描き、最近傍で貼る（UIは対象外）
-  if(kit==="yuji"){ drawYujiGrid(x,y,alpha,ghost); return; } // 虎杖のみマス目方式（試験便）: 低解像パスを通さず、マス目をそのまま描く
+  if(kit==="yuji"){ drawYujiGrid(x,y,alpha,ghost); return; } // 虎杖のみマス目方式: 低解像パスを通さず、マス目をそのまま描く
   const p=pixBegin(x,y,76);
   drawFigureBody(kit,x,y,alpha,ghost);
   pixEnd(p);
