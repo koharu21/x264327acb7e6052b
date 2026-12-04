@@ -249,6 +249,23 @@
         animation:dustpulse 1.15s ease-in-out infinite; }
       .act-btn.dust small{ color:#ffd9a0; font-weight:700; }
       @keyframes dustpulse{ 0%,100%{ box-shadow:0 0 12px rgba(255,150,40,.45);} 50%{ box-shadow:0 0 26px rgba(255,170,50,.95);} }
+      /* 開ボタン: フーガ発動可能（表示が「開」）の間、円の縁から炎の舌が揺らめく。粉塵の橙発光（.dust）とは重なってよい。「⬜︎」の間は付かない */
+      .act-btn.fuga-flame{ position:relative; overflow:visible; border-color:#ff8a3a; background:rgba(96,34,6,.92);
+        box-shadow:0 0 14px rgba(255,120,30,.55),0 0 30px rgba(255,70,10,.35),0 -7px 18px rgba(255,140,40,.5); }
+      .act-btn.fuga-flame::before,.act-btn.fuga-flame::after{ content:""; position:absolute; left:50%; bottom:calc(100% - 8px); width:11px; height:20px; pointer-events:none; z-index:1;
+        background:linear-gradient(to top,#ff5a1e 0%,#ff8a2a 55%,#ffd76a 100%);
+        clip-path:polygon(50% 0,88% 38%,100% 100%,0 100%,12% 38%); transform-origin:50% 100%; }
+      .act-btn.fuga-flame::before{ margin-left:-27px; animation:fugaTongue .34s steps(2) infinite alternate; }
+      .act-btn.fuga-flame::after{ margin-left:16px; height:15px; animation:fugaTongue .27s steps(2) infinite alternate-reverse; }
+      @keyframes fugaTongue{ from{ transform:scaleY(.7) skewX(-6deg);} to{ transform:scaleY(1.14) skewX(6deg);} }
+      /* 開の溜め中: 炎がさらに強く燃え上がる */
+      .act-btn.fuga-charging{ border-color:#ffc46a; box-shadow:0 0 24px rgba(255,150,40,.95),0 0 48px rgba(255,80,10,.65),0 -10px 24px rgba(255,160,50,.7);
+        animation:fugaChargePulse .3s steps(2) infinite alternate; }
+      .act-btn.fuga-charging::before{ height:31px; margin-left:-31px; }
+      .act-btn.fuga-charging::after{ height:23px; margin-left:19px; }
+      @keyframes fugaChargePulse{ from{ transform:scale(1);} to{ transform:scale(1.05);} }
+      /* 軽量モードでは舌を出さず、発光だけに簡略化する */
+      .act-btn.fuga-flame.lite::before,.act-btn.fuga-flame.lite::after{ display:none; }
       .act-btn:active{ transform:scale(.95); }
 
       /* joystick */
@@ -3425,8 +3442,8 @@ function sukunaUpgrades(){ return [
   {id:"hachi", name:"捌 ― 斬り刻み強化", max:5, desc:function(){return "接触DoT・捌のダメージ +35%、付着の持続時間 +0.5秒";}, apply:function(p){ p.cleaveDps*=1.35; p.cleaveDur+=0.5; p.cleaveR+=4; }},
   {id:"fuga", name:"開 ― フーガ強化", max:4, desc:function(){return "直線の炎・開のダメージ +45%、幅 +25%、射程 +15%、終端の爆発範囲 +20%";}, apply:function(p){ p.fireDmg*=1.45; p.fireW*=1.25; p.fireLen*=1.15; p.fireBlastR=(p.fireBlastR||120)*1.2; }},
   {id:"shrine", name:"伏魔御厨子 ― 持続", max:4, desc:function(){return "領域の持続時間 +1.2秒";}, apply:function(p){ p.domainDur+=1.2; }},
-  {id:"shrine_radius", name:"領域拡大 ― 伏魔御厨子", max:5, desc:function(){return "伏魔御厨子の半径 +12%。斬撃と粉塵の届く範囲が広がる";}, apply:function(p){ p.domainR*=1.12; }},
-  {id:"shrine_open", evo:true, name:"開放 ― 伏魔御厨子", max:1, weight:40, reqStacks:{id:"shrine_radius", n:5}, desc:function(){return "閉じない領域 ― 半径 ×1.8、淵が消え、円の外へ出ても崩壊しない";}, apply:function(p){ p.domainR*=1.8; p.openDomain=true; }},
+  {id:"shrine_radius", name:"領域拡大 ― 伏魔御厨子", max:3, desc:function(){return "伏魔御厨子の半径 +20%（3段で最大 +60%）。斬撃と粉塵の届く範囲が広がる";}, apply:function(p){ const n=(p.shrineRStacks||0)+1; p.shrineRStacks=n; p.domainR=p.domainR/(1+0.2*(n-1))*(1+0.2*n); }},
+  {id:"shrine_open", evo:true, name:"開放 ― 伏魔御厨子", max:1, weight:40, reqStacks:{id:"shrine_radius", n:3}, desc:function(){return "閉じない領域 ― 半径 ×1.8、淵が消え、円の外へ出ても崩壊しない。さらに斬撃は範囲無制限：フィールド上の全ての敵を斬り続ける";}, apply:function(p){ p.domainR*=1.8; p.openDomain=true; }},
   {id:"kokusen", name:"呪力の核心", max:5, desc:function(){return "【打撃のみ】素殴りの黒閃率 +7%（発動時2.5倍）。術式には乗らない";}, apply:function(p){ p.critCh+=0.07; }},
   {id:"melee", name:"打撃 ― 素殴り強化", max:5, desc:function(){return "素殴りのダメージ +35%、間隔 -8%。黒閃が乗るのは打撃だけ";}, apply:function(p){ p.meleeDmg*=1.35; p.meleeInterval*=0.92; }},
   {id:"kbup", name:"圧 ― 押し返す力", max:3, desc:function(){return "解と素殴りのノックバック +30%。硬い呪霊もBREAKさせやすくなる";}, apply:function(p){ p.slashKB*=1.3; p.meleeKB*=1.3; }},
@@ -3524,7 +3541,7 @@ function startGame(appr){
     kaiSizeMul:1,
     sukunaRctActive:false, sukunaRctHeal:SUKUNA_RCT.healPerSec, sukunaRctOnFrac:SUKUNA_RCT.onFrac, sukunaRctOffFrac:SUKUNA_RCT.offFrac, sukunaRctGaugePerHp:SUKUNA_RCT.gaugePerHp, sukunaRctFxT:0,
     kaiDmg:24, cleaveDps:30, cleaveR:48, cleaveDur:1.2,
-    fireDmg:300, fireW:116, fireLen:900, fireBlastR:120,
+    fireDmg:300, fireW:280, fireLen:900, fireBlastR:230,
     domainR:330, domainDur: (kit==="megumi"||kit==="kenjaku")?8:6, domainDps:55,
     fingers:1, trueForm:false, kamutoke:false, kamutokeT:2.2, kamutokeCd:2.6, kamutokeDmg:95, kamutokeCount:1,
     bfChain:0, bfT:0, bfCount:0, _recordSaved:false, igniteT:0, slowT:0, kaiAlt:1,
@@ -3647,7 +3664,7 @@ function startGame(appr){
     sankakuT:0, sankakuCd:0, sankakuDur:PANDA_TUNE.sankakuDur, sankakuSwapT:0,
     domainT:0, domainTick:0, hurtFlash:0,
     // 領域は展開した場所（ワールド座標）に固定される。中心と半径は発動時に確定し、二度と動かない
-    domainX:0, domainY:0, domainRActive:330, domainDust:false, openDomain:false,
+    domainX:0, domainY:0, domainRActive:330, domainDust:false, openDomain:false, shrineManifestT:0,
     upStacks:{}, pendingLevels:0, subCd:0, subCdMax:6, // 副武器（領域枠の呪具投げ／釘の斉射）のクールダウン
     hasMagatama:false, magaInvulnT:0, // 呪具『命結びの勾玉』: 所持フラグと復活直後の無敵時間
     /* VS refinement: gold / reroll-skip-banish / luck / growth boost / knockback multipliers */
@@ -3661,8 +3678,9 @@ function startGame(appr){
       trails:[], hollowTrails:[], ratioFx:[], cracks:[], garaDebris:[], scars:[],
       corpses:[], rings:[], lights:[], lightT:3, poisonZones:[], bloodLines:[], meteors:[], forests:[], burnZones:[], fishSwarmT:0, fishSpawnT:0, pits:[], ganeshaFx:null, rockMarks:[], bloodOrbs:[], sweeps:[], freezeT:0, zoomPulse:0, reaper:null, reaperT:0, chestData:null, banishArm:false, pendingChests:[],
       gleams:[], cuts:[], severs:[],
+      domainFlashes:[], domainScars:[], fugaZones:[],
       skitZones:[], truckWarn:null, truck:null, wifiFx:null, kbRocks:[], tkb:null, hkDoors:[], hkShatter:null, cutin:null,
-      stations:[], domainSwords:[], pendingJunai:null, minions:[], arcs:[], shiki:[],
+      stations:[], domainSwords:[], pendingJunai:null, pendingFuga:null, minions:[], arcs:[], shiki:[],
       waveMin:-1, settings:{ dmg:true, shake:true, flash:true },
       surge:null, surgeNext:85, parade:null, paradeNext:450,
       finalStage:false, fb:null, yb:null, ybFlash:0, kamuDropped:false, boss:null, enemyDomain:null, pendingPurple:null, domainCollapse:null, stall:null, stallNext:300, stallOffers:null,
@@ -3710,7 +3728,7 @@ function startGame(appr){
   document.getElementById("big-btn").style.display=""; // 大技ボタンは通常表示 ― 領域枠へ必殺が移ったキャラはHUD更新で隠す
   document.getElementById("domain-btn").style.display="";
   document.getElementById("dash-btn").firstChild.textContent = kit==="megumi" ? "影移動" : ((kit==="maki"||kit==="toji"||kit==="kenjaku"||kit==="panda") ? "ダッシュ" : "瞬間移動");
-  document.getElementById("big-btn").firstChild.textContent = kit==="gojo" ? "虚式「茈」" : (kit==="yuji" ? "契闊" : (kit==="yuta" ? "純愛砲" : (kit==="geto" ? "遊雲" : (kit==="megumi" ? "式神" : (kit==="todo" ? "不義遊戯" : (kit==="maki" ? "龍骨解放" : (kit==="nobara" ? "共鳴り" : (kit==="nanami" ? "縛りを解く" : (kit==="toji" ? "呪具切替" : "開（フーガ）")))))))));
+  document.getElementById("big-btn").firstChild.textContent = kit==="gojo" ? "虚式「茈」" : (kit==="yuji" ? "契闊" : (kit==="yuta" ? "純愛砲" : (kit==="geto" ? "遊雲" : (kit==="megumi" ? "式神" : (kit==="todo" ? "不義遊戯" : (kit==="maki" ? "龍骨解放" : (kit==="nobara" ? "共鳴り" : (kit==="nanami" ? "縛りを解く" : (kit==="toji" ? "呪具切替" : "⬜︎")))))))));
   if(kit==="choso"){ document.getElementById("char-label").innerHTML="<b>脹相</b>赤血操術"; }
   document.getElementById("domain-btn").firstChild.textContent = kit==="gojo" ? "無量空処" : (kit==="yuji" ? "呪具投げ" : (kit==="yuta" ? "真贋相愛" : (kit==="geto" ? "うずまき" : (kit==="megumi" ? "嵌合暗翳庭" : (kit==="todo" ? "不義遊戯" : (kit==="maki" ? "龍骨解放" : (kit==="nobara" ? "釘の斉射" : (kit==="nanami" ? "縛りを解く" : "伏魔御厨子"))))))));
   if(kit==="choso"){ document.getElementById("big-btn").firstChild.textContent="超新星"; document.getElementById("domain-btn").firstChild.textContent="翅王"; }
@@ -6073,7 +6091,17 @@ function castBig(){
   }
   if(P.kit==="sukuna" && !hasUnlock("fuga")){ spawnText(P.x,P.y-42,"開 ― 未解放（解を解放せよ）","#ffb0a0",13); return; }
   if(P.gauge<100) return;
+  if(G.pendingFuga) return; // 溜め中の再押下は無効 ― 二重発動は起きない
   P.gauge-=100;
+  // 開（フーガ）は「押して1秒後」に発動する。まず溜め（重みのある予備動作）に入り、照準は発射の瞬間に fireFuga 側で確定する
+  G.pendingFuga={t:1.0};
+  P.poseKind="fuga"; P.poseT=1.0; P.poseDur=1.0; P.poseAng=P.face;
+  spawnText(P.x,P.y-46,"⬜︎ ― 開、溜める","#ffb0a0",14);
+  G.shake=Math.max(G.shake,3);
+  updateHUD(true);
+  return;
+}
+function fireFuga(){
   {
     // 開（フーガ）: 太い炎の矢。狙いは粉塵持ちを最優先する ― 堆積が一番多い敵（同数なら近い方）へ自動で向く。
     // 粉塵持ちがいなければ、画面内の「一番格上の敵」を自動で狙う（特級＞中ボス＞1級＞最大HP）。
@@ -6126,6 +6154,13 @@ function castBig(){
         else if(!e.dead){ e.burnT=2.5; e.burnDps=dmg*0.18; } }
     }
     G.rings.push({x:bx,y:by,r:14,t:0,dur:0.4,max:blastR,color:"255,140,50"});
+    // 開の残り火: 矢がぶち抜いた経路沿いと着弾点の地面に焼け跡ゾーンが残り、数秒間だけ継続ダメージを与える（粉塵点火の演出とは別の地面表現）
+    if(!G.fugaZones) G.fugaZones=[];
+    const zR=Math.max(54,w*0.62), zDps=dmg*0.22, zDur=4.2, zSteps=Math.max(1,Math.round(len/(zR*1.15)));
+    for(let zi=0;zi<=zSteps;zi++){ const fz=zi/zSteps;
+      G.fugaZones.push({x:P.x+Math.cos(ang)*len*fz, y:P.y+Math.sin(ang)*len*fz, r:zR, t:0, dur:zDur, dps:zDps, seed:Math.random()*TAU}); }
+    G.fugaZones.push({x:bx, y:by, r:blastR*0.85, t:0, dur:zDur, dps:zDps, seed:Math.random()*TAU});
+    if(G.fugaZones.length>44) G.fugaZones.splice(0,G.fugaZones.length-44);
     spawnParticles(bx,by,26,"#ff7a2a",380,5,0.5);
     spawnParticles(bx,by,12,"#ffd76a",260,4,0.4);
     if(blastHits>0){ spawnText(bx,by-36,"爆発 ― "+blastHits+"体を巻き込んだ","#ffb03a",13); G.shake=Math.max(G.shake,9); }
@@ -6203,7 +6238,7 @@ function castDomain(){
   else if(P.kit==="megumi"){ P.domainT=P.domainDur; P.domainTick=0.3; startDomainCutin("megumi"); showBanner("領域展開 ― 嵌合暗翳庭","#9fc0ff","rgba(8,14,44,.88)"); }
   else if(P.kit==="yuta"){ P.domainT=P.domainDur; P.swordT=0.4; startDomainCutin("yuta"); showBanner("領域展開 ― 真贋相愛","#d9b8ff","rgba(52,16,90,.85)"); }
   else if(P.kit==="kenjaku"){ P.domainT=P.domainDur; P.domainTick=0.4; startDomainCutin("kenjaku"); showBanner("領域展開 ― 胎蔵遍野（開放）","#d9a8ff","rgba(40,8,66,.88)"); spawnText(P.x,P.y-66,"千年の計画に、淀みなし","#d9a8ff",13); }
-  else { P.domainT=P.domainDur; startDomainCutin("sukuna"); showBanner("領域展開 ― 伏魔御厨子","#ffb0a0","rgba(90,16,8,.82)"); }
+  else { P.domainT=P.domainDur; P.shrineManifestT=1.05; G.domainScars.length=0; G.domainFlashes.length=0; startDomainCutin("sukuna",1.15); showBanner("領域展開 ― 伏魔御厨子","#ffb0a0","rgba(90,16,8,.82)"); } // 宿儺だけ専用シーケンス（斬撃の光条→題字→閻魔天印）＋御厨子の顕現タイマー＋えぐれ跡／閃光のリセット。通常・開放どちらの御厨子もこの経路を通る
   G.shake=Math.max(G.shake,7);
   AudioSys.seDomain();
   updateHUD(true);
@@ -8973,6 +9008,7 @@ function updateHUD(force){
   const bb=document.getElementById("big-btn"), db=document.getElementById("domain-btn");
   if(P.kit==="hakari") db.style.display="none"; else if(P.kit!=="toji") db.style.display=""; // 秤は領域＝発射ボタン兼用で大技ボタン1つに集約 ― 領域ボタンも出すと「坐殺博徒」が右下に二つ並ぶ。甚爾の非表示は startGame 側の指定をそのまま残す
   bb.classList.remove("dust"); // 粉塵グローは宿儺の開だけ ― 他キットの分岐では必ず落とす（宿儺分岐で付け直す）
+  bb.classList.remove("fuga-flame","fuga-charging"); // 開の炎も宿儺だけ ― 同じく他キットでは必ず落とす（宿儺分岐で付け直す）
   if(P.kit==="geto"){
     document.getElementById("army-wrap").style.display="block";
     document.getElementById("armybar").style.width=clamp(P.ledger/400*100,0,100)+"%";
@@ -9237,10 +9273,14 @@ function updateHUD(force){
     bb.classList.toggle("ready",P.kit==="sukuna"&&hasUnlock("fuga")&&P.gauge>=100);
     document.getElementById("inf-wrap").style.display="none";
     document.getElementById("rika-wrap").style.display="none"; document.getElementById("speech-label").style.display="none";
-    bb.firstChild.textContent= P.kit==="sukuna" ? "開（フーガ）" : "契闊";
+    bb.firstChild.textContent= P.kit==="sukuna" ? ((hasUnlock("fuga") && P.gauge>=100) ? "開" : "⬜︎") : "契闊"; // 宿儺: 発動可能になった瞬間だけ伏せ字が「開」に開く。それ以外は「⬜︎」1文字だけ
     const dInfo= P.kit==="sukuna"? dustInfo() : {count:0,max:0};
     bb.classList.toggle("dust", P.kit==="sukuna" && hasUnlock("fuga") && dInfo.count>0);
-    document.querySelector("#big-btn small").textContent= P.kit==="sukuna" ? (hasUnlock("fuga")? (dInfo.count>0? ("粉塵×"+dInfo.max+" 点火") : "ゲージ100 / J") : (hasUnlock("kai")? "未解放" : "解が必要")) : "Lvで出現";
+    // 開の炎: 発動可能（「開」表示）の間だけ円の縁に炎の舌が立つ。溜め中はさらに強く燃え上がる。「⬜︎」の間はどちらも付かない
+    bb.classList.toggle("fuga-flame", P.kit==="sukuna" && hasUnlock("fuga") && P.gauge>=100);
+    bb.classList.toggle("fuga-charging", P.kit==="sukuna" && !!G.pendingFuga);
+    bb.classList.toggle("lite", Perf.light);
+    document.querySelector("#big-btn small").textContent= P.kit==="sukuna" ? "" : "Lvで出現"; // 宿儺の大技ボタンに副文は一切出さない（表示は ⬜︎／開 の1文字だけ。粉塵の通知は dust クラスの橙色発光が担う）
     db.firstChild.textContent= P.kit==="sukuna" ? "伏魔御厨子" : "呪具投げ";
     if(P.kit==="sukuna") document.querySelector("#domain-btn small").textContent= hasUnlock("domain")? "ゲージ200 / K" : (hasUnlock("cleave")? "未解放" : "捌が必要");
     else document.querySelector("#domain-btn small").textContent= P.subCd>0? ("あと "+Math.ceil(P.subCd)+"秒") : "副武器 / K";
@@ -9709,6 +9749,11 @@ function update(dt){
   if(G.pendingPurple){ G.pendingPurple.t-=dt; if(G.pendingPurple.t<=0){ firePurple(G.pendingPurple.ang); G.pendingPurple=null; } }
   /* --- pending junai telegraph （純愛砲） --- */
   if(G.pendingJunai){ G.pendingJunai.t-=dt; if(G.pendingJunai.t<=0){ const ja=G.pendingJunai.ang; G.pendingJunai=null; if(P.rikaActive) fireJunai(ja); } }
+  if(G.pendingFuga){ G.pendingFuga.t-=dt; // 開の溜め（1秒）: 宿儺の周囲に炎が集まっていく。移動は通常通り可能
+    const fcN= Perf.light?1:3;
+    for(let fi2=0;fi2<fcN;fi2++){ const fa3=Math.random()*TAU, fr3=27+Math.random()*22;
+      G.parts.push({x:P.x+Math.cos(fa3)*fr3, y:P.y+Math.sin(fa3)*fr3+6, vx:-Math.cos(fa3)*26, vy:-46-Math.random()*36, t:0, dur:0.38+Math.random()*0.2, color:Math.random()<0.4?"#ffd76a":"#ff7a2a", size:3+Math.random()*2.4}); }
+    if(G.pendingFuga.t<=0){ G.pendingFuga=null; fireFuga(); } }
 
   /* --- 乙骨システム: 呪力放出 / リカ（自動顕現）/ ステーション（模倣） --- */
   if(P.kit==="yuta"){
@@ -10450,13 +10495,14 @@ function update(dt){
 
   /* --- domain upkeep: 領域は展開地点に固定。効果は固定円の中だけに出る ---
      術者が円の外へ出たら、その場で崩壊する（残り時間は失われ、返還なし）。
-     例外: 開放した伏魔御厨子に淵はない ― 宿儺が出ても領域は据え置かれ、効果は円内だけに出続ける */
+     例外: 開放した伏魔御厨子に淵はない ― 宿儺が出ても領域は据え置かれ、斬撃の判定は範囲無制限（フィールド全域）になる */
   if(P.domainT>0){
     const dcx=P.domainX, dcy=P.domainY, dR=P.domainRActive||P.domainR, dR2=dR*dR;
     if(dist2(P.x,P.y,dcx,dcy) > dR2 && !(P.kit==="sukuna"&&P.openDomain) && P.kit!=="kenjaku" && P.kit!=="hakari"){ // 胎蔵遍野も開放型 ― 淵はなく、術者が出ても崩壊しない。坐殺博徒は世界そのものが領域 ― 円という概念がない
       collapseDomain();
     } else {
       P.domainT-=dt;
+      if(P.shrineManifestT>0) P.shrineManifestT=Math.max(0,P.shrineManifestT-dt); // 御厨子の顕現（発動直後の見せ場）の残り時間
       if(P.kit==="gojo"){
         // 無量空処: 固定円内の敵は完全に止まる（宿儺の領域＝斬撃ダメージ と対）
         for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
@@ -10504,8 +10550,10 @@ function update(dt){
       } else {
         // 伏魔御厨子: 固定円内の全てを持続的に斬り続ける（低位・物体には解、高位の呪力対象には捌 ― 自動で切り替わる）
         // 斬られた敵には「粉塵」が積もる。粉塵は領域が終わっても敵に残り（20秒）、開（フーガ）で点火できる
+        // 開放形態の間はダメージ判定に範囲制限がない：フィールド上の全ての敵（画面外含む）が継続斬撃の対象になる（1体あたりの数値は通常形態と同じ）
+        const domOpen= !!P.openDomain;
         for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead) continue;
-          if(dist2(e.x,e.y,dcx,dcy)<dR2){
+          if(domOpen || dist2(e.x,e.y,dcx,dcy)<dR2){
             const isCleave= e.maxHp>=380;
             const rate= isCleave? P.domainDps*1.5 + e.maxHp*0.01 : P.domainDps;
             rawDamage(e,rate*dt,"slash");
@@ -10519,7 +10567,25 @@ function update(dt){
             e.shimT=(e.shimT||0)-dt; if(e.shimT<=0){ e.shimT=0.16; spawnSlashFx(e.x,e.y,false, isCleave?"rgba(255,80,60,.9)":"rgba(255,255,255,.85)"); } } }
         P.domainFxT=(P.domainFxT||0)-dt;
         if(P.domainFxT<=0){ P.domainFxT=0.12; const a=Math.random()*TAU, rr=Math.random()*dR;
-          G.slashes.push({x:dcx+Math.cos(a)*rr,y:dcy+Math.sin(a)*rr,ang:Math.random()*TAU,t:0,dur:0.16,big:false,color:"rgba(255,255,255,.5)"}); AudioSys.seDomainStorm(); }
+          const spX= domOpen? P.x-VW/2+Math.random()*VW : dcx+Math.cos(a)*rr, spY= domOpen? P.y-VH/2+Math.random()*VH : dcy+Math.sin(a)*rr;
+          G.slashes.push({x:spX,y:spY,ang:Math.random()*TAU,t:0,dur:0.16,big:false,color:"rgba(255,255,255,.5)"}); AudioSys.seDomainStorm();
+          // 大きな斬撃の閃光: 継続斬撃のティック（この 0.12 秒周期）に同期して、領域の内外へ白い光条を散らす。
+          // 一部は中心を円の外へ置いて長く伸ばし、画面の端を越える＝「画面外まで斬っている」感じを出す（見た目のみ。判定・数値は不変）
+          // 開放中は発生位置を画面全域へ広げ、本数と上限も増やす ― 画面内いっぱいに斬撃の軌跡が散る
+          const nFl= domOpen? (Perf.light?2:4) : (Perf.light?1:2), capFl= domOpen? (Perf.light?20:48) : (Perf.light?12:26);
+          for(let fi=0;fi<nFl;fi++){ let fx2, fy2;
+            if(domOpen){ fx2=P.x-VW/2+Math.random()*VW; fy2=P.y-VH/2+Math.random()*VH; }
+            else { const fa2=Math.random()*TAU, fr2=Math.random()*dR*(Math.random()<0.3?1.5:0.95); fx2=dcx+Math.cos(fa2)*fr2; fy2=dcy+Math.sin(fa2)*fr2; }
+            const flen= Math.random()<0.3? 1150+Math.random()*750 : 480+Math.random()*620;
+            G.domainFlashes.push({x:fx2, y:fy2, ang:Math.random()*TAU, len:flen, w:9+Math.random()*13, t:0, dur:0.2+Math.random()*0.14}); }
+          if(G.domainFlashes.length>capFl) G.domainFlashes.splice(0,G.domainFlashes.length-capFl); }
+        // 地面のえぐれ: 斬撃の傷跡が領域の間だけ蓄積していく（粉塵システム・既存の地面描画とは別の専用レイヤー）
+        P.domainScarT=(P.domainScarT||0)-dt;
+        if(P.domainScarT<=0){ P.domainScarT= domOpen?0.18:0.26; const sa2=Math.random()*TAU, sr2=Math.sqrt(Math.random())*dR*0.94;
+          const sx2= domOpen? P.x-VW/2+Math.random()*VW : dcx+Math.cos(sa2)*sr2, sy2= domOpen? P.y-VH/2+Math.random()*VH : dcy+Math.sin(sa2)*sr2;
+          G.domainScars.push({x:sx2, y:sy2, ang:Math.random()*TAU, len:48+Math.random()*78, w:7+Math.random()*7, seed:Math.random()*TAU, age:0, out:0});
+          const capSc= domOpen? (Perf.light?80:170) : (Perf.light?55:110); if(G.domainScars.length>capSc) G.domainScars.splice(0,G.domainScars.length-capSc);
+          spawnParticles(sx2,sy2,3,"#6b4a2f",120,2.6,0.4); spawnParticles(sx2,sy2,2,"#2e1c10",90,2.2,0.35); }
       }
       if(P.domainT<=0){ P.domainT=0; G.domainSwords.length=0;
         if(P.kit==="sukuna" && P.domainDust){ P.domainDust=false;
@@ -11985,6 +12051,14 @@ function update(dt){
   function sweepFx(arr,dt){ for(let i=arr.length-1;i>=0;i--){ arr[i].t+=dt; if(arr[i].t>=arr[i].dur) arr.splice(i,1); } }
   for(let i=G.parts.length-1;i>=0;i--){ const pt=G.parts[i]; pt.t+=dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vx*=Math.exp(-2.4*dt); pt.vy*=Math.exp(-2.4*dt); if(pt.t>=pt.dur) G.parts.splice(i,1); }
   sweepFx(G.texts,dt); sweepFx(G.slashes,dt); sweepFx(G.beams,dt); sweepFx(G.afters,dt); sweepFx(G.bolts,dt);
+  sweepFx(G.domainFlashes,dt); // 伏魔御厨子: 大きな斬撃の閃光
+  if(G.domainScars){ const dOn= P && P.kit==="sukuna" && P.domainT>0; // えぐれ跡: 領域の間は残り続け、領域が終わると短時間（0.9秒）で消える
+    for(let i=G.domainScars.length-1;i>=0;i--){ const sc=G.domainScars[i]; sc.age+=dt; if(!dOn){ sc.out+=dt; if(sc.out>=0.9) G.domainScars.splice(i,1); } } }
+  // 開（フーガ）の焼け跡ゾーン: 残り火の地面に入った敵へ控えめな継続ダメージ（burnZones と同じ rawDamage 経路＝撃破チェーンは共通処理に乗る）
+  if(G.fugaZones) for(let i=G.fugaZones.length-1;i>=0;i--){ const z=G.fugaZones[i]; z.t+=dt;
+    if(z.t>=z.dur){ G.fugaZones.splice(i,1); continue; }
+    for(let j=0;j<G.enemies.length;j++){ const e=G.enemies[j]; if(e.dead) continue;
+      if(dist2(e.x,e.y,z.x,z.y)<(z.r+e.r)*(z.r+e.r)){ rawDamage(e,z.dps*dt,"fire"); if(Math.random()<0.05) spawnParticles(e.x,e.y-e.r*0.4,1,"#ff8a3c",60,2.6,0.35); } } }
   if(G.trails) sweepFx(G.trails,dt); if(G.ratioFx) sweepFx(G.ratioFx,dt); if(G.cracks) sweepFx(G.cracks,dt);
   if(G.scars) sweepFx(G.scars,dt); // 五条: 重力球と大砲・赫が地面に残すえぐれ跡／血だまり
   if(G.hollowTrails) sweepFx(G.hollowTrails,dt); // 五条・覚醒茈: 撃ち抜いた後に残る紫の軌道（寿命で薄れて消える）
@@ -12074,11 +12148,14 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       const s=armPairs[a2][0], h=armPairs[a2][1], lw=armPairs[a2][2];
       ctx.strokeStyle="#eec39c"; ctx.lineWidth=lw;
       ctx.beginPath(); ctx.moveTo(s.x,s.y); ctx.lineTo(h.x,h.y); ctx.stroke();
+      ctx.fillStyle="#eec39c"; ctx.beginPath(); ctx.arc(s.x,s.y,lw*0.72,0,TAU); ctx.fill();
       const b1x=s.x+(h.x-s.x)*0.28, b1y=s.y+(h.y-s.y)*0.28, b2x=s.x+(h.x-s.x)*0.43, b2y=s.y+(h.y-s.y)*0.43;
       const w1x=s.x+(h.x-s.x)*0.8, w1y=s.y+(h.y-s.y)*0.8, w2x=s.x+(h.x-s.x)*0.92, w2y=s.y+(h.y-s.y)*0.92;
       ctx.strokeStyle="#180a0e"; ctx.lineWidth=lw+1.3;
       ctx.beginPath(); ctx.moveTo(b1x,b1y); ctx.lineTo(b2x,b2y); ctx.moveTo(w1x,w1y); ctx.lineTo(w2x,w2y); ctx.stroke();
-      ctx.fillStyle="#eec39c"; ctx.beginPath(); ctx.arc(h.x,h.y,3.6,0,TAU); ctx.fill();
+      ctx.fillStyle="#eec39c"; ctx.beginPath(); ctx.arc(h.x,h.y,3.5,0,TAU); ctx.fill();
+      ctx.strokeStyle="rgba(120,70,40,.55)"; ctx.lineWidth=0.9;
+      ctx.beginPath(); ctx.moveTo(h.x-2.2,h.y-0.6); ctx.lineTo(h.x+2.2,h.y-0.6); ctx.stroke();
     }
     if(P.kamutoke){ // 神武解: 外側の右手に二股の雷の短剣
       const kh=armPairs[1][1];
@@ -12253,12 +12330,14 @@ function drawFigureBody(kit,x,y,alpha,ghost){
     ctx.lineWidth=3.4; // 胸の黒帯（翼状）
     ctx.beginPath(); ctx.moveTo(x-12.5,by-6.5); ctx.quadraticCurveTo(x-6,by-3.4,x-1.2,by-6.8); ctx.moveTo(x+12.5,by-6.5); ctx.quadraticCurveTo(x+6,by-3.4,x+1.2,by-6.8); ctx.stroke();
     ctx.lineWidth=2.4; ctx.beginPath(); ctx.moveTo(x-13,by-1.5); ctx.lineTo(x+13,by-1.5); ctx.stroke(); // 胸下の帯
-    // 腹の口: 大きく開いた第二の口（歯と舌が見える）
-    ctx.fillStyle="#4a080d"; ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.4;
-    ctx.beginPath(); ctx.ellipse(x,by+7.6,8.6,3.9,0,0,TAU); ctx.fill(); ctx.stroke();
-    ctx.fillStyle="#c22e3e"; ctx.beginPath(); ctx.ellipse(x,by+8.8,5.4,2,0,0,TAU); ctx.fill(); // 舌
+    ctx.strokeStyle="rgba(122,72,44,.55)"; ctx.lineWidth=1.1; // 腹筋の中央線（口の上で止める）
+    ctx.beginPath(); ctx.moveTo(x,by+0.2); ctx.lineTo(x,by+3.4); ctx.stroke();
+    // 腹の口: 第二の口も記号で読ませる ― 暗い楕円に上下の歯列だけ。舌や肉の質感は出さない
+    ctx.fillStyle="#38060c"; ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.3;
+    ctx.beginPath(); ctx.ellipse(x,by+7.5,7.4,2.9,0,0,TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle="#f4ead8";
-    for(let t2=-3;t2<=3;t2++){ ctx.beginPath(); ctx.moveTo(x+t2*2.4-1,by+4.6); ctx.lineTo(x+t2*2.4+1,by+4.6); ctx.lineTo(x+t2*2.4,by+6.4); ctx.closePath(); ctx.fill(); } // 上の歯
+    for(let t2=-2;t2<=2;t2++){ ctx.beginPath(); ctx.moveTo(x+t2*2.7-1,by+5.2); ctx.lineTo(x+t2*2.7+1,by+5.2); ctx.lineTo(x+t2*2.7,by+6.7); ctx.closePath(); ctx.fill(); } // 上の歯列
+    for(let t2=-2;t2<=2;t2++){ ctx.beginPath(); ctx.moveTo(x+t2*2.7-0.85,by+9.8); ctx.lineTo(x+t2*2.7+0.85,by+9.8); ctx.lineTo(x+t2*2.7,by+8.5); ctx.closePath(); ctx.fill(); } // 下の歯列
     ctx.restore();
     ctx.strokeStyle="#8a5a3a"; ctx.lineWidth=1.6; ctx.beginPath(); ctx.ellipse(x,by+1,14.5,15.5,0,0,TAU); ctx.stroke();
   }
@@ -13164,30 +13243,46 @@ function drawFigureBody(kit,x,y,alpha,ghost){
       ctx.fillStyle= (P && P.trueForm)? "#f2705c" : "#f09a82";
       for(let i=0;i<6;i++){ const hx=x+sOffs[i]+hairSway*(1-Math.abs(sOffs[i])*0.06); ctx.beginPath(); ctx.moveTo(hx-2.7,hy-5); ctx.lineTo(hx+2.4,hy-5-sH[i]); ctx.lineTo(hx+3,hy-5); ctx.closePath(); ctx.fill(); }
       if(P && P.trueForm){
-        // 完全体の顔: 大きな額の紋、左目は通常＋小目、右半分は骨の仮面に縦に並ぶ追加の目（四つ目）、幅広い哂い
+        // 完全体の顔: グロでなく記号で読ませる ― 目は4つとも「細い眼窩＋赤い虹彩」に統一し、骨の板は面の輪郭で、口は王の余裕の哂い1本に
         ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.5; ctx.lineCap="round"; ctx.lineJoin="round";
         ctx.beginPath();
         ctx.moveTo(x-4.2,hy-4.6); ctx.lineTo(x-4.2,hy-7.6); ctx.lineTo(x-1.4,hy-6.2); ctx.lineTo(x,hy-8.4); ctx.lineTo(x+1.4,hy-6.2); ctx.lineTo(x+4.2,hy-7.6); ctx.lineTo(x+4.2,hy-4.6);
         ctx.moveTo(x,hy-6); ctx.lineTo(x,hy-4.4);
         ctx.stroke();
-        ctx.fillStyle="#b3122a"; ctx.beginPath(); ctx.arc(x-3.5,hy-1,1.65,0,TAU); ctx.fill();
-        ctx.fillStyle="#2b0508"; ctx.beginPath(); ctx.arc(x-3.5,hy-1,0.85,0,TAU); ctx.fill();
-        ctx.fillStyle="#7a0d1c"; ctx.beginPath(); ctx.arc(x-3.7,hy+2.3,0.95,0,TAU); ctx.fill();
-        // 右半分を覆う骨の仮面（ギザギザの縁）
-        ctx.fillStyle="#e6dbc8"; ctx.strokeStyle="#8a7a68"; ctx.lineWidth=1.1;
+        // 右半分を覆う骨の板: 輪郭は滑らかな面で（ギザギザの塊にしない）
+        ctx.fillStyle="#ead9bd"; ctx.strokeStyle="#8a7a68"; ctx.lineWidth=1;
         ctx.beginPath();
-        ctx.moveTo(x+0.4,hy-6.4); ctx.lineTo(x+5.4,hy-6.8); ctx.lineTo(x+8.4,hy-4.6); ctx.lineTo(x+8.8,hy-0.5); ctx.lineTo(x+7.2,hy+1.2); ctx.lineTo(x+8.2,hy+3.4); ctx.lineTo(x+5.6,hy+5.6); ctx.lineTo(x+1.2,hy+5.2); ctx.lineTo(x+2.2,hy+1.5); ctx.lineTo(x+0.8,hy-1.8); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // 仮面の上に縦に並ぶ二つの目
-        ctx.fillStyle="#b3122a";
-        ctx.beginPath(); ctx.arc(x+5.3,hy-2.9,1.55,0,TAU); ctx.arc(x+5.5,hy+1.7,1.3,0,TAU); ctx.fill();
-        ctx.fillStyle="#2b0508";
-        ctx.beginPath(); ctx.arc(x+5.3,hy-2.9,0.8,0,TAU); ctx.arc(x+5.5,hy+1.7,0.65,0,TAU); ctx.fill();
-        ctx.fillStyle="#fff6e8";
-        ctx.beginPath(); ctx.arc(x+4.8,hy-3.4,0.5,0,TAU); ctx.arc(x+5,hy+1.2,0.42,0,TAU); ctx.fill();
-        ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.15;
-        ctx.beginPath(); ctx.moveTo(x-6.9,hy+1.2); ctx.lineTo(x-4.7,hy+4.6); ctx.lineTo(x-1.9,hy+6.4); ctx.moveTo(x,hy+5.6); ctx.lineTo(x,hy+7.2); ctx.stroke();
+        ctx.moveTo(x+0.2,hy-7.4);
+        ctx.quadraticCurveTo(x+5.2,hy-8.2,x+7.9,hy-5.4);
+        ctx.quadraticCurveTo(x+9.3,hy-3.4,x+8.7,hy-0.4);
+        ctx.quadraticCurveTo(x+8.3,hy+1.6,x+8.9,hy+3.6);
+        ctx.quadraticCurveTo(x+7.4,hy+6.3,x+4.4,hy+6.8);
+        ctx.quadraticCurveTo(x+1.8,hy+6.9,x+1.3,hy+3.4);
+        ctx.quadraticCurveTo(x+0.7,hy+0.4,x+0.2,hy-2.6);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle="rgba(138,122,104,.75)"; ctx.lineWidth=0.9;
+        ctx.beginPath(); ctx.moveTo(x+4.6,hy-7.2); ctx.quadraticCurveTo(x+4.9,hy-4.6,x+4.2,hy-2.4); ctx.stroke();
+        const drawEye4=function(ex,ey,es){
+          ctx.fillStyle="#1c0508"; ctx.beginPath(); ctx.ellipse(ex,ey,2.35*es,1.05*es,-0.12,0,TAU); ctx.fill();
+          ctx.fillStyle="#d21f30"; ctx.beginPath(); ctx.arc(ex,ey,0.92*es,0,TAU); ctx.fill();
+          ctx.fillStyle="#2b0508"; ctx.beginPath(); ctx.arc(ex,ey,0.42*es,0,TAU); ctx.fill();
+          ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.15;
+          ctx.beginPath(); ctx.moveTo(ex-2.6*es,ey-1.35*es); ctx.lineTo(ex+2.6*es,ey-1.75*es); ctx.stroke();
+        };
+        drawEye4(x-3.5,hy-0.9,1);
+        drawEye4(x-3.6,hy+2.5,0.6);
+        drawEye4(x+5.1,hy-2.9,0.9);
+        drawEye4(x+5.3,hy+1.8,0.78);
+        ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.6;
+        ctx.beginPath(); ctx.moveTo(x-6.4,hy-3.7); ctx.lineTo(x-1.1,hy-3.2); ctx.stroke();
+        ctx.strokeStyle="#8a7a68"; ctx.lineWidth=1.3;
+        ctx.beginPath(); ctx.moveTo(x+2.6,hy-4.9); ctx.quadraticCurveTo(x+5.4,hy-5.5,x+8.1,hy-4.7); ctx.stroke();
         ctx.strokeStyle="#5c1a12"; ctx.lineWidth=1.3;
-        ctx.beginPath(); ctx.arc(x-0.6,hy+2.4,4.4,0.12*Math.PI,0.88*Math.PI); ctx.lineTo(x+5.6,hy+1.6); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x-6.6,hy+4.3); ctx.quadraticCurveTo(x-2.4,hy+6.3,x+2.4,hy+4.7); ctx.stroke();
+        ctx.fillStyle="#fff6e8";
+        ctx.beginPath(); ctx.moveTo(x-5.9,hy+4.9); ctx.lineTo(x-4.9,hy+5.1); ctx.lineTo(x-5.5,hy+6.1); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.1;
+        ctx.beginPath(); ctx.moveTo(x-0.4,hy+6.2); ctx.lineTo(x-0.4,hy+7.4); ctx.stroke();
       } else {
       // BLACK MARKINGS — angular FOREHEAD glyph (small crown / trident)
       ctx.strokeStyle="#180a0e"; ctx.lineWidth=1.35; ctx.lineCap="round"; ctx.lineJoin="round";
@@ -14239,7 +14334,38 @@ function render(){
     ctx.fillStyle="#160404"; ctx.beginPath(); ctx.arc(-3.4,3,1.7,0,TAU); ctx.arc(3.4,3,1.7,0,TAU); ctx.fill();
     ctx.restore();
     pixEnd(_shp);
+    if(P.shrineManifestT>0){ // 発動の瞬間だけ、御厨子が領域の中心へ大きく顕れる（据わった後は上の通常の祠だけが残る）
+      const mpr=1-P.shrineManifestT/1.05, mk=2.0-mpr*0.85, ma=(1-mpr)*0.92;
+      const _shp2=pixBegin(dx,dy-64,120);
+      ctx.save(); ctx.globalAlpha=ma; ctx.translate(dx,dy-64); ctx.scale(mk,mk);
+      ctx.fillStyle="rgba(160,30,16,.30)"; ctx.beginPath(); ctx.arc(0,2,31,0,TAU); ctx.fill();
+      ctx.fillStyle="#0d0203"; ctx.strokeStyle="#c03a24"; ctx.lineWidth=1.6;
+      ctx.fillRect(-34,16,68,10); ctx.strokeRect(-34,16,68,10);
+      ctx.beginPath(); ctx.moveTo(-44,16); ctx.lineTo(0,-8); ctx.lineTo(44,16); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0,4,9,0,TAU); ctx.fillStyle="#e8ddcf"; ctx.fill();
+      ctx.strokeStyle="#e8ddcf"; ctx.beginPath(); ctx.moveTo(-8,0); ctx.quadraticCurveTo(-20,-6,-22,-14); ctx.moveTo(8,0); ctx.quadraticCurveTo(20,-6,22,-14); ctx.stroke();
+      ctx.fillStyle="#0d0203"; ctx.beginPath(); ctx.arc(-3.4,3,1.7,0,TAU); ctx.arc(3.4,3,1.7,0,TAU); ctx.fill();
+      ctx.restore();
+      pixEnd(_shp2);
+    }
   }
+  // 伏魔御厨子: 地面のえぐれ跡 ― 領域中は蓄積し続け、領域が終わると短時間で消える（粉塵・通常の地面描画とは別レイヤー、ドットの連なりで描く）
+  if(G.domainScars) for(let i=0;i<G.domainScars.length;i++){ const sc=G.domainScars[i]; const x=sc.x-camX, y=sc.y-camY;
+    if(x<-sc.len-30||y<-sc.len-30||x>VW+sc.len+30||y>VH+sc.len+30) continue;
+    const sa2=Math.min(1,sc.age*4)*Math.max(0,1-sc.out/0.9); if(sa2<=0) continue;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(sc.ang); ctx.globalAlpha=sa2;
+    const n=Math.max(5,Math.floor(sc.len/7));
+    for(let q=0;q<=n;q++){ const t=q/n, prof=Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,t))),0.65);
+      const qx=(t-0.5)*sc.len, qw=Math.max(1.6,sc.w*prof);
+      ctx.fillStyle="rgba(8,4,3,.85)"; ctx.fillRect(qx-3.5,-qw/2,7,qw); // 溝の本体（暗いえぐれ）
+      ctx.fillStyle="rgba(32,17,8,.8)"; ctx.fillRect(qx-3.5,-qw*0.22,7,qw*0.44); // 溝の底
+      const jr=Math.sin(sc.seed*13+q*7.3); // 縁に飛んだ土: 種で決定的に散らす（毎フレーム同じ形になる）
+      if(Math.abs(jr)>0.35){ ctx.fillStyle= jr>0? "rgba(122,90,48,.75)":"rgba(84,58,30,.75)"; const side= jr>0?1:-1;
+        ctx.fillRect(qx-2, side*(qw/2+1.5)-2, 4, 4); } }
+    ctx.strokeStyle="rgba(8,4,3,.6)"; ctx.lineWidth=1.4; ctx.beginPath(); // 溝から伸びる枝ヒビ
+    const b1=Math.sin(sc.seed*7)*0.5, b2=Math.cos(sc.seed*11)*0.5;
+    ctx.moveTo(-sc.len*0.18,0); ctx.lineTo(-sc.len*0.3,b1*16); ctx.moveTo(sc.len*0.22,0); ctx.lineTo(sc.len*0.36,b2*16); ctx.stroke();
+    ctx.restore(); }
   // gojo limitless ring / sukuna cleave ring
   if(P.kit==="gojo"){
     if(P.rampage){ pixRingDash(px,py,P.limitR*1.25,3.4,"#ff4d5e",0.55,-G.time*60); } // 暴走: 血色の輪が逆回転する
@@ -14632,6 +14758,28 @@ function render(){
     if(Math.random()<0.3) spawnParticles(z.x+(Math.random()*2-1)*z.r*0.7, z.y+(Math.random()*2-1)*z.r*0.4, 1, "#ff8a3c", 60, 3.4, 0.5);
     ctx.fillStyle="rgba(255,190,120,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
     ctx.fillText("燃える地面", x, y-z.r*0.68-5);
+  }
+  // 開（フーガ）の焼け跡: 焦げた地面＋灯る亀裂＋立ち上る炎の舌。燃える地面（漏瑚の残り火）より黒く沈ませ、粉塵点火の橙色とも分けて描く
+  if(G.fugaZones) for(let i=0;i<G.fugaZones.length;i++){ const z=G.fugaZones[i]; const x=z.x-camX, y=z.y-camY;
+    if(x<-z.r-20||y<-z.r-20||x>VW+z.r+20||y>VH+z.r+20) continue;
+    const fade=Math.min(1,(z.dur-z.t)/1.2, z.t/0.25+0.3), fl=0.85+Math.sin(G.time*9+i*2.1)*0.15;
+    pixEllipse(x,y,z.r,z.r*0.66,"#0d0402",0.62*fade); // 焦げ跡の本体（ほぼ黒）
+    pixEllipse(x,y,z.r*0.72,z.r*0.46,"#2a0d02",0.55*fade);
+    ctx.save(); ctx.globalAlpha=0.75*fade; ctx.strokeStyle="#ff7a2a"; ctx.lineWidth=1.6; ctx.lineCap="round"; // 亀裂の灯り（種で決定的な折れ線）
+    for(let b=0;b<4;b++){ const ba=z.seed+b*(TAU/4)+Math.sin(z.seed*3+b)*0.4;
+      ctx.beginPath(); ctx.moveTo(x,y);
+      ctx.lineTo(x+Math.cos(ba)*z.r*0.45, y+Math.sin(ba)*z.r*0.3);
+      ctx.lineTo(x+Math.cos(ba+0.35)*z.r*0.8, y+Math.sin(ba+0.35)*z.r*0.52); ctx.stroke(); }
+    ctx.restore();
+    pixEllipseRing(x,y,z.r,z.r*0.66,2.6,"#ff5a2a",0.5*fade);
+    const nf= Perf.light?3:5; // 立ち上る炎の舌（軽量モードでは本数を減らす）
+    for(let f2=0;f2<nf;f2++){ const fx2=x+Math.sin(z.seed*9+f2*2.4)*z.r*0.55, fyk=Math.sin(G.time*11+f2*1.9+i)*0.5+0.5;
+      const fh=(7+fyk*9)*fl;
+      ctx.fillStyle="rgba(255,122,42,"+(0.75*fade)+")"; ctx.fillRect(snapFx(fx2)-2.4, snapFx(y-fh*0.4)-fh/2, 4.8, fh);
+      ctx.fillStyle="rgba(255,214,106,"+(0.8*fade)+")"; ctx.fillRect(snapFx(fx2)-1.2, snapFx(y-fh*0.4)-fh*0.3, 2.4, fh*0.55); }
+    if(Math.random()<0.25) spawnParticles(z.x+(Math.random()*2-1)*z.r*0.6, z.y+(Math.random()*2-1)*z.r*0.3, 1, "#ff8a3c", 55, 2.8, 0.5);
+    ctx.fillStyle="rgba(255,170,110,"+(0.9*fade)+")"; ctx.font="bold 9px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("焼け跡 ― 開の残り火", x, y-z.r*0.66-5);
   }
   // 羂索の切り札「場」: 立ち続ける森（花御）
   if(G.forests) for(let i=0;i<G.forests.length;i++){ const f=G.forests[i]; const x=f.x-camX, y=f.y-camY;
@@ -15789,6 +15937,18 @@ function render(){
       const qs=s.big?6.4:4.4; ctx.fillRect(qx-qs/2,qy-qs/2,qs,qs); }
     ctx.restore(); ctx.globalAlpha=1;
   }
+  // 伏魔御厨子: 大きな斬撃の閃光 ― 白い光条＋断ち切る芯線をドットの連なりで。一部は画面の端を越えて長く伸びる
+  if(G.domainFlashes) for(let i=0;i<G.domainFlashes.length;i++){ const s=G.domainFlashes[i]; const x=s.x-camX, y=s.y-camY;
+    const mgn=s.len*0.6+60; if(x<-mgn||y<-mgn||x>VW+mgn||y>VH+mgn) continue;
+    const pr=s.t/s.dur, fa=Math.min(1,pr*5)*(1-pr); if(fa<=0) continue;
+    ctx.save(); ctx.translate(x,y); ctx.rotate(s.ang);
+    const nst=Math.max(10,Math.floor(s.len/9));
+    for(let q=0;q<=nst;q++){ const t=q/nst, qx=(t-0.5)*s.len, prof=Math.sin(Math.PI*t);
+      const gw=s.w*2.7*Math.max(0.15,prof), cw=s.w*Math.max(0.2,prof);
+      ctx.fillStyle="rgba(255,110,70,"+(0.13*fa)+")"; ctx.fillRect(qx-4.5,-gw/2,9,gw); // 赤みを帯びた外側の光
+      ctx.fillStyle="rgba(255,244,235,"+(0.5*fa)+")"; ctx.fillRect(qx-4.5,-cw/2,9,cw); // 白い光条
+      ctx.fillStyle="rgba(255,255,255,"+(0.95*fa)+")"; ctx.fillRect(qx-4.5,-1.3,9,2.6); } // 断ち切る芯線
+    ctx.restore(); }
   // 解の着弾の切り口: 対象を横切る明るい線が一瞬走る（線の向き＝波の前線の向き。空間斬撃はヒビの枝付き）
   for(let i=0;i<G.cuts.length;i++){ const cu=G.cuts[i]; const x=cu.x-camX, y=cu.y-camY; if(x<-70||y<-70||x>VW+70||y>VH+70) continue;
     const cf=1-cu.t/cu.dur, hl=cu.len/2;
@@ -16028,9 +16188,63 @@ function cutinSign(sign, slide, pr, col){
     ctx.restore();
   }
 }
+function cutinEnmaten(slide, col){ // 閻魔天印: 両手の指先が触れ合って尖塔を成す ― 指は1本ずつ太い芯で描き、分かれ目が読める作法にする
+  for(let f=-1;f<=1;f+=2){
+    ctx.save(); ctx.translate(f*(1-slide)*76,(1-slide)*30); ctx.scale(f,1);
+    ctx.strokeStyle="#0a0508"; ctx.lineWidth=17; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(38,84); ctx.lineTo(50,128); ctx.stroke();
+    ctx.strokeStyle=col; ctx.lineWidth=20;
+    ctx.beginPath(); ctx.moveTo(38,84); ctx.lineTo(50,128); ctx.stroke();
+    ctx.strokeStyle=CUTIN_SIL; ctx.lineWidth=17;
+    ctx.beginPath(); ctx.moveTo(38,84); ctx.lineTo(50,128); ctx.stroke();
+    cutinFinger(37,32, 11,-50, 9.5, col);
+    cutinFinger(32,25, 6.5,-72, 10, col);
+    cutinFinger(27,21, 2.5,-90, 10.5, col);
+    cutinFinger(22,23, 1.2,-80, 10, col);
+    cutinFinger(19,54, 3,-8, 9, col);
+    cutinBlob(30,58,25,37,0.3,col);
+    cutinSlits([30,-38,22,-26, 24,-56,16,-44, 20,-70,13,-58], col);
+    ctx.restore();
+  }
+  ctx.save(); ctx.globalAlpha=0.85*slide; ctx.strokeStyle=col; ctx.lineWidth=2.4; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(0,-104); ctx.lineTo(0,-84); ctx.stroke(); ctx.restore();
+}
+function drawSukunaDomainCutin(C, pr, cx, cy){ // 宿儺専用の領域シーケンス: 暗転に斬撃の光条 → 題字 → 閻魔天印（赤×黒）。約1.15秒
+  const s=clamp(Math.min(VW,VH)/360,0.78,1.8);
+  ctx.save();
+  ctx.fillStyle="#050202"; ctx.fillRect(0,0,VW,VH);
+  const glow=ctx.createRadialGradient(cx,cy,4,cx,cy,195*s);
+  glow.addColorStop(0,"rgba(150,20,8,"+(0.34+0.3*Math.min(1,pr*1.6))+")"); glow.addColorStop(1,"rgba(120,10,4,0)");
+  ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(cx,cy,195*s,0,TAU); ctx.fill();
+  const slashes=[[-0.95,-0.55,0.9,0.35,0.0],[-0.8,0.75,0.95,-0.3,0.05],[0.85,-0.8,-0.9,0.15,0.1],[-0.6,-0.95,0.55,0.85,0.15],[0.2,-1.0,-0.35,0.95,0.2]];
+  ctx.lineCap="round";
+  for(let i=0;i<slashes.length;i++){ const sl=slashes[i], lp=clamp((pr-sl[4])/0.09,0,1); if(lp<=0) continue;
+    const x1=cx+sl[0]*VW*0.52, y1=cy+sl[1]*VH*0.52, x2=cx+sl[2]*VW*0.52, y2=cy+sl[3]*VH*0.52;
+    const ex=x1+(x2-x1)*lp, ey=y1+(y2-y1)*lp;
+    ctx.strokeStyle="rgba(255,110,80,.32)"; ctx.lineWidth=7;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(ex,ey); ctx.stroke();
+    ctx.strokeStyle="rgba(255,246,238,.95)"; ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(ex,ey); ctx.stroke();
+  }
+  const tIn=clamp((pr-0.26)/0.1,0,1), tOut=1-clamp((pr-0.56)/0.1,0,1), tA=Math.min(tIn,tOut);
+  if(tA>0){ ctx.save(); ctx.globalAlpha=tA; ctx.translate(cx,cy); const ts2=0.94+0.06*tIn; ctx.scale(ts2,ts2);
+    ctx.textAlign="center";
+    ctx.fillStyle="#f6efe2"; ctx.font="bold "+Math.round(46*s)+"px serif";
+    ctx.fillText("領域展開",0,Math.round(-14*s));
+    ctx.fillStyle=C.col; ctx.font="bold "+Math.round(37*s)+"px serif";
+    ctx.fillText("『伏魔御厨子』",0,Math.round(36*s));
+    ctx.restore(); }
+  const hIn=clamp((pr-0.56)/0.16,0,1);
+  if(hIn>0){ ctx.save(); ctx.globalAlpha=Math.min(1,hIn*1.5); ctx.translate(cx,cy+Math.round(10*s)); ctx.scale(s,s);
+    cutinEnmaten(hIn, C.col);
+    ctx.restore(); }
+  if(pr>0.86){ ctx.fillStyle="rgba("+C.rgb+","+((pr-0.86)*3.2)+")"; ctx.fillRect(0,0,VW,VH); }
+  ctx.restore();
+}
 function drawDomainCutin(){
   if(!G || !G.cutin || G.cutin.t<=0) return;
   const C=G.cutin, pr=1-C.t/C.dur, cx=VW/2, cy=VH/2, slide=Math.min(1,pr*2.2);
+  if(C.sign==="sukuna"){ drawSukunaDomainCutin(C,pr,cx,cy); return; }
   const s=clamp(Math.min(VW,VH)/360,0.78,1.8);
   ctx.save();
   ctx.fillStyle="#000"; ctx.fillRect(0,0,VW,VH);
