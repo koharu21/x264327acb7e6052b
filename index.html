@@ -161,6 +161,42 @@
       #start-btn:active{ transform:skewX(-6deg) translateY(2px); }
       @media (max-width:560px){ #char-detail{ flex-wrap:wrap; gap:8px 10px; height:calc(188px + env(safe-area-inset-bottom)); padding:10px 12px calc(10px + env(safe-area-inset-bottom)); align-items:flex-start; align-content:flex-start; } .detail-main{ flex:1 1 0; min-width:0; height:112px; align-self:flex-start; } #start-btn{ order:2; flex:1 1 100%; min-width:0; width:100%; height:48px; padding:0 20px; font-size:15px; } }
 
+      /* ---------- Stage select screen（キャラ選択と同じ赤黒のUI言語） ---------- */
+      #screen-stage{ display:none; height:100dvh; flex-direction:column; position:relative; overflow:hidden;
+        background:
+          linear-gradient(112deg, transparent 0 78%, rgba(224,26,43,.55) 78.2% 80%, transparent 80.2%),
+          linear-gradient(180deg,#0b0b0e,#101014 60%,#08080a); }
+      #screen-stage.show{ display:flex; }
+      #stage-back-btn{ flex:0 0 auto; border:2px solid rgba(255,255,255,.7); background:rgba(10,10,14,.8); color:#fff;
+        font-size:14px; font-weight:800; letter-spacing:.08em; padding:10px 18px; transform:skewX(-6deg); }
+      #stage-back-btn span{ display:inline-block; transform:skewX(6deg); }
+      #stage-back-btn:active{ transform:skewX(-6deg) translateY(1px); }
+      #stage-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px 18px; scrollbar-width:thin; }
+      #stage-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; max-width:1060px; margin:0 auto; }
+      .stage-card{ position:relative; text-align:left; border:2px solid #33333e; border-radius:4px; padding:10px 10px 12px; background:linear-gradient(180deg,#1b1b21,#101014);
+        color:var(--ink); display:flex; flex-direction:column; gap:6px; align-items:stretch; overflow:hidden; cursor:pointer; font:inherit; }
+      .stage-card::after{ content:""; position:absolute; left:0; right:0; top:0; height:4px;
+        background:linear-gradient(90deg,#e01a2b 0 34%, transparent 34%); opacity:.55; }
+      .stage-card canvas.pv{ width:100%; height:92px; flex:none; border:1px solid #33333e; image-rendering:pixelated; background:#0a0a0e; }
+      .stage-card .nm{ font-weight:900; font-size:17px; letter-spacing:.04em; line-height:1.3; }
+      .stage-card .fl{ font-size:12.5px; color:var(--ink-dim); line-height:1.55; }
+      .stage-card .df{ display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; letter-spacing:.06em; color:#ffb3bc; margin-top:auto; }
+      .stage-card .df .stars{ color:var(--gold); letter-spacing:.14em; font-size:13px; }
+      .stage-card.selected{ border-color:#ff2233; box-shadow:0 0 0 2px rgba(255,34,51,.55), 0 0 24px rgba(224,26,43,.65), inset 0 0 26px rgba(224,26,43,.16); }
+      .stage-card.selected::after{ opacity:1; background:linear-gradient(90deg,#ff2233 0 100%, transparent); }
+      .stage-card.selected .nm{ color:#ff5b6a; }
+      #stage-detail{ flex:0 0 auto; display:flex; gap:12px; align-items:center; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+        border-top:3px solid #e01a2b; background:linear-gradient(180deg,rgba(20,20,26,.97),rgba(10,10,13,.99));
+        box-shadow:0 -14px 34px rgba(0,0,0,.55); }
+      #stage-detail .sd-main{ flex:1 1 auto; min-width:0; }
+      #stage-detail #sd-name{ font-size:clamp(18px,3.2vw,24px); font-weight:900; font-style:italic; letter-spacing:.04em; transform:skewX(-3deg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25; }
+      #stage-detail #sd-note{ font-size:12.5px; color:var(--ink-dim); line-height:1.5; margin-top:2px; }
+      #stage-start-btn{ flex:0 0 auto; border:none; height:54px; padding:0 26px; min-width:min(300px,44vw); white-space:nowrap; overflow:hidden;
+        background:linear-gradient(100deg,#f02338,#b30d20); color:#fff; font-size:clamp(16px,2.6vw,20px); font-weight:900; letter-spacing:.1em;
+        transform:skewX(-6deg); box-shadow:7px 7px 0 rgba(0,0,0,.65), 0 10px 28px rgba(224,26,43,.4); }
+      #stage-start-btn:active{ transform:skewX(-6deg) translateY(2px); }
+      @media (max-width:560px){ #stage-detail{ flex-wrap:wrap; } #stage-start-btn{ flex:1 1 100%; min-width:0; width:100%; height:48px; font-size:15px; } #stage-grid{ grid-template-columns:1fr 1fr; gap:9px; } .stage-card canvas.pv{ height:62px; } .stage-card .nm{ font-size:15px; } }
+
       .howto{ width:min(560px,100%); margin-top:22px; color:var(--ink-dim); font-size:13px; line-height:1.9;
         background:rgba(18,21,42,.6); border:1px solid var(--line); border-radius:var(--radius); padding:16px 20px; }
       .howto h3{ color:var(--ink); margin:0 0 6px; font-size:14px; letter-spacing:.1em; }
@@ -616,7 +652,25 @@
           </div>
           <div class="kit-banner" id="ap-kit"></div>
         </div>
-        <button id="start-btn" type="button">夜の帳へ ― 出陣</button>
+        <button id="start-btn" type="button">ステージ選択へ</button>
+      </div>
+    </div>
+
+    <!-- ================= Stage select ================= -->
+    <div id="screen-stage">
+      <div class="select-head">
+        <button id="stage-back-btn" type="button"><span>← キャラ選択へ</span></button>
+        <h1>ステージ選択</h1>
+      </div>
+      <div id="stage-scroll">
+        <div id="stage-grid"></div>
+      </div>
+      <div id="stage-detail">
+        <div class="sd-main">
+          <div id="sd-name">—</div>
+          <div id="sd-note">—</div>
+        </div>
+        <button id="stage-start-btn" type="button">出陣</button>
       </div>
     </div>
 
@@ -2391,7 +2445,7 @@ function drawCharIcon(kit,target){
 (function(){
   const grid=document.getElementById("char-grid");
   if(!grid) return;
-  function startSelected(){ if(selectedChar) startGame({kit:selectedChar.kit, name:selectedChar.name}); }
+  function startSelected(){ if(selectedChar) showStage(); } // 出陣ボタンはステージ選択へ進む導線（出陣そのものはステージ画面から）
   function selectChar(kit){
     const ch=charByKit(kit); if(!ch) return;
     selectedChar=ch;
@@ -2410,9 +2464,10 @@ function drawCharIcon(kit,target){
     drawCharIcon(ch.kit, document.getElementById("ap-icon"));
     const detail=document.getElementById("char-detail");
     detail.classList.remove("show"); void detail.offsetWidth; detail.classList.add("show");
-    document.getElementById("start-btn").textContent="夜の帳へ ― "+ch.name+"で出陣";
+    document.getElementById("start-btn").textContent="ステージ選択へ ― "+ch.name;
     const tsb=document.getElementById("title-start-btn");
-    if(tsb) tsb.innerHTML="<span>夜の帳へ ― "+ch.name+"で出陣</span>";
+    if(tsb) tsb.innerHTML="<span>ステージ選択へ ― "+ch.name+"</span>";
+    refreshStageDeployLabel();
   }
   CHARACTERS.forEach(function(ch){
     const b=document.createElement("button"); b.type="button"; b.className="char-card"; b.dataset.kit=ch.kit;
@@ -2440,6 +2495,7 @@ function drawCharIcon(kit,target){
     // BGMはタイトル曲のまま固定する。既にタイトル曲なら setTrack は何もしない（フェードもカットも起きない）
     AudioSys.toTitle();
     document.getElementById("screen-title").style.display="none";
+    document.getElementById("screen-stage").classList.remove("show");
     document.getElementById("screen-select").classList.add("show");
     window.scrollTo(0,0);
   }
@@ -2447,6 +2503,7 @@ function drawCharIcon(kit,target){
     // 選択画面から戻る時もタイトル曲のまま（上の showSelect と同じ固定）
     AudioSys.toTitle();
     document.getElementById("screen-select").classList.remove("show");
+    document.getElementById("screen-stage").classList.remove("show");
     document.getElementById("screen-title").style.display="";
     window.scrollTo(0,0);
   }
@@ -2454,6 +2511,102 @@ function drawCharIcon(kit,target){
   if(toSel) toSel.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showSelect(); });
   const backBtn=document.getElementById("select-back-btn");
   if(backBtn) backBtn.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showTitle(); });
+  /* ---------- ステージ選択: キャラ選択 → ステージ選択 → 出陣 ---------- */
+  const STAGE_UI=[
+    {id:"tobari", name:"夜の帳", flavor:"帳に閉ざされた夜の戦場。いつもの主戦場で、味付けは標準。", diff:"標準", stars:"★★☆☆☆"},
+    {id:"kosen", name:"高専", flavor:"昼の校庭。明るい戦場で、序盤はやや穏やか。壊せる小物は石灯籠。", diff:"やや易しい", stars:"★☆☆☆☆"},
+    {id:"mori", name:"交流会の森", flavor:"緑と土の戦場。群れ系・飛行系がやや多く、密度も少し増す。木々が壊せる小物。", diff:"普通＋", stars:"★★★☆☆"},
+    {id:"shibuya", name:"渋谷", flavor:"人の消えた街並み。人型・改造人間系が多く、密度も増す。街灯と自販機が壊せる小物。", diff:"やや高い", stars:"★★★★☆"},
+    {id:"shinjuku", name:"新宿決戦", flavor:"瓦礫と炎の廃墟。敵は硬く・強く・多い、最高難度。宿儺／虎杖（器）は指15本所持から始まる。", diff:"最高", stars:"★★★★★"}
+  ];
+  let selectedStageId=(typeof window!=="undefined"&&window.__selectedStageId)||"tobari";
+  const stageGrid=document.getElementById("stage-grid");
+  function stageUiById(id){ for(let i=0;i<STAGE_UI.length;i++){ if(STAGE_UI[i].id===id) return STAGE_UI[i]; } return STAGE_UI[0]; }
+  function drawStagePreview(cv,id){ // カード上の小さな見た目プレビュー（地面の色調と名物を平たく描く）
+    const c=cv.getContext("2d"); if(!c) return;
+    const W=cv.width, H=cv.height;
+    function R(x,y,w,h,col){ c.fillStyle=col; c.fillRect(x,y,w,h); }
+    function C(x,y,r,col){ c.fillStyle=col; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); }
+    if(id==="kosen"){ R(0,0,W,H,"#8a7c58"); R(0,0,W,20,"#7d9c5a"); R(0,H-16,W,16,"#7d9c5a");
+      R(0,H*0.40,W,H*0.30,"#cfc8ae"); c.strokeStyle="rgba(90,80,55,.5)"; c.lineWidth=2;
+      for(let x=28;x<W;x+=44){ c.beginPath(); c.moveTo(x,H*0.40); c.lineTo(x,H*0.70); c.stroke(); }
+      R(168,30,16,26,"#9a958a"); R(162,22,28,10,"#6e6a60"); C(176,40,6,"#ffd76a"); }
+    else if(id==="mori"){ R(0,0,W,H,"#2f4520");
+      c.fillStyle="#604828"; c.beginPath(); c.ellipse(W*0.5,H*0.62,W*0.42,H*0.26,0,0,Math.PI*2); c.fill();
+      [[36,44],[96,30],[188,40],[150,84],[58,88]].forEach(function(t){ R(t[0]-3,t[1],6,20,"#4a3520"); C(t[0],t[1]-6,17,"#3d6030"); C(t[0]-12,t[1]+2,12,"#35592a"); C(t[0]+12,t[1]+2,12,"#456b34"); });
+      C(120,52,3,"#bfe08a"); C(80,66,3,"#bfe08a"); C(168,70,3,"#bfe08a"); }
+    else if(id==="shibuya"){ R(0,0,W,H,"#1e2026"); R(0,H*0.44,W,7,"rgba(255,205,90,.55)");
+      for(let i=0;i<6;i++) R(18+i*14,H*0.08,8,H*0.30,"rgba(232,236,245,.5)");
+      for(let i=0;i<6;i++) R(18+i*14,H*0.60,8,H*0.30,"rgba(232,236,245,.5)");
+      R(176,26,30,52,"#2c313e"); R(180,32,22,30,"#aee6ff"); R(180,66,22,6,"#ff5b6a");
+      C(120,86,4,"#ffd76a"); R(118,86,3,16,"#3a4066"); }
+    else if(id==="shinjuku"){ R(0,0,W,H,"#170b0a"); R(0,0,W,H,"rgba(150,32,12,.18)");
+      c.strokeStyle="rgba(0,0,0,.65)"; c.lineWidth=2;
+      c.beginPath(); c.moveTo(10,80); c.lineTo(70,66); c.lineTo(120,84); c.lineTo(190,64); c.stroke();
+      c.beginPath(); c.moveTo(40,20); c.lineTo(90,44); c.lineTo(150,30); c.stroke();
+      c.fillStyle="rgba(14,7,7,.85)";
+      [[30,88,44],[120,92,56],[182,84,38]].forEach(function(t){ c.beginPath(); c.moveTo(t[0],t[1]); c.lineTo(t[0]+t[2],t[1]+4); c.lineTo(t[0]+t[2]*0.4,t[1]+16); c.closePath(); c.fill(); });
+      [[52,96],[140,100],[200,94],[92,88]].forEach(function(f){ C(f[0],f[1],4,"#ff7a2a"); C(f[0],f[1]-4,2.4,"#ffc46a"); }); }
+    else { R(0,0,W,H,"#0d1020"); R(0,H*0.36,W,H*0.30,"rgba(150,160,220,.10)");
+      c.fillStyle="rgba(255,205,90,.35)"; for(let x=8;x<W;x+=36) c.fillRect(x,H*0.50,18,3);
+      c.strokeStyle="rgba(130,145,215,.16)"; c.lineWidth=1;
+      for(let x=0;x<W;x+=36){ c.beginPath(); c.moveTo(x,0); c.lineTo(x,H); c.stroke(); }
+      C(178,44,13,"rgba(255,205,110,.25)"); C(178,44,5,"#ffd76a"); R(176,44,3,26,"#3a4066");
+      C(40,30,2,"#aebfff"); C(90,20,2,"#aebfff"); C(130,60,2,"#aebfff"); }
+  }
+  function refreshStageDeployLabel(){
+    const b=document.getElementById("stage-start-btn"); if(!b) return;
+    const st=stageUiById(selectedStageId);
+    b.textContent="出陣 ― "+st.name+"へ"+(selectedChar?("（"+selectedChar.name+"）"):"");
+  }
+  function selectStage(id){
+    selectedStageId=id; window.__selectedStageId=id;
+    const st=stageUiById(id);
+    if(stageGrid){ const cards=stageGrid.querySelectorAll(".stage-card");
+      cards.forEach(function(el){ el.classList.toggle("selected", el.dataset && el.dataset.stageId===id); }); }
+    document.getElementById("sd-name").textContent=st.name;
+    document.getElementById("sd-note").textContent=st.flavor;
+    refreshStageDeployLabel();
+  }
+  function showStage(){
+    AudioSys.toTitle(); // BGMはタイトル／選択と共通のまま
+    document.getElementById("screen-select").classList.remove("show");
+    document.getElementById("screen-stage").classList.add("show");
+    window.scrollTo(0,0);
+  }
+  function backToSelect(){
+    document.getElementById("screen-stage").classList.remove("show");
+    document.getElementById("screen-select").classList.add("show");
+    window.scrollTo(0,0);
+  }
+  function deployStage(){
+    if(!selectedChar) return;
+    window.__selectedStageId=selectedStageId;
+    startGame({kit:selectedChar.kit, name:selectedChar.name, stageId:selectedStageId});
+  }
+  if(stageGrid){
+    STAGE_UI.forEach(function(st){
+      const b=document.createElement("button"); b.type="button"; b.className="stage-card"; b.dataset.stageId=st.id;
+      b.setAttribute("aria-label",st.name);
+      b.innerHTML='<canvas class="pv" width="224" height="112" aria-hidden="true"></canvas><div class="nm"></div><div class="fl"></div><div class="df"><span class="stars"></span><span class="dl"></span></div>';
+      b.querySelector(".nm").textContent=st.name;
+      b.querySelector(".fl").textContent=st.flavor;
+      b.querySelector(".stars").textContent=st.stars;
+      b.querySelector(".dl").textContent="難易度："+st.diff;
+      drawStagePreview(b.querySelector("canvas.pv"), st.id);
+      b.addEventListener("click",function(){
+        if(selectedStageId===st.id && document.getElementById("screen-stage").classList.contains("show")){ deployStage(); return; } // 選んだカードをもう一度押すとそのまま出陣
+        selectStage(st.id);
+      });
+      stageGrid.appendChild(b);
+    });
+  }
+  const stageBack=document.getElementById("stage-back-btn");
+  if(stageBack) stageBack.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); backToSelect(); });
+  const stageStart=document.getElementById("stage-start-btn");
+  if(stageStart) stageStart.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); deployStage(); });
+  window.__showStageScreen=showStage;
+  selectStage(selectedStageId);
   /* オプション: タイトル画面の設定パネルを開閉する（中身はポーズメニュー側と相互同期する従来の設定） */
   const optBtn=document.getElementById("options-btn");
   const optPanel=document.getElementById("title-options");
@@ -2565,7 +2718,11 @@ let sessionBest={kills:0,time:0};
 const keys={};
 let joyVec={x:0,y:0}, joyActive=false, joyId=null, joyOrigin={x:0,y:0}, joyMax=52;
 window.addEventListener("keydown",function(e){
-  if(state==="title"&&typeof selectedChar!=="undefined"&&selectedChar&&(e.code==="Enter"||e.code==="NumpadEnter")){ startGame({kit:selectedChar.kit, name:selectedChar.name}); return; }
+  if(state==="title"&&typeof selectedChar!=="undefined"&&selectedChar&&(e.code==="Enter"||e.code==="NumpadEnter")){ // Enterは画面の流れに沿う: キャラ選択→ステージ選択→出陣
+    const ssEl=document.getElementById("screen-stage");
+    if(ssEl&&ssEl.classList.contains("show")){ const db=document.getElementById("stage-start-btn"); if(db) db.click(); }
+    else { const sb=document.getElementById("start-btn"); if(sb) sb.click(); }
+    return; }
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code)>=0) e.preventDefault();
   keys[e.code]=true;
   if(state==="playing"){
@@ -3497,9 +3654,40 @@ const STATION_DEFS=[
 ];
 
 /* ---------- game setup ---------- */
+/* ================= ステージ =================
+   stageId がラン全体の舞台を決める。ステージ差分は「見た目（地面・壊せる小物）」「出現傾向」
+   「新宿決戦の難度倍率」の範囲に留め、キャラ個別の仕様・特級ローテーション・波イベント・闇市には触れない。
+   boss はステージ固定ボスの出現枠（次回ビルドで中身を入れる）: {at:<出現秒>, spawn:<関数>}。
+   現行は全ステージ null = 空枠で、枠の仕組み（updateStageBossFrame）だけが先に動いている。
+   新宿決戦の難度倍率（最高難度）: 雑魚系の HP ×1.6 / 攻撃 ×1.35 / 湧き間隔 ×0.8 / 1バッチ +1体。 */
+const STAGES={
+  tobari:  { id:"tobari",   name:"夜の帳",     propKind:"lamp",    spawnBias:null, intervalMul:1,    earlyIntervalMul:1, batchAdd:0, mobMul:null,               boss:null },
+  kosen:   { id:"kosen",    name:"高専",       propKind:"lantern", spawnBias:null, intervalMul:1,    earlyIntervalMul:1.3, batchAdd:0, mobMul:null,              boss:null },
+  mori:    { id:"mori",     name:"交流会の森", propKind:"tree",    spawnBias:{weights:{swarm:1.6, dasher:1.2}}, intervalMul:0.92, earlyIntervalMul:1, batchAdd:0, mobMul:null, boss:null },
+  shibuya: { id:"shibuya",  name:"渋谷",       propKind:"lamp",    spawnBias:{weights:{normal2:1.7, dasher:1.3, normal:1.15}}, intervalMul:0.88, earlyIntervalMul:1, batchAdd:0, mobMul:null, boss:null },
+  shinjuku:{ id:"shinjuku", name:"新宿決戦",   propKind:"rubble",  spawnBias:{weights:{tank:1.3, splitter:1.2}}, intervalMul:0.8, earlyIntervalMul:1, batchAdd:1, mobMul:{hp:1.6, dmg:1.35}, boss:null }
+};
+function stageById(id){ return STAGES[id]||STAGES.tobari; }
+function effStage(){ return (G&&G.finalStage)? STAGES.shinjuku : stageById(G?G.stageId:null); } // 最終決戦中は、選んだステージに関わらず見た目が新宿決戦へ切り替わる
+function stagePropKind(){ const st=effStage(); if(st.id==="shibuya") return Math.random()<0.5?"lamp":"vending"; return st.propKind||"lamp"; }
+const STAGE_MOB_TYPES=["swarm","normal","normal2","dasher","spitter","splitter","exploder","tank","grade1"];
+function stageMobMul(type){ // ステージ難度倍率は雑魚系にだけ掛ける（特級・中ボス・術師ボスの個別調整には触れない）
+  if(!G) return {hp:1,dmg:1};
+  const st=stageById(G.stageId);
+  if(!st.mobMul || STAGE_MOB_TYPES.indexOf(type)<0) return {hp:1,dmg:1};
+  return st.mobMul;
+}
+function updateStageBossFrame(dt){ // ステージ固定ボス枠: boss を持つステージでのみ、指定秒に一度だけ spawn を呼ぶ。現行は全ステージ boss:null のため何も起きない
+  if(!G || G.finalStage || G.stageBossDone) return;
+  const b=stageById(G.stageId).boss;
+  if(!b) return;
+  if(G.elapsed>=(b.at||600)){ G.stageBossDone=true; if(typeof b.spawn==="function") b.spawn(); }
+}
 function startGame(appr){
+  const stageId=stageById((appr&&appr.stageId)||(typeof window!=="undefined"&&window.__selectedStageId)||"tobari").id;
   document.getElementById("screen-title").style.display="none";
   document.getElementById("screen-select").classList.remove("show");
+  document.getElementById("screen-stage").classList.remove("show");
   document.getElementById("screen-game").classList.add("show");
   document.getElementById("gameover-overlay").classList.remove("show");
   document.getElementById("pause-overlay").classList.remove("show");
@@ -3683,8 +3871,10 @@ function startGame(appr){
       stations:[], domainSwords:[], pendingJunai:null, pendingFuga:null, minions:[], arcs:[], shiki:[],
       waveMin:-1, settings:{ dmg:true, shake:true, flash:true },
       surge:null, surgeNext:85, parade:null, paradeNext:450,
+      stageId:stageId, stageBossDone:false,
       finalStage:false, fb:null, yb:null, ybFlash:0, kamuDropped:false, boss:null, enemyDomain:null, pendingPurple:null, domainCollapse:null, stall:null, stallNext:300, stallOffers:null,
       mai:null, maiEpoch:0, nb:null, nbDone:false, naoyaAt:0, frameFx:[], wordFx:[] };
+  if(stageId==="shinjuku" && (kit==="sukuna"||kit==="yuji")) P.fingers=15; // 新宿決戦ステージ: 宿儺／虎杖（器）は指15本所持から開始（残り5本）。指倍率などのスケールは通常通り
   const pdReset=document.getElementById("parade-dark"); if(pdReset) pdReset.style.opacity="0";
   const plReset=document.getElementById("parade-label"); if(plReset) plReset.style.display="none";
   // 術師ステーション（模倣）: 味方の立つ位置は毎ラン全てランダム ― 原点から 700〜1800px のリング帯に置き、ステーション同士は最低 600px 離す（スポーン地点からもリング内周ぶん離れる）。術式を借りるのは乙骨の「模倣」のアイデンティティ ― ステーションは乙骨ランでのみ出現する
@@ -3742,6 +3932,7 @@ function startGame(appr){
   resetInput();
   updateHUD(true);
   if(kit==="toji") showBanner("格闘で戦え ― 最初の呪霊が格納呪霊を落とす","#e8cf96","rgba(70,54,4,.9)");
+  else if(stageId==="shinjuku" && (kit==="sukuna"||kit==="yuji")) showBanner("新宿決戦 ― 宿儺の指 15/20 から","#ffb0a0","rgba(90,16,8,.9)");
   maybeShowRotateHint();
   AudioSys.startRun(); // 出陣タップ＝ユーザー操作の中で音響を開始する（自動再生制限対策）
 }
@@ -4210,9 +4401,10 @@ function spawnEnemy(type,x,y){
   let hp=base.hp*hpMul;
   if(type==="special") hp=base.hp*(1+t/300);
   if(type==="grade1") hp=base.hp*(1+t/420);
+  const stMul=stageMobMul(type); if(stMul.hp!==1) hp*=stMul.hp; // ステージ難度倍率（新宿決戦: 雑魚系HP×1.6）
   /* reference-art variants: one silhouette per behavior type (Phantom Parade mobs) */
   let variant="generic", poiseMul=1;
-  if(type==="swarm") variant= Math.random()<0.55 ? "frog" : "flyer";
+  if(type==="swarm") variant= Math.random()<((G&&G.stageId==="mori")?0.35:0.55) ? "frog" : "flyer"; // 森ステージでは飛行系（flyer）の比率が上がる
   else if(type==="normal") variant="gray";
   else if(type==="normal2") variant= Math.random()<0.7 ? "mannequin" : "gray";
   else if(type==="dasher"){ const dr=Math.random(); variant= dr<0.34 ? "mask" : (dr<0.62 ? "hanging" : "gray"); }
@@ -4225,7 +4417,7 @@ function spawnEnemy(type,x,y){
   const e={ type:type, x:x, y:y, vx:0, vy:0, kbx:0, kby:0,
     noticeT: (P && P.kit==="toji") ? 1.4 : 0, // 甚爾は呪力ゼロで呪霊に感知されにくい ― 出現直後の確定が遅れる
     hp:hp, maxHp:hp, spd:base.spd*spdMul*(0.9+Math.random()*0.2), r:base.r,
-    dmg:base.dmg, xpVal:base.xp, grade:base.grade, color:base.color,
+    dmg:base.dmg*stMul.dmg, xpVal:base.xp, grade:base.grade, color:base.color,
     variant:variant, poiseMul:poiseMul, waveT:3.5+Math.random()*2, lockA:0, lockT:0,
     dead:false, frozenT:0, vulnT:0, confuseT:0, burnT:0, burnDps:0, poisonT:0, poisonDps:0, shredT:0, shredDps:0, cleaveT:0, shimT:0, pulledT:0, shootT:1+Math.random()*2,
     state:"chase", stateT:0, dashX:0, dashY:0, fuse:-1, wob:Math.random()*TAU,
@@ -4286,6 +4478,8 @@ function pickMobType(){
   if(t>=60) pool.push(["spitter",10]);
   if(t>=90) pool.push(["splitter",9]);
   if(t>=120) pool.push(["exploder",9]);
+  const stBias=(G&&stageById(G.stageId).spawnBias)||null; // ステージの出現傾向: 重みだけを寄せる（プールの顔ぶれ自体は変えない）
+  if(stBias&&stBias.weights){ for(let i=0;i<pool.length;i++){ const bw=stBias.weights[pool[i][0]]; if(bw) pool[i][1]*=bw; } }
   let sum=0; for(let i=0;i<pool.length;i++) sum+=pool[i][1];
   let roll=Math.random()*sum;
   for(let i=0;i<pool.length;i++){ roll-=pool[i][1]; if(roll<=0) return pool[i][0]; }
@@ -7322,6 +7516,7 @@ function transformTrueForm(){
   P.atkInterval*=0.85; P.speed*=1.08; P.domainR*=1.2;
   G.finalStage=true; G.fb={step:-1, stepT:0, pending:[], flags:{}, done:false, finale:false};
   showBanner("完全権限 ― 本当の姿","#ffb0a0","rgba(90,16,8,.88)");
+  if(G.stageId!=="shinjuku") setTimeout(function(){ if(state==="playing"&&G&&G.finalStage) showBanner("決戦の地 ― 新宿","#ffb0a0","rgba(60,10,6,.92)"); },2700); // 最終決戦の開始で舞台が新宿へ切り替わる（見た目は effStage が担当。決戦の流れ・フェイズは不変）
   AudioSys.seDomain();
   spawnParticles(P.x,P.y,60,"#ff5a3c",380,5,0.8);
   G.shake=Math.max(G.shake,12);
@@ -8609,6 +8804,7 @@ function saveRunRecord(result, bonus){ // result: "death" | "clear" | "retreat"�
   const kit=P.baseKit||P.kit;
   const fingerRun= (kit==="yuji" || P.kit==="sukuna"); // 指の記録は宿儺／虎杖（器）ランだけ
   const rec={ ts:Date.now(), charKit:kit, charName:recCharName(kit),
+    stageId:(G.stageId||"tobari"), stageName:stageById(G.stageId).name,
     time:Math.floor(G.elapsed), score:sc.score, kills:P.kills, level:P.level,
     fingers: fingerRun ? (P.fingers||0) : null,
     result:result, gold:(P.gold||0), goldConv:sc.goldConv, bonus:(bonus||0),
@@ -8689,7 +8885,8 @@ function renderRecords(){
       const sub=document.createElement("div"); sub.className="rm-sub";
       sub.textContent=fmtRecDate(r.ts)+" ・ 生存 "+fmtTime(r.time)+" ・ 祓い "+r.kills.toLocaleString()+" 体 ・ Lv."+r.level
         +(r.fingers!==null&&r.fingers!==undefined?(" ・ 指 "+r.fingers+" 本"):"")
-        +(r.blackFlashes?(" ・ 黒閃 "+r.blackFlashes+" 回"):"");
+        +(r.blackFlashes?(" ・ 黒閃 "+r.blackFlashes+" 回"):"")
+        +(" ・ 舞台 "+(r.stageName||"夜の帳"));
       main.appendChild(topLine); main.appendChild(sub);
       row.appendChild(rk); row.appendChild(main); rankEl.appendChild(row);
     });
@@ -8746,6 +8943,7 @@ function renderRecords(){
       side.textContent="生存 "+fmtTime(r.time)+"\n祓い "+r.kills.toLocaleString()+" 体 ・ Lv."+r.level
         +(r.fingers!==null&&r.fingers!==undefined?("\n指 "+r.fingers+" 本"):"")
         +(r.blackFlashes?("\n黒閃 "+r.blackFlashes+" 回"):"")
+        +"\n舞台 "+(r.stageName||"夜の帳")
         +"\n残金換算 +"+(r.goldConv||0);
       side.style.whiteSpace="pre-line";
       row.appendChild(main); row.appendChild(side); histEl.appendChild(row);
@@ -9495,6 +9693,7 @@ function update(dt){
   }
   /* --- ウェーブイベント: 呪霊大量発生／百鬼夜行（時間湧きの上に山を作る。ボス戦・最終決戦中は抑制） --- */
   try{ updateWaveEvents(dt, !!(G.finalStage || ybActive)); }catch(err){ frameErr("wave-events",err); }
+  try{ updateStageBossFrame(dt); }catch(err){ frameErr("stage-boss",err); } // ステージ固定ボス枠（現行は空枠）
   /* --- 30:00 — Death patrols (VS: the run has a known end; surviving past it is the bonus) --- */
   if(G.elapsed>=1800 && !G.finalStage && !ybActive){
     G.reaperT-=dt;
@@ -9517,10 +9716,11 @@ function update(dt){
   const earlyPunchOnly= G.elapsed<75 && (P.baseKit==="gojo"||P.baseKit==="sukuna") && !anyUnlock();
   const effMin= earlyPunchOnly? Math.min(wave.min,18) : wave.min;
   const belowFloor=G.enemies.length<effMin;
-  const interval=((G.finalStage||ybActive)? wave.it*2.4 : wave.it)*(belowFloor?0.45:1)*(earlyPunchOnly?1.1:1);
+  const stDen=stageById(G.stageId); // ステージの密度差分: 湧き間隔とバッチ数だけを寄せる
+  const interval=((G.finalStage||ybActive)? wave.it*2.4 : wave.it)*(belowFloor?0.45:1)*(earlyPunchOnly?1.1:1)*(stDen.intervalMul||1)*((G.elapsed<240)?(stDen.earlyIntervalMul||1):1);
   if(G.spawnT<=0){
     G.spawnT=Math.max(0.05,interval);
-    const batch= (G.finalStage||ybActive)? (Math.random()<0.5?1:0) : (belowFloor?4:1)+Math.min(5,Math.floor(G.elapsed/80));
+    const batch= (G.finalStage||ybActive)? (Math.random()<0.5?1:0) : (belowFloor?4:1)+Math.min(5,Math.floor(G.elapsed/80))+(stDen.batchAdd||0);
     if(G.enemies.length<420) for(let i=0;i<batch;i++) spawnMob();
   }
   /* --- light sources (destructibles): street lamps that drop pickups --- */
@@ -9528,7 +9728,7 @@ function update(dt){
   if(G.lightT<=0){ G.lightT=6+Math.random()*4;
     if(G.lights.filter(function(L){return !L.dead;}).length<8){
       const a=Math.random()*TAU, rr=280+Math.random()*340;
-      G.lights.push({x:P.x+Math.cos(a)*rr, y:P.y+Math.sin(a)*rr, dead:false, sway:Math.random()*TAU});
+      G.lights.push({x:P.x+Math.cos(a)*rr, y:P.y+Math.sin(a)*rr, dead:false, sway:Math.random()*TAU, kind:stagePropKind()}); // 壊せる小物はステージで姿が変わる（ドロップ仕様は共通 = breakLight）
     }
   }
   for(let i=G.lights.length-1;i>=0;i--){ const L=G.lights[i];
@@ -11236,6 +11436,15 @@ function update(dt){
           if(pr.kai) spawnCutFx(e.x,e.y,Math.atan2(pvy,pvx),e.r,!!pr.evo); // 解は斬れた瞬間、対象に前線の向きの切り口が明るく走る（斬死時は両断死になる）
           else spawnSlashFx(e.x,e.y,false, pr.evo?"#d9b8ff":"#ffffff");
         } }
+      if(P.kit==="sukuna"){ // 解: 呪力弾は呪力の塊 ― 斬撃の前線に触れた敵弾は斬り落とされて消える（宿儺の術式のみ。契闊中の宿儺も kit==="sukuna" なので同じく斬れる）
+        for(let j=G.eprojs.length-1;j>=0;j--){ const ep=G.eprojs[j];
+          const erx=ep.x-pr.x, ery=ep.y-pr.y;
+          const eAlong=erx*ux+ery*uy, ePerp=erx*pvx+ery*pvy;
+          if(Math.abs(eAlong)<pr.depth+ep.r && Math.abs(ePerp)<pr.halfW+ep.r*0.6){
+            spawnParticles(ep.x,ep.y,3,"#ffd9d0",110,2.4,0.22);
+            G.slashes.push({x:ep.x,y:ep.y,ang:Math.atan2(pvy,pvx),t:0,dur:0.14,big:false,color:"rgba(255,255,255,.8)"});
+            G.eprojs.splice(j,1); } }
+      }
       if(pr.t>pr.life){ if(pr.kai && pr.hitSet && pr.hitSet.size===0){ const sp2=Math.hypot(pr.vx,pr.vy)||1; AudioSys.seKaiWhiff({pan:clamp(pr.vx/sp2*0.8,-0.8,0.8)}); } G.projs.splice(i,1); }
       continue;
     }
@@ -11949,10 +12158,32 @@ function update(dt){
       } }
   }
 
+  /* --- 宿儺の斬撃による敵弾の斬り落とし（捌の接触リング／伏魔御厨子の斬撃範囲） ---
+     呪力弾は呪力の塊なので、斬撃に触れれば斬れて消える。解の飛ぶ斬撃は上の projs 側で処理する */
+  if(P.kit==="sukuna"){
+    if(hasUnlock("cleave")){ // 捌: 接触リングの内側へ入った弾は斬り落とされる
+      for(let i=G.eprojs.length-1;i>=0;i--){ const ep=G.eprojs[i];
+        if(dist2(ep.x,ep.y,P.x,P.y)<(P.cleaveR+ep.r)*(P.cleaveR+ep.r)){ spawnParticles(ep.x,ep.y,3,"#ffd9d0",110,2.4,0.22); G.eprojs.splice(i,1); } }
+    }
+    if(P.domainT>0){ // 伏魔御厨子: 斬撃の届く範囲内の弾は斬り落とされる（開放形態は範囲無制限 ― 事実上フィールド全域の弾が消える）
+      const domR=P.domainRActive||P.domainR;
+      for(let i=G.eprojs.length-1;i>=0;i--){ const ep=G.eprojs[i];
+        if(P.openDomain || dist2(ep.x,ep.y,P.domainX,P.domainY)<domR*domR){ spawnParticles(ep.x,ep.y,3,"#ffd9d0",110,2.4,0.22); G.eprojs.splice(i,1); } }
+    }
+  }
+
   /* --- enemy projectiles --- */
   for(let i=G.eprojs.length-1;i>=0;i--){ const pr=G.eprojs[i]; pr.t+=dt;
     pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
     if(pr.t>4){ G.eprojs.splice(i,1); continue; }
+    if(P.kit==="gojo" && !P.awakened && P.inf>0){ // 無下限: ゲージが残る間、飛び道具は五条に届かずバリアの手前で霧散する（敵の領域内で無下限が無効化されている時は止められない）
+      const domNull= G.enemyDomain && dist2(P.x,P.y,G.enemyDomain.x,G.enemyDomain.y) < G.enemyDomain.r*G.enemyDomain.r;
+      if(!domNull && dist2(pr.x,pr.y,P.x,P.y)<(pr.r+P.r+16)*(pr.r+P.r+16)){
+        damagePlayer(pr.dmg); // 削りは接触ダメージと同じ作法 ― ゲージが肩代わりし、HPには届かない
+        G.rings.push({x:P.x,y:P.y,r:P.r+4,t:0,dur:0.3,max:P.r+26,color:"159,208,255"}); // 止まった瞬間のバリアの波紋
+        spawnParticles(pr.x,pr.y,3,"#9fe8ff",90,2.2,0.25);
+        G.eprojs.splice(i,1); if(state!=="playing") return; continue; }
+    }
     if(dist2(pr.x,pr.y,P.x,P.y)<(pr.r+P.r)*(pr.r+P.r)){ damagePlayer(pr.dmg); G.eprojs.splice(i,1); if(state!=="playing") return; }
   }
 
@@ -14271,6 +14502,105 @@ function drawEnemy(e,camX,camY){
   }
   drawEnemyLabels(e,camX,camY);
 }
+function cellHash(cx,cy){ let h=(cx*374761393 + cy*668265263)|0; h=Math.imul(h^(h>>>13),1274126177); return ((h^(h>>>16))>>>0)/4294967295; }
+function drawStageGround(camX,camY){ // ステージごとの地面: ベース＋帯・格子・装飾まで。えぐれ跡（domainScars）・焼け跡（scars）・亀裂（cracks）などの地面エフェクト層は、この後に従来通り重なる
+  const id=effStage().id;
+  if(id==="kosen"){ // 高専: 昼の校庭 ― 明るい土の地面、石畳の帯、芝の寄り
+    ctx.fillStyle="#8a7c58"; ctx.fillRect(0,0,VW,VH);
+    const cell=230, cx0=Math.floor(camX/cell), cy0=Math.floor(camY/cell);
+    for(let cx=cx0-1; cx<cx0+VW/cell+2; cx++) for(let cy=cy0-1; cy<cy0+VH/cell+2; cy++){
+      const rnd=cellHash(cx,cy), ox=cx*cell-camX, oy=cy*cell-camY;
+      if(rnd<0.4){ ctx.fillStyle="rgba(255,242,200,.06)"; ctx.fillRect(ox,oy,cell,cell); }
+      else if(rnd<0.55){ ctx.fillStyle="rgba(88,120,52,.20)"; ctx.beginPath(); ctx.ellipse(ox+cell*0.5,oy+cell*0.5,cell*0.34,cell*0.2,rnd*3,0,TAU); ctx.fill(); }
+    }
+    const bandH=470, startBand=Math.floor((camY-100)/bandH)*bandH;
+    for(let by=startBand; by<camY+VH+100; by+=bandH){
+      ctx.fillStyle="rgba(208,201,178,.5)"; ctx.fillRect(0,by-camY,VW,120);
+      ctx.strokeStyle="rgba(96,86,58,.35)"; ctx.lineWidth=2; ctx.beginPath();
+      for(let dx=-((camX%88)+88)%88-88; dx<VW; dx+=88){ ctx.moveTo(dx,by-camY); ctx.lineTo(dx,by-camY+120); }
+      ctx.moveTo(0,by-camY+60); ctx.lineTo(VW,by-camY+60); ctx.stroke();
+    }
+    ctx.strokeStyle="rgba(70,60,34,.14)"; ctx.lineWidth=1; ctx.beginPath();
+    for(let gx=-((camX%90)+90)%90; gx<VW; gx+=90){ ctx.moveTo(gx,0); ctx.lineTo(gx,VH); }
+    for(let gy=-((camY%90)+90)%90; gy<VH; gy+=90){ ctx.moveTo(0,gy); ctx.lineTo(VW,gy); }
+    ctx.stroke();
+    return;
+  }
+  if(id==="mori"){ // 森: 緑と土 ― 土の露出と落ち葉のまだら
+    ctx.fillStyle="#2f4520"; ctx.fillRect(0,0,VW,VH);
+    const cell=190, cx0=Math.floor(camX/cell), cy0=Math.floor(camY/cell);
+    for(let cx=cx0-1; cx<cx0+VW/cell+2; cx++) for(let cy=cy0-1; cy<cy0+VH/cell+2; cy++){
+      const rnd=cellHash(cx,cy), ox=cx*cell-camX+rnd*70, oy=cy*cell-camY+rnd*55;
+      if(rnd<0.5){ ctx.fillStyle="rgba(96,72,40,.32)"; ctx.beginPath(); ctx.ellipse(ox+40,oy+26,52+rnd*30,26+rnd*14,rnd*3,0,TAU); ctx.fill(); }
+      else if(rnd<0.72){ ctx.fillStyle="rgba(140,190,90,.12)"; ctx.fillRect(ox,oy,7,3); ctx.fillRect(ox+16,oy+9,6,3); ctx.fillRect(ox+7,oy+18,5,3); }
+    }
+    ctx.strokeStyle="rgba(16,26,8,.18)"; ctx.lineWidth=1; ctx.beginPath();
+    for(let gx=-((camX%90)+90)%90; gx<VW; gx+=90){ ctx.moveTo(gx,0); ctx.lineTo(gx,VH); }
+    for(let gy=-((camY%90)+90)%90; gy<VH; gy+=90){ ctx.moveTo(0,gy); ctx.lineTo(VW,gy); }
+    ctx.stroke();
+    return;
+  }
+  if(id==="shibuya"){ // 渋谷: アスファルト、横断歩道のゼブラ、中央線と路面の傷
+    ctx.fillStyle="#1e2026"; ctx.fillRect(0,0,VW,VH);
+    const bandH=470, startBand=Math.floor((camY-100)/bandH)*bandH;
+    for(let by=startBand; by<camY+VH+100; by+=bandH){
+      ctx.fillStyle="rgba(200,210,235,.04)"; ctx.fillRect(0,by-camY,VW,170);
+      ctx.fillStyle="rgba(255,205,90,.30)";
+      for(let dx=-((camX%90)+90)%90-90; dx<VW; dx+=90) ctx.fillRect(dx,by-camY+82,44,5);
+    }
+    const cw=940, cxStart=Math.floor((camX-160)/cw)*cw;
+    for(let wx=cxStart; wx<camX+VW+160; wx+=cw){
+      const sx=wx-camX;
+      ctx.fillStyle="rgba(232,236,245,.17)";
+      for(let sy=-((camY%52)+52)%52-52; sy<VH; sy+=52) ctx.fillRect(sx,sy,120,26);
+    }
+    const cell=150, cx0=Math.floor(camX/cell), cy0=Math.floor(camY/cell);
+    for(let cx=cx0-1; cx<cx0+VW/cell+2; cx++) for(let cy=cy0-1; cy<cy0+VH/cell+2; cy++){
+      const rnd=cellHash(cx,cy); if(rnd<0.3) continue;
+      ctx.fillStyle="rgba(255,255,255,.028)"; ctx.fillRect(cx*cell-camX+rnd*90, cy*cell-camY+rnd*70, 5, 5);
+    }
+    ctx.strokeStyle="rgba(150,160,190,.06)"; ctx.lineWidth=1; ctx.beginPath();
+    for(let gx=-((camX%90)+90)%90; gx<VW; gx+=90){ ctx.moveTo(gx,0); ctx.lineTo(gx,VH); }
+    for(let gy=-((camY%90)+90)%90; gy<VH; gy+=90){ ctx.moveTo(0,gy); ctx.lineTo(VW,gy); }
+    ctx.stroke();
+    return;
+  }
+  if(id==="shinjuku"){ // 新宿決戦: 瓦礫・炎・ひび割れた路面、赤みの強い暗い色調
+    ctx.fillStyle="#170b0a"; ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle="rgba(140,30,12,.12)"; ctx.fillRect(0,0,VW,VH);
+    ctx.strokeStyle="rgba(0,0,0,.4)"; ctx.lineWidth=2; ctx.beginPath();
+    for(let gx=-((camX%90)+90)%90; gx<VW; gx+=90){ ctx.moveTo(gx,0); ctx.lineTo(gx,VH); }
+    for(let gy=-((camY%90)+90)%90; gy<VH; gy+=90){ ctx.moveTo(0,gy); ctx.lineTo(VW,gy); }
+    ctx.stroke();
+    const cell=190, cx0=Math.floor(camX/cell), cy0=Math.floor(camY/cell);
+    for(let cx=cx0-1; cx<cx0+VW/cell+2; cx++) for(let cy=cy0-1; cy<cy0+VH/cell+2; cy++){
+      const rnd=cellHash(cx,cy), ox=cx*cell-camX+rnd*90, oy=cy*cell-camY+rnd*70;
+      if(rnd<0.5){
+        ctx.fillStyle="rgba(12,6,6,.55)";
+        ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ox+26+rnd*22,oy+6); ctx.lineTo(ox+12,oy+17+rnd*10); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle="rgba(0,0,0,.5)"; ctx.lineWidth=1.4;
+        ctx.beginPath(); ctx.moveTo(ox-14,oy+22); ctx.lineTo(ox+8,oy+10); ctx.lineTo(ox+22,oy+24); ctx.stroke();
+      } else if(rnd<0.62){
+        const fl=0.16+0.13*Math.sin(G.time*3+rnd*40);
+        ctx.fillStyle="rgba(255,110,40,"+fl.toFixed(3)+")"; ctx.fillRect(ox,oy,4,4);
+        ctx.fillStyle="rgba(255,190,90,"+(fl*0.8).toFixed(3)+")"; ctx.fillRect(ox+1,oy-3,2,2);
+      }
+    }
+    return;
+  }
+  // 夜の帳（既存フィールド）: 現行より明るく ― 地面と全体の明度を上げ、夜の気配は残す
+  ctx.fillStyle="#0d1020"; ctx.fillRect(0,0,VW,VH);
+  const bandH=470, startBand=Math.floor((camY-100)/bandH)*bandH;
+  for(let by=startBand; by<camY+VH+100; by+=bandH){
+    ctx.fillStyle="rgba(140,152,215,.075)"; ctx.fillRect(0,by-camY,VW,170);
+    ctx.fillStyle="rgba(255,205,90,.22)";
+    for(let dx=-((camX%90)+90)%90-90; dx<VW; dx+=90) ctx.fillRect(dx,by-camY+82,44,5);
+  }
+  ctx.strokeStyle="rgba(125,140,205,.11)"; ctx.lineWidth=1; ctx.beginPath();
+  for(let gx=-((camX%90)+90)%90; gx<VW; gx+=90){ ctx.moveTo(gx,0); ctx.lineTo(gx,VH); }
+  for(let gy=-((camY%90)+90)%90; gy<VH; gy+=90){ ctx.moveTo(0,gy); ctx.lineTo(VW,gy); }
+  ctx.stroke();
+}
 function render(){
   const shakeOn=!G.settings || G.settings.shake;
   const shMag=G.shake*(Perf.light?0.35:1); // 軽量モードではシェイクを弱める（G.shake 自体の減衰には触れない）
@@ -14283,19 +14613,8 @@ function render(){
     const z=1+0.035*Math.sin((0.3-G.zoomPulse)/0.3*Math.PI);
     ctx.translate(VW/2,VH/2); ctx.scale(z,z); ctx.translate(-VW/2,-VH/2);
   }
-  // background: night asphalt + road bands
-  ctx.fillStyle="#070912"; ctx.fillRect(0,0,VW,VH);
-  const bandH=470;
-  const startBand=Math.floor((camY-100)/bandH)*bandH;
-  for(let by=startBand; by<camY+VH+100; by+=bandH){
-    ctx.fillStyle="rgba(120,130,190,.05)"; ctx.fillRect(0,by-camY,VW,170);
-    ctx.fillStyle="rgba(255,205,90,.16)";
-    for(let dx=-((camX%90)+90)%90-90; dx<VW; dx+=90) ctx.fillRect(dx,by-camY+82,44,5);
-  }
-  ctx.strokeStyle="rgba(100,112,180,.07)"; ctx.lineWidth=1; ctx.beginPath();
-  for(let gx=-((camX%90)+90)%90; gx<VW; gx+=90){ ctx.moveTo(gx,0); ctx.lineTo(gx,VH); }
-  for(let gy=-((camY%90)+90)%90; gy<VH; gy+=90){ ctx.moveTo(0,gy); ctx.lineTo(VW,gy); }
-  ctx.stroke();
+  // background: ステージごとの地面（最終決戦中は effStage が新宿決戦を返すため、どのステージからでも新宿の焦土に切り替わる）
+  drawStageGround(camX,camY);
   if(G.finalStage){ // 最終決戦: 焦土と瓦礫の新宿
     ctx.fillStyle="rgba(130,24,10,.1)"; ctx.fillRect(0,0,VW,VH);
     const cell=190;
@@ -14382,14 +14701,42 @@ function render(){
     pixRingDash(px,py,P.meleeRange,2.8,"#ffb4a0",0.35,-G.time*30);
   }
 
-  // light sources (destructible street lamps)
-  for(let i=0;i<G.lights.length;i++){ const L=G.lights[i]; const x=L.x-camX, y=L.y-camY; if(x<-40||y<-60||x>VW+40||y>VH+40) continue;
-    const sway=Math.sin(G.time*1.7+L.sway)*1.6;
-    ctx.strokeStyle="#3a4066"; ctx.lineWidth=3.4; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(x,y+16); ctx.lineTo(x+sway*0.4,y-16); ctx.stroke();
-    pixDisc(x+sway,y-21,13,"#ffcd6e",0.2);
-    pixDisc(x+sway,y-21,5,"#ffd76a",0.95);
-    ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+17,9,3.4,0,0,TAU); ctx.fill();
+  // 壊せる小物: 姿はステージで変わる（街灯／石灯籠／木／自販機／瓦礫）。壊れ方・ドロップは全種共通（breakLight）
+  for(let i=0;i<G.lights.length;i++){ const L=G.lights[i]; const x=L.x-camX, y=L.y-camY; if(x<-50||y<-70||x>VW+50||y>VH+50) continue;
+    const sway=Math.sin(G.time*1.7+L.sway)*1.6, kind=L.kind||"lamp";
+    ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+17,10,3.6,0,0,TAU); ctx.fill();
+    if(kind==="lantern"){ // 石灯籠（高専）
+      ctx.fillStyle="#8f8a7c"; ctx.fillRect(x-3,y-2,6,18);
+      ctx.fillStyle="#a39d8d"; ctx.fillRect(x-8,y-12,16,10);
+      pixDisc(x,y-7,10,"#ffca7a",0.22); pixDisc(x,y-7,3.6,"#ffd76a",0.95);
+      ctx.fillStyle="#7b7668"; ctx.beginPath(); ctx.moveTo(x-11,y-12); ctx.lineTo(x,y-22); ctx.lineTo(x+11,y-12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#8f8a7c"; ctx.fillRect(x-1.5,y-25,3,3);
+    } else if(kind==="tree"){ // 木（森）
+      ctx.strokeStyle="#4a3520"; ctx.lineWidth=5; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(x,y+17); ctx.lineTo(x+sway*0.5,y-8); ctx.stroke();
+      pixDisc(x+sway,y-20,17,"#3d6030",0.9); pixDisc(x-11+sway,y-12,12,"#35592a",0.9); pixDisc(x+11+sway,y-12,12,"#456b34",0.9);
+      pixDisc(x+sway,y-24,4,"#9cc46a",0.5);
+    } else if(kind==="vending"){ // 自販機（渋谷）
+      ctx.fillStyle="#37404f"; ctx.fillRect(x-11,y-20,22,38);
+      ctx.fillStyle="#aee6ff"; ctx.fillRect(x-8,y-17,16,20);
+      ctx.fillStyle="rgba(255,255,255,.55)"; ctx.fillRect(x-8,y-11,16,2); ctx.fillRect(x-8,y-6,16,2);
+      ctx.fillStyle="#ff5b6a"; ctx.fillRect(x-8,y+6,16,4);
+      ctx.fillStyle="#10131c"; ctx.fillRect(x-8,y+12,16,5);
+      pixDisc(x,y-8,16,"#aee6ff",0.10);
+    } else if(kind==="rubble"){ // 瓦礫（新宿決戦）: 折れた柱と小さな残り火
+      ctx.fillStyle="#4c423e"; ctx.beginPath(); ctx.moveTo(x-13,y+17); ctx.lineTo(x-4,y-6); ctx.lineTo(x+4,y+17); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#5d5049"; ctx.beginPath(); ctx.moveTo(x+2,y+17); ctx.lineTo(x+10,y-1); ctx.lineTo(x+15,y+17); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#33291f"; ctx.fillRect(x-15,y+13,30,4);
+      const fl=0.6+0.4*Math.sin(G.time*6+L.sway*7);
+      pixDisc(x+3,y+8,7,"#ff7a2a",0.20*fl+0.08);
+      ctx.fillStyle="#ff8a3a"; ctx.beginPath(); ctx.moveTo(x+3,y+12); ctx.lineTo(x+6,y+2); ctx.lineTo(x+8,y+12); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#ffc46a"; ctx.beginPath(); ctx.moveTo(x+4,y+12); ctx.lineTo(x+5.5,y+6); ctx.lineTo(x+7,y+12); ctx.closePath(); ctx.fill();
+    } else { // 街灯（夜の帳／渋谷）
+      ctx.strokeStyle="#3a4066"; ctx.lineWidth=3.4; ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(x,y+16); ctx.lineTo(x+sway*0.4,y-16); ctx.stroke();
+      pixDisc(x+sway,y-21,13,"#ffcd6e",0.2);
+      pixDisc(x+sway,y-21,5,"#ffd76a",0.95);
+    }
   }
   // gems (VS colours: blue ≤2 / green ≤9 / red = banked overflow)
   for(let i=0;i<G.gems.length;i++){ const g=G.gems[i]; const x=g.x-camX,y=g.y-camY; if(x<-20||y<-20||x>VW+20||y>VH+20) continue;
