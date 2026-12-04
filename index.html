@@ -31,39 +31,90 @@
       .serif{ font-family:"Hiragino Mincho ProN","Yu Mincho",YuMincho,serif; }
 
       /* ---------- Title / appraisal screen ---------- */
-      #screen-title{ min-height:100dvh; display:flex; flex-direction:column; align-items:center; padding:28px 16px 56px;
+      /* ===== 案B「モダン・スタイリッシュ」: 赤×黒・斜め・太いタイポ ===== */
+      #screen-title{ min-height:100dvh; display:flex; flex-direction:column; align-items:center; padding:34px 16px 56px; position:relative; overflow:hidden;
         background:
-          radial-gradient(900px 500px at 15% -10%, rgba(77,178,255,.14), transparent 60%),
-          radial-gradient(900px 520px at 90% 0%, rgba(255,90,60,.12), transparent 60%),
-          linear-gradient(180deg,#07080f,#0a0c1a 55%,#07080f);
+          linear-gradient(112deg, transparent 0 62%, rgba(224,26,43,.92) 62.2% 66%, transparent 66.2%),
+          linear-gradient(112deg, transparent 0 70%, rgba(224,26,43,.28) 70.2% 71.4%, transparent 71.6%),
+          linear-gradient(180deg,#0b0b0e,#101014 55%,#08080a);
       }
-      .title-block{ text-align:center; margin-top:10px; }
-      .title-block h1{ font-size:clamp(33px,9.4vw,60px); margin:0; letter-spacing:.03em; font-weight:800; line-height:1.28;
-        text-shadow:0 0 26px rgba(140,90,255,.45), 0 2px 0 rgba(0,0,0,.6); }
+      #screen-title::before{ content:""; position:absolute; left:-12%; right:-12%; top:118px; height:120px; pointer-events:none;
+        background:linear-gradient(90deg, rgba(224,26,43,0), rgba(224,26,43,.85) 18%, rgba(150,8,24,.85) 82%, rgba(224,26,43,0));
+        transform:rotate(-4deg); }
+      #screen-title > *{ position:relative; z-index:1; }
+      .title-block{ text-align:center; margin-top:16px; }
+      .title-block h1{ font-size:clamp(44px,11vw,86px); margin:0; letter-spacing:.02em; font-weight:900; line-height:1.12;
+        font-style:italic; transform:skewX(-4deg); text-shadow:5px 5px 0 rgba(224,26,43,.85), 0 4px 22px rgba(0,0,0,.8); }
       .title-block h1 .t-line{ display:block; white-space:nowrap; }
+      .title-block h1 .t-line2{ color:#ff2233; text-shadow:5px 5px 0 rgba(0,0,0,.85), 0 0 30px rgba(224,26,43,.5); font-size:.62em; letter-spacing:.06em; }
       .title-block h1 .kai{ color:var(--gold); }
-      .title-block p{ color:var(--ink-dim); margin:10px 0 0; font-size:14px; line-height:1.7; }
+      .title-block p{ color:#c9c9d4; margin:16px 0 0; font-size:14px; line-height:1.8; font-weight:600; }
+      .title-cta{ display:flex; flex-direction:column; gap:12px; width:min(560px,100%); margin-top:30px; }
+      .cta-primary{ border:none; padding:17px 20px; font-size:20px; font-weight:900; letter-spacing:.14em; color:#fff;
+        background:linear-gradient(100deg,#f02338,#b30d20); transform:skewX(-6deg);
+        box-shadow:8px 8px 0 rgba(0,0,0,.65), 0 10px 30px rgba(224,26,43,.35); }
+      .cta-primary span{ display:inline-block; transform:skewX(6deg); }
+      .cta-primary:active{ transform:skewX(-6deg) translateY(2px); }
+      .cta-sub{ border:2px solid rgba(255,255,255,.75); padding:13px 20px; font-size:15px; font-weight:800; letter-spacing:.12em; color:#fff;
+        background:rgba(10,10,14,.72); transform:skewX(-6deg); }
+      .cta-sub span{ display:inline-block; transform:skewX(6deg); }
+      .cta-sub:active{ transform:skewX(-6deg) translateY(2px); }
+      #screen-title .card, #screen-title .audio-panel, #screen-title .howto{ border-radius:4px; border-color:#3a3a46; background:linear-gradient(180deg,rgba(24,24,30,.94),rgba(14,14,18,.94)); }
+      #screen-title .card h2, #screen-title .howto h3{ font-weight:900; font-style:italic; letter-spacing:.1em; }
       .card{ width:min(560px,100%); background:linear-gradient(180deg,var(--panel2),var(--panel));
         border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-top:22px;
         box-shadow:0 18px 50px rgba(0,0,0,.5); }
       .card h2{ margin:0 0 6px; font-size:17px; letter-spacing:.08em; }
       .card .hint{ color:var(--ink-dim); font-size:13px; line-height:1.7; margin:0 0 14px; }
 
-      #char-detail{ margin-top:18px; border-top:1px dashed var(--line); padding-top:16px; }
-      #char-detail.show{ animation:fadein .45s ease both; }
-      /* character select */
-      #select-card{ width:min(740px,100%); }
-      #char-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); gap:10px; }
-      .char-card{ text-align:left; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--panel);
-        color:var(--ink); display:flex; flex-direction:column; gap:5px; align-items:flex-start; min-height:44px; }
+      /* ---------- Character select screen（ヴァンサバ式レイアウト × 案B） ---------- */
+      #screen-select{ display:none; height:100dvh; flex-direction:column; position:relative; overflow:hidden;
+        background:
+          linear-gradient(112deg, transparent 0 78%, rgba(224,26,43,.55) 78.2% 80%, transparent 80.2%),
+          linear-gradient(180deg,#0b0b0e,#101014 60%,#08080a); }
+      #screen-select.show{ display:flex; }
+      .select-head{ flex:0 0 auto; display:flex; align-items:center; gap:14px; padding:calc(12px + env(safe-area-inset-top)) 16px 10px;
+        border-bottom:3px solid #e01a2b; background:rgba(8,8,10,.85); }
+      .select-head h1{ margin:0; font-size:clamp(22px,4.6vw,34px); font-weight:900; font-style:italic; letter-spacing:.06em;
+        transform:skewX(-4deg); text-shadow:3px 3px 0 rgba(224,26,43,.8); white-space:nowrap; }
+      .select-head .sel-sub{ color:#b9b9c6; font-size:12px; font-weight:600; line-height:1.5; }
+      #select-back-btn{ flex:0 0 auto; border:2px solid rgba(255,255,255,.7); background:rgba(10,10,14,.8); color:#fff;
+        font-size:14px; font-weight:800; letter-spacing:.08em; padding:10px 18px; transform:skewX(-6deg); }
+      #select-back-btn span{ display:inline-block; transform:skewX(6deg); }
+      #select-back-btn:active{ transform:skewX(-6deg) translateY(1px); }
+      #char-scroll{ flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:14px 14px 18px; scrollbar-width:thin; }
+      #char-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:10px; max-width:1060px; margin:0 auto; }
+      @media (min-width:900px){ #char-grid{ grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); } }
+      .char-card{ position:relative; text-align:left; border:2px solid #33333e; border-radius:4px; padding:8px 8px 10px; background:linear-gradient(180deg,#1b1b21,#101014);
+        color:var(--ink); display:flex; flex-direction:column; gap:4px; align-items:stretch; min-height:44px; overflow:hidden; }
       button.char-card{ cursor:pointer; }
-      .char-card canvas{ width:84px; height:84px; align-self:center; border-radius:10px; border:1px solid var(--line); image-rendering:pixelated;
-        background:radial-gradient(circle at 50% 32%, rgba(150,120,255,.16), rgba(10,12,28,.4) 72%); }
-      .char-card .nm{ font-weight:800; font-size:16px; }
-      .char-card .gr{ font-size:11px; color:var(--gold); letter-spacing:.04em; line-height:1.5; }
-      .char-card .st2{ font-size:12px; color:var(--ink-dim); line-height:1.6; }
+      .char-card::after{ content:""; position:absolute; left:0; right:0; top:0; height:4px;
+        background:linear-gradient(90deg,#e01a2b 0 34%, transparent 34%); opacity:.55; }
+      .char-card canvas.port{ width:84px; height:84px; align-self:center; border:1px solid #33333e; image-rendering:pixelated;
+        background:radial-gradient(circle at 50% 32%, rgba(224,26,43,.14), rgba(8,8,12,.55) 72%); }
+      .char-card .nm{ font-weight:900; font-size:15px; letter-spacing:.03em; line-height:1.3; }
+      .char-card .icon-badge{ position:absolute; right:6px; bottom:6px; width:34px; height:34px; border:2px solid #c9c9d4;
+        background:#0a0a0e; display:flex; align-items:center; justify-content:center; }
+      .char-card .icon-badge canvas{ width:28px; height:28px; image-rendering:pixelated; }
+      .char-card.selected{ border-color:#ff2233; box-shadow:0 0 0 2px rgba(255,34,51,.55), 0 0 24px rgba(224,26,43,.65), inset 0 0 26px rgba(224,26,43,.16); }
+      .char-card.selected::after{ opacity:1; background:linear-gradient(90deg,#ff2233 0 100%, transparent); }
+      .char-card.selected .nm{ color:#ff5b6a; }
+      /* 下部：選択中キャラの詳細バー */
+      #char-detail{ flex:0 0 auto; display:flex; gap:14px; align-items:stretch; padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+        border-top:3px solid #e01a2b; background:linear-gradient(180deg,rgba(20,20,26,.97),rgba(10,10,13,.99));
+        box-shadow:0 -14px 34px rgba(0,0,0,.55); max-height:46dvh; }
+      #char-detail.show{ animation:fadein .3s ease both; }
+      .detail-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:6px; overflow:hidden; }
+      .detail-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+      .detail-head #ap-name{ font-size:clamp(19px,3.4vw,26px); font-weight:900; font-style:italic; letter-spacing:.04em; transform:skewX(-3deg); }
+      .detail-head .icon-badge{ width:38px; height:38px; border:2px solid #ff2233; background:#0a0a0e; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; }
+      .detail-head .icon-badge canvas{ width:32px; height:32px; image-rendering:pixelated; }
+      .detail-rows{ display:flex; flex-wrap:wrap; gap:2px 18px; }
+      .detail-rows .appr-row{ border-bottom:none; padding:2px 0; font-size:12.5px; gap:8px; }
+      .detail-rows .appr-row .k{ font-size:11px; }
+      #ap-kit{ flex:1 1 auto; min-height:0; overflow-y:auto; margin-top:2px; scrollbar-width:thin; }
+      #start-btn{ flex:0 0 auto; align-self:flex-end; }
       .char-card .fl{ font-size:12px; color:var(--ink-faint); line-height:1.6; }
-      .char-card.selected{ border-color:var(--gold); box-shadow:0 0 20px rgba(255,215,106,.35), inset 0 0 22px rgba(255,215,106,.06); }
       .char-card.locked{ opacity:.5; filter:grayscale(.85); align-items:center; text-align:center; justify-content:flex-start; }
       .char-card .qmark{ font-size:42px; line-height:1.15; color:var(--ink-faint); }
       .next-badge{ display:inline-block; font-size:11px; font-weight:800; letter-spacing:.1em; color:#1c1502;
@@ -92,18 +143,23 @@
       .appr-row .v{ font-weight:700; text-align:right; }
       .grade-special{ color:var(--gold); text-shadow:0 0 12px rgba(255,215,106,.6); }
       .kit-banner{ margin-top:14px; border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.7; }
-      .appr-portrait-row{ display:flex; gap:14px; align-items:stretch; margin-top:14px; }
-      .appr-portrait-row .kit-banner{ margin-top:0; flex:1; }
-      #ap-portrait{ width:96px; height:96px; flex:0 0 96px; align-self:center; border-radius:12px; border:1px solid var(--line); image-rendering:pixelated;
-        background:radial-gradient(circle at 50% 32%, rgba(150,120,255,.16), rgba(10,12,28,.4) 72%); }
-      @media (max-width:480px){ #ap-portrait{ width:80px; height:80px; flex-basis:80px; } }
+      #ap-portrait{ width:118px; height:118px; flex:0 0 118px; align-self:center; border:2px solid #e01a2b; image-rendering:pixelated;
+        background:radial-gradient(circle at 50% 32%, rgba(224,26,43,.16), rgba(8,8,12,.55) 72%); box-shadow:0 0 18px rgba(224,26,43,.35); }
+      @media (max-width:560px){ #ap-portrait{ width:84px; height:84px; flex-basis:84px; } #char-detail{ max-height:52dvh; } }
+      @media (orientation:landscape) and (max-height:600px){
+        #ap-portrait{ width:76px; height:76px; flex-basis:76px; }
+        #char-detail{ max-height:52dvh; padding-top:8px; }
+        .select-head{ padding-top:calc(6px + env(safe-area-inset-top)); padding-bottom:6px; }
+        .char-card canvas.port{ width:64px; height:64px; }
+      }
       .kit-gojo{ background:rgba(77,178,255,.1); border:1px solid rgba(77,178,255,.45); }
       .kit-sukuna{ background:rgba(255,90,60,.1); border:1px solid rgba(255,90,60,.5); }
       .kit-banner b{ font-size:16px; }
-      #start-btn{ width:100%; margin-top:16px; border:none; border-radius:10px; padding:15px;
-        background:linear-gradient(90deg,#3155d4,#7a3fd1); color:#fff; font-size:18px; font-weight:800; letter-spacing:.16em;
-        box-shadow:0 8px 26px rgba(90,60,220,.45); }
-      #start-btn:active{ transform:translateY(1px); }
+      #start-btn{ border:none; padding:16px 26px; min-width:min(300px,44vw);
+        background:linear-gradient(100deg,#f02338,#b30d20); color:#fff; font-size:clamp(16px,2.6vw,20px); font-weight:900; letter-spacing:.1em;
+        transform:skewX(-6deg); box-shadow:7px 7px 0 rgba(0,0,0,.65), 0 10px 28px rgba(224,26,43,.4); }
+      #start-btn:active{ transform:skewX(-6deg) translateY(2px); }
+      @media (max-width:560px){ #start-btn{ min-width:0; width:100%; } #char-detail{ flex-wrap:wrap; } .detail-main{ flex:1 1 100%; order:-1; } #ap-portrait{ order:0; } #start-btn{ order:1; flex:1 1 auto; } }
 
       .howto{ width:min(560px,100%); margin-top:22px; color:var(--ink-dim); font-size:13px; line-height:1.9;
         background:rgba(18,21,42,.6); border:1px solid var(--line); border-radius:var(--radius); padding:16px 20px; }
@@ -358,7 +414,7 @@
       .set-btn.on{ color:var(--xp); border-color:rgba(87,255,217,.5); }
       /* ---------- audio settings (pause menu) ---------- */
       .audio-panel{ width:min(420px,100%); margin-top:14px; background:rgba(18,21,42,.85); border:1px solid var(--line); border-radius:12px; padding:12px 16px 14px; }
-      #title-audio{ width:min(740px,100%); margin-top:22px; }
+      #title-audio{ width:min(560px,100%); margin-top:22px; }
       #t-set-mute.on{ color:#ff8296; border-color:rgba(255,77,94,.55); }
       .audio-title{ margin:0 0 6px; font-size:12px; letter-spacing:.14em; color:var(--ink-dim); text-align:center; }
       .audio-row{ display:flex; align-items:center; gap:12px; font-size:13px; color:var(--ink); padding:3px 0; }
@@ -367,7 +423,7 @@
       .audio-note{ margin:8px 0 0; font-size:11.5px; color:var(--ink-faint); text-align:center; }
       #set-mute.on{ color:#ff8296; border-color:rgba(255,77,94,.55); }
       /* ---------- personal records (local only) ---------- */
-      #records-entry{ width:min(740px,100%); }
+      #records-entry{ width:min(560px,100%); }
       #records-entry .rec-entry-row{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
       #records-entry .rec-entry-sum{ color:var(--ink-dim); font-size:13.5px; line-height:1.7; }
       #records-entry .rec-entry-sum b{ color:var(--gold); font-size:16px; }
@@ -476,27 +532,16 @@
     </style>
   </head>
   <body>
-    <!-- ================= Title / character select ================= -->
+    <!-- ================= Title ================= -->
     <div id="screen-title">
       <div class="title-block">
-        <h1 class="serif"><span class="t-line">呪術廻戦</span><span class="t-line">カースサバイバーズ</span></h1>
+        <h1><span class="t-line">呪術廻戦</span><span class="t-line t-line2">カースサバイバーズ</span></h1>
         <p>呪術廻戦の術師を選んで戦う、ファンメイドのサバイバーズ。<br />湧き続ける呪霊を、ただ祓い続けろ。</p>
       </div>
 
-      <div class="card" id="select-card">
-        <h2>キャラクター選択</h2>
-        <p class="hint">カードを選ぶと詳細が出る。「出陣」でその術師のランが始まる（選んだカードをもう一度押しても出陣できる）。</p>
-        <div id="char-grid"></div>
-
-        <div id="char-detail">
-          <div class="appr-row"><span class="k">名　前</span><span class="v" id="ap-name">—</span></div>
-          <div class="appr-row"><span class="k">等　級</span><span class="v" id="ap-grade">—</span></div>
-          <div class="appr-row"><span class="k">術　式</span><span class="v" id="ap-tech">—</span></div>
-          <div class="appr-row"><span class="k">領域展開</span><span class="v" id="ap-domain">—</span></div>
-          <div class="appr-row"><span class="k">反転術式</span><span class="v" id="ap-rct">—</span></div>
-          <div class="appr-portrait-row"><canvas id="ap-portrait" width="112" height="112" aria-hidden="true"></canvas><div class="kit-banner" id="ap-kit"></div></div>
-          <button id="start-btn" type="button">夜の帳へ ― 出陣</button>
-        </div>
+      <div class="title-cta">
+        <button class="cta-primary" id="to-select-btn" type="button"><span>キャラクター選択</span></button>
+        <button class="cta-sub" id="title-start-btn" type="button"><span>夜の帳へ ― 出陣</span></button>
       </div>
 
       <div class="audio-panel" id="title-audio">
@@ -573,6 +618,32 @@
           <li><b>狗巻棘は実装済み</b>（呪言。解放した言葉がランダムにローテーション発動（連続同一なし）、漢字が放射状に弾ける／言葉は原作＋ファンパレ ― ローテーション15種＋ボタンの言葉2種 ― 動くな・止まれ・吹っ飛べ・眠れ・逃げろ・捻れろ・爆ぜろ・潰れろ・戻れ・防げ・砕けろ・崩れろ・朽ちろ・弾けろ・裂けろ・堕ちろ＋護りの「止まれ」／資源は喉ゲージ＝スタミナ式で自動回復、「散れ」は無料、ライン割れ分はHPでも払い「喉の鍛錬」で軽減／ボタンは領域枠の手動「吹っ飛べ」デラックス・手動「防げ」・大技「死ね」の3つ／黒閃・領域・反転術式は原作通り全てなし）。</li>
           <li><b>パンダは実装済み</b>（呪骸 ― パンダではない。受けたダメージを「蓄積」に変えて火力に転じるタンク型。蓄積は時間で減らず、ゴリラ核の燃料になる／手動の核切替はパンダ核↔ゴリラ核のみ ― パンダ核で貯め、ゴリラ核は燃料が続く限り大暴れ（激震掌の震撃＋地面叩き震動波）。形態で大きさも変わる（ゴリラ約1.25倍・お姉ちゃん約1.15倍、判定は不変）／お姉ちゃん核（トリケラトプス）はHP25%以下で自動発動の3核最強 ― 拳と特大ツノ発射が自動、突進は専用ボタン。細く女性的な体つき＋大きなフリル、発動直後は照れて一拍。終わればHP4割まで回復／致命傷は核が身代わり ― 砕けた核はそのランで使えず、勾玉より先に核が受ける／領域枠は「三核解放」／黒閃・反転術式・領域は原作通り全てなし）。</li>
         </ul>
+      </div>
+    </div>
+
+    <!-- ================= Character select ================= -->
+    <div id="screen-select">
+      <div class="select-head">
+        <button id="select-back-btn" type="button"><span>← タイトルへ</span></button>
+        <h1>キャラクター選択</h1>
+        <p class="sel-sub">カードを選ぶと下に詳細が出る。「出陣」でその術師のランが始まる（選んだカードをもう一度押しても出陣できる）。</p>
+      </div>
+      <div id="char-scroll">
+        <div id="char-grid"></div>
+      </div>
+      <div id="char-detail">
+        <canvas id="ap-portrait" width="112" height="112" aria-hidden="true"></canvas>
+        <div class="detail-main">
+          <div class="detail-head"><span id="ap-name">—</span><span class="icon-badge"><canvas id="ap-icon" width="56" height="56" aria-hidden="true"></canvas></span></div>
+          <div class="detail-rows">
+            <div class="appr-row"><span class="k">等　級</span><span class="v" id="ap-grade">—</span></div>
+            <div class="appr-row"><span class="k">術　式</span><span class="v" id="ap-tech">—</span></div>
+            <div class="appr-row"><span class="k">領域展開</span><span class="v" id="ap-domain">—</span></div>
+            <div class="appr-row"><span class="k">反転術式</span><span class="v" id="ap-rct">—</span></div>
+          </div>
+          <div class="kit-banner" id="ap-kit"></div>
+        </div>
+        <button id="start-btn" type="button">夜の帳へ ― 出陣</button>
       </div>
     </div>
 
@@ -2250,6 +2321,99 @@ function drawPortrait(kit,target){
   const rc=cv.getContext("2d"); rc.clearRect(0,0,112,112); rc.imageSmoothingEnabled=false; rc.drawImage(_portraitLow,0,0,112,112);
 }
 
+/* 代表アイコン（初期武器・術式の看板）: 56×56キャンバスへ図形で描く小さなドット絵アイコン */
+function drawCharIcon(kit,target){
+  const cv=target; if(!cv) return;
+  const c=cv.getContext("2d"); c.clearRect(0,0,56,56); c.lineWidth=3; c.lineJoin="round"; c.lineCap="round";
+  function txt(s,col){ c.fillStyle=col; c.font="900 34px 'Hiragino Kaku Gothic ProN',sans-serif"; c.textAlign="center"; c.textBaseline="middle"; c.fillText(s,28,30); }
+  function fist(skin,shade){
+    c.fillStyle=skin; c.strokeStyle=shade; c.lineWidth=2.5;
+    c.beginPath(); c.moveTo(14,26); c.lineTo(14,44); c.quadraticCurveTo(14,50,20,50); c.lineTo(38,50); c.quadraticCurveTo(44,50,44,43); c.lineTo(44,24); c.closePath(); c.fill(); c.stroke();
+    [18,26,34,41].forEach(function(x,i){ c.beginPath(); c.arc(x,22-(i===1||i===2?3:0),5.4,Math.PI,0); c.fill(); c.stroke(); });
+    c.beginPath(); c.moveTo(14,34); c.quadraticCurveTo(6,32,8,24); c.quadraticCurveTo(9,19,14,21); c.fill(); c.stroke();
+    c.strokeStyle=shade; c.beginPath(); c.moveTo(18,30); c.lineTo(40,30); c.stroke();
+  }
+  function blade(x1,y1,x2,y2,w,col){ c.strokeStyle=col; c.lineWidth=w; c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); }
+  if(kit==="yuji"||kit==="todo"){ fist("#e8a183","#8a4b32"); }
+  else if(kit==="toji"){ fist("#d99a76","#7c4630"); c.strokeStyle="#3a3a42"; c.lineWidth=3; c.beginPath(); c.moveTo(8,50); c.lineTo(20,38); c.stroke(); }
+  else if(kit==="sukuna"){ txt("解","#ff5a3c"); }
+  else if(kit==="inumaki"){ txt("止","#cfd6ff"); }
+  else if(kit==="gojo"){
+    const g=c.createRadialGradient(28,28,2,28,28,20); g.addColorStop(0,"#eaf7ff"); g.addColorStop(.35,"#4db2ff"); g.addColorStop(1,"rgba(30,80,220,0)");
+    c.fillStyle=g; c.beginPath(); c.arc(28,28,20,0,Math.PI*2); c.fill();
+    c.fillStyle="#bfe6ff"; c.beginPath(); c.arc(28,28,7,0,Math.PI*2); c.fill();
+  }
+  else if(kit==="yuta"){
+    blade(14,42,40,16,7,"#dfe6f2"); blade(40,16,45,11,7,"#f4f7fb");
+    c.strokeStyle="#ffd76a"; c.lineWidth=4; c.beginPath(); c.moveTo(12,36); c.lineTo(20,44); c.stroke();
+    c.strokeStyle="#5a2d82"; c.lineWidth=5; c.beginPath(); c.moveTo(16,40); c.lineTo(9,47); c.stroke();
+  }
+  else if(kit==="geto"){
+    c.strokeStyle="#1c1c22"; c.lineWidth=8;
+    [[10,44,22,34],[24,32,34,24],[36,22,47,11]].forEach(function(s){ c.beginPath(); c.moveTo(s[0],s[1]); c.lineTo(s[2],s[3]); c.stroke(); });
+    c.strokeStyle="#c9a24d"; c.lineWidth=3;
+    [[23,33],[35,23]].forEach(function(p){ c.beginPath(); c.arc(p[0],p[1],4,0,Math.PI*2); c.stroke(); });
+  }
+  else if(kit==="kenjaku"){
+    c.strokeStyle="#8a5adf"; c.lineWidth=5; c.beginPath();
+    for(let i=0;i<=20;i++){ const t=i/20, x=8+t*40, y=28+Math.sin(t*Math.PI*3)*11; if(i===0)c.moveTo(x,y); else c.lineTo(x,y); } c.stroke();
+    c.strokeStyle="#b06bff"; c.lineWidth=1.8;
+    for(let i=1;i<8;i++){ const t=i/8, x=8+t*40, y=28+Math.sin(t*Math.PI*3)*11; c.beginPath(); c.moveTo(x,y-3); c.lineTo(x-3,y-9); c.moveTo(x,y+3); c.lineTo(x+3,y+9); c.stroke(); }
+    c.fillStyle="#e6ccff"; c.beginPath(); c.arc(48,28-Math.sin(Math.PI*3)*0+0,3.4,0,Math.PI*2); c.fill();
+  }
+  else if(kit==="takaba"){
+    c.fillStyle="#fff6ea"; c.strokeStyle="#e0483e"; c.lineWidth=2.5;
+    c.beginPath(); c.moveTo(28,40); c.lineTo(10,14); c.quadraticCurveTo(28,4,46,14); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle="#e0483e"; c.lineWidth=1.6; c.beginPath(); c.moveTo(28,40); c.lineTo(19,12); c.moveTo(28,40); c.lineTo(28,9); c.moveTo(28,40); c.lineTo(37,12); c.stroke();
+    c.strokeStyle="#8a5a2b"; c.lineWidth=5; c.beginPath(); c.moveTo(28,40); c.lineTo(28,50); c.stroke();
+  }
+  else if(kit==="hakari"){
+    c.fillStyle="#9aa2b1"; c.fillRect(10,8,36,40); c.strokeStyle="#ffd76a"; c.lineWidth=3; c.strokeRect(10,8,36,40);
+    c.fillStyle="#2b3242"; c.fillRect(15,13,10,14); c.fillRect(31,13,10,14);
+    c.strokeStyle="#e01a2b"; c.lineWidth=2.5; c.beginPath(); c.moveTo(28,8); c.lineTo(28,48); c.stroke();
+    c.fillStyle="#ffd76a"; c.fillRect(24,32,8,4);
+  }
+  else if(kit==="megumi"){
+    c.fillStyle="#eef0ff";
+    c.beginPath(); c.ellipse(26,36,14,8,0,0,Math.PI*2); c.fill();
+    c.beginPath(); c.arc(40,27,7.5,0,Math.PI*2); c.fill();
+    c.beginPath(); c.moveTo(35,22); c.lineTo(33,13); c.lineTo(39,18); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(13,32); c.lineTo(6,24); c.lineTo(14,26); c.closePath(); c.fill();
+    c.fillRect(18,40,4,8); c.fillRect(32,40,4,8);
+    c.fillStyle="#14141c"; c.beginPath(); c.arc(43,26,1.8,0,Math.PI*2); c.fill();
+  }
+  else if(kit==="maki"){
+    blade(12,44,42,14,6,"#cfd8e6"); blade(42,14,48,8,6,"#eef3fa");
+    c.strokeStyle="#8a93a8"; c.lineWidth=2; c.beginPath(); c.moveTo(20,32); c.lineTo(26,34); c.moveTo(27,25); c.lineTo(33,27); c.moveTo(34,18); c.lineTo(40,20); c.stroke();
+    c.strokeStyle="#7a4a21"; c.lineWidth=5; c.beginPath(); c.moveTo(12,44); c.lineTo(7,49); c.stroke();
+  }
+  else if(kit==="nobara"){
+    c.strokeStyle="#c9ccd6"; c.lineWidth=4; c.beginPath(); c.moveTo(20,10); c.lineTo(20,38); c.stroke();
+    c.fillStyle="#c9ccd6"; c.beginPath(); c.moveTo(16,38); c.lineTo(24,38); c.lineTo(20,48); c.closePath(); c.fill();
+    c.fillStyle="#9aa0ae"; c.fillRect(13,6,14,6);
+    c.fillStyle="#8a5a2b"; c.fillRect(38,20,5,22);
+    c.fillStyle="#6d7280"; c.fillRect(31,12,19,9);
+  }
+  else if(kit==="nanami"){
+    c.fillStyle="#d8dce6"; c.beginPath(); c.moveTo(10,12); c.lineTo(38,12); c.lineTo(38,32); c.quadraticCurveTo(24,38,10,30); c.closePath(); c.fill();
+    c.strokeStyle="#8a93a8"; c.lineWidth=2; c.stroke();
+    c.strokeStyle="#8a5a2b"; c.lineWidth=6; c.beginPath(); c.moveTo(40,16); c.lineTo(49,9); c.stroke();
+    c.fillStyle="#b3242f"; c.beginPath(); c.arc(20,21,2.4,0,Math.PI*2); c.fill();
+  }
+  else if(kit==="choso"){
+    c.fillStyle="#e02334"; c.beginPath(); c.moveTo(22,6); c.lineTo(27,30); c.lineTo(22,42); c.lineTo(17,30); c.closePath(); c.fill();
+    c.fillStyle="#ff5a76"; c.beginPath(); c.moveTo(36,12); c.lineTo(40,30); c.lineTo(36,40); c.lineTo(32,30); c.closePath(); c.fill();
+    c.fillStyle="#8f1030"; c.beginPath(); c.arc(28,48,3,0,Math.PI*2); c.fill();
+  }
+  else if(kit==="panda"){
+    c.fillStyle="#eef0ea"; c.beginPath(); c.arc(28,28,17,0,Math.PI*2); c.fill();
+    c.strokeStyle="#26262e"; c.lineWidth=3; c.beginPath(); c.arc(28,28,17,0,Math.PI*2); c.stroke();
+    c.fillStyle="#e01a2b"; c.beginPath(); c.arc(28,28,8,0,Math.PI*2); c.fill();
+    c.fillStyle="#ffd76a"; c.beginPath(); c.arc(28,28,3.4,0,Math.PI*2); c.fill();
+  }
+  else { txt("？","#a7abd0"); }
+}
+
 /* character select: cards + detail panel (the old appraisal card, now pure flavor) */
 (function(){
   const grid=document.getElementById("char-grid");
@@ -2270,18 +2434,20 @@ function drawPortrait(kit,target){
     banner.className="kit-banner "+(ch.kit==="gojo"?"kit-gojo":(ch.kit==="yuji"?"kit-yuji":(ch.kit==="yuta"?"kit-yuta":(ch.kit==="geto"?"kit-geto":(ch.kit==="kenjaku"?"kit-kenjaku":(ch.kit==="megumi"?"kit-megumi":(ch.kit==="todo"?"kit-todo":(ch.kit==="maki"?"kit-maki":(ch.kit==="nobara"?"kit-nobara":(ch.kit==="nanami"?"kit-nanami":(ch.kit==="choso"?"kit-choso":(ch.kit==="toji"?"kit-toji":(ch.kit==="takaba"?"kit-takaba":(ch.kit==="hakari"?"kit-hakari":(ch.kit==="inumaki"?"kit-inumaki":(ch.kit==="panda"?"kit-panda":"kit-sukuna"))))))))))))))));
     banner.innerHTML=ch.kitText;
     drawPortrait(ch.kit);
+    drawCharIcon(ch.kit, document.getElementById("ap-icon"));
     const detail=document.getElementById("char-detail");
     detail.classList.remove("show"); void detail.offsetWidth; detail.classList.add("show");
     document.getElementById("start-btn").textContent="夜の帳へ ― "+ch.name+"で出陣";
+    const tsb=document.getElementById("title-start-btn");
+    if(tsb) tsb.innerHTML="<span>夜の帳へ ― "+ch.name+"で出陣</span>";
   }
   CHARACTERS.forEach(function(ch){
     const b=document.createElement("button"); b.type="button"; b.className="char-card"; b.dataset.kit=ch.kit;
-    b.innerHTML='<canvas width="112" height="112" aria-hidden="true"></canvas><div class="nm"></div><div class="gr"></div><div class="st2"></div><div class="fl"></div>';
+    b.setAttribute("aria-label",ch.name);
+    b.innerHTML='<div class="nm"></div><canvas class="port" width="112" height="112" aria-hidden="true"></canvas><span class="icon-badge"><canvas width="56" height="56" aria-hidden="true"></canvas></span>';
     b.querySelector(".nm").textContent=ch.name;
-    b.querySelector(".gr").textContent=ch.grade+" ― "+ch.tech;
-    b.querySelector(".st2").textContent=ch.style;
-    b.querySelector(".fl").textContent=ch.flavor;
-    drawPortrait(ch.kit, b.querySelector("canvas"));
+    drawPortrait(ch.kit, b.querySelector("canvas.port"));
+    drawCharIcon(ch.kit, b.querySelector(".icon-badge canvas"));
     b.addEventListener("click",function(){
       if(selectedChar && selectedChar.kit===ch.kit){ startSelected(); return; } // 選んだカードをもう一度押すとそのまま出陣
       selectChar(ch.kit);
@@ -2296,6 +2462,24 @@ function drawPortrait(kit,target){
     grid.appendChild(l);
   }
   document.getElementById("start-btn").addEventListener("click",startSelected);
+  /* タイトル ⇔ キャラ選択 の画面遷移 */
+  function showSelect(){
+    document.getElementById("screen-title").style.display="none";
+    document.getElementById("screen-select").classList.add("show");
+    window.scrollTo(0,0);
+  }
+  function showTitle(){
+    document.getElementById("screen-select").classList.remove("show");
+    document.getElementById("screen-title").style.display="";
+    window.scrollTo(0,0);
+  }
+  const toSel=document.getElementById("to-select-btn");
+  if(toSel) toSel.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showSelect(); });
+  const backBtn=document.getElementById("select-back-btn");
+  if(backBtn) backBtn.addEventListener("click",function(){ AudioSys.ensure(); AudioSys.seClick(); showTitle(); });
+  const tStart=document.getElementById("title-start-btn");
+  if(tStart) tStart.addEventListener("click",startSelected);
+  window.__showTitleFromSelect=showTitle;
   selectChar("yuji");
 })();
 </script>
@@ -3332,6 +3516,7 @@ const STATION_DEFS=[
 /* ---------- game setup ---------- */
 function startGame(appr){
   document.getElementById("screen-title").style.display="none";
+  document.getElementById("screen-select").classList.remove("show");
   document.getElementById("screen-game").classList.add("show");
   document.getElementById("gameover-overlay").classList.remove("show");
   document.getElementById("pause-overlay").classList.remove("show");
@@ -8570,6 +8755,7 @@ function openRecords(){
   renderRecords();
   document.getElementById("records-clear-confirm").classList.remove("show");
   document.getElementById("screen-title").style.display="none";
+  document.getElementById("screen-select").classList.remove("show");
   document.getElementById("screen-records").classList.add("show");
   window.scrollTo(0,0);
 }
@@ -8626,6 +8812,7 @@ function quitToTitle(){
   AudioSys.toTitle(); // タイトルに戻ったらタイトル曲へフェード切替（スロットが空ならメイン曲がそのまま続く）
   document.getElementById("screen-game").classList.remove("show");
   document.getElementById("screen-records").classList.remove("show");
+  document.getElementById("screen-select").classList.remove("show");
   document.getElementById("screen-title").style.display="";
   document.getElementById("pause-overlay").classList.remove("show");
   document.getElementById("gameover-overlay").classList.remove("show");
