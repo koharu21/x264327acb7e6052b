@@ -8529,6 +8529,7 @@ function updateMinions(dt){
     }
     const ml=Math.hypot(mx,my)||1;
     if(mx!==0||my!==0){ m.x+=mx/ml*spd*dt; m.y+=my/ml*spd*dt; }
+    const mhv=(mx!==0||my!==0? mx/ml*spd:0)+m.kbx; if(Math.abs(mhv)>25) m.faceDir=mhv>0?1:-1; // 向き（見た目のみ）: 配下も移動方向を向く
     m.x+=m.kbx*dt; m.y+=m.kby*dt; m.kbx*=Math.exp(-6*dt); m.kby*=Math.exp(-6*dt);
     // 敵との接触で配下も傷つく
     for(let j=0;j<G.enemies.length;j++){ const e=G.enemies[j]; if(e.dead) continue;
@@ -11758,6 +11759,8 @@ function update(dt){
           P.poseKind="punch"; P.poseT=0.18; P.poseDur=0.18; P.poseAng=Math.atan2(e.y-P.y,e.x-P.x);
           hitEnemy(e,P.meleeDmg,{physical:true,kb:P.meleeKB,heavy:true});
           spawnParticles(e.x,e.y,7,"#cfe6ff",180,3.2,0.3);
+          spawnSwingArc(P.x,P.y,P.poseAng,P.meleeRange+24,false); // Poncle式の白弧（五条の拳にも ― 前便の対象漏れ分）
+          spawnCurseCoat(P.x+Math.cos(P.poseAng)*36,P.y+Math.sin(P.poseAng)*36,P.poseAng,25); // 蒼を纏った拳にも二層呪力（外側=黒〜濃紺／内側=水色〜青）
           // 蒼を纏った拳: 着弾点の周りの軽い敵を一歩引き寄せる（蒼の圧縮塊の餌になる）
           for(let j=0;j<G.enemies.length;j++){ const o=G.enemies[j]; if(o.dead||o===e) continue;
             const resist=KB_RESIST[o.type]!==undefined?KB_RESIST[o.type]:0.85;
@@ -12014,6 +12017,7 @@ function update(dt){
         if(dist2(e.x,e.y,P.x,P.y)<(52+e.r)*(52+e.r)){ if(P.dkSet) P.dkSet.add(e);
           hitEnemy(e,P.dkDmg,{physical:true,kb:980,dirX:P.dkVx,dirY:P.dkVy,heavy:true});
           spawnText(e.x,e.y-e.r-16,"ドロップキック！","#ffd76a",13);
+          spawnCurseCoat(e.x,e.y,Math.atan2(P.dkVy,P.dkVx),24); // 蹴りの着弾点で二層呪力が弾ける
           if(!e.dead){ e.propT=Math.max(e.propT||0,1.2); e.prop="spin"; }
         } }
       if(P.dkT<=0) P.dkSet=null;
@@ -12828,12 +12832,16 @@ function update(dt){
             P.dkT=0.30; P.dkVx=Math.cos(aim)*1180; P.dkVy=Math.sin(aim)*1180; P.dkSet=new Set();
             P.poseKind="spin"; P.poseT=0.3; P.poseDur=0.3; P.poseAng=aim;
             spawnText(P.x,P.y-52,"ドロップキック！","#ffd76a",15);
+            spawnSwingArc(P.x,P.y,aim,76,false); // 蹴り出しにも白弧（前便の対象漏れ分）
+            spawnCurseCoat(P.x+Math.cos(aim)*38,P.y+Math.sin(aim)*38,aim,25); // 蹴り足に二層呪力
             takabaGain(8);
             AudioSys.seDash();
           } else {
             P.hariAlt=-(P.hariAlt||1);
             P.poseKind="swipe"; P.poseT=0.16; P.poseDur=0.16; P.poseAng=aim;
             G.arcs.push({x:P.x,y:P.y,ang:aim,half:P.hariArc+0.15,r:P.hariRange+14,t:0,dur:0.16,color:"255,220,120"});
+            spawnSwingArc(P.x,P.y,aim,P.hariRange+22,false); // ハリセンにも白弧（前便の対象漏れ分）
+            spawnCurseCoat(P.x+Math.cos(aim)*36,P.y+Math.sin(aim)*36,aim,24); // ハリセンに二層呪力
             let hitAny=false;
             for(let j=0;j<G.enemies.length;j++){ const en=G.enemies[j]; if(en.dead) continue;
               const dd=Math.hypot(en.x-P.x,en.y-P.y);
@@ -14143,6 +14151,7 @@ function update(dt){
       const ml=Math.hypot(mx,my)||1;
       e.x+= (mx/ml*spd*slow + e.kbx)*dt;
       e.y+= (my/ml*spd*slow + e.kby)*dt;
+      const hvx=mx/ml*spd*slow+e.kbx; if(Math.abs(hvx)>25) e.faceDir=hvx>0?1:-1; // 向き（見た目のみ・数値は不変）: 水平の移動方向を記録し、微小移動では直前の向きを保持する
     }
     e.kbx*=Math.exp(-6*dt); e.kby*=Math.exp(-6*dt);
     // contact damage（捌で斬り刻んでいる相手からは被ダメージ軽減／特級の接触は無下限ゲージを重く削る）
@@ -14419,7 +14428,8 @@ function drawYujiGrid(x,y,alpha,ghost){
   const CELL=61.5/48, GW=37*CELL, GH=48*CELL; // 表示の背丈は差し替え前（縦30マス×2.05＝61.5）と同一に保つ
   const ox=x-GW/2, oy=y+28.3+bob-GH; // 足元の着地点は従来スプライトに揃える
   ctx.translate(lx,ly); // 踏み込みオフセット（反転の外側＝画面座標で攻撃方向へ寄せる）
-  ctx.translate(x,0); ctx.scale(yujiFaceDir,1); ctx.translate(-x,0); // 左右反転（残像も同じ向きで追随）
+  const yLook= ghost? (Math.cos(AFT_FACE)>=0?1:-1) : yujiFaceDir; // 残像は生成時の本体の向きを引き継ぐ。虎杖は正面素材なので通常反転
+  ctx.translate(x,0); ctx.scale(yLook,1); ctx.translate(-x,0); // 左右反転（残像も同じ向きで追随）
   for(let r=0;r<48;r++){ const row=grid[r];
     for(let c=0;c<37;c++){ const col=YUJI_PAL[row[c]]; if(!col) continue;
       ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
@@ -15375,7 +15385,13 @@ const BODY_GRIDS={
 };
 /* 羂索: 夏油傑グリッドのコピーを kenjaku 用グリッドとして登録する（夏油側の登録・描画は無変更）。紫オーラは drawGridFigure 側の羂索分岐で従来通り付ける */
 BODY_GRIDS.kenjaku={ pal:Object.assign({},BODY_GRIDS.geto.pal), rows:BODY_GRIDS.geto.rows.slice() };
-const gridFaceDir={gojo:1,megumi:1,nobara:1,yuta:1,choso:1,toji:1,nanami:1,geto:1,todo:1,inumaki:1,maki:1,panda:1,takaba:1,sukuna:1,hakari:1,kenjaku:1};
+const gridFaceDir={gojo:1,megumi:1,nobara:1,yuta:1,choso:1,toji:1,nanami:1,geto:1,todo:1,inumaki:1,maki:1,panda:1,takaba:1,sukuna:1,hakari:1,kenjaku:1}; // 値の意味は「絵が向くべき向き」（+1=右 / -1=左）。更新ルールは全経路共通: 攻撃の突進中は攻撃方向、それ以外は水平移動の向き、停止・微小移動では直前の向きを保持
+/* 素材向きテーブル（実物監査の確定事項）: 素材そのものが左向きのキャラは -1 ― 描画の反転を逆にして初めて進行方向を向く。
+   右向き素材（パンダ通常核）と正面素材（虎杖／五条／脹相／甚爾／七海／東堂／狗巻／真希／秤／高羽／パンダゴリラ核）は通常反転（+1） */
+const GRID_NATIVE={megumi:-1,nobara:-1,yuta:-1,geto:-1,kenjaku:-1,sukuna:-1}; // 左向き素材: 伏黒／釘崎／乙骨／夏油／羂索／宿儺（器）
+const ENEMY_NATIVE={jogo:-1}; // 左向き素材の敵: 漏瑚（真人／花御／陀艮・両形態は正面素材＝通常反転）
+let AFT_FACE=0; // 残像が生成時に引き継いだ向き（角度）。残像の描画直前に呼び出し側が代入し、残像は本体と同じ向きで描く
+let procFaceDir=1; // 手続き描画の形態（完全顕現の宿儺／お姉ちゃん核／秤の領域・大当たり形態）の向き。グリッドと同じルールで更新する
 function drawGridFigure(kit,x,y,alpha,ghost,gridKey){
   const def=BODY_GRIDS[gridKey||kit]; if(!def) return;
   const grid=def.rows, pal=def.pal, W=grid[0].length;
@@ -15409,7 +15425,7 @@ function drawGridFigure(kit,x,y,alpha,ghost,gridKey){
     ctx.fillStyle=grd; ctx.beginPath(); ctx.arc(x,y,auraR,0,TAU); ctx.fill();
     ctx.fillStyle="rgba(0,0,0,.4)"; ctx.beginPath(); ctx.ellipse(x,y+16,13,4.5,0,0,TAU); ctx.fill();
   }
-  if(isPlayer){
+  if(!ghost&&P){ // 向きの更新はプレイヤー本人／ゲスト／ブラザー（アニメ状態を一時差し替えして描く経路）共通: 突進（攻撃方向）＞水平移動の順。どちらでもなければ直前の向きを保持
     if(P.poseT>0&&P.poseKind&&Math.abs(Math.cos(P.poseAng))>0.35) gridFaceDir[kit]=Math.cos(P.poseAng)>0?1:-1;
     else if(Math.abs(P.vx)>25) gridFaceDir[kit]=P.vx>0?1:-1;
   }
@@ -15433,7 +15449,8 @@ function drawGridFigure(kit,x,y,alpha,ghost,gridKey){
   const CELL=61.5/48, GW=W*CELL, GH=H*CELL;
   const ox=x-GW/2, oy=y+28.3+bob-GH;
   ctx.translate(lx,ly);
-  ctx.translate(x,0); ctx.scale(gridFaceDir[kit],1); ctx.translate(-x,0);
+  const lookDir= ghost? (Math.cos(AFT_FACE)>=0?1:-1) : gridFaceDir[kit]; // 残像は生成時の本体の向きを引き継ぐ
+  ctx.translate(x,0); ctx.scale(lookDir*(GRID_NATIVE[kit]||1),1); ctx.translate(-x,0); // 左向き素材は反転を逆にする（素材向きテーブル）
   for(let r=0;r<H;r++){ const row=grid[r];
     for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
       ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r*CELL,CELL+0.07,CELL+0.07); } }
@@ -15744,9 +15761,12 @@ function drawEnemyGrid(e,r){
   let H=grid.length; while(H>1 && !/[^.]/.test(grid[H-1])) H--; // 末尾の全透明行は背丈に含めない
   const CELL=def.h*r/H, GW=W*CELL, GH=H*CELL;
   const ox=-GW/2, oy=def.feet*r-GH;
+  const fd=(e.faceDir||1)*(ENEMY_NATIVE[e.variant]||1); // 向きは移動方向（e.faceDir: 更新側で保持付き）。漏瑚は左向き素材なので反転を逆にする
+  ctx.save(); ctx.scale(fd,1);
   for(let r2=0;r2<H;r2++){ const row=grid[r2];
     for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
       ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r2*CELL,CELL+0.07,CELL+0.07); } }
+  ctx.restore();
 }
 function drawFigure(kit,x,y,alpha,ghost){ // 本体はドット絵パスで描き、最近傍で貼る（UIは対象外）
   if(kit==="yuji"){ drawYujiGrid(x,y,alpha,ghost); return; } // 虎杖のみマス目方式: 低解像パスを通さず、マス目をそのまま描く
@@ -15755,9 +15775,14 @@ function drawFigure(kit,x,y,alpha,ghost){ // 本体はドット絵パスで描�
     drawGridFigure("panda",x,y,alpha,ghost,"panda_gorilla");
     ctx.restore(); return; }
   if(BODY_GRIDS[kit] && !(kit==="panda" && P && P.kit==="panda" && P.core!=="panda") && !(kit==="sukuna" && P && P.trueForm) && !(kit==="hakari" && P && P.kit==="hakari" && (P.hkDomain || P.hkBonusT>0))){ drawGridFigure(kit,x,y,alpha,ghost); return; } // 第1便・第2便＋全員差し替え便はマス目方式: 同じく低解像パスを通さず、そのまま描く。パンダは通常核＋ゴリラ核がグリッド ― お姉ちゃん核は従来の手続き描画。宿儺は器形態のみ（完全顕現は従来描画）、秤は通常形態のみ（領域／大当たり中の上着なし形態は従来のスプライト差し替え）
+  // 手続き形態（完全顕現の宿儺／パンダお姉ちゃん核／秤の領域・大当たり形態など）: グリッドと同じ向きルール（突進中は攻撃方向＞水平移動、静止時は保持）。反転は低解像パスの貼り付け側へ掛ける
+  if(!ghost&&P){ if(P.poseT>0&&P.poseKind&&Math.abs(Math.cos(P.poseAng))>0.35) procFaceDir=Math.cos(P.poseAng)>0?1:-1; else if(Math.abs(P.vx)>25) procFaceDir=P.vx>0?1:-1; }
+  const pfd= ghost? (Math.cos(AFT_FACE)>=0?1:-1) : procFaceDir; // 残像は生成時の本体の向きを引き継ぐ
+  ctx.save(); if(pfd<0){ ctx.translate(x,0); ctx.scale(-1,1); ctx.translate(-x,0); }
   const p=pixBegin(x,y,76);
   drawFigureBody(kit,x,y,alpha,ghost);
   pixEnd(p);
+  ctx.restore();
 }
 function drawFigureBody(kit,x,y,alpha,ghost){
   ctx.save(); ctx.globalAlpha=alpha;
@@ -17107,6 +17132,7 @@ function drawSorcererBody(e,camX,camY){
   const x=e.x-camX, y=e.y-camY;
   if(x<-90||y<-90||x>VW+90||y>VH+90) return;
   ctx.save(); ctx.translate(x,y); ctx.scale(SPRITE_SCALE,SPRITE_SCALE); // 全体スケール（判定半径 e.r は不変）
+  if(e.pattern==="getoboss"||e.pattern==="meguna"){ const sd=(e.faceDir!==undefined)? e.faceDir : ((P && P.x<e.x)? -1:1); ctx.scale(sd,1); } // ボス夏油／伏黒宿儺（手続き描画）: 向きは移動方向に統一する（他の術師は従来通り正面のまま）
   ctx.globalAlpha=0.55+Math.sin(G.time*4)*0.15;
   ctx.strokeStyle=e.color; ctx.lineWidth=2.2; ctx.setLineDash([8,7]); ctx.lineDashOffset=-G.time*30;
   ctx.beginPath(); ctx.arc(0,0,e.r+9,0,TAU); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha=1;
@@ -17232,8 +17258,8 @@ function drawSorcererGridBoss(e,camX,camY){ // 器の宿儺／ボス羂索: 本�
   if(gdef){ const grid=gdef.rows, pal=gdef.pal, W=grid[0].length;
     let H=grid.length; while(H>1 && !/[^.]/.test(grid[H-1])) H--; // 末尾の全透明行は背丈に含めない
     const CELL=57.5/48, GW=W*CELL, GH=H*CELL, ox=-GW/2, oy=24.8-GH; // 接地位置・表示高さは従来の術師スプライト（足元+24.8／背丈約57.5）に合わせる
-    const dir=(P && P.x<e.x)? -1:1; // プレイヤーの方を向く
-    ctx.save(); ctx.scale(dir,1);
+    const dir=(e.faceDir!==undefined)? e.faceDir : ((P && P.x<e.x)? -1:1); // 向きは移動方向に統一（未記録の間だけプレイヤー方向で代用）。宿儺・羂索とも左向き素材なので反転を逆にする
+    ctx.save(); ctx.scale(dir*(GRID_NATIVE[e.pattern==="sukunaboss" ? "sukuna" : "kenjaku"]||1),1);
     for(let r2=0;r2<H;r2++){ const row=grid[r2];
       for(let c=0;c<row.length;c++){ const col=pal[row[c]]; if(!col) continue;
         ctx.fillStyle=col; ctx.fillRect(ox+c*CELL,oy+r2*CELL,CELL+0.07,CELL+0.07); } }
@@ -18003,7 +18029,8 @@ function enemySprKey(e){ // 敵・配下の本体キャッシュキー。動的�
   const st=(typeof e.shootT==="number"&&e.shootT>=0&&e.shootT<0.45)? Math.round(e.shootT/0.09) : -1; // 大口の発射予備動作
   const df=(e.dust>0)? Math.round(clamp(e.dustT!==undefined? e.dustT/DUST_FADE : 1,0.22,1)*4) : 0; // 粉塵の薄れ具合
   return "e|"+(e.variant||"generic")+"|"+e.type+"|"+Math.round(e.r*2)+"|"+(e.state||"")+"|"+(e.color||"")+"|"+wb+"|"+lx+","+ly+"|"+(e.wheelSpin||0)+"|"+st+"|"+(e.dust||0)+","+df
-    +"|"+(e.marked?1:0)+(e.burnT>0?1:0)+(e.poisonT>0?1:0)+(e.resoLink?1:0)+(e.sleepT>0?1:0)+(e.dotStacks||0)+(e.vulnT>0?1:0)+(e.frozenT>0?1:0)+(e.staggerT>0? (e.rockDir<0?2:1):0)+(e.blobT>0?1:0);
+    +"|"+(e.marked?1:0)+(e.burnT>0?1:0)+(e.poisonT>0?1:0)+(e.resoLink?1:0)+(e.sleepT>0?1:0)+(e.dotStacks||0)+(e.vulnT>0?1:0)+(e.frozenT>0?1:0)+(e.staggerT>0? (e.rockDir<0?2:1):0)+(e.blobT>0?1:0)
+    +(ENEMY_GRIDS[e.variant]? "|f"+(e.faceDir||1):""); // グリッド敵は向きもキーに入れる（反転を焼き込んだキャッシュが逆向きに使い回されないように）
 }
 function shikiSprKey(s,i){ // 式神の本体キャッシュキー。点滅中と舌の伸びている間は null（従来描画へ）
   if(s.flashT>0||s.tongueT>0) return null;
@@ -19130,7 +19157,7 @@ function render(){
     for(let s2=0;s2<=steps;s2++){ const f=s2/steps, px=tr.x1+(tr.x2-tr.x1)*f-camX, py=tr.y1+(tr.y2-tr.y1)*f-camY;
       ctx.fillRect(snapFx(px)-1.6,snapFx(py)-1.6,3.2,3.2); } }
   // afterimages（軽量モードではダッシュ残像を描かない）
-  if(!Perf.light) for(let i=0;i<G.afters.length;i++){ const a=G.afters[i]; drawFigure(a.kit,a.x-camX,a.y-camY,(1-a.t/a.dur)*0.5,true); }
+  if(!Perf.light) for(let i=0;i<G.afters.length;i++){ const a=G.afters[i]; AFT_FACE=a.face||0; drawFigure(a.kit,a.x-camX,a.y-camY,(1-a.t/a.dur)*0.5,true); } // 残像は生成時に記録した本体の向き（a.face）を引き継いで描く
   // 簪の起爆待ちマーカー: 刺さった釘が橙に明滅し、起爆直前に速く光る
   if(G.booms) for(let i=0;i<G.booms.length;i++){ const bm=G.booms[i]; const x=bm.x-camX, y=bm.y-camY;
     if(x<-60||y<-60||x>VW+60||y>VH+60) continue;
