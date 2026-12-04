@@ -2645,7 +2645,7 @@ const STAGE_ORDER=["tobari","kosen","mori","shibuya","shinjuku"];
 const STAGE_NAMES={ tobari:"夜の帳", kosen:"高専", mori:"交流会の森", shibuya:"渋谷", shinjuku:"新宿決戦" };
 /* アーケードはキャラごとに実装する。実装したキャラの kit だけ true にする（最初の実装予定は宿儺→五条）。
    ここに無い kit は全て未実装として扱う。 */
-const ARCADE_READY={ sukuna:false, gojo:false };
+const ARCADE_READY={ sukuna:true, gojo:false };
 function loadStageUnlocks(){
   const u={ tobari:true };
   try{ const s=JSON.parse(localStorage.getItem(STAGE_UNLOCK_KEY)||"null");
@@ -3975,7 +3975,9 @@ const STAGES={
   shinjuku:{ id:"shinjuku", name:"新宿決戦",   propKind:"rubble",  spawnBias:{weights:{tank:1.3, splitter:1.2}}, intervalMul:0.8, earlyIntervalMul:1, batchAdd:1, mobMul:{hp:1.6, dmg:1.35}, boss:{at:720, spawn:spawnStageBossSukuna} }
 };
 function stageById(id){ return STAGES[id]||STAGES.tobari; }
-function effStage(){ return (G&&G.finalStage)? STAGES.shinjuku : stageById(G?G.stageId:null); } // 最終決戦中は、選んだステージに関わらず見た目が新宿決戦へ切り替わる
+function effStage(){ if(G&&G.finalStage) return STAGES.shinjuku; // 最終決戦中は、選んだステージに関わらず見た目が新宿決戦へ切り替わる
+  if(G&&G.arcStageId) return stageById(G.arcStageId); // アーケード: 見た目の舞台だけが場面転換で切り替わる（G.stageId は夜の帳のまま ― 難度倍率・解放条件には触れない）
+  return stageById(G?G.stageId:null); }
 function stagePropKind(){ const st=effStage(); if(st.id==="shibuya") return Math.random()<0.5?"lamp":"vending"; return st.propKind||"lamp"; }
 const STAGE_MOB_TYPES=["swarm","normal","normal2","dasher","spitter","splitter","exploder","tank","grade1"];
 function stageMobMul(type){ // ステージ難度倍率は雑魚系にだけ掛ける（特級・中ボス・術師ボスの個別調整には触れない）
@@ -4084,6 +4086,213 @@ stageBossAnnounce(e,"大ボス ― 両面宿儺","新宿決戦 ― 両面宿儺 
 spawnText(e.x,e.y-54,"あの場面に、宿儺がいたら","#ffb0a0",13);
 return true;
 }
+/* ================= アーケード ― 宿儺ルート =================
+   モード選択の「アーケード」（実装済みは宿儺のみ ― ARCADE_READY）から window.__startArcadeRun で入る固定ルート。
+   土台のフィールドは「夜の帳」: G.stageId は最後まで tobari のままで、ステージ難度倍率・
+   ステージ解放条件（cs_stage_unlock_v1）には一切触れない。場面転換で切り替わるのは
+   見た目の舞台だけ（G.arcStageId → effStage が拾い、地面と小物が渋谷の街並みになる）。
+   進行は updateArcade のフェーズ機械が一手に管理する:
+     intro → 群れ1 → 少年院の特級 → 転換（揺らめき→渋谷） → 群れ2 → 漏瑚 → 群れ3
+           → 伏黒恵（接近） → 魔虚羅 → 終幕
+   通常スポーン／特級ローテーション／ウェーブイベント／死神は update 側でアーケード中だけ止めてある。
+   ボス戦の枠組み（ボスHPバー・体勢値／BREAK）は stageBossAnnounce と special 共通の仕組みをそのまま使う。
+   虎杖悠仁はこのルートに一切登場しない: 指は19本で止め、20本目の顕現（最終決戦＝虎杖たちとの戦い）
+   へは絶対に進ませない（collectFinger 側のガードと対）。伏黒恵は瀕死の演出のみで登場する。 */
+function isArcadeRun(){ return !!(G && G.runMode==="arcade"); }
+const ARC_TUNE={ mob1Budget:55, mob2Dur:55, mob3Budget:45,
+  fingerHp:9500, jogoHp:21000, mahoHp:150000 };
+/* 魔虚羅の与ダメージ減衰: 開戦20秒までは等倍、以降は線形に落ちて下限15%で止まる。
+   伏魔御厨子（領域の継続斬撃）と開（フーガ＝火の系統）は特攻 ― 減衰を受けない（判定は hitEnemy / rawDamage 側）。
+   適応は付けない: 減衰は時間だけで決まり、カテゴリごとの耐性は積み上がらない。 */
+function arcMahoFalloff(e){ const t=e.arcT||0; if(t<=20) return 1; return Math.max(0.15, 1-(t-20)*0.011); }
+function arcAliveCount(){ let n=0; for(let i=0;i<G.enemies.length;i++){ if(!G.enemies[i].dead) n++; } return n; }
+function arcSetPhase(p){ const A=G.arc; if(!A) return; A.phase=p; A.t=0; A.clearT=0; }
+function arcBossGone(A){ return !A.boss || A.boss.dead || G.enemies.indexOf(A.boss)<0; }
+function arcSpawnMob(){ // アーケードの雑魚: 経験値は通常の2倍 ― ルートの長さの中で育成を間に合わせる厚めの供給
+  const type=pickMobType();
+  const pos=pickSpawnPos(70);
+  if(type==="swarm"){ const n=4+Math.floor(Math.random()*3);
+    for(let i=0;i<n;i++){ const e=spawnEnemy("swarm", pos.x+(Math.random()*70-35), pos.y+(Math.random()*70-35)); if(e) e.xpVal*=2; }
+    return n; }
+  const e=spawnEnemy(type,pos.x,pos.y); if(e) e.xpVal*=2;
+  return 1;
+}
+/* ---------- 少年院の特級呪霊（フィンガーベアラー） ----------
+   白い筋肉質の体・頭部の黒い模様・赤い爪（描画は drawEnemyBody の variant "fingerbearer"）。
+   動きは単純: 高出力の呪力の塊を撃ち、近づいて殴るだけの新生特級（行動は special ケースの同 variant 分岐） */
+function spawnArcadeFingerBearer(){
+  const pos=pickSpawnPos(120);
+  const e=spawnEnemy("special",pos.x,pos.y); if(!e) return null;
+  e.arcBoss="finger"; e.stageBoss="arcFinger"; e.variant="fingerbearer"; e.name="少年院の特級呪霊"; e.color="#eae4d4";
+  e.hp=ARC_TUNE.fingerHp; e.maxHp=e.hp; e.spd=70; e.r=46; e.dmg=24; e.xpVal=120; e.poiseMul=1.1;
+  e.patT=1.8; e.sumT=3.4; e.stateT=1.2;
+  stageBossAnnounce(e,"特級呪霊 ― 少年院の呪物","特級呪霊 ― 少年院に生まれたてが現れた","#e8e2d6","rgba(40,36,30,.92)");
+  spawnText(e.x,e.y-54,"指を取り込んだ、新生の特級","#e8e2d6",13);
+  return e;
+}
+/* ---------- 漏瑚（渋谷） ----------
+   行動は既存の variant "jogo"（火炎弾の斉射／炎の波動／噴火／突進）をそのまま使い、
+   隕石だけをルート側が足す: 登場時に3発、戦闘中は updateArcade が周期的に落とす（予告つき範囲攻撃＝既存の strikes） */
+function spawnArcadeJogo(){
+  const pos=pickSpawnPos(120);
+  const e=spawnEnemy("special",pos.x,pos.y); if(!e) return null;
+  e.arcBoss="jogo"; e.stageBoss="arcJogo"; e.variant="jogo"; e.name="漏瑚"; e.color="#e8a33c";
+  e.hp=ARC_TUNE.jogoHp; e.maxHp=e.hp; e.spd=58; e.dmg=30; e.xpVal=160; e.poiseMul=1.3;
+  e.patT=1.5; e.sumT=3.2; e.waveT=4.2; e.stateT=1.4;
+  stageBossAnnounce(e,"特級呪霊 ― 漏瑚","漏瑚 ― 隕石と共に現れた","#ffb03a","rgba(90,30,4,.92)");
+  for(let k=0;k<3;k++){ const a=Math.random()*TAU, rr=120+Math.random()*170; // 登場の隕石: プレイヤーの周囲へ（予告あり）
+    G.strikes.push({x:P.x+Math.cos(a)*rr, y:P.y+Math.sin(a)*rr, t:1.3, dur:1.3, r:150, dmg:44, color:"#ff7a2a", bolt:false, eruption:true}); }
+  spawnText(e.x,e.y-54,"「特級の格の違いを見せてやる」","#ffb03a",13);
+  return e;
+}
+/* ---------- 伏黒恵（瀕死の演出のみ）: 戦わない・倒れない。近づくと魔虚羅が落ちてくる ---------- */
+function arcSpawnMegumi(){
+  const a=Math.random()*TAU, rr=520;
+  G.arc.megumi={ x:P.x+Math.cos(a)*rr, y:P.y+Math.sin(a)*rr, r:15, color:"#5a76c8", hair:"#14161f", pattern:"", name:"伏黒恵" };
+  G.arc.markT=0;
+  arcSetPhase("megumi");
+  showBanner("伏黒恵 ― 瀕死で倒れている","#aebfff","rgba(16,24,64,.92)");
+  spawnText(P.x,P.y-56,"十種影法術の使い手が倒れている ― 近づけ","#aebfff",13);
+}
+/* ---------- 魔虚羅（最終ボス） ----------
+   適応なし。その代わりHPと火力が非常に高く、与ダメージは時間で減衰する（arcMahoFalloff）。
+   御厨子とフーガを回し続ければ削り切れる設計 ― 一撃で倒せるHPではない。 */
+function spawnArcadeMahoraga(x,y){
+  const e=spawnEnemy("special",x,y); if(!e) return null;
+  e.arcBoss="mahoraga"; e.arcMaho=true; e.arcT=0; e.stageBoss="arcMahoraga"; e.variant="arcMahoraga";
+  e.name="魔虚羅"; e.color="#f2f0ea";
+  e.hp=ARC_TUNE.mahoHp; e.maxHp=e.hp; e.spd=74; e.r=52; e.dmg=40; e.xpVal=300; e.poiseMul=1.6;
+  e.patT=2.2; e.sumT=3.6; e.state="chase"; e.stateT=1.1;
+  stageBossAnnounce(e,"八握剣異戒神将 ― 魔虚羅","魔虚羅 ― 空より落下","#ffe9a8","rgba(80,64,4,.94)");
+  G.strikes.push({x:x,y:y,t:0.9,dur:0.9,r:145,dmg:36,color:"#ffe9a8",bolt:false,src:e}); // 着地の衝撃波（予告つき ― 踏み込む前に離れる余地がある）
+  spawnParticles(x,y,50,"#f2f0ea",380,5,0.7);
+  G.shake=Math.max(G.shake,13);
+  arcadeGrantFinalUnlocks(); // 最終戦の保険: 御厨子とフーガが揃っていなければ、ここで術式が開く
+  P.gauge=200; updateHUD(true); // 呪力全開で最終戦に入る
+  return e;
+}
+function arcadeGrantFinalUnlocks(){ // カードで揃えた場合は何もしない。揃っていない分だけ「失われていた術式が戻る」形で開く
+  const need=[["kai","解"],["cleave","捌"],["fuga","開（フーガ）"],["domain","伏魔御厨子"]];
+  const opened=[];
+  for(let i=0;i<need.length;i++){ if(!hasUnlock(need[i][0])){ P.unlocked[need[i][0]]=true; opened.push(need[i][1]); } }
+  if(opened.length){ showBanner("宿儺の術式が開いた ― "+opened.join("／"),"#ffb0a0","rgba(90,16,8,.92)");
+    spawnText(P.x,P.y-52,"魔虚羅を前に、術式が戻った","#ffb0a0",13); }
+}
+/* ---------- 場面転換の揺らめき: 画面全体に帳の乱れを重ねる ---------- */
+let arcWarpEl=null, arcWarpTimer=null;
+function arcSetWarp(on){
+  if(!arcWarpEl){ arcWarpEl=document.createElement("div");
+    arcWarpEl.style.cssText="position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s;"+
+      "background:repeating-linear-gradient(115deg, rgba(122,84,255,.16) 0 14px, rgba(10,6,34,.22) 14px 30px, rgba(255,70,90,.07) 30px 44px);";
+    const scr=document.getElementById("screen-game"); if(scr) scr.appendChild(arcWarpEl); }
+  arcWarpEl.style.opacity= on? "1":"0";
+  if(arcWarpTimer){ clearTimeout(arcWarpTimer); arcWarpTimer=null; }
+  if(on) arcWarpTimer=setTimeout(function(){ if(arcWarpEl) arcWarpEl.style.opacity="0"; },3400); // 転換中に戦死しても揺らめきが画面に残らないための保険
+}
+/* ---------- フェーズ機械 ---------- */
+function updateArcade(dt){
+  if(!G || !G.arc || state!=="playing") return;
+  const A=G.arc;
+  A.t+=dt;
+  /* 指の厚めの供給: 25体祓うごとに1本、プレイヤーの近くへ（19本で頭打ち ― dropFinger / collectFinger のガードと対） */
+  if(P.kills>=(A.nextFingerKill||25)){ A.nextFingerKill=(A.nextFingerKill||25)+25;
+    if((P.fingers||0)<19) dropFinger(P.x+(Math.random()*170-85), P.y+(Math.random()*170-85)); }
+  /* ボス戦中の細い湧き: ゲージ（＝経験ジェム）と立て直しの足しになる程度に絞る。
+     通常スポーンの抑制そのものは既存のボス戦作法（bossThin / スポーン抑制）に従う */
+  const inBoss= A.phase==="boss1"||A.phase==="boss2"||A.phase==="boss3";
+  if(inBoss && !arcBossGone(A)){
+    A.trickleT-=dt;
+    if(A.trickleT<=0){ A.trickleT=0.55;
+      if(arcAliveCount()<26 && Math.random()<0.55) arcSpawnMob(); }
+  }
+  switch(A.phase){
+    case "intro":
+      if(A.t>2.2){ arcSetPhase("mob1"); A.spawned=0; A.spawnT=0;
+        showBanner("第一幕 ― 夜の帳、呪霊の群れ","#ffb0a0","rgba(60,10,20,.9)"); }
+      break;
+    case "mob1": case "mob3": {
+      A.spawnT-=dt;
+      const budget= A.phase==="mob1"? ARC_TUNE.mob1Budget : ARC_TUNE.mob3Budget;
+      if(A.spawned<budget && A.spawnT<=0){ A.spawnT=0.55;
+        if(arcAliveCount()<90){ A.spawned+=arcSpawnMob(); if(Math.random()<0.5) A.spawned+=arcSpawnMob(); } }
+      if(A.phase==="mob3" && Math.random()<dt*0.06){ const gp=pickSpawnPos(90); const g1=spawnEnemy("grade1",gp.x,gp.y); if(g1) g1.xpVal*=2; } // 終盤の群れには1級が混ざる（指と宝箱の供給源）
+      if((A.spawned>=budget && arcAliveCount()<=5) || A.t>170){ // 群れが終わる → 次へ（長期戦の保険に時間でも進む）
+        if(A.phase==="mob1"){ A.boss=spawnArcadeFingerBearer(); arcSetPhase("boss1"); }
+        else arcSpawnMegumi();
+      }
+      break; }
+    case "boss1":
+      if(arcBossGone(A)){ A.clearT+=dt;
+        if(A.clearT>2.2){ arcSetPhase("warp"); arcSetWarp(1);
+          showBanner("帳が揺らぐ ―― 舞台が移る","#c9a0ff","rgba(30,16,80,.92)"); } }
+      break;
+    case "warp": // 背景が揺らめいて渋谷の街並みへ（見た目だけの転換: G.arcStageId）
+      A.warpFxT-=dt;
+      if(A.warpFxT<=0){ A.warpFxT=0.28; G.shake=Math.max(G.shake,5);
+        spawnParticles(P.x+(Math.random()*320-160), P.y+(Math.random()*320-160), 6, "#9a7bff", 160, 3.4, 0.4); }
+      if(!A.warpFlipped && A.t>1.4){ A.warpFlipped=true; G.arcStageId="shibuya";
+        showBanner("渋谷事変 ― 舞台は渋谷へ","#aebfff","rgba(16,24,64,.92)"); }
+      if(A.t>3.0){ arcSetWarp(0); arcSetPhase("mob2"); A.spawnT=0;
+        showBanner("第二幕 ― 渋谷、呪霊の群れ","#aebfff","rgba(16,24,64,.9)"); }
+      break;
+    case "mob2": // 渋谷の群れ: 一定時間で漏瑚が割り込む
+      A.spawnT-=dt;
+      if(A.spawnT<=0){ A.spawnT=0.6;
+        if(arcAliveCount()<100){ arcSpawnMob(); if(Math.random()<0.6) arcSpawnMob(); } }
+      if(A.t>=ARC_TUNE.mob2Dur){ A.boss=spawnArcadeJogo(); arcSetPhase("boss2"); }
+      break;
+    case "boss2": // 漏瑚戦: 周期的に隕石が落ちる
+      if(A.boss && !A.boss.dead){ A.meteorT-=dt;
+        if(A.meteorT<=0){ A.meteorT=6.5+Math.random()*2;
+          for(let k=0;k<2;k++) G.strikes.push({x:P.x+(Math.random()*190-95), y:P.y+(Math.random()*190-95), t:1.25, dur:1.25, r:150, dmg:44, color:"#ff7a2a", bolt:false, eruption:true});
+          spawnText(A.boss.x,A.boss.y-A.boss.r-18,"隕石 ― 退け","#ffb03a",15); G.shake=Math.max(G.shake,5); } }
+      if(arcBossGone(A)){ A.clearT+=dt;
+        if(A.clearT>2.2){ arcSetPhase("mob3"); A.spawned=0; A.spawnT=0;
+          showBanner("第三幕 ― 渋谷、残党の群れ","#ffb0a0","rgba(60,10,20,.9)"); } }
+      break;
+    case "megumi": { // 瀕死の伏黒へ近づくと魔虚羅が落ちてくる（伏黒は戦わない・倒れない）
+      const m=A.megumi; if(!m) break;
+      A.markT-=dt; if(A.markT<=0){ A.markT=2.6; spawnText(m.x,m.y-54,"伏黒恵 ― 近づけ","#aebfff",13); }
+      if(dist2(P.x,P.y,m.x,m.y)<105*105){ A.boss=spawnArcadeMahoraga(m.x,m.y); arcSetPhase("boss3"); }
+      break; }
+    case "boss3":
+      if(arcBossGone(A)){ arcSetPhase("done"); arcadeVictory(); }
+      break;
+  }
+}
+function arcadeVictory(){ // アーケード専用の終幕表示（記録は通常の終幕と同じ result:"clear" の枠に、モード名つきで残る）
+  state="over"; resetInput(); hideRotateHint();
+  AudioSys.seVictory();
+  const bonus=3000;
+  const isBest= P.kills>sessionBest.kills || (P.kills===sessionBest.kills && G.elapsed>sessionBest.time);
+  if(P.kills>sessionBest.kills) sessionBest.kills=P.kills;
+  if(G.elapsed>sessionBest.time) sessionBest.time=G.elapsed;
+  const recInfo=saveRunRecord("clear",bonus);
+  document.querySelector("#gameover-overlay h2").textContent="終幕 ― アーケード 宿儺ルート CLEAR";
+  document.getElementById("go-sub").textContent="少年院の特級を祓い、渋谷で漏瑚を焼き、空から落ちてきた魔虚羅を斬り伏せた。伏黒恵は息を吹き返し、呪いの王は帳の向こうへ消えた。";
+  document.getElementById("go-time").textContent=fmtTime(G.elapsed);
+  document.getElementById("go-kills").textContent=P.kills+" 体";
+  document.getElementById("go-level").textContent="Lv."+P.level;
+  document.getElementById("go-gold").textContent=(P.gold||0)+" G";
+  const goldConv=Math.floor((P.gold||0)*GOLD_ECON.scoreRate);
+  document.getElementById("go-goldconv").textContent="+"+goldConv+"（残金 "+(P.gold||0)+" G × "+GOLD_ECON.scoreRate+"）";
+  document.getElementById("go-score").textContent=(recInfo ? recInfo.rec.score : (P.kills*10 + Math.floor(G.elapsed) + P.level*25 + goldConv + bonus))+" 点（終幕ボーナス +"+bonus+"）";
+  document.getElementById("go-char").textContent="両面宿儺 ― アーケード";
+  document.getElementById("go-best").textContent= recInfo ? ("自己ベスト "+recInfo.bestScore.toLocaleString()+" 点（"+recInfo.rec.charName+"）") : ((isBest?"セッション新記録！ ":"")+"ベスト "+sessionBest.kills+"体 / "+fmtTime(sessionBest.time));
+  showRecordNotice(recInfo);
+  document.getElementById("boss-wrap").style.display="none";
+  document.getElementById("gameover-overlay").classList.add("show");
+}
+window.__startArcadeRun=function(ch){ // モード選択（script 1）の chooseArcade から呼ばれる入口。実装済みは宿儺のみ
+  if(!ch || ch.kit!=="sukuna") return;
+  arcSetWarp(0); // 前のランの揺らめきが残っていたら消してから入る
+  startGame({kit:"sukuna", name:ch.name, stageId:"tobari", mode:"arcade"});
+  if(!G) return;
+  G.stageBossDone=true; // ステージ固定ボス枠は使わない（出現は全てルート側が管理する）
+  G.arc={ phase:"intro", t:0, clearT:0, spawned:0, spawnT:0, trickleT:1, meteorT:4, warpFxT:0, warpFlipped:false, markT:0, boss:null, megumi:null, nextFingerKill:25 };
+  showBanner("アーケード ― 宿儺ルート","#ffb0a0","rgba(90,16,8,.92)");
+  spawnText(P.x,P.y-56,"夜の帳 ― 帳の中、呪霊が蠢く","#ffb0a0",14);
+};
 /* ---------- 森の乱戦イベント: 虎杖と東堂のNPC ----------
 ラン開始しばらく後から、無敵のゲスト2人がフィールドで呪霊と本気で殴り合い続ける（近くの敵を攻撃し、時々場所を移す）。
 近くのプレイヤーは巻き込まれる: 東堂の不義遊戯で敵と位置が入れ替わり、虎杖の黒閃の衝撃波も近ければ当たる。
@@ -4634,6 +4843,7 @@ function hitEnemy(e, base, opts){
   if(blockedByBinding(e)) return false;
   /* 釈魂刀の魂斬り（soulCut）は適応による割合軽減を無視し、適応そのものも積ませない ― 魂を直接斬るため */
   let dmg= opts.soulCut? base : applyAdapt(e, base, adaptCatOf(opts), opts.spaceCut?0.5:0), crit=false;
+  if(e.arcMaho && adaptCatOf(opts)!=="fire" && !opts.arcExempt) dmg*=arcMahoFalloff(e); // アーケード魔虚羅: 戦闘が長引くほど効きが落ちる（開=火の直撃だけは特攻で減衰なし）
   if(P.kit==="choso" && !opts.guest && P.sekiranT>0) dmg*= (P.sekiSai? CHOSO_TECH.saiDmgMul : CHOSO_TECH.sekiDmgMul); // 赤鱗躍動／赫鱗躍動・載: ドーピング中は全ての血の技が重くなる
   if(P.kit==="choso" && !opts.guest && P.fireT>0) dmg*= CHOSO_TECH.fireDmgMul; // 兄弟の力: 弟たちの力を借りている間は全ての血の技が重くなる
   if(P.kit==="choso" && !opts.noMark && !opts.guest) e.bloodMarkT=CHOSO_TECH.markDur; // 脹相の血の付着: 穿血段階3の起爆対象になる（表示は頭上の血の雫）。ゲスト（虎杖）の拳は血を付けない
@@ -5036,8 +5246,10 @@ function fireEnemyProj(x,y,tx,ty,spd,dmg,r,color){
 }
 
 /* ---------- damage helpers ---------- */
-function rawDamage(e,d,cat){ // DoT用：会心・テキストなし（黒閃は当然乗らない）
-  if(e.dead||e.inactive) return; if(blockedByBinding(e)) return; d=applyAdapt(e,d,cat||"other"); if(e.vulnT>0) d*=1.25; e.hp-=d; if(P && P.kit==="gojo") gainAwaken(d*GOJO_TUNING.awakenGainPerDmg); if(e.ritualMaho && e.hp<1) e.hp=1; if(e.hp<=0) killEnemy(e);
+function rawDamage(e,d,cat,src){ // DoT用：会心・テキストなし（黒閃は当然乗らない）。src は発生源の識別（アーケード魔虚羅の減衰判定で "shrine"=伏魔御厨子 を特攻扱いするため）
+  if(e.dead||e.inactive) return; if(blockedByBinding(e)) return; d=applyAdapt(e,d,cat||"other");
+  if(e.arcMaho && src!=="shrine" && cat!=="fire") d*=arcMahoFalloff(e); // アーケード魔虚羅: 御厨子と開（火）の系統だけは減衰を受けない
+  if(e.vulnT>0) d*=1.25; e.hp-=d; if(P && P.kit==="gojo") gainAwaken(d*GOJO_TUNING.awakenGainPerDmg); if(e.ritualMaho && e.hp<1) e.hp=1; if(e.hp<=0) killEnemy(e);
 }
 /* ---------- 呪具『命結びの勾玉』: 致命傷を一度だけ肩代わりする復活の呪具 ----------
    発動するのは通常の戦闘死だけ。演出で決まる死（魔虚羅の調伏失敗は gameOver を直接呼ぶ経路、
@@ -7901,7 +8113,7 @@ function dropFinger(x,y){ // 指のドロップは必ず知らせる（取り逃
 }
 function collectFinger(x,y){
   AudioSys.seFinger();
-  if(P.fingers<20){ P.fingers++;
+  if(P.fingers<20 && !(isArcadeRun() && P.fingers>=19)){ P.fingers++; // アーケードでは19本で止める ― 20本目の顕現（最終決戦）はこのルートには存在しない。余った指は下の分岐で呪力へ変換される
     spawnText(x,y-18,"宿儺の指 "+P.fingers+"/20","#ffb0a0",15);
     if(isBoundSukuna()){ // 契闊中に食べた指は、その場で残り時間と威力に反映される
       if(P.fingers>ENMATEN_TUNE.gate) P.enmatenT+=ENMATEN_TUNE.fingerSec;
@@ -9341,7 +9553,8 @@ function saveRunRecord(result, bonus){ // result: "death" | "clear" | "retreat"�
   const kit=P.baseKit||P.kit;
   const fingerRun= (kit==="yuji" || P.kit==="sukuna"); // 指の記録は宿儺／虎杖（器）ランだけ
   const rec={ ts:Date.now(), charKit:kit, charName:recCharName(kit),
-    stageId:(G.stageId||"tobari"), stageName:stageById(G.stageId).name,
+    mode:(G.runMode||"stage"), // モード名が分かるよう新規フィールドで持つ（既存フィールドの意味は変えない）
+    stageId:(G.stageId||"tobari"), stageName: (G.runMode==="arcade") ? "アーケード ― 宿儺ルート" : stageById(G.stageId).name,
     time:Math.floor(G.elapsed), score:sc.score, kills:P.kills, level:P.level,
     fingers: fingerRun ? (P.fingers||0) : null,
     result:result, gold:(P.gold||0), goldConv:sc.goldConv, bonus:(bonus||0),
@@ -10175,7 +10388,7 @@ function update(dt){
 
   /* --- special grade scheduling (every ~3 min) --- */
   const warnLead= (P.kit==="choso" && P.kanno)? 4.6 : 2.6; // 脹相の感応能力: 強大な気配は少し早く届く
-  if(!G.finalStage && !G.specialPending && !G.boss && G.elapsed>=G.nextSpecial-warnLead){
+  if(!G.finalStage && !G.specialPending && !G.boss && G.runMode!=="arcade" && G.elapsed>=G.nextSpecial-warnLead){ // アーケードは固定ルート ― 特級ローテーションは回さない
     G.specialPending=true; G.warnT=warnLead;
     showBanner(P.kit==="choso" && P.kanno? "感応 ― 特級の気配が近づく" : "特級呪霊 出現","#ff8296","rgba(80,4,18,.85)");
   }
@@ -10188,7 +10401,7 @@ function update(dt){
   }
   /* --- 1級エリートの散発出現（特級は3分毎） --- */
   G.eliteT-=dt;
-  if(G.eliteT<=0){
+  if(G.eliteT<=0 && G.runMode!=="arcade"){ // アーケードの出現は全てルート側が管理する
     G.eliteT=34+Math.random()*22;
     const pos=pickSpawnPos(80);
     spawnEnemy("grade1", pos.x, pos.y);
@@ -10218,7 +10431,7 @@ function update(dt){
   const wave=waveForMinute(waveMinNow);
   if(waveMinNow!==G.waveMin){
     G.waveMin=waveMinNow;
-    if(!G.finalStage && !bossThin && waveMinNow>0){
+    if(!G.finalStage && !bossThin && waveMinNow>0 && G.runMode!=="arcade"){
       if([2,7,12,17,22,27].indexOf(waveMinNow)>=0){ // 群襲：横一列の群れが押し寄せる
         showBanner("群襲 ― 呪霊の群れが押し寄せる","#c9b8ff","rgba(30,16,80,.85)");
         const side=Math.random()<0.5?-1:1, bx=P.x+side*(viewRadius()+80);
@@ -10236,11 +10449,12 @@ function update(dt){
     }
   }
   /* --- ウェーブイベント: 呪霊大量発生／百鬼夜行（時間湧きの上に山を作る。ボス戦・最終決戦中は抑制） --- */
-  try{ updateWaveEvents(dt, !!(G.finalStage || bossThin)); }catch(err){ frameErr("wave-events",err); }
+  try{ updateWaveEvents(dt, !!(G.finalStage || bossThin || G.runMode==="arcade")); }catch(err){ frameErr("wave-events",err); } // アーケードでは大量発生／百鬼夜行は発生させない
   try{ updateStageBossFrame(dt); }catch(err){ frameErr("stage-boss",err); } // ステージ固定ボス枠
   try{ updateMoriBrawl(dt); }catch(err){ frameErr("mori-brawl",err); } // 森の乱戦イベント（虎杖・東堂のNPC）
+  if(G.runMode==="arcade"){ try{ updateArcade(dt); }catch(err){ frameErr("arcade",err); } } // アーケード: 宿儺ルートのフェーズ管理
   /* --- 30:00 — Death patrols (VS: the run has a known end; surviving past it is the bonus) --- */
-  if(G.elapsed>=1800 && !G.finalStage && !ybActive && !sbActive){
+  if(G.elapsed>=1800 && !G.finalStage && !ybActive && !sbActive && G.runMode!=="arcade"){
     G.reaperT-=dt;
     const alive=G.reaper && !G.reaper.dead && G.enemies.indexOf(G.reaper)>=0;
     if(!alive && G.reaperT<=0){
@@ -10266,7 +10480,7 @@ function update(dt){
   if(G.spawnT<=0){
     G.spawnT=Math.max(0.05,interval);
     const batch= (G.finalStage||bossThin)? (Math.random()<0.5?1:0) : (belowFloor?4:1)+Math.min(5,Math.floor(G.elapsed/80))+(stDen.batchAdd||0);
-    if(G.enemies.length<420) for(let i=0;i<batch;i++) spawnMob();
+    if(G.runMode!=="arcade" && G.enemies.length<420) for(let i=0;i<batch;i++) spawnMob(); // アーケードの湧きはルート側（updateArcade）が一手に管理する
   }
   /* --- light sources (destructibles): street lamps that drop pickups --- */
   G.lightT-=dt;
@@ -11301,7 +11515,7 @@ function update(dt){
           if(domOpen || dist2(e.x,e.y,dcx,dcy)<dR2){
             const isCleave= e.maxHp>=380;
             const rate= isCleave? P.domainDps*1.5 + e.maxHp*0.01 : P.domainDps;
-            rawDamage(e,rate*dt,"slash");
+            rawDamage(e,rate*dt,"slash","shrine");
             if(!e.dead){
               e.dustAcc=(e.dustAcc||0)+dt;
               e.dustT=DUST_LIFE;
@@ -12353,6 +12567,41 @@ function update(dt){
           break; }
         case "special": {
           mx=ux; my=uy;
+          if(e.variant==="fingerbearer"){ // アーケード: 少年院の特級呪霊 ― 高出力の呪力の塊を撃ち、近づいて殴るだけの単純な新生特級
+            e.patT-=dt; e.sumT-=dt;
+            if(e.patT<=0){ e.patT=2.3; const bA=Math.atan2(dy,dx);
+              for(let s=-1;s<=1;s++){ const a=bA+s*0.22; G.eprojs.push({x:e.x,y:e.y-10,vx:Math.cos(a)*265,vy:Math.sin(a)*265,r:11,dmg:19,t:0,color:"#c9a0ff"}); }
+              spawnParticles(e.x,e.y-14,10,"#c9a0ff",170,3.6,0.35);
+              spawnText(e.x,e.y-e.r-16,"呪力の塊","#c9a0ff",12); }
+            if(e.sumT<=0){ e.sumT=4.6;
+              G.strikes.push({x:P.x,y:P.y,t:0.72,dur:0.72,r:96,dmg:27,color:"#e8e2d6",bolt:false,src:e});
+              spawnText(e.x,e.y-e.r-16,"殴り潰す","#e8e2d6",12); }
+            e.stateT-=dt;
+            if(e.state==="chase" && d<400 && e.stateT<=0){ e.state="windup"; e.stateT=0.5; }
+            else if(e.state==="windup"){ spd=10; if(e.stateT<=0){ e.state="dash"; e.stateT=0.42; e.dashX=ux; e.dashY=uy; } }
+            else if(e.state==="dash"){ mx=e.dashX; my=e.dashY; spd=540; if(e.stateT<=0){ e.state="chase"; e.stateT=1.6; } }
+            break;
+          }
+          if(e.variant==="arcMahoraga"){ // アーケード最終ボス: 魔虚羅 ― 適応は持たない。重い薙ぎと踏み込みの圧で押してくる（与ダメージ減衰は hitEnemy / rawDamage 側）
+            e.arcT=(e.arcT||0)+dt; // 減衰の時計
+            if(!e.arcEnraged && e.hp<e.maxHp*0.5){ e.arcEnraged=true; e.spd*=1.14;
+              showBanner("魔虚羅 ― 殺意が増す","#ffe9a8","rgba(80,64,4,.92)");
+              spawnParticles(e.x,e.y,30,"#f2f0ea",300,4.4,0.55); G.shake=Math.max(G.shake,6); }
+            const enr=e.arcEnraged?0.78:1;
+            e.patT-=dt; e.sumT-=dt;
+            if(e.patT<=0){ e.patT=2.5*enr;
+              G.strikes.push({x:P.x,y:P.y,t:0.62,dur:0.62,r:108,dmg:52,color:"#ffe9a8",bolt:false,src:e});
+              spawnText(e.x,e.y-e.r-16,"退魔の剣 ― 薙ぎ","#ffe9a8",13); }
+            if(e.sumT<=0){ e.sumT=4.4*enr;
+              G.strikes.push({x:e.x+ux*76,y:e.y+uy*76,t:0.5,dur:0.5,r:122,dmg:44,color:"#ffffff",bolt:false,src:e});
+              spawnParticles(e.x,e.y,12,"#f2f0ea",180,3.6,0.35); }
+            if(e.arcT>25 && !e.arcHint1){ e.arcHint1=true; spawnText(e.x,e.y-e.r-32,"斬撃が通りにくくなっている ― 御厨子と開で削れ","#ffd76a",14); }
+            e.stateT-=dt;
+            if(e.state==="chase" && d<430 && e.stateT<=0){ e.state="windup"; e.stateT=0.45; }
+            else if(e.state==="windup"){ spd=12; if(e.stateT<=0){ e.state="dash"; e.stateT=0.42; e.dashX=ux; e.dashY=uy; } }
+            else if(e.state==="dash"){ mx=e.dashX; my=e.dashY; spd=600; if(e.stateT<=0){ e.state="chase"; e.stateT=1.5*enr; } }
+            break;
+          }
           if(e.naoyaBoss){ // 呪霊直哉（真希専用ラスボス）: 形態ごとの動きはここ、形態移行と領域は updateNaoyaBoss が管理
             e.stateT-=dt;
             if(e.naoyaPhase===1){ // 芋虫形態: 重くうねりながら迫り、長い突進で戦場を横切る
@@ -14574,7 +14823,7 @@ function drawEnemyBody(e,camX,camY){
     else if(v==="naoya1"){ const h=Math.sin(tt*3.4+e.wob*4); ty2=h*2.2; sy=1-Math.abs(h)*0.05; sx=1+Math.abs(h)*0.05; if(e.state==="windup"){ sy*=0.84; sx*=1.12; } if(e.state==="dash"){ sx*=1.18; sy*=0.86; } }
     else if(v==="naoya2"){ ty2=-6+Math.sin(tt*3.8+e.wob)*2.6; rot=Math.sin(tt*2.6+e.wob)*0.06; if(e.state==="dash"){ sx*=1.22; sy*=0.84; } if(e.state==="stop"){ sy*=1.04; sx*=0.97; } }
     else if(v==="naoya3"){ ty2=Math.sin(tt*3+e.wob)*1.4; if(e.state==="windup"){ sy*=0.88; sx*=1.1; } if(e.state==="dash"){ sx*=1.2; sy*=0.86; } }
-    else if(v==="mahoraga"||v==="dagon"){ const h=Math.sin(tt*2.8+e.wob*5); ty2=h*1.8; sy=1-Math.abs(h)*0.04; }
+    else if(v==="mahoraga"||v==="arcMahoraga"||v==="dagon"){ const h=Math.sin(tt*2.8+e.wob*5); ty2=h*1.8; sy=1-Math.abs(h)*0.04; }
     else if(v==="transfigured"){ ty2=Math.sin(tt*5.4+e.wob)*2; sy=1+Math.sin(tt*5.4+e.wob)*0.05; }
     else if(v==="rat"){ const h=Math.sin(tt*12+e.wob*9); sy=1+h*0.1; sx=1-h*0.07; ty2=-Math.abs(h)*1.6; }
     else if(v==="mahito"){ const h=Math.sin(tt*6.4+e.wob*5); ty2=h*1.7; sy=1-Math.abs(h)*0.04; }
@@ -15162,7 +15411,7 @@ function drawEnemyBody(e,camX,camY){
     ctx.fillStyle="rgba(124,196,255,.85)";
     for(let i=0;i<3;i++){ const aa=tt*1.8+i*2.1; ctx.beginPath(); ctx.arc(Math.cos(aa)*r*0.9,-r*0.2+Math.sin(aa*1.6)*r*0.35,2,0,TAU); ctx.fill(); } // 水滴
   }
-  else if(v==="mahoraga"){ // 魔虚羅（特級・レア）: 純白の筋肉体・包帯頭（目なし）・歯の笑み・翼状の白い付属肢・金の法陣の輪・黒袴と白い縄帯・退魔の剣
+  else if(v==="mahoraga"||v==="arcMahoraga"){ // 魔虚羅（特級・レア）: 純白の筋肉体・包帯頭（目なし）・歯の笑み・翼状の白い付属肢・金の法陣の輪・黒袴と白い縄帯・退魔の剣。アーケード最終ボスの魔虚羅も同じ姿（適応の有無は見た目に出ない）
     // 翼状の白い付属肢（頭〜肩から後ろへ長く流れる）
     ctx.fillStyle="rgba(238,236,228,.92)";
     ctx.beginPath(); ctx.moveTo(-r*0.3,-r*0.72); ctx.quadraticCurveTo(-r*1.5,-r*1.0,-r*1.62,-r*0.1); ctx.quadraticCurveTo(-r*1.1,-r*0.28,-r*0.42,-r*0.3); ctx.closePath(); ctx.fill();
@@ -15203,6 +15452,30 @@ function drawEnemyBody(e,camX,camY){
     for(let k=0;k<8;k++){ const aa=wheelA+k*TAU/8; ctx.beginPath(); ctx.arc(Math.cos(aa)*wr,wy+Math.sin(aa)*wr*0.32,3.1,0,TAU); ctx.fill(); }
     ctx.strokeStyle="#b8892e"; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.moveTo(-wr,wy); ctx.lineTo(wr,wy); ctx.stroke();
+  }
+  else if(v==="fingerbearer"){ // 少年院の特級呪霊（フィンガーベアラー）: 白い筋肉質の体・頭部の黒い模様・赤い爪
+    // 腕と赤い爪
+    ctx.strokeStyle="#e6e0d2"; ctx.lineWidth=r*0.2; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(-r*0.78,-r*0.25); ctx.lineTo(-r*1.05,r*0.35); ctx.moveTo(r*0.78,-r*0.25); ctx.lineTo(r*1.05,r*0.35); ctx.stroke();
+    ctx.strokeStyle="#d42a35"; ctx.lineWidth=r*0.07;
+    for(let s3=-1;s3<=1;s3++){
+      ctx.beginPath(); ctx.moveTo(-r*1.05+s3*r*0.09,r*0.35); ctx.lineTo(-r*1.17+s3*r*0.1,r*0.6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r*1.05+s3*r*0.09,r*0.35); ctx.lineTo(r*1.17+s3*r*0.1,r*0.6); ctx.stroke(); }
+    // 白い筋肉体
+    ctx.fillStyle=flashFill||"#eae4d4"; ctx.beginPath(); ctx.ellipse(0,r*0.02,r*0.92,r*0.82,0,0,TAU); ctx.fill();
+    ctx.strokeStyle="rgba(120,110,95,.5)"; ctx.lineWidth=1.7;
+    ctx.beginPath(); ctx.arc(-r*0.34,-r*0.24,r*0.27,0.3,2.4); ctx.arc(r*0.34,-r*0.24,r*0.27,0.7,3); ctx.moveTo(0,-r*0.44); ctx.lineTo(0,r*0.2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r*0.38,r*0.16); ctx.lineTo(r*0.38,r*0.16); ctx.stroke();
+    // 頭部: 白い頭に黒い模様（渦と線の紋）
+    ctx.fillStyle="#f0ead9"; ctx.beginPath(); ctx.ellipse(0,-r*0.62,r*0.46,r*0.5,0,0,TAU); ctx.fill();
+    ctx.strokeStyle="#17130f"; ctx.lineWidth=r*0.07; ctx.lineCap="round";
+    ctx.beginPath(); ctx.arc(0,-r*0.8,r*0.19,Math.PI*0.1,Math.PI*1.3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-r*0.4,-r*0.66); ctx.lineTo(-r*0.18,-r*0.6); ctx.moveTo(r*0.4,-r*0.66); ctx.lineTo(r*0.18,-r*0.6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,-r*1.06); ctx.lineTo(0,-r*0.92); ctx.stroke();
+    // 目と牙の口
+    ctx.fillStyle="#17130f"; ctx.beginPath(); ctx.arc(-r*0.17,-r*0.58,r*0.055,0,TAU); ctx.arc(r*0.17,-r*0.58,r*0.055,0,TAU); ctx.fill();
+    ctx.fillStyle="#2a0f0c"; ctx.beginPath(); ctx.ellipse(0,-r*0.34,r*0.2,r*0.09,0,0,TAU); ctx.fill();
+    ctx.fillStyle="#f6f3ea"; for(let i=0;i<4;i++) ctx.fillRect(-r*0.15+i*r*0.08,-r*0.42,r*0.055,r*0.09);
   }
   else if(v==="naoya1"){ // 呪霊直哉・芋虫形態: 節のある巨体＋穴だらけの顔板＋蝶柄の腹＋小さな腕
     ctx.strokeStyle="#a08b62"; ctx.lineWidth=r*0.11; ctx.lineCap="round";
@@ -16213,6 +16486,21 @@ function render(){
     pixEnd(mp);
     ctx.save(); ctx.textAlign="center"; ctx.font="bold 13px sans-serif"; ctx.fillStyle="#aebfff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
     ctx.fillText(G.mg.phase==="arrive" ? "伏黒恵" : "伏黒恵 ― 倒れている", mm.x-camX, mm.y-camY-mm.r*SPRITE_SCALE-17); ctx.restore();
+  }
+  // アーケード: 瀕死の伏黒恵（敵ではない ― 戦わない・倒れない演出用の姿。近づくと魔虚羅が落ちてくる）
+  if(G.arc && G.arc.megumi){ const am=G.arc.megumi, ax=am.x-camX, ay=am.y-camY;
+    if(ax>-140&&ay>-140&&ax<VW+140&&ay<VH+140){
+      ctx.save();
+      ctx.fillStyle="rgba(90,10,16,.5)"; ctx.beginPath(); ctx.ellipse(ax,ay+am.r*1.1,am.r*1.5,am.r*0.55,0,0,TAU); ctx.fill(); // 血だまり
+      ctx.strokeStyle="rgba(174,191,255,"+(0.45+0.3*Math.sin(G.time*3.2)).toFixed(3)+")"; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(ax,ay,am.r*2.1+Math.sin(G.time*3.2)*3,0,TAU); ctx.stroke(); // 近づく先を示す淡い輪
+      ctx.restore();
+      const ap=pixBegin(ax,ay,am.r+42);
+      drawSorcererBody(am,camX,camY);
+      pixEnd(ap);
+      ctx.save(); ctx.textAlign="center"; ctx.font="bold 13px sans-serif"; ctx.fillStyle="#aebfff"; ctx.shadowColor="#000"; ctx.shadowBlur=4;
+      ctx.fillText("伏黒恵 ― 瀕死", ax, ay-am.r*SPRITE_SCALE-17); ctx.restore();
+    }
   }
   // 粉塵インジケータ（画面座標で全敵共通）: 頭上に灰のピップ＝堆積数。寿命が尽きかけると点滅して薄れる
   for(let i=0;i<G.enemies.length;i++){ const e=G.enemies[i]; if(e.dead||!(e.dust>0)) continue;
